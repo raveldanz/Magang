@@ -30,7 +30,14 @@ class CollegeDirectoryClient
      */
     public function all(): ?array
     {
-        $payload = $this->get('/dashboard/kelembagaan', ['type' => 'pt', 'draw' => 1, 'start' => 0, 'length' => 10000]);
+        // Satu tarikan berisi ±4.300 kampus (±2 MB): WiFi kantor yang lambat butuh waktu lebih dari timeout biasa.
+        // Cukup satu kali ulang agar total waktu tetap di bawah batas job antrean (80 detik).
+        $payload = $this->get(
+            '/dashboard/kelembagaan',
+            ['type' => 'pt', 'draw' => 1, 'start' => 0, 'length' => 10000],
+            timeout: (int) config('services.college_directory.bulk_timeout', 30),
+            retries: 1,
+        );
         $data = $payload['data'] ?? null;
         if (! is_array($data) || count($data) !== (int) ($payload['recordsFiltered'] ?? -1)) {
             return null;
@@ -45,6 +52,8 @@ class CollegeDirectoryClient
             }
             $row = $this->normalizeRow(['name' => $name, 'state-province' => $item['kabupaten_pt'] ?? null]);
             $row['official_code'] = $code;
+            // Dipakai menyaring ribuan usul kampus baru per provinsi di halaman usul.
+            $row['province'] = trim((string) preg_replace('/^Prov\.\s*/i', '', (string) ($item['provinsi_pt'] ?? ''))) ?: null;
             $rows[] = $row;
         }
 
@@ -96,7 +105,7 @@ class CollegeDirectoryClient
      * @param  array<string, scalar>  $query
      * @return array<int, mixed>|null
      */
-    protected function get(string $path, array $query): ?array
+    protected function get(string $path, array $query, ?int $timeout = null, int $retries = 2): ?array
     {
         if (! $this->enabled()) {
             return null;
@@ -110,8 +119,8 @@ class CollegeDirectoryClient
 
             $response = Http::acceptJson()->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
                 ->when($ca, fn ($http) => $http->withOptions(['verify' => $ca]))
-                ->timeout((int) config('services.college_directory.timeout', 5))
-                ->retry(2, 300, fn ($e) => $e instanceof ConnectionException || ($e instanceof RequestException && $e->response->serverError()), throw: false)
+                ->timeout($timeout ?? (int) config('services.college_directory.timeout', 5))
+                ->retry($retries, 300, fn ($e) => $e instanceof ConnectionException || ($e instanceof RequestException && $e->response->serverError()), throw: false)
                 ->get(rtrim((string) config('services.college_directory.base_url'), '/').$path, $query);
 
             if (! $response->successful()) {

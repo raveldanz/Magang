@@ -36,6 +36,15 @@ class UniversityManagementService
                 DB::table('chat_conversations')->where('university_id', $source->id)->update(['university_id' => $target->id]);
             }
 
+            // NPSN/kode resmi ikut pindah bila tujuan belum punya kode (mis. sekolah direktori digabung ke
+            // ketikan manual), supaya sinkron tetap mengenali sekolah itu dan kodenya tidak ikut diblokir.
+            $movedCode = null;
+            if (trim((string) $source->code) !== '' && trim((string) $target->code) === '') {
+                $movedCode = $source->code;
+                $source->forceFill(['code' => null])->saveQuietly();
+                $target->update(['code' => $movedCode, 'directory_synced_at' => $target->directory_synced_at ?? $source->directory_synced_at]);
+            }
+
             $source->delete();
 
             AuditLog::record('UNIVERSITY_MERGE', 'University', $target->id, [
@@ -44,6 +53,7 @@ class UniversityManagementService
                 'into' => $target->name,
                 'moved_users' => $users,
                 'moved_profiles' => $profiles,
+                'moved_code' => $movedCode,
             ]);
 
             return ['users' => $users, 'profiles' => $profiles];

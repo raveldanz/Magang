@@ -46,11 +46,13 @@ return [
         'ca_bundle' => env('SCHOOL_DIRECTORY_CA_BUNDLE') ?: resource_path('certs/cacert.pem'),
     ],
 
-    // Direktori perguruan tinggi (Higher Education Directory) untuk live search & auto-cache
+    // Direktori perguruan tinggi (PDDikti, portal Kemdiktisaintek); hanya dipakai sinkron di antrean.
     'college_directory' => [
         'enabled' => env('COLLEGE_DIRECTORY_ENABLED', true),
         'base_url' => env('PDDIKTI_DIRECTORY_URL', 'https://data.kemdiktisaintek.go.id'),
         'timeout' => (int) env('COLLEGE_DIRECTORY_TIMEOUT', 5),
+        // Tarikan seluruh kampus sekaligus (±2 MB). Maks. 2 percobaan x nilai ini harus < 80 detik (batas job).
+        'bulk_timeout' => min(35, max(5, (int) env('COLLEGE_DIRECTORY_BULK_TIMEOUT', 30))),
         'ca_bundle' => env('COLLEGE_DIRECTORY_CA_BUNDLE') ?: resource_path('certs/cacert.pem'),
     ],
 
