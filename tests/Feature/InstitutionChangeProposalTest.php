@@ -174,7 +174,7 @@ class InstitutionChangeProposalTest extends TestCase
         ]);
         $this->school('SMK LAMA');
         Http::fake([
-            'colleges.test/*' => Http::response(['recordsFiltered' => 1, 'data' => [['nama_pt' => 'Institut Baru Uji', 'npsn' => '123456', 'kabupaten_pt' => 'Kota Malang']]]),
+            'colleges.test/*' => Http::response(['recordsFiltered' => 1, 'data' => [['nama_pt' => 'Institut Baru Uji', 'npsn' => '123456  ', 'kabupaten_pt' => 'Kota Malang', 'provinsi_pt' => 'Prov. Jawa Timur']]]),
             'dir.test/sekolah/SMK*' => Http::response(['status' => 'success', 'total_data' => 1, 'dataSekolah' => [['npsn' => '90000001', 'sekolah' => 'SMK GANTI NAMA', 'bentuk' => 'SMK']]]),
             'dir.test/*' => Http::response(['status' => 'success', 'total_data' => 0, 'dataSekolah' => []]),
         ]);
@@ -185,5 +185,9 @@ class InstitutionChangeProposalTest extends TestCase
         $this->assertEquals(2, InstitutionSyncRun::sum('proposed_count'));
         $this->assertSame(2, InstitutionChangeProposal::where('status', 'pending')->count());
         $this->assertDatabaseHas('universities', ['code' => '90000001', 'name' => 'SMK LAMA']);
+        // Kode PDDikti datang berspasi; provinsi disimpan untuk saringan halaman usul.
+        $payload = InstitutionChangeProposal::where('kind', InstitutionChangeProposal::KIND_NEW_COLLEGE)->firstOrFail()->payload;
+        $this->assertSame('123456', $payload['official_code']);
+        $this->assertSame('Jawa Timur', $payload['province']);
     }
 }

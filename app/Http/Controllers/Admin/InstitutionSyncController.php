@@ -13,9 +13,11 @@ use App\Services\Directory\CollegeDirectoryClient;
 use App\Services\Directory\SchoolDirectoryClient;
 use App\Services\Institutions\ChangeProposalService;
 use App\Services\Institutions\InstitutionSyncService;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /** Sinkron direktori sekolah/kampus dan keputusan atas usul perubahannya. Khusus Super Administrator. */
@@ -25,6 +27,15 @@ class InstitutionSyncController extends Controller
 
     /** Proses yang masih menunggu selama ini berarti pekerja antrean tidak berjalan. */
     private const QUEUE_WAIT_SECONDS = 60;
+
+    private const KINDS = [
+        InstitutionChangeProposal::KIND_NAME => 'Perubahan nama',
+        InstitutionChangeProposal::KIND_ADDRESS => 'Perubahan alamat',
+        InstitutionChangeProposal::KIND_NEW_COLLEGE => 'Kampus baru',
+    ];
+
+    /** Batas usul per klik "putuskan semua"; ±500 kampus baru selesai dalam beberapa detik. */
+    private const BULK_LIMIT = 500;
 
     public function start(Request $request, InstitutionSyncService $sync, SchoolDirectoryClient $directory, CollegeDirectoryClient $colleges): RedirectResponse
     {
@@ -83,21 +94,114 @@ class InstitutionSyncController extends Controller
     {
         $this->ensureSuperAdmin(self::DENIED);
 
-        $kinds = [
-            InstitutionChangeProposal::KIND_NAME => 'Perubahan nama',
-            InstitutionChangeProposal::KIND_ADDRESS => 'Perubahan alamat',
-            InstitutionChangeProposal::KIND_NEW_COLLEGE => 'Kampus baru',
-        ];
-        $kind = array_key_exists((string) $request->query('kind'), $kinds) ? (string) $request->query('kind') : null;
+        $kinds = self::KINDS;
+        $filters = $this->proposalFilters($request);
+        $kind = $filters['kind'];
 
-        $proposals = InstitutionChangeProposal::with('university')
-            ->where('status', 'pending')
-            ->when($kind, fn ($q) => $q->where('kind', $kind))
+        $matching = $this->filteredPending($filters);
+        $matchingCount = (clone $matching)->count();
+        $proposals = $matching->with('university')
             ->orderBy('id')
             ->paginate(50)
             ->withQueryString();
 
-        return view('admin.universities.proposals', compact('proposals', 'kinds', 'kind'));
+        // Provinsi diambil dari usul kampus baru yang masih menunggu (data PDDikti), bukan daftar tetap.
+        $provinces = InstitutionChangeProposal::where('status', 'pending')
+            ->where('kind', InstitutionChangeProposal::KIND_NEW_COLLEGE)
+            ->pluck('payload')
+            ->map(fn ($payload) => trim((string) ($payload['province'] ?? '')))
+            // Provinsi yang sedang dipilih tetap tampil walau usulnya sudah habis diputuskan.
+            ->push($filters['province'])
+            ->filter()->unique()->sort()->values();
+
+        // NPSN sekolah yang dihapus/digabung: tidak diimpor ulang oleh sinkron sampai dipulihkan.
+        $excludedCodes = DB::table('excluded_school_codes')->orderByDesc('created_at')->orderBy('code')->get();
+
+        return view('admin.universities.proposals', compact('proposals', 'kinds', 'kind', 'filters', 'matchingCount', 'provinces', 'excludedCodes'));
+    }
+
+    /** Izinkan lagi sinkron mengimpor sekolah dengan NPSN ini (mis. terhapus atau tergabung tidak sengaja). */
+    public function restoreExcluded(string $code): RedirectResponse
+    {
+        $this->ensureSuperAdmin(self::DENIED);
+
+        $row = DB::table('excluded_school_codes')->where('code', $code)->first();
+        abort_if($row === null, 404);
+
+        DB::transaction(function () use ($row) {
+            DB::table('excluded_school_codes')->where('code', $row->code)->delete();
+            AuditLog::record('INSTITUTION_EXCLUDED_CODE_RESTORE', 'University', null, ['code' => $row->code, 'name' => $row->name]);
+        });
+
+        return back()->with('success', "NPSN {$row->code} dipulihkan. Sekolah ini akan ikut lagi pada sinkron berikutnya.");
+    }
+
+    /**
+     * Putuskan sekaligus semua usul yang cocok dengan saringan (maks. BULK_LIMIT per klik agar permintaan tidak
+     * kehabisan waktu). Usul perubahan nama tidak pernah diterima massal: NPSN lama bisa keliru.
+     */
+    public function decideFiltered(Request $request, ChangeProposalService $proposals): RedirectResponse
+    {
+        $this->ensureSuperAdmin(self::DENIED);
+
+        $decision = $request->validate(['decision' => ['required', 'in:accept,reject']])['decision'];
+        $filters = $this->proposalFilters($request);
+        $accepted = $decision === 'accept';
+
+        if ($accepted && $filters['kind'] === InstitutionChangeProposal::KIND_NAME) {
+            return back()->with('error', 'Usul perubahan nama harus diperiksa dan diterima satu per satu.');
+        }
+
+        $query = $this->filteredPending($filters)
+            ->when($accepted, fn ($q) => $q->where('kind', '!=', InstitutionChangeProposal::KIND_NAME));
+        $ids = (clone $query)->orderBy('id')->limit(self::BULK_LIMIT)->pluck('id')->all();
+        if ($ids === []) {
+            return back()->with('error', 'Tidak ada usul yang cocok dengan saringan.');
+        }
+
+        $count = 0;
+        foreach (array_chunk($ids, 100) as $chunk) {
+            $count += $proposals->decide($chunk, $decision, (int) auth()->id());
+        }
+        $remaining = $query->count();
+
+        AuditLog::record($accepted ? 'INSTITUTION_PROPOSAL_ACCEPT' : 'INSTITUTION_PROPOSAL_REJECT', 'InstitutionChangeProposal', null, [
+            'filters' => array_filter($filters),
+            'bulk' => true,
+            'count' => $count,
+        ]);
+
+        return back()->with('success', "{$count} usul ".($accepted ? 'diterima.' : 'ditolak.')
+            .($remaining > 0 ? " Masih ada {$remaining} usul yang cocok; klik lagi untuk melanjutkan." : ''));
+    }
+
+    /** @return array{kind: ?string, q: string, province: string} */
+    private function proposalFilters(Request $request): array
+    {
+        $kind = (string) $request->input('kind');
+
+        return [
+            'kind' => array_key_exists($kind, self::KINDS) ? $kind : null,
+            'q' => mb_substr(trim((string) $request->input('q')), 0, 100),
+            'province' => mb_substr(trim((string) $request->input('province')), 0, 100),
+        ];
+    }
+
+    /** @param  array{kind: ?string, q: string, province: string}  $filters */
+    private function filteredPending(array $filters): Builder
+    {
+        $like = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $escaped = addcslashes($filters['q'], '%_\\');
+
+        return InstitutionChangeProposal::query()
+            ->where('status', 'pending')
+            ->when($filters['kind'], fn ($q, $kind) => $q->where('kind', $kind))
+            ->when($filters['q'] !== '', fn ($q) => $q->where(fn ($w) => $w
+                ->where('proposed_value', $like, "%{$escaped}%")
+                ->orWhereHas('university', fn ($u) => $u->where('name', $like, "%{$escaped}%")->orWhere('code', $like, "{$escaped}%"))))
+            ->when($filters['province'] !== '', fn ($q) => $q
+                ->where('kind', InstitutionChangeProposal::KIND_NEW_COLLEGE)
+                ->where('payload->province', $filters['province']));
     }
 
     public function decide(Request $request, ChangeProposalService $proposals): RedirectResponse

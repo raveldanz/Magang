@@ -4660,3 +4660,13 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
   2. NPSN adalah identitas sekolah; ratusan nama dipakai lebih dari satu sekolah.
   3. Berkas contoh harus buatan kode. Jangan pernah memakai unggahan asli, karena repo bersifat publik.
   4. Sesudah menarik kode yang mengubah dependensi, jalankan `PERBARUI.bat`.
+
+### [LRN-168] Temuan Revisi Codex: NPSN Terblokir Saat Gabung, Ribuan Usul Kampus, Konfirmasi Alpine Tak Jalan
+- **Date:** 2026-11-29
+- **Problem / Symptom:** (1) Menggabungkan sekolah direktori (ber-NPSN) ke duplikat ketikan manual menghapus sumbernya, sehingga NPSN masuk `excluded_school_codes` selamanya dan sekolah tujuan tetap tanpa kode. Tidak ada cara memulihkan. (2) Sinkron PDDikti menghasilkan ±4.100 usul kampus baru dengan 50 per halaman; admin harus mencentang 80+ halaman. (3) Tarikan ±2 MB data kampus memakai timeout 5 detik dengan 3 percobaan; di WiFi lambat bisa gagal terus. (4) Dialog konfirmasi `x-on:submit="if (! confirm(\n...)) $event.preventDefault()"` memunculkan `SyntaxError: Unexpected token 'if'` dan form terkirim tanpa konfirmasi.
+- **Root Cause:** (1) Hook `University::deleted` memblokir kode tanpa melihat apakah kode itu pindah ke tujuan. (2) Halaman usul hanya mendukung pilih per halaman. (3) Timeout diset untuk permintaan kecil. (4) Alpine hanya membungkus pernyataan `if` bila `if(...)` lengkap dalam satu baris; ekspresi multi-baris dievaluasi sebagai ekspresi.
+- **Fix Applied:** `mergeUniversities` memindahkan kode ke tujuan yang belum berkode (lalu tidak diblokir); `excluded_school_codes` kini mencatat nama + waktu, daftar "Sekolah yang dihapus atau digabung" dengan tombol Pulihkan (Super Admin, audit `INSTITUTION_EXCLUDED_CODE_RESTORE`); saringan nama/kode + provinsi (payload `province` dari `provinsi_pt`) dan "Terima/Tolak semua hasil" (maks. 500 per klik, usul nama tak pernah diterima massal); `COLLEGE_DIRECTORY_BULK_TIMEOUT` (bawaan 30 dtk, 2 percobaan, < batas job 80 dtk); konfirmasi memakai bentuk ekspresi `confirm(...) || $event.preventDefault()`.
+- **Prevention Rule:**
+  1. Saat menghapus/menggabung entitas yang kodenya dipakai sumber luar, pindahkan kodenya dulu bila tujuan belum punya; daftar blokir harus bisa dilihat dan dipulihkan.
+  2. Setiap daftar usul/antrean yang bisa berisi ribuan baris butuh saringan + aksi massal berbatas.
+  3. Di atribut Alpine (`x-on`, `@`), tulis konfirmasi sebagai ekspresi `confirm('…') || $event.preventDefault()`, jangan `if` multi-baris; periksa konsol browser setelah menambah handler.

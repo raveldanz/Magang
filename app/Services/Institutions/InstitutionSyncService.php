@@ -185,7 +185,9 @@ class InstitutionSyncService
     {
         $message = match (true) {
             ! empty($run->failed_steps) => 'Gagal mengambil: '.implode(', ', $run->failed_steps).'. Data yang sudah ada tetap aman.',
-            (int) $run->source_total === 0 => 'Direktori sekolah tidak mengembalikan data.',
+            (int) $run->source_total === 0 => $run->kind === 'college'
+                ? 'Direktori kampus tidak mengembalikan data.'
+                : 'Direktori sekolah tidak mengembalikan data.',
             default => null,
         };
 
