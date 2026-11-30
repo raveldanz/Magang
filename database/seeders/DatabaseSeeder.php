@@ -31,17 +31,12 @@ class DatabaseSeeder extends Seeder
             $this->call(DemoSampleFilesSeeder::class);
         }
 
+        // Hanya isi master kampus, sekolah, dan instansi Dispusip (tanpa data mahasiswa/pengajuan dummy).
         $this->call([
             SurabayaAndTopUniversitiesSeeder::class,
             MasterSchoolsSeeder::class,
             SchoolSnapshotSeeder::class,
             SurabayaAgenciesSeeder::class,
-            DemoE2ESeeder::class,
-            AdminWorkflowSeeder::class,
-            SupervisorDemoSeeder::class,
-            InternshipGroupDemoSeeder::class,
-            YearlyProjectsFiveYearsSeeder::class,
-            DemoScenarioSeeder::class,
         ]);
     }
 }
