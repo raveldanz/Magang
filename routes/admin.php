@@ -84,6 +84,9 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::get('/admin/universities/sync/status', [InstitutionSyncController::class, 'status'])->name('admin.universities.sync.status');
     Route::get('/admin/universities/sync/proposals', [InstitutionSyncController::class, 'proposals'])->name('admin.universities.sync.proposals');
     Route::post('/admin/universities/sync/proposals', [InstitutionSyncController::class, 'decide'])->name('admin.universities.sync.decide');
+    Route::post('/admin/universities/sync/proposals/filtered', [InstitutionSyncController::class, 'decideFiltered'])->name('admin.universities.sync.decide_filtered');
+    Route::delete('/admin/universities/sync/excluded/{code}', [InstitutionSyncController::class, 'restoreExcluded'])
+        ->where('code', '[0-9]{8}')->name('admin.universities.sync.excluded.restore');
     Route::post('/admin/universities/sync', [InstitutionSyncController::class, 'start'])->name('admin.universities.sync.start');
     Route::post('/admin/universities/quick-import', [AdminUniversityController::class, 'quickImport'])->name('admin.universities.quick_import');
     Route::post('/admin/universities/{id}/create-account', [AdminUniversityController::class, 'createAccount'])->name('admin.universities.create_account');
