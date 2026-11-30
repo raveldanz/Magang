@@ -27,6 +27,10 @@
                 Periksa usul nama satu per satu. Nama yang jauh berbeda bisa berarti NPSN pada data lama keliru, sehingga usul itu sebaiknya ditolak.
             </p>
 
+            @if (session('error'))
+                <div role="alert" class="p-4 bg-rose-50 border-l-4 border-rose-500 rounded-r-xl text-rose-900 text-sm font-medium">{{ session('error') }}</div>
+            @endif
+
             <nav class="flex flex-wrap gap-2" aria-label="Jenis usul">
                 @foreach (['' => 'Semua'] + $kinds as $key => $label)
                     <a href="{{ route('admin.universities.sync.proposals', $key === '' ? [] : ['kind' => $key]) }}"
@@ -37,6 +41,53 @@
                         ])>{{ $label }}</a>
                 @endforeach
             </nav>
+
+            {{-- Saringan: ribuan usul kampus baru (PDDikti) lebih mudah diputuskan per provinsi. --}}
+            <form method="GET" action="{{ route('admin.universities.sync.proposals') }}"
+                class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2 bg-white rounded-2xl border border-slate-200 p-3">
+                @if ($kind)
+                    <input type="hidden" name="kind" value="{{ $kind }}">
+                @endif
+                <label class="sr-only" for="proposal-q">Cari nama atau kode</label>
+                <input id="proposal-q" type="search" name="q" value="{{ $filters['q'] }}" placeholder="Cari nama atau kode…"
+                    class="w-full min-h-[44px] sm:min-h-0 rounded-xl border-slate-300 text-sm">
+                @if ($provinces->isNotEmpty() && in_array($kind, [null, \App\Models\InstitutionChangeProposal::KIND_NEW_COLLEGE], true))
+                    <label class="sr-only" for="proposal-province">Provinsi kampus baru</label>
+                    <select id="proposal-province" name="province" class="w-full min-h-[44px] sm:min-h-0 rounded-xl border-slate-300 text-sm">
+                        <option value="">Semua provinsi</option>
+                        @foreach ($provinces as $province)
+                            <option value="{{ $province }}" @selected($filters['province'] === $province)>{{ $province }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                <button type="submit" class="px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Saring</button>
+            </form>
+
+            @if ($matchingCount > 0)
+                <form method="POST" action="{{ route('admin.universities.sync.decide_filtered') }}"
+                    class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 rounded-2xl bg-slate-50 border border-slate-200 p-3"
+                    x-data
+                    x-on:submit="confirm($event.submitter?.value === 'accept'
+                        ? 'Terima semua usul yang cocok dengan saringan ini (maks. 500 per klik)? Usul perubahan nama tidak ikut diterima.'
+                        : 'Tolak semua usul yang cocok dengan saringan ini (maks. 500 per klik)? Usul yang ditolak tidak diajukan lagi.') || $event.preventDefault()">
+                    @csrf
+                    @foreach (array_filter($filters) as $field => $value)
+                        <input type="hidden" name="{{ $field }}" value="{{ $value }}">
+                    @endforeach
+                    <p class="text-xs text-slate-700">
+                        <strong class="text-slate-900">{{ number_format($matchingCount, 0, ',', '.') }} usul cocok</strong> dengan saringan.
+                        Putuskan sekaligus, maks. 500 per klik.
+                    </p>
+                    <div class="grid grid-cols-2 sm:flex gap-2">
+                        @if ($kind !== \App\Models\InstitutionChangeProposal::KIND_NAME)
+                            <button type="submit" name="decision" value="accept"
+                                class="px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Terima semua hasil</button>
+                        @endif
+                        <button type="submit" name="decision" value="reject"
+                            class="px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl border border-rose-300 bg-white text-rose-700 hover:bg-rose-50 text-xs font-bold">Tolak semua hasil</button>
+                    </div>
+                </form>
+            @endif
 
             @if ($proposals->isEmpty())
                 <p class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">Tidak ada usul yang menunggu keputusan.</p>
@@ -56,9 +107,9 @@
                         </label>
                         <div class="grid grid-cols-2 sm:flex gap-2">
                             <button type="submit" name="decision" value="accept" :disabled="selected === 0"
-                                class="px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-50">Terima</button>
+                                class="px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold disabled:opacity-50">Terima pilihan</button>
                             <button type="submit" name="decision" value="reject" :disabled="selected === 0"
-                                class="px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl border border-rose-300 bg-white text-rose-700 hover:bg-rose-50 text-xs font-bold disabled:opacity-50">Tolak</button>
+                                class="px-4 py-2 min-h-[44px] sm:min-h-0 rounded-xl border border-rose-300 bg-white text-rose-700 hover:bg-rose-50 text-xs font-bold disabled:opacity-50">Tolak pilihan</button>
                         </div>
                     </div>
 
@@ -85,6 +136,12 @@
                                             <span class="rounded-xl bg-blue-50 border border-blue-200 p-2.5">
                                                 <span class="block text-[10px] font-bold uppercase text-blue-700">Dari API</span>
                                                 <span class="text-slate-900 font-semibold">{{ $proposal->proposed_value }}</span>
+                                                @if ($proposal->kind === \App\Models\InstitutionChangeProposal::KIND_NEW_COLLEGE)
+                                                    @php $meta = array_filter([$proposal->payload['official_code'] ?? null, $proposal->payload['state_province'] ?? null, $proposal->payload['province'] ?? null]); @endphp
+                                                    @if ($meta)
+                                                        <span class="block mt-0.5 text-[11px] text-slate-500">{{ implode(' · ', $meta) }}</span>
+                                                    @endif
+                                                @endif
                                             </span>
                                         </span>
                                     </span>
@@ -95,6 +152,36 @@
                 </form>
 
                 {{ $proposals->links() }}
+            @endif
+
+            @if ($excludedCodes->isNotEmpty())
+                <details class="bg-white rounded-2xl border border-slate-200 p-3.5">
+                    <summary class="cursor-pointer min-h-[44px] sm:min-h-0 flex items-center text-sm font-bold text-slate-800">
+                        Sekolah yang dihapus atau digabung ({{ $excludedCodes->count() }})
+                    </summary>
+                    <p class="mt-2 text-xs text-slate-600">
+                        NPSN di bawah ini tidak diimpor ulang oleh sinkron. Pulihkan bila sekolahnya terhapus atau tergabung tidak sengaja.
+                    </p>
+                    <ul class="mt-3 divide-y divide-slate-100">
+                        @foreach ($excludedCodes as $excluded)
+                            <li class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-2.5">
+                                <span class="min-w-0 break-words text-xs">
+                                    <span class="font-mono font-bold text-slate-900">{{ $excluded->code }}</span>
+                                    <span class="text-slate-700">{{ $excluded->name ?: 'Nama tidak tercatat' }}</span>
+                                    @if ($excluded->created_at)
+                                        <span class="block text-[11px] text-slate-500">Diblokir {{ \Illuminate\Support\Carbon::parse($excluded->created_at)->format('d/m/Y H:i') }}</span>
+                                    @endif
+                                </span>
+                                <form method="POST" action="{{ route('admin.universities.sync.excluded.restore', $excluded->code) }}"
+                                    x-data x-on:submit="confirm('Pulihkan NPSN {{ $excluded->code }}? Sekolah ini akan muncul lagi setelah sinkron berikutnya.') || $event.preventDefault()">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="w-full sm:w-auto px-3 py-2 min-h-[44px] sm:min-h-0 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Pulihkan</button>
+                                </form>
+                            </li>
+                        @endforeach
+                    </ul>
+                </details>
             @endif
         </div>
     </div>

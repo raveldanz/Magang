@@ -168,7 +168,7 @@ class University extends Model
     {
         static::deleted(function (University $school) {
             if ($school->isSchool() && preg_match('/^\d{8}$/D', (string) $school->code)) {
-                DB::table('excluded_school_codes')->insertOrIgnore(['code' => $school->code]);
+                DB::table('excluded_school_codes')->insertOrIgnore(['code' => $school->code, 'name' => mb_substr((string) $school->name, 0, 255), 'created_at' => now()]);
             }
         });
 
