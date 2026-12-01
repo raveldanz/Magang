@@ -3,9 +3,11 @@
 namespace App\Services\Settings;
 
 use App\Models\AuditLog;
+use App\Models\DocumentLogo;
 use App\Models\Signatory;
 use App\Models\SystemSettingRevision;
 use App\Models\User;
+use App\Services\Documents\LogoManager;
 use App\Services\Documents\SignatoryManager;
 use App\Settings\ReadinessChecker;
 use App\Settings\SettingDefinition;
@@ -299,6 +301,7 @@ class SettingsPage
 
         if ($category === null || $category === 'dokumen') {
             $keys[] = SignatoryManager::REVISION_KEY;
+            $keys[] = LogoManager::REVISION_KEY;
         }
 
         $paginator = SystemSettingRevision::with('user')->whereIn('key', $keys)
@@ -319,12 +322,13 @@ class SettingsPage
         $status = $rev->cancelled_at ? 'Dibatalkan' : ($rev->applied_at ? 'Berlaku' : 'Terjadwal');
         $known = $this->registry->has($rev->key);
         $definition = $known ? $this->registry->get($rev->key) : null;
+        $isLogo = $rev->key === LogoManager::REVISION_KEY;
 
         return [
             'id' => $rev->id,
-            'label' => $definition?->label ?? 'Pejabat penandatangan',
-            'old_text' => $definition ? $this->display($definition, $rev->old_value) : $this->signatoryText($rev->old_value),
-            'new_text' => $definition ? $this->display($definition, $rev->new_value) : $this->signatoryText($rev->new_value),
+            'label' => $definition?->label ?? ($isLogo ? 'Logo kop' : 'Pejabat penandatangan'),
+            'old_text' => $definition ? $this->display($definition, $rev->old_value) : ($isLogo ? $this->logoText($rev->old_value) : $this->signatoryText($rev->old_value)),
+            'new_text' => $definition ? $this->display($definition, $rev->new_value) : ($isLogo ? $this->logoText($rev->new_value) : $this->signatoryText($rev->new_value)),
             'user' => $rev->user?->name ?? '-',
             'status' => $status,
             'effective_at' => optional($rev->effective_at)->timezone('Asia/Jakarta')->format('d-m-Y'),
@@ -332,6 +336,19 @@ class SettingsPage
             'can_revert' => $known && $rev->applied_at !== null && $rev->cancelled_at === null,
             'can_cancel' => $known && $rev->applied_at === null && $rev->cancelled_at === null,
         ];
+    }
+
+    private function logoText(mixed $value): string
+    {
+        if (! is_array($value)) {
+            return 'Tidak ada';
+        }
+
+        if (array_key_exists('ids', $value)) {
+            return sprintf('Urutan %s diperbarui', $value['document'] ?? '-');
+        }
+
+        return trim(($value['alt'] ?? '-').' ('.($value['document'] ?? '-').')');
     }
 
     private function signatoryText(mixed $value): string
@@ -384,6 +401,53 @@ class SettingsPage
                 })->all();
         } catch (\Throwable) {
             return [];
+        }
+    }
+
+    /**
+     * Daftar logo kop per jenis dokumen (sertifikat, transkrip), urut tampil, dengan status
+     * (Aktif/Terjadwal/Berakhir) menurut tanggal hari ini. Gagal aman: [] bila tabel belum ada.
+     *
+     * @return array<string, array<int, array<string, mixed>>>
+     */
+    public function logos(): array
+    {
+        try {
+            if (! Schema::hasTable('document_logos')) {
+                return ['sertifikat' => [], 'transkrip' => []];
+            }
+
+            $today = Carbon::now('Asia/Jakarta')->startOfDay();
+            $result = ['sertifikat' => [], 'transkrip' => []];
+
+            foreach (array_keys($result) as $document) {
+                $result[$document] = DocumentLogo::where('document', $document)->orderBy('sort')->get()
+                    ->map(function (DocumentLogo $logo) use ($today) {
+                        $status = match (true) {
+                            $logo->starts_on !== null && $logo->starts_on->startOfDay()->gt($today) => 'Terjadwal',
+                            $logo->ends_on !== null && $logo->ends_on->startOfDay()->lt($today) => 'Berakhir',
+                            default => 'Aktif',
+                        };
+
+                        return [
+                            'id' => $logo->id,
+                            'document' => $logo->document,
+                            'source' => $logo->source,
+                            'url' => $logo->url(),
+                            'alt' => $logo->alt,
+                            'height_px' => $logo->height_px,
+                            'separator_before' => (bool) $logo->separator_before,
+                            'visible' => (bool) $logo->visible,
+                            'starts_on' => $logo->starts_on?->format('Y-m-d'),
+                            'ends_on' => $logo->ends_on?->format('Y-m-d'),
+                            'status' => $logo->visible ? $status : 'Disembunyikan',
+                        ];
+                    })->all();
+            }
+
+            return $result;
+        } catch (\Throwable) {
+            return ['sertifikat' => [], 'transkrip' => []];
         }
     }
 
