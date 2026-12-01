@@ -81,6 +81,7 @@
 @endonce
 @php
     \Carbon\Carbon::setLocale('id'); // nama bulan Indonesia juga pada cetak kolektif
+    $doc = $doc ?? \App\Services\Documents\DocumentSettings::legacy('sertifikat');
     $theme = $theme ?? \App\Models\CertificateTheme::getActive();
     $primaryColor = $theme->primary_color ?? '#00A3C4';
     $secondaryColor = $theme->secondary_color ?? '#F36F21';
@@ -127,23 +128,22 @@
             <div class="pt-1 flex items-center justify-center">
                 <div class="inline-flex items-center justify-center gap-[16px] rounded-full px-7 h-[56px] max-w-[94%]"
                      style="background: linear-gradient(90deg, {{ $pPalette['lighter'] }}40 0%, #ffffff 28%, #ffffff 72%, {{ $sPalette['lighter'] }}40 100%); border: 1px solid {{ $pPalette['light'] }}; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10), inset 0 0 0 1px rgba(255,255,255,0.7);">
-                    <img src="{{ $surabayaLogoUrl }}" alt="Pemerintah Kota Surabaya" class="h-[40px] w-auto object-contain" onerror="this.onerror=null; this.src='{{ asset('images/certificates/logo_surabaya.png') }}';">
-                    <img src="{{ $dispusipLogoUrl }}" alt="Dispusip Kota Surabaya" class="h-[40px] w-auto object-contain" onerror="this.style.display='none'">
-                    <img src="{{ $berakhlakLogoUrl }}" alt="BerAKHLAK" class="h-[30px] w-auto object-contain" onerror="this.style.display='none'">
-                    <img src="{{ $banggaLogoUrl }}" alt="Bangga Melayani Bangsa" class="h-[34px] w-auto object-contain" onerror="this.style.display='none'">
-                    <img src="{{ $zonaLogoUrl }}" alt="Zona Integritas" class="h-[30px] w-auto object-contain" onerror="this.style.display='none'">
-                    <span class="self-center block w-[2px] h-[36px] bg-black rounded-full"></span>
-                    <img src="{{ $surabayaWordmarkUrl }}" alt="Surabaya City of Heroes" class="h-[27px] w-auto object-contain" onerror="this.style.display='none'">
+                    @foreach ($doc->logos['sertifikat'] as $certLogo)
+                        @if ($certLogo['separator_before'] ?? false)
+                            <span class="self-center block w-[2px] h-[36px] bg-black rounded-full"></span>
+                        @endif
+                        <img src="{{ $certLogo['url'] }}" alt="{{ $certLogo['alt'] }}" class="h-[{{ $certLogo['height_px'] }}px] w-auto object-contain" onerror="this.style.display='none'">
+                    @endforeach
                 </div>
             </div>
 
             <!-- 2. JUDUL SERTIFIKAT & NOMOR REGISTRASI RESMI -->
             <div class="mt-2 space-y-1">
                 <h1 class="font-cert-title text-4xl sm:text-5xl md:text-[58px] text-black tracking-[0.03em] uppercase leading-none">
-                    SERTIFIKAT
+                    {{ $doc->texts['dokumen.redaksi.sertifikat_judul'] }}
                 </h1>
                 <h2 class="font-cert-serif text-3xl sm:text-4xl md:text-[38px] font-normal text-black tracking-[0.06em] uppercase leading-none pt-2">
-                    MAGANG
+                    {{ $doc->texts['dokumen.redaksi.sertifikat_subjudul'] }}
                 </h2>
                 <p class="font-cert-serif text-sm sm:text-base md:text-[18px] font-bold text-black tracking-wide pt-3">
                     Nomor : {{ $regNumber }}
@@ -181,12 +181,11 @@
 
             <!-- 4. NARASI KELULUSAN & PERIODE MAGANG (ITALIC) -->
             <div class="mt-2 space-y-1 max-w-3xl mx-auto">
-                <p class="font-cert-body text-sm sm:text-base md:text-[19px] text-black leading-relaxed font-normal">
-                    Atas partisipasinya dalam mengikuti kerja magang
-                </p>
-                <p class="font-cert-body text-sm sm:text-base md:text-[19px] text-black leading-relaxed font-normal">
-                    di Dinas Perpustakaan dan Kearsipan Kota Surabaya
-                </p>
+                @foreach (\App\Services\Documents\TemplateRenderer::lines($doc->texts['dokumen.redaksi.sertifikat_narasi'], []) as $narasiLine)
+                    <p class="font-cert-body text-sm sm:text-base md:text-[19px] text-black leading-relaxed font-normal">
+                        {!! $narasiLine !!}
+                    </p>
+                @endforeach
                 <p class="font-cert-body text-sm sm:text-base md:text-[19px] font-normal text-black pt-2">
                     {{ \Carbon\Carbon::parse($application->start_date)->translatedFormat('d F Y') }} s.d. {{ \Carbon\Carbon::parse($application->end_date)->translatedFormat('d F Y') }}
                 </p>
@@ -290,10 +289,10 @@
         <div class="relative z-10 px-8 shrink-0" data-tr-part="kop">
             <div class="tr-kop flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <img src="{{ $surabayaLogoUrl }}" alt="Pemerintah Kota Surabaya" class="tr-logo w-auto object-contain"
-                         onerror="this.onerror=null; this.src='{{ asset('images/certificates/logo_surabaya.png') }}';">
-                    <img src="{{ $dispusipLogoUrl }}" alt="Dinas Perpustakaan dan Kearsipan" class="tr-logo w-auto object-contain"
-                         onerror="this.onerror=null; this.src='{{ asset('images/logos/dispusip.png') }}';">
+                    @foreach ($doc->logos['transkrip'] as $trLogo)
+                        <img src="{{ $trLogo['url'] }}" alt="{{ $trLogo['alt'] }}" class="tr-logo w-auto object-contain"
+                             onerror="this.style.display='none'">
+                    @endforeach
                     <div class="leading-tight">
                         <div class="font-bold text-[10px] uppercase tracking-[0.14em] text-slate-500">Pemerintah Kota Surabaya</div>
                         <div class="tr-kop-title font-black text-slate-900 uppercase">Dinas Perpustakaan dan Kearsipan</div>
