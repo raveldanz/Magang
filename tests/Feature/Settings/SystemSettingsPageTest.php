@@ -5,6 +5,7 @@ namespace Tests\Feature\Settings;
 use App\Models\AgencyProfile;
 use App\Models\SystemSettingRevision;
 use App\Models\User;
+use App\Services\Settings\SettingsPage;
 use App\Services\Settings\SystemSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Schema;
@@ -92,6 +93,18 @@ class SystemSettingsPageTest extends TestCase
 
         $this->assertSame('A4', app(SystemSettings::class)->get('dokumen.kertas'));
         $this->assertSame(0, SystemSettingRevision::count());
+    }
+
+    public function test_templat_dengan_baris_baru_crlf_tidak_dianggap_berubah(): void
+    {
+        $narasi = app(SystemSettings::class)->get('dokumen.redaksi.sertifikat_narasi');
+
+        $rows = app(SettingsPage::class)->diff([
+            'dokumen.redaksi.sertifikat_narasi' => str_replace("\n", "\r\n", $narasi),
+            'dokumen.kertas' => 'F4',
+        ], []);
+
+        $this->assertSame(['dokumen.kertas'], array_column($rows, 'key'));
     }
 
     public function test_tinjau_tanpa_perubahan_kembali_ke_kategori(): void

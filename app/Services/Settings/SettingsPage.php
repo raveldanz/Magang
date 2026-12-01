@@ -185,9 +185,7 @@ class SettingsPage
             $result[$key] = match ($definition->type) {
                 'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
                 'int' => is_numeric($value) ? (int) $value : $value,
-                'template' => is_scalar($value) ? str_replace('
-', '
-', (string) $value) : '',
+                'template' => is_scalar($value) ? str_replace(["\r\n", "\r"], "\n", (string) $value) : '',
                 default => is_scalar($value) ? (string) $value : '',
             };
         }
