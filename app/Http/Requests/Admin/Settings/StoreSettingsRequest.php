@@ -16,13 +16,14 @@ class StoreSettingsRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        return SignatoryRequest::fieldRules('pejabat.*.') + [
             'kategori' => ['nullable', 'string', 'max:60'],
             'bagian' => ['nullable', 'string', 'max:60'],
-            'settings' => ['required', 'array', 'min:1'],
+            'settings' => ['required_without:pejabat', 'array'],
             'settings.*' => ['nullable'],
             'expected' => ['nullable', 'array'],
             'expected.*' => ['nullable'],
+            'pejabat' => ['nullable', 'array', 'max:50'],
             'berlaku' => ['required', 'in:sekarang,tanggal'],
             'tanggal' => ['required_if:berlaku,tanggal', 'nullable', 'date_format:Y-m-d'],
             'catatan' => ['nullable', 'string', 'max:255'],

@@ -9,8 +9,7 @@
     @if ($category['empty'])
         @include('admin.system-settings.partials.empty')
     @else
-        <form method="POST" action="{{ route('admin.system_settings.review') }}"
-              x-data="{
+        <div x-data="{
                   n: 0,
                   tab: @js($category['active']),
                   val(el) { return el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value; },
@@ -20,10 +19,11 @@
                       if (el.type === 'checkbox') { el.checked = el.dataset.default === '1'; } else { el.value = el.dataset.default; }
                       this.count();
                   },
-                  cancel() { this.$root.reset(); this.$nextTick(() => this.count()); }
+                  cancel() { this.$root.querySelector('form[data-settings-form]').reset(); this.$nextTick(() => this.count()); }
               }"
               x-init="count(); const h = location.hash.replace('#', ''); if (h && [...$root.querySelectorAll('[data-tab]')].some(t => t.dataset.tab === h)) tab = h; $nextTick(() => $root.querySelector('[role=tab][aria-selected=true]')?.scrollIntoView({inline: 'center', block: 'nearest'}));"
-              @input="count()" @change="count()">
+              @input="count()" @change="count()" class="space-y-4">
+        <form method="POST" action="{{ route('admin.system_settings.review') }}" data-settings-form>
             @csrf
             <input type="hidden" name="kategori" value="{{ $category['slug'] }}">
             <input type="hidden" name="bagian" :value="tab">
@@ -57,5 +57,12 @@
                 @include('admin.system-settings.partials.savebar')
             </div>
         </form>
+
+        @if ($category['slug'] === 'dokumen')
+            <div id="pejabat-daftar" x-show="tab === 'pejabat'" @if ($category['active'] !== 'pejabat') x-cloak @endif>
+                @include('admin.system-settings.partials.signatories', ['signatories' => $signatories ?? []])
+            </div>
+        @endif
+        </div>
     @endif
 @endsection

@@ -2,13 +2,18 @@
 
 namespace App\Services\Settings;
 
+use App\Http\Requests\Admin\Settings\SignatoryRequest;
+use App\Models\Signatory;
+use App\Services\Documents\SignatoryManager;
 use App\Settings\SettingRegistry;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Ekspor dan impor berkas Pengaturan Sistem (tanpa pejabat/gambar untuk saat ini).
+ * Ekspor dan impor berkas Pengaturan Sistem. Pejabat ikut diekspor tanpa gambar; saat impor
+ * pejabat dibuat sebagai pejabat baru tanpa gambar setelah tinjauan disimpan.
  */
 class SettingsTransfer
 {
@@ -20,6 +25,7 @@ class SettingsTransfer
         private readonly SettingRegistry $registry,
         private readonly SystemSettings $settings,
         private readonly SettingsPage $page,
+        private readonly SignatoryManager $signatories,
     ) {}
 
     /**
@@ -32,8 +38,30 @@ class SettingsTransfer
             'versi' => self::VERSI,
             'dibuat' => now()->toIso8601String(),
             'pengaturan' => $this->settings->stored(),
-            'pejabat' => [],
+            'pejabat' => $this->exportSignatories(),
         ];
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    private function exportSignatories(): array
+    {
+        try {
+            if (! Schema::hasTable('signatories')) {
+                return [];
+            }
+
+            return Signatory::query()->orderBy('starts_on')->orderBy('id')->get()
+                ->map(function (Signatory $signatory) {
+                    $row = $this->signatories->snapshot($signatory);
+                    unset($row['id']);
+
+                    return $row;
+                })->all();
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
     public function filename(): string
@@ -71,6 +99,7 @@ class SettingsTransfer
         }
 
         $errors = [];
+        $pejabat = $this->parseSignatories($content['pejabat'] ?? [], $errors);
         foreach ($accepted as $key => $value) {
             $definition = $this->registry->get($key);
             $validator = Validator::make(['v' => $value], ['v' => $definition->rules]);
@@ -106,6 +135,37 @@ class SettingsTransfer
             ];
         }
 
-        return ['changes' => $changes, 'ignored' => $ignored, 'pejabat' => []];
+        return ['changes' => $changes, 'ignored' => $ignored, 'pejabat' => $pejabat];
+    }
+
+    /**
+     * @param  array<string, string>  $errors
+     * @return array<int, array<string, mixed>>
+     */
+    private function parseSignatories(mixed $raw, array &$errors): array
+    {
+        if (! is_array($raw)) {
+            return [];
+        }
+
+        $result = [];
+        foreach (array_values($raw) as $index => $row) {
+            if (! is_array($row)) {
+                $errors['pejabat.'.$index] = 'Data pejabat nomor '.($index + 1).' tidak valid.';
+
+                continue;
+            }
+
+            $validator = Validator::make($row, SignatoryRequest::fieldRules());
+            if ($validator->fails()) {
+                $errors['pejabat.'.$index] = 'Data pejabat nomor '.($index + 1).' tidak valid: '.$validator->errors()->first();
+
+                continue;
+            }
+
+            $result[] = array_intersect_key($row, array_flip(['name', 'position', 'rank', 'nip', 'mandate_text', 'is_acting', 'documents', 'starts_on', 'ends_on']));
+        }
+
+        return $result;
     }
 }

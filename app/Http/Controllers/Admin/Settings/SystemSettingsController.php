@@ -35,7 +35,10 @@ class SystemSettingsController extends Controller
         $data = $this->page->category($category, $section);
         abort_if($data === null, 404);
 
-        return view('admin.system-settings.category', $this->base() + ['category' => $data]);
+        return view('admin.system-settings.category', $this->base() + [
+            'category' => $data,
+            'signatories' => $category === 'dokumen' ? $this->page->signatories() : [],
+        ]);
     }
 
     public function history(Request $request): View
@@ -88,6 +91,7 @@ class SystemSettingsController extends Controller
                 $request->user(),
                 $request->input('berlaku') === 'tanggal' ? $request->input('tanggal') : null,
                 $request->input('catatan'),
+                $request->input('pejabat', []),
             );
         } catch (ValidationException $e) {
             return $this->backToCategory($request->input('kategori'), $request->input('bagian'))

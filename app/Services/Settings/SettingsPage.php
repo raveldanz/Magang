@@ -3,13 +3,17 @@
 namespace App\Services\Settings;
 
 use App\Models\AuditLog;
+use App\Models\Signatory;
 use App\Models\SystemSettingRevision;
 use App\Models\User;
+use App\Services\Documents\SignatoryManager;
 use App\Settings\ReadinessChecker;
 use App\Settings\SettingDefinition;
 use App\Settings\SettingRegistry;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -21,6 +25,7 @@ class SettingsPage
         private readonly SettingRegistry $registry,
         private readonly SystemSettings $settings,
         private readonly ReadinessChecker $readiness,
+        private readonly SignatoryManager $signatories,
     ) {}
 
     public function available(): bool
@@ -232,14 +237,24 @@ class SettingsPage
     /**
      * @param  array<string, mixed>  $settings
      * @param  array<string, mixed>  $expected
+     * @param  array<int, array<string, mixed>>  $pejabat
      * @return array{count: int, scheduled: bool, date: ?string}
      */
-    public function store(array $settings, array $expected, User $by, ?string $date, ?string $note): array
+    public function store(array $settings, array $expected, User $by, ?string $date, ?string $note, array $pejabat = []): array
     {
         $changes = $this->normalize($settings);
         $effectiveAt = $date ? Carbon::parse($date, 'Asia/Jakarta')->startOfDay() : null;
 
-        $revisions = $this->settings->save($changes, $by, $effectiveAt, $note, $this->normalize($expected));
+        $revisions = $changes === []
+            ? collect()
+            : $this->settings->save($changes, $by, $effectiveAt, $note, $this->normalize($expected));
+
+        // Pejabat hasil impor dibuat sebagai pejabat baru tanpa gambar, berlaku sekarang.
+        DB::transaction(function () use ($pejabat, $by) {
+            foreach ($pejabat as $row) {
+                $this->signatories->create($row, $by);
+            }
+        });
 
         $scheduled = $revisions->contains(fn ($rev) => $rev->applied_at === null);
         if ($scheduled) {
@@ -249,7 +264,7 @@ class SettingsPage
             ]);
         }
 
-        return ['count' => $revisions->count(), 'scheduled' => $scheduled, 'date' => $effectiveAt?->translatedFormat('d F Y')];
+        return ['count' => $revisions->count() + count($pejabat), 'scheduled' => $scheduled, 'date' => $effectiveAt?->translatedFormat('d F Y')];
     }
 
     public function revert(SystemSettingRevision $revision, User $by): void
@@ -282,6 +297,10 @@ class SettingsPage
             fn (SettingDefinition $d) => $category === null || $d->category === $category
         ));
 
+        if ($category === null || $category === 'dokumen') {
+            $keys[] = SignatoryManager::REVISION_KEY;
+        }
+
         $paginator = SystemSettingRevision::with('user')->whereIn('key', $keys)
             ->latest('id')->paginate(20)->withQueryString();
 
@@ -297,21 +316,75 @@ class SettingsPage
      */
     private function revisionRow(SystemSettingRevision $rev): array
     {
-        $definition = $this->registry->get($rev->key);
         $status = $rev->cancelled_at ? 'Dibatalkan' : ($rev->applied_at ? 'Berlaku' : 'Terjadwal');
+        $known = $this->registry->has($rev->key);
+        $definition = $known ? $this->registry->get($rev->key) : null;
 
         return [
             'id' => $rev->id,
-            'label' => $definition->label,
-            'old_text' => $this->display($definition, $rev->old_value),
-            'new_text' => $this->display($definition, $rev->new_value),
+            'label' => $definition?->label ?? 'Pejabat penandatangan',
+            'old_text' => $definition ? $this->display($definition, $rev->old_value) : $this->signatoryText($rev->old_value),
+            'new_text' => $definition ? $this->display($definition, $rev->new_value) : $this->signatoryText($rev->new_value),
             'user' => $rev->user?->name ?? '-',
             'status' => $status,
             'effective_at' => optional($rev->effective_at)->timezone('Asia/Jakarta')->format('d-m-Y'),
             'created_at' => optional($rev->created_at)->timezone('Asia/Jakarta')->format('d-m-Y H:i'),
-            'can_revert' => $rev->applied_at !== null && $rev->cancelled_at === null,
-            'can_cancel' => $rev->applied_at === null && $rev->cancelled_at === null,
+            'can_revert' => $known && $rev->applied_at !== null && $rev->cancelled_at === null,
+            'can_cancel' => $known && $rev->applied_at === null && $rev->cancelled_at === null,
         ];
+    }
+
+    private function signatoryText(mixed $value): string
+    {
+        if (! is_array($value)) {
+            return 'Tidak ada';
+        }
+
+        $text = trim(($value['name'] ?? '-').', '.($value['position'] ?? '-'));
+        if (! empty($value['is_acting'])) {
+            $text .= ' (Plt)';
+        }
+
+        $documents = implode(' dan ', (array) ($value['documents'] ?? []));
+        $period = Carbon::parse($value['starts_on'] ?? now())->format('d-m-Y')
+            .(empty($value['ends_on']) ? '' : ' s.d. '.Carbon::parse($value['ends_on'])->format('d-m-Y'));
+
+        return sprintf('%s, %s, %s', $text, $documents, $period);
+    }
+
+    /**
+     * Daftar pejabat untuk bagian Pejabat (aktif, terjadwal, atau berakhir menurut tanggal hari ini).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function signatories(): array
+    {
+        try {
+            if (! Schema::hasTable('signatories')) {
+                return [];
+            }
+
+            $today = Carbon::now('Asia/Jakarta')->startOfDay();
+
+            return Signatory::query()->orderByDesc('starts_on')->orderByDesc('id')->get()
+                ->map(function (Signatory $signatory) use ($today) {
+                    $status = match (true) {
+                        $signatory->starts_on->startOfDay()->gt($today) => 'Terjadwal',
+                        $signatory->ends_on !== null && $signatory->ends_on->startOfDay()->lt($today) => 'Berakhir',
+                        default => 'Aktif',
+                    };
+
+                    return $this->signatories->snapshot($signatory) + [
+                        'status' => $status,
+                        'has_signature' => ! empty($signatory->signature_path),
+                        'has_stamp' => ! empty($signatory->stamp_path),
+                        'period' => $signatory->starts_on->format('d-m-Y')
+                            .($signatory->ends_on ? ' s.d. '.$signatory->ends_on->format('d-m-Y') : ' tanpa batas'),
+                    ];
+                })->all();
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
     public function display(SettingDefinition $definition, mixed $value): string
