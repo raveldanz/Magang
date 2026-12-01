@@ -62,6 +62,9 @@
             <div id="pejabat-daftar" x-show="tab === 'pejabat'" @if ($category['active'] !== 'pejabat') x-cloak @endif>
                 @include('admin.system-settings.partials.signatories', ['signatories' => $signatories ?? []])
             </div>
+            <div id="logo-kop-daftar" x-show="tab === 'logo-kop'" @if ($category['active'] !== 'logo-kop') x-cloak @endif>
+                @include('admin.system-settings.partials.logos', ['logos' => $logos ?? []])
+            </div>
         @endif
         </div>
     @endif

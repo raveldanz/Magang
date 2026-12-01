@@ -38,6 +38,7 @@ class SystemSettingsController extends Controller
         return view('admin.system-settings.category', $this->base() + [
             'category' => $data,
             'signatories' => $category === 'dokumen' ? $this->page->signatories() : [],
+            'logos' => $category === 'dokumen' ? $this->page->logos() : [],
         ]);
     }
 

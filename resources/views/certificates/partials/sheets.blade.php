@@ -132,7 +132,15 @@
                         @if ($certLogo['separator_before'] ?? false)
                             <span class="self-center block w-[2px] h-[36px] bg-black rounded-full"></span>
                         @endif
-                        <img src="{{ $certLogo['url'] }}" alt="{{ $certLogo['alt'] }}" class="h-[{{ $certLogo['height_px'] }}px] w-auto object-contain" onerror="this.style.display='none'">
+                        @php
+                            $certLogoHeight = (int) ($certLogo['height_px'] ?? 40);
+                            $certLogoDefaultClass = in_array($certLogoHeight, [40, 30, 34, 27], true) ? "h-[{$certLogoHeight}px]" : null;
+                        @endphp
+                        @if ($certLogoDefaultClass)
+                            <img src="{{ $certLogo['url'] }}" alt="{{ $certLogo['alt'] }}" class="{{ $certLogoDefaultClass }} w-auto object-contain" onerror="this.style.display='none'">
+                        @else
+                            <img src="{{ $certLogo['url'] }}" alt="{{ $certLogo['alt'] }}" class="w-auto object-contain" style="height: {{ $certLogoHeight }}px;" onerror="this.style.display='none'">
+                        @endif
                     @endforeach
                 </div>
             </div>
