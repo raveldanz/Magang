@@ -101,8 +101,25 @@ class TemplateSettingsTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Pembuka contoh untuk', false);
-        $response->assertSee('<strong>', false);
+        $response->assertSee('Pembuka contoh untuk <strong>Dinas Perpustakaan dan Kearsipan</strong> saja.', false);
         $response->assertDontSee('Menindaklanjuti surat permohonan izin');
+    }
+
+    public function test_isian_instansi_di_narasi_sertifikat_diganti_nama_instansi(): void
+    {
+        $user = $this->superAdmin();
+        app(SystemSettings::class)->save([
+            'dokumen.redaksi.sertifikat_narasi' => 'Narasi untuk {instansi} saja',
+        ], $user);
+
+        $placement = $this->makeCompletedPlacement();
+        DocumentSnapshot::query()->delete();
+
+        $response = $this->actingAs($user)->get(route('admin.certificates.show', $placement->id));
+
+        $response->assertOk();
+        $response->assertSee('Narasi untuk Dinas Perpustakaan dan Kearsipan saja', false);
+        $response->assertDontSee('{instansi}', false);
     }
 
     public function test_redaksi_bawaan_menghasilkan_surat_identik(): void
