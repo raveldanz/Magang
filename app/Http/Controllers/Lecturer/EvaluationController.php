@@ -59,6 +59,10 @@ class EvaluationController extends Controller
     {
         $placement = $this->getAuthorizedPlacement($placementId);
 
+        if (! EvaluationPolicy::dplEnabled()) {
+            return redirect()->route('lecturer.students.show', $placement->id)->with('error', 'Penilaian Pembimbing sedang tidak dipakai. Hubungi Super Admin.');
+        }
+
         $student = $placement->application->user;
         $profile = $student->studentProfile;
         $unit = $placement->application->unit;

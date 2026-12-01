@@ -22,6 +22,15 @@ class SystemSettings
 {
     private const CACHE_KEY = 'system_settings:v1';
 
+    /**
+     * Salinan isi cache untuk satu permintaan, supaya pembacaan berulang (misalnya per baris
+     * penempatan) tidak menanyai penyimpanan cache berkali-kali. Layanan ini terdaftar
+     * sebagai scoped, jadi salinan ini dibuang di akhir setiap permintaan atau job antrean.
+     *
+     * @var array{values: array<string, mixed>, next_due: ?string}|null
+     */
+    private ?array $payload = null;
+
     public function __construct(private readonly SettingRegistry $registry) {}
 
     public function get(string $key): mixed
@@ -49,9 +58,7 @@ class SystemSettings
      */
     public function stored(): array
     {
-        $cached = Cache::rememberForever(self::CACHE_KEY, fn () => $this->load());
-
-        return $cached['values'];
+        return $this->payload()['values'];
     }
 
     public function isDefault(string $key): bool
@@ -74,6 +81,7 @@ class SystemSettings
     public function flush(): void
     {
         Cache::forget(self::CACHE_KEY);
+        $this->payload = null;
     }
 
     /**
@@ -316,11 +324,19 @@ class SystemSettings
 
     private function applyDueIfNeeded(): void
     {
-        $cached = Cache::rememberForever(self::CACHE_KEY, fn () => $this->load());
+        $cached = $this->payload();
 
         if ($cached['next_due'] !== null && Carbon::parse($cached['next_due'])->lte(now())) {
             $this->applyDue();
         }
+    }
+
+    /**
+     * @return array{values: array<string, mixed>, next_due: ?string}
+     */
+    private function payload(): array
+    {
+        return $this->payload ??= Cache::rememberForever(self::CACHE_KEY, fn () => $this->load());
     }
 
     /**

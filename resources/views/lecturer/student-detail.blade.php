@@ -520,10 +520,17 @@
 
                             @if ($isMentorOnly)
                                 <div class="p-3 bg-white rounded-xl shadow-2xs space-y-1">
-                                    <p class="text-xs font-semibold text-slate-700">Kebijakan Kampus: 100% Penilaian Mentor Dinas</p>
-                                    <p class="text-xs text-slate-600 leading-relaxed">
-                                        Perguruan tinggi menetapkan bahwa seluruh nilai angka (100%) diberikan oleh Mentor Lapangan di instansi. Pembimbing mendampingi peserta magang, menyetujui logbook, mereview laporan akhir, dan memberikan catatan evaluasi akhir.
-                                    </p>
+                                    @if ($evalPolicy->source === 'global')
+                                        <p class="text-xs font-semibold text-slate-700">Penilaian Pembimbing dimatikan di Pengaturan Sistem</p>
+                                        <p class="text-xs text-slate-600 leading-relaxed">
+                                            Untuk sementara seluruh nilai angka (100%) diberikan oleh Mentor Lapangan di instansi. Pembimbing tetap mendampingi peserta magang, menyetujui logbook, dan mereview laporan akhir.
+                                        </p>
+                                    @else
+                                        <p class="text-xs font-semibold text-slate-700">Kebijakan Kampus: 100% Penilaian Mentor Dinas</p>
+                                        <p class="text-xs text-slate-600 leading-relaxed">
+                                            Perguruan tinggi menetapkan bahwa seluruh nilai angka (100%) diberikan oleh Mentor Lapangan di instansi. Pembimbing mendampingi peserta magang, menyetujui logbook, mereview laporan akhir, dan memberikan catatan evaluasi akhir.
+                                        </p>
+                                    @endif
                                 </div>
                             @else
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
