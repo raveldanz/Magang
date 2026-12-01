@@ -13,13 +13,15 @@ class TemplateRenderer
 {
     public static function render(string $template, array $vars): HtmlString
     {
-        $escaped = e($template);
-
+        $replacements = [];
         foreach ($vars as $key => $value) {
-            $escaped = str_replace('{'.$key.'}', e((string) $value), $escaped);
+            $replacements['{'.$key.'}'] = e((string) $value);
         }
 
-        $escaped = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', $escaped);
+        // Tanda ** diproses lebih dulu pada templat (bukan pada nilai isian), lalu semua isian
+        // diganti sekali jalan dengan strtr sehingga isian yang memuat "{x}" atau "**" tidak diproses ulang.
+        $escaped = preg_replace('/\*\*(.+?)\*\*/s', '<strong>$1</strong>', e($template));
+        $escaped = $replacements ? strtr($escaped, $replacements) : $escaped;
 
         return new HtmlString($escaped);
     }

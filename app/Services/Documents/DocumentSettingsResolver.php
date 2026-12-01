@@ -33,9 +33,7 @@ class DocumentSettingsResolver
         $certificate = $placement->certificate ?? $placement->certificate()->first();
 
         if ($certificate && $certificate->approval_status === 'approved') {
-            $this->capture($placement, 'sertifikat', $certificate->issued_at ?? now());
-
-            return $this->forCertificate($placement->fresh());
+            return $this->captureSafely($placement, 'sertifikat', $certificate->issued_at ?? now());
         }
 
         return $this->current('sertifikat', now());
@@ -55,12 +53,25 @@ class DocumentSettingsResolver
         $status = $application->status instanceof \BackedEnum ? $application->status->value : $application->status;
 
         if (in_array($status, ['accepted', 'active', 'completed'], true)) {
-            $this->capture($application, 'surat', now());
-
-            return $this->forLetter($application->fresh());
+            return $this->captureSafely($application, 'surat', now());
         }
 
         return $this->current('surat', now());
+    }
+
+    /**
+     * Jaring pengaman di jalur baca: bila salinan gagal dibuat, tampilkan dokumen dengan pengaturan
+     * saat ini alih-alih menggagalkan halaman.
+     */
+    private function captureSafely(Model $documentable, string $kind, CarbonInterface $date): DocumentSettings
+    {
+        try {
+            return $this->fromSnapshot($this->capture($documentable, $kind, $date));
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $this->current($kind, $date);
+        }
     }
 
     /**
@@ -87,6 +98,8 @@ class DocumentSettingsResolver
         foreach (['sertifikat', 'transkrip'] as $document) {
             $logos[$document] = DocumentLogo::forDocument($document, $date)
                 ->map(fn (DocumentLogo $logo) => [
+                    'source' => $logo->source,
+                    'path' => $logo->path,
                     'url' => $logo->url(),
                     'alt' => $logo->alt,
                     'height_px' => $logo->height_px,
@@ -117,8 +130,8 @@ class DocumentSettingsResolver
             logos: $logos,
             texts: $texts,
             contact: $overrides['dokumen.surat.narahubung'] ?? Setting::get('dokumen.surat.narahubung'),
-            showTranscript: (bool) ($overrides['dokumen.sertifikat.tampil_transkrip'] ?? Setting::get('dokumen.sertifikat.tampil_transkrip')),
-            showScores: (bool) ($overrides['dokumen.sertifikat.tampil_nilai_angka'] ?? Setting::get('dokumen.sertifikat.tampil_nilai_angka')),
+            showTranscript: filter_var($overrides['dokumen.sertifikat.tampil_transkrip'] ?? Setting::get('dokumen.sertifikat.tampil_transkrip'), FILTER_VALIDATE_BOOLEAN),
+            showScores: filter_var($overrides['dokumen.sertifikat.tampil_nilai_angka'] ?? Setting::get('dokumen.sertifikat.tampil_nilai_angka'), FILTER_VALIDATE_BOOLEAN),
             paper: $overrides['dokumen.kertas'] ?? Setting::get('dokumen.kertas'),
             verifyDetail: $overrides['dokumen.cek_keaslian.rincian'] ?? Setting::get('dokumen.cek_keaslian.rincian'),
             legacy: false,
@@ -142,6 +155,10 @@ class DocumentSettingsResolver
     private function fromSnapshot(DocumentSnapshot $snapshot): DocumentSettings
     {
         $data = $snapshot->data;
+
+        if (! is_array($data)) {
+            return DocumentSettings::legacy($snapshot->kind);
+        }
 
         return ($data['legacy'] ?? false)
             ? DocumentSettings::legacy($snapshot->kind)
