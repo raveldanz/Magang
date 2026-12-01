@@ -155,6 +155,16 @@ class DplSwitchTest extends TestCase
         $this->assertSame(0, Evaluation::where('placement_id', $this->placement->id)->count());
     }
 
+    public function test_dpl_dimatikan_formulir_penilaian_dosen_tidak_dibuka(): void
+    {
+        $this->setDpl(false);
+
+        $this->actingAs($this->dosen)
+            ->get(route('lecturer.evaluations.create', $this->placement->id))
+            ->assertRedirect(route('lecturer.students.show', $this->placement->id))
+            ->assertSessionHas('error', 'Penilaian Pembimbing sedang tidak dipakai. Hubungi Super Admin.');
+    }
+
     public function test_formulir_kebijakan_kampus_tetap_menampilkan_nilai_mentah(): void
     {
         $this->setDpl(false);
