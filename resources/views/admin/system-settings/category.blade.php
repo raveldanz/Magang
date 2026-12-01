@@ -22,7 +22,7 @@
                   },
                   cancel() { this.$root.reset(); this.$nextTick(() => this.count()); }
               }"
-              x-init="count(); const h = location.hash.replace('#', ''); if (h && [...$root.querySelectorAll('[data-tab]')].some(t => t.dataset.tab === h)) tab = h;"
+              x-init="count(); const h = location.hash.replace('#', ''); if (h && [...$root.querySelectorAll('[data-tab]')].some(t => t.dataset.tab === h)) tab = h; $nextTick(() => $root.querySelector('[role=tab][aria-selected=true]')?.scrollIntoView({inline: 'center', block: 'nearest'}));"
               @input="count()" @change="count()">
             @csrf
             <input type="hidden" name="kategori" value="{{ $category['slug'] }}">
@@ -32,6 +32,7 @@
                 <div class="flex gap-1 overflow-x-auto pb-2" role="tablist">
                     @foreach ($category['tabs'] as $tab)
                         <button type="button" role="tab" @click="tab = @js($tab['slug'])"
+                                :aria-selected="tab === @js($tab['slug']) ? 'true' : 'false'"
                                 :class="tab === @js($tab['slug']) ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 border border-slate-200'"
                                 class="shrink-0 min-h-[44px] px-4 rounded-xl text-sm font-bold">
                             {{ $tab['label'] }}

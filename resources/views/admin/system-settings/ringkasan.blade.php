@@ -78,5 +78,24 @@
                 @endforeach
             </div>
         </section>
+
+        <section class="bg-white border border-slate-200 rounded-2xl p-4">
+            <h3 class="text-sm font-black text-slate-900">Ekspor dan impor</h3>
+            <div class="mt-2 flex flex-col sm:flex-row gap-2">
+                <a href="{{ route('admin.system_settings.export') }}"
+                   class="flex-1 inline-flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50">Unduh pengaturan</a>
+                <form method="POST" action="{{ route('admin.system_settings.import') }}" enctype="multipart/form-data"
+                      x-data class="flex-1">
+                    @csrf
+                    <label class="flex items-center justify-center min-h-[44px] px-4 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+                        Impor dari berkas
+                        <input type="file" name="berkas" accept="application/json,.json" data-max-kb="1024" class="hidden" @change="$el.form.submit()">
+                    </label>
+                </form>
+            </div>
+            @error('berkas')
+                <p class="mt-2 text-xs font-bold text-rose-700">{{ $message }}</p>
+            @enderror
+        </section>
     </div>
 @endsection
