@@ -126,7 +126,7 @@ class SettingsTransferTest extends TestCase
             'berkas' => $file,
         ]);
 
-        $response->assertSessionHasErrors();
+        $response->assertSessionHasErrors('berkas');
 
         $service = app(SystemSettings::class);
         $this->assertSame('A4', $service->get('dokumen.kertas'));

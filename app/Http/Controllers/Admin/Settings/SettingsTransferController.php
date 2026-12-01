@@ -45,11 +45,18 @@ class SettingsTransferController extends Controller
         try {
             $parsed = $this->transfer->parse($request->file('berkas'));
         } catch (ValidationException $e) {
-            return back()->withErrors($e->errors());
+            // Ringkasan hanya menampilkan galat "berkas", jadi semua pesan disatukan di sana.
+            return back()->withErrors(['berkas' => implode(' ', array_merge(...array_values($e->errors())))]);
         }
 
         if ($parsed['changes'] === []) {
-            return back()->with('success', 'Tidak ada perubahan untuk disimpan.');
+            $message = 'Tidak ada perubahan untuk disimpan.';
+
+            if ($parsed['ignored'] !== []) {
+                $message .= ' Kunci tidak dikenal diabaikan: '.implode(', ', $parsed['ignored']).'.';
+            }
+
+            return back()->with('success', $message);
         }
 
         return view('admin.system-settings.review', [
