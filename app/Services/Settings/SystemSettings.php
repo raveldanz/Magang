@@ -190,7 +190,7 @@ class SystemSettings
             $revision = SystemSettingRevision::create([
                 'key' => $rev->key,
                 'old_value' => $oldValue,
-                'new_value' => $rev->new_value,
+                'new_value' => $rev->old_value,
                 'user_id' => $by->id,
                 'note' => null,
                 'effective_at' => now(),
