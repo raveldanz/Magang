@@ -14,6 +14,7 @@ use App\Models\University;
 use App\Models\User;
 use App\Services\Chat\ChatGroupService;
 use App\Services\Documents\DocumentSettingsResolver;
+use App\Services\Documents\LetterNumberAllocator;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
 use Illuminate\Http\Request;
@@ -401,6 +402,7 @@ class ApplicationController extends Controller
         $paddedId = str_pad($application->id, 3, '0', STR_PAD_LEFT);
         $groupRef = $application->group_id ? InternshipGroup::find($application->group_id) : null;
         $autoLetterNumber = ($groupRef && $groupRef->letter_number) ? $groupRef->letter_number : "500.12.1/{$paddedId}/436.7.14/{$year}";
+        $autoLetterNumberIsLegacy = ! ($groupRef && $groupRef->letter_number);
         $letterToken = $application->letter_token ?: Str::random(32);
         $assignedMentorId = $request->mentor_id ?? $request->pembimbing_id;
         if (! $assignedMentorId && $groupRef) {
@@ -425,7 +427,12 @@ class ApplicationController extends Controller
             $newStatus = ApplicationStatus::ACTIVE->value;
         }
 
-        DB::transaction(function () use ($application, $newStatus, $oldStatus, $request, $autoLetterNumber, $letterToken, $paddedId, $year, $unit, $assignedMentorId, $isSuperAdmin, $placementEligibleStatuses, $user) {
+        DB::transaction(function () use ($application, $newStatus, $oldStatus, $request, $autoLetterNumber, $autoLetterNumberIsLegacy, $letterToken, $paddedId, $year, $unit, $assignedMentorId, $isSuperAdmin, $placementEligibleStatuses, $user) {
+            // Mode nomor otomatis: hanya mengambil urutan baru bila benar-benar belum ada nomor (diketik, milik pengajuan, atau milik kelompok).
+            if ($autoLetterNumberIsLegacy && in_array($newStatus, $placementEligibleStatuses) && ! $request->letter_number && ! $application->letter_number) {
+                $autoLetterNumber = app(LetterNumberAllocator::class)->resolve($autoLetterNumber);
+            }
+
             $appUpdateData = [
                 'status' => $newStatus,
                 'rejection_note' => $newStatus === 'rejected' ? ($request->rejection_reason ?? $request->rejection_note) : null,
@@ -749,9 +756,17 @@ class ApplicationController extends Controller
         $letterToken = $group->letter_token ?: Str::random(32);
 
         DB::transaction(function () use ($group, $targetApplications, $newStatus, $request, $year, $letterDate, $letterToken) {
+            // Mode nomor otomatis: satu nomor untuk seluruh anggota kelompok, disimpan juga pada kelompok.
+            $groupAutoNumber = null;
+            if (! $group->letter_number && in_array($newStatus, ['waiting_approval', 'accepted', 'active']) && app(LetterNumberAllocator::class)->isAutomatic()) {
+                $groupAutoNumber = $targetApplications->contains(fn ($a) => ! $a->letter_number)
+                    ? app(LetterNumberAllocator::class)->next(now())
+                    : $targetApplications->first()?->letter_number;
+            }
+
             foreach ($targetApplications as $app) {
                 $paddedId = str_pad($app->id, 3, '0', STR_PAD_LEFT);
-                $autoLetterNumber = $group->letter_number ?: "500.12.1/{$paddedId}/436.7.14/{$year}";
+                $autoLetterNumber = $group->letter_number ?: ($groupAutoNumber ?: "500.12.1/{$paddedId}/436.7.14/{$year}");
 
                 $app->update([
                     'status' => $newStatus,
@@ -807,7 +822,7 @@ class ApplicationController extends Controller
                 $group,
                 $newStatus,
                 $newStatus === 'rejected' ? $request->rejection_note : null,
-                $group->letter_number,
+                $group->letter_number ?: $groupAutoNumber,
                 in_array($newStatus, ['waiting_approval', 'accepted', 'active']) ? ($group->letter_date ?: $letterDate) : null,
                 in_array($newStatus, ['waiting_approval', 'accepted', 'active']) ? $letterToken : $group->letter_token
             );
@@ -939,6 +954,14 @@ class ApplicationController extends Controller
             }
 
             DB::transaction(function () use ($application, $effectiveAction, $oldStatus, $request, $autoLetterNumber, $letterToken, $paddedId, $year, $assignedMentorId, $isSuperAdmin) {
+                // Mode nomor otomatis: satu nomor untuk pengajuan ini beserta kelompoknya bila belum ada nomor.
+                if (in_array($effectiveAction, ['waiting_approval', 'accepted', 'active'])) {
+                    $bulkGroup = $application->group_id ? InternshipGroup::find($application->group_id) : null;
+                    if (! $bulkGroup?->letter_number && app(LetterNumberAllocator::class)->isAutomatic()) {
+                        $autoLetterNumber = $application->letter_number ?: app(LetterNumberAllocator::class)->next(now());
+                    }
+                }
+
                 $application->update([
                     'status' => $effectiveAction,
                     'rejection_note' => $effectiveAction === 'rejected' ? $request->bulk_rejection_note : null,

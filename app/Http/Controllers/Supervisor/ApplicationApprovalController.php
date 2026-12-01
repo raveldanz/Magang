@@ -10,6 +10,7 @@ use App\Models\AuditLog;
 use App\Models\InternshipGroup;
 use App\Models\Placement;
 use App\Models\Unit;
+use App\Services\Documents\LetterNumberAllocator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -166,6 +167,14 @@ class ApplicationApprovalController extends Controller
 
         DB::transaction(function () use ($application, $newStatus, $autoLetterNumber, $letterToken, $letterDate, $paddedId, $year, $user) {
             $oldStatus = $application->status instanceof ApplicationStatus ? $application->status->value : (string) $application->status;
+
+            // Mode nomor otomatis: ambil urutan baru hanya bila pengajuan dan kelompoknya belum bernomor.
+            if (! $application->letter_number && app(LetterNumberAllocator::class)->isAutomatic()) {
+                $existingGroupNumber = $application->group_id ? InternshipGroup::find($application->group_id)?->letter_number : null;
+                if (! $existingGroupNumber) {
+                    $autoLetterNumber = app(LetterNumberAllocator::class)->next(now());
+                }
+            }
 
             // Jika pengajuan kelompok, sinkronkan seluruh anggota kelompok yang tidak ditolak/mengundurkan diri bersama-sama
             if ($application->group_id) {
