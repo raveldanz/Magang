@@ -581,37 +581,9 @@
             </p>
         </div>
 
-        <!-- 6. BAGIAN KOTAK TANDA TANGAN ELEKTRONIK (TTE) STANDAR DISPUSIP / PEMKOT -->
-        <div class="tte-container">
-            <table class="tte-table">
-                <tr>
-                    <td class="tte-qr-cell" data-verify-url="{{ $verifyUrl }}">
-                        @if(!empty($qrSvg))
-                            <div style="width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
-                                {!! $qrSvg !!}
-                            </div>
-                        @else
-                            {{-- QR lokal gagal dibuat: tampilkan alamat verifikasi sebagai teks --}}
-                            <div style="width: 65px; font-size: 6pt; word-break: break-all; color: #333;">Verifikasi: {{ $verifyUrl }}</div>
-                        @endif
-                    </td>
-                    <td class="tte-text-cell">
-                        <div style="font-size: 8pt; color: #111; margin-bottom: 2px;">Surat ini Ditandatangani Elektronik Oleh :</div>
-                        <div style="font-weight: bold; text-transform: uppercase;">{{ $signeePosition }},</div>
-                        <div style="margin-top: 2px; font-size: 9.5pt;"><b><u>{{ $signeeName }}</u></b></div>
-                        <div>Pembina Utama Muda / IV/c</div>
-                        @if (!empty($signeeNip))
-                            <div>NIP. {{ $signeeNip }}</div>
-                        @endif
-                        <div style="font-size: 7.5pt; color: #555; margin-top: 3px;">
-                            Verifikasi: <a href="{{ $verifyUrl }}" target="_blank" style="color: #0d6efd; text-decoration: none;">{{ $verifyUrl }}</a>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-        </div>
-        <div class="clear-fix"></div>
+@include('letters.partials.signature')
 
+@if ($doc->signatureMode() === 'tte_qr')
         <!-- 7. FOOTER LEGALITAS BSrE RESMI IDENTIK -->
         <div class="bsre-footer-wrapper">
             <div class="bsre-divider-line"></div>
@@ -634,6 +606,7 @@
                 </tr>
             </table>
         </div>
+@endif
 
     </div>
 

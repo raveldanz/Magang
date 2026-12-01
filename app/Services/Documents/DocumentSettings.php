@@ -12,6 +12,8 @@ use App\Settings\SettingRegistry;
  */
 final class DocumentSettings
 {
+    public const SIGNATURE_MODES = ['tte_qr', 'basah', 'gabungan'];
+
     /**
      * @param  array{name:string,position:string,rank:?string,nip:?string,mandate_text:?string,is_acting:bool,signature_path:?string,stamp_path:?string}|null  $signatory
      * @param  array<string, list<array<string, mixed>>>  $logos
@@ -60,7 +62,11 @@ final class DocumentSettings
             mode: is_string($data['mode'] ?? null) ? $data['mode'] : 'tte_qr',
             signatory: is_array($data['signatory'] ?? null) ? $data['signatory'] : null,
             logos: $logos === null ? self::defaultLogos() : self::resolveLogoUrls($logos),
-            texts: is_array($data['texts'] ?? null) ? $data['texts'] : [],
+            // Salinan yang tidak memuat suatu kunci teks memakai teks bawaan, bukan galat kunci hilang.
+            texts: array_merge(
+                app(SettingRegistry::class)->defaults(),
+                is_array($data['texts'] ?? null) ? $data['texts'] : []
+            ),
             contact: (string) ($data['contact'] ?? ''),
             showTranscript: (bool) ($data['showTranscript'] ?? true),
             showScores: (bool) ($data['showScores'] ?? true),
@@ -68,6 +74,48 @@ final class DocumentSettings
             verifyDetail: (string) ($data['verifyDetail'] ?? 'lengkap'),
             legacy: (bool) ($data['legacy'] ?? false),
         );
+    }
+
+    /**
+     * Mode pengesahan yang dikenali; nilai lain diperlakukan sebagai TTE ber-QR (perilaku bawaan).
+     */
+    public function signatureMode(): string
+    {
+        return in_array($this->mode, self::SIGNATURE_MODES, true) ? $this->mode : 'tte_qr';
+    }
+
+    /**
+     * Data penandatangan untuk blok pengesahan. Tanpa pejabat aktif pada salinan, data lama
+     * ($fallback, dari tema sertifikat atau profil instansi) dipakai apa adanya.
+     *
+     * @param  array{name:?string,position:?string,rank:?string,nip:?string,mandate:?string}  $fallback
+     * @return array{name:?string,position:?string,rank:?string,nip:?string,mandate:?string,signature_path:?string,stamp_path:?string,from_signatory:bool}
+     */
+    public function signer(array $fallback): array
+    {
+        if ($this->signatory === null) {
+            return $fallback + ['signature_path' => null, 'stamp_path' => null, 'from_signatory' => false];
+        }
+
+        $value = fn (string $key): ?string => isset($this->signatory[$key]) && trim((string) $this->signatory[$key]) !== ''
+            ? trim((string) $this->signatory[$key])
+            : null;
+
+        $position = (string) $value('position');
+        if (! empty($this->signatory['is_acting']) && ! preg_match('/^plt\b/i', $position)) {
+            $position = 'Plt. '.$position;
+        }
+
+        return [
+            'name' => $value('name'),
+            'position' => $position,
+            'rank' => $value('rank'),
+            'nip' => $value('nip'),
+            'mandate' => $value('mandate_text'),
+            'signature_path' => $value('signature_path'),
+            'stamp_path' => $value('stamp_path'),
+            'from_signatory' => true,
+        ];
     }
 
     /**
