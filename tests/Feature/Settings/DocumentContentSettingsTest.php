@@ -3,9 +3,9 @@
 namespace Tests\Feature\Settings;
 
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Tests\Support\DocumentFixtures;
@@ -53,7 +53,7 @@ class DocumentContentSettingsTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        Cache::forget('system_settings:v1');
+        app(SystemSettings::class)->flush();
     }
 
     private function certificate(int $placementId)

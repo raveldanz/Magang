@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Models\CertificateTheme;
 use App\Models\DocumentSnapshot;
 use App\Models\SystemSetting;
 use App\Models\User;
@@ -83,7 +84,38 @@ class DocumentPreviewTest extends TestCase
 
         $this->actingAs($this->superAdmin())
             ->post(route('admin.system_settings.preview', ['document' => 'sertifikat']), ['settings' => ['dokumen.kertas' => 'A0']])
-            ->assertSessionHasErrors('settings.dokumen.kertas');
+            ->assertStatus(422)
+            ->assertViewIs('admin.system-settings.preview-message')
+            ->assertSee('Pratinjau belum bisa ditampilkan');
+    }
+
+    public function test_pratinjau_sertifikat_tanpa_peserta_lulus_menampilkan_pesan(): void
+    {
+        $this->actingAs($this->superAdmin())
+            ->post(route('admin.system_settings.preview', ['document' => 'sertifikat']), ['settings' => []])
+            ->assertOk()
+            ->assertViewIs('admin.system-settings.preview-message')
+            ->assertSee('Belum ada peserta magang yang lulus');
+    }
+
+    public function test_pratinjau_sertifikat_memakai_tema_tahun_penempatan(): void
+    {
+        $placement = $this->makeCompletedPlacement('mentor_only');
+        $year = (int) Carbon::parse($placement->application->end_date)->year;
+        $base = [
+            'primary_color' => '#00A3C4', 'secondary_color' => '#F36F21', 'accent_color' => '#D97706',
+            'number_format_pattern' => '400.14.5.4/{NUMBER}/436.7.17/{YEAR}', 'city' => 'Surabaya',
+        ];
+        CertificateTheme::where('year', $year)->exists()
+            || CertificateTheme::create($base + ['year' => $year, 'theme_name' => 'Tema Penempatan', 'is_active' => false]);
+        CertificateTheme::query()->update(['is_active' => false]);
+        CertificateTheme::create($base + ['year' => $year + 3, 'theme_name' => 'Tema Aktif Lain', 'is_active' => true]);
+
+        $response = $this->actingAs($this->superAdmin())
+            ->post(route('admin.system_settings.preview', ['document' => 'sertifikat']), ['settings' => []]);
+
+        $response->assertOk();
+        $this->assertSame($year, $response->viewData('theme')->year);
     }
 
     public function test_pratinjau_hanya_super_admin(): void

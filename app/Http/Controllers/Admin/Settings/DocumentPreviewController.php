@@ -7,7 +7,6 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Student\CertificateController as StudentCertificateController;
 use App\Models\AgencyProfile;
 use App\Models\Application;
-use App\Models\CertificateTheme;
 use App\Models\StudentProfile;
 use App\Models\Unit;
 use App\Models\User;
@@ -37,8 +36,14 @@ class DocumentPreviewController extends Controller
     {
         abort_unless(in_array($document, ['sertifikat', 'surat'], true), 404);
 
-        $request->validate(['settings' => ['nullable', 'array']]);
-        $overrides = $this->validatedOverrides((array) $request->input('settings', []));
+        try {
+            $request->validate(['settings' => ['nullable', 'array']]);
+            $overrides = $this->validatedOverrides((array) $request->input('settings', []));
+        } catch (ValidationException $e) {
+            // Pratinjau tampil di dalam bingkai, jadi galat ditampilkan di situ, bukan dialihkan.
+            return $this->message('Pratinjau belum bisa ditampilkan', array_merge(...array_values($e->errors())), 422);
+        }
+
         $user = $request->user();
 
         return $document === 'sertifikat'
@@ -72,10 +77,12 @@ class DocumentPreviewController extends Controller
     /**
      * @param  array<string, mixed>  $overrides
      */
-    private function certificate(array $overrides, User $user): View
+    private function certificate(array $overrides, User $user): View|Response
     {
         $placement = app(CertificateController::class)->samplePlacement(null);
-        abort_if($placement === null, 404, 'Belum ada peserta magang yang lulus untuk dijadikan contoh pratinjau sertifikat.');
+        if ($placement === null) {
+            return $this->message('Pratinjau sertifikat belum tersedia', ['Belum ada peserta magang yang lulus untuk dijadikan contoh pratinjau sertifikat.']);
+        }
 
         // getCertificateData dapat menerbitkan nomor/hash atau membuat salinan; dibatalkan agar tidak ada yang tersimpan.
         DB::beginTransaction();
@@ -85,8 +92,8 @@ class DocumentPreviewController extends Controller
             DB::rollBack();
         }
 
+        // Tema mengikuti tahun penempatan contoh (sudah diisi getCertificateData), sama seperti sertifikat aslinya.
         $data['doc'] = $this->resolver->current('sertifikat', now(), $overrides);
-        $data['theme'] = CertificateTheme::getActive();
         $data['themePreview'] = true;
 
         return view('certificates.internship_certificate', $data);
@@ -113,6 +120,14 @@ class DocumentPreviewController extends Controller
         }
 
         return response($html);
+    }
+
+    /**
+     * @param  list<string>  $messages
+     */
+    private function message(string $title, array $messages, int $status = 200): Response
+    {
+        return response()->view('admin.system-settings.preview-message', compact('title', 'messages'), $status);
     }
 
     /**
