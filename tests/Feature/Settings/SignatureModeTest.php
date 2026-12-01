@@ -8,10 +8,10 @@ use App\Models\Signatory;
 use App\Models\User;
 use App\Services\Documents\DocumentSettings;
 use App\Services\Documents\SignatureImageStore;
+use App\Services\Settings\SystemSettings;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -67,7 +67,7 @@ class SignatureModeTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        Cache::forget('system_settings:v1');
+        app(SystemSettings::class)->flush();
     }
 
     private function signatory(): Signatory

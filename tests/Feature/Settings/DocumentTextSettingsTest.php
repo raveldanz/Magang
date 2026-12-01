@@ -5,9 +5,9 @@ namespace Tests\Feature\Settings;
 use App\Models\DocumentLogo;
 use App\Models\DocumentSnapshot;
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\URL;
 use Tests\Support\DocumentFixtures;
@@ -58,7 +58,7 @@ class DocumentTextSettingsTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        Cache::forget('system_settings:v1');
+        app(SystemSettings::class)->flush();
     }
 
     public function test_judul_dan_narasi_sertifikat_mengikuti_pengaturan_untuk_dokumen_belum_terbit(): void

@@ -8,12 +8,12 @@ use App\Models\Signatory;
 use App\Services\Documents\DocumentSettings;
 use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\Documents\TemplateRenderer;
+use App\Services\Settings\SystemSettings;
 use App\Settings\ReadinessChecker;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\DocumentFixtures;
 use Tests\TestCase;
@@ -50,7 +50,7 @@ class DocumentHardeningTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
-        Cache::forget('system_settings:v1');
+        app(SystemSettings::class)->flush();
     }
 
     public function test_peringatan_gambar_ttd_belum_ada_untuk_mode_basah(): void

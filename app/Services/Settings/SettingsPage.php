@@ -9,6 +9,7 @@ use App\Models\SystemSettingRevision;
 use App\Models\User;
 use App\Services\Documents\LogoManager;
 use App\Services\Documents\SignatoryManager;
+use App\Settings\Impact\DplImpact;
 use App\Settings\ReadinessChecker;
 use App\Settings\SettingDefinition;
 use App\Settings\SettingRegistry;
@@ -229,11 +230,27 @@ class SettingsPage
                 'expected' => $expected[$key] ?? $old,
                 'risky' => $definition->risky,
                 'impact' => $definition->impact,
+                'impact_lines' => $this->impactLines($definition, $new),
                 'used_in' => $definition->usedIn,
             ];
         }
 
         return $rows;
+    }
+
+    /**
+     * Rincian dampak yang dihitung dari data (bukan dari tampilan), misalnya jumlah peserta
+     * yang terdampak bila penilaian DPL dimatikan.
+     *
+     * @return list<string>
+     */
+    public function impactLines(SettingDefinition $definition, mixed $new): array
+    {
+        if ($definition->impact === 'dpl' && $new === false) {
+            return app(DplImpact::class)->summarize(false);
+        }
+
+        return [];
     }
 
     /**

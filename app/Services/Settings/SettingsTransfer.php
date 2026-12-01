@@ -131,6 +131,7 @@ class SettingsTransfer
                 'expected' => $old,
                 'risky' => $definition->risky,
                 'impact' => $definition->impact,
+                'impact_lines' => $this->page->impactLines($definition, $value),
                 'used_in' => $definition->usedIn,
             ];
         }
