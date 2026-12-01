@@ -11,6 +11,16 @@
     @else
         <div x-data="{
                   n: 0,
+                  pv: 'sertifikat',
+                  preview(blank) {
+                      const f = this.$root.querySelector('form[data-settings-form]');
+                      const old = { action: f.action, target: f.target };
+                      f.action = this.$root.dataset['preview' + (this.pv === 'surat' ? 'Surat' : 'Sertifikat')];
+                      f.target = blank ? '_blank' : 'pratinjau';
+                      f.submit();
+                      f.action = old.action;
+                      f.target = old.target;
+                  },
                   tab: @js($category['active']),
                   val(el) { return el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value; },
                   count() { this.n = [...this.$root.querySelectorAll('[data-setting]')].filter(e => this.val(e) !== e.dataset.initial).length; },
@@ -22,7 +32,12 @@
                   cancel() { this.$root.querySelector('form[data-settings-form]').reset(); this.$nextTick(() => this.count()); }
               }"
               x-init="count(); const h = location.hash.replace('#', ''); if (h && [...$root.querySelectorAll('[data-tab]')].some(t => t.dataset.tab === h)) tab = h; $nextTick(() => $root.querySelector('[role=tab][aria-selected=true]')?.scrollIntoView({inline: 'center', block: 'nearest'}));"
+              @if ($category['slug'] === 'dokumen')
+              data-preview-sertifikat="{{ route('admin.system_settings.preview', ['document' => 'sertifikat']) }}"
+              data-preview-surat="{{ route('admin.system_settings.preview', ['document' => 'surat']) }}"
+              @endif
               @input="count()" @change="count()" class="space-y-4">
+        <div @class(['lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start' => $category['slug'] === 'dokumen'])>
         <form method="POST" action="{{ route('admin.system_settings.review') }}" data-settings-form>
             @csrf
             <input type="hidden" name="kategori" value="{{ $category['slug'] }}">
@@ -59,6 +74,22 @@
                 @include('admin.system-settings.partials.savebar')
             </div>
         </form>
+
+        @if ($category['slug'] === 'dokumen')
+            <aside class="mt-4 lg:mt-0 lg:sticky lg:top-4 space-y-2" aria-label="Pratinjau dokumen">
+                <div class="flex flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl border border-slate-200 bg-white p-1" role="group" aria-label="Jenis dokumen">
+                        <button type="button" @click="pv = 'sertifikat'" :class="pv === 'sertifikat' ? 'bg-blue-600 text-white' : 'text-slate-700'" class="min-h-[44px] px-4 rounded-lg text-sm font-bold">Sertifikat</button>
+                        <button type="button" @click="pv = 'surat'" :class="pv === 'surat' ? 'bg-blue-600 text-white' : 'text-slate-700'" class="min-h-[44px] px-4 rounded-lg text-sm font-bold">Surat</button>
+                    </div>
+                    <button type="button" @click="preview(false)" class="hidden lg:inline-flex items-center min-h-[44px] px-5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50">Perbarui pratinjau</button>
+                    <button type="button" @click="preview(true)" class="lg:hidden inline-flex items-center min-h-[44px] px-5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50">Lihat pratinjau</button>
+                </div>
+                <p class="text-xs text-slate-500">Pratinjau memakai isian yang belum disimpan dan tidak mengubah apa pun.</p>
+                <iframe name="pratinjau" title="Pratinjau dokumen" class="hidden lg:block w-full h-[75vh] rounded-2xl border border-slate-200 bg-slate-50"></iframe>
+            </aside>
+        @endif
+        </div>
 
         @if ($category['slug'] === 'dokumen')
             <div id="pejabat-daftar" x-show="tab === 'pejabat'" @if ($category['active'] !== 'pejabat') x-cloak @endif>

@@ -519,6 +519,25 @@ class CertificateController extends Controller
     }
 
     /**
+     * Peserta lulus yang dijadikan contoh pratinjau: pilihan ($id) bila ada dan boleh diakses, selain itu yang terbaru.
+     */
+    public function samplePlacement(?int $id): ?Placement
+    {
+        $user = Auth::user();
+
+        $samples = Placement::whereHas('application', function ($aq) use ($user) {
+            $aq->where('status', 'completed');
+            if ($user && $user->agency_profile_id !== null) {
+                $aq->whereHas('unit', fn ($uq) => $uq->where('agency_profile_id', $user->agency_profile_id));
+            }
+        });
+
+        $placement = $id ? (clone $samples)->whereKey($id)->first() : null;
+
+        return $placement ?? $samples->latest('id')->first();
+    }
+
+    /**
      * Pratinjau ukuran penuh hasil generate sertifikat dengan nilai form tema yang BELUM disimpan.
      * Memakai data mahasiswa nyata sebagai contoh; tidak ada data yang disimpan (transaksi di-rollback).
      */
@@ -553,17 +572,7 @@ class CertificateController extends Controller
             'signee_name', 'signee_position', 'signee_rank', 'signee_nip', 'mandate_text', 'city',
         ]), array_filter(collect($v)->except('sample_placement_id')->all(), fn ($x) => $x !== null && $x !== '')));
 
-        $samples = Placement::whereHas('application', function ($aq) use ($user) {
-            $aq->where('status', 'completed');
-            if ($user && $user->agency_profile_id !== null) {
-                $aq->whereHas('unit', fn ($uq) => $uq->where('agency_profile_id', $user->agency_profile_id));
-            }
-        });
-
-        $placement = ! empty($v['sample_placement_id'])
-            ? (clone $samples)->whereKey($v['sample_placement_id'])->first()
-            : null;
-        $placement ??= $samples->latest('id')->first();
+        $placement = $this->samplePlacement($v['sample_placement_id'] ?? null);
 
         if (! $placement) {
             return redirect()->route('admin.certificates.index', ['tab' => 'settings'])
