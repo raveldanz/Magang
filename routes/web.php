@@ -22,6 +22,8 @@ use App\Http\Controllers\Student\FinalReportController as StudentFinalReportCont
 use App\Http\Middleware\EnsureNotImpersonating;
 use App\Models\Application;
 use App\Models\Placement;
+use App\Services\Documents\DocumentSettings;
+use App\Services\Documents\DocumentSettingsResolver;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -54,7 +56,14 @@ Route::get('/verify-letter/{token}', function ($token) {
         })
         ->firstOrFail();
 
-    return view('verify_letter', compact('application'));
+    try {
+        $doc = app(DocumentSettingsResolver::class)->forLetter($application);
+    } catch (Throwable $e) {
+        report($e);
+        $doc = DocumentSettings::legacy('surat');
+    }
+
+    return view('verify_letter', compact('application', 'doc'));
 })->middleware('throttle:verify-qr')->name('verify.letter');
 
 // Route Publik Verifikasi QR Code Sertifikat Magang (Hash Token Unik; fallback ID angka opsional via VERIFY_NUMERIC_FALLBACK)
@@ -77,7 +86,14 @@ Route::get('/verify-certificate/{token}', function ($token) {
         })
         ->firstOrFail();
 
-    return view('verify_certificate', compact('placement'));
+    try {
+        $doc = app(DocumentSettingsResolver::class)->forCertificate($placement);
+    } catch (Throwable $e) {
+        report($e);
+        $doc = DocumentSettings::legacy('sertifikat');
+    }
+
+    return view('verify_certificate', compact('placement', 'doc'));
 })->middleware('throttle:verify-qr')->name('verify.certificate');
 
 // Halaman Detail Penuh Proyek Inovasi Magang (Dapat diakses publik tanpa login maupun oleh pengguna terautentikasi)

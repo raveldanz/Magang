@@ -6,7 +6,7 @@
     <title>Surat Penerimaan Magang - {{ $application->user->name }}</title>
     <style>
         @page {
-            size: A4;
+            size: {{ (($doc ?? null)?->paper ?? 'A4') === 'F4' ? '215mm 330mm' : 'A4' }};
             margin: 12mm 18mm 12mm 18mm;
         }
 

@@ -112,7 +112,7 @@
     <main class="certificate-sheet relative flex flex-col justify-between overflow-hidden bg-white select-none">
         
         <!-- DYNAMIC SVG VECTOR ARTWORK (SUDUT KIRI ATAS & SUDUT KANAN BAWAH) -->
-        <svg viewBox="0 0 297 210" class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 297 210"{!! $doc->paper === 'F4' ? ' preserveAspectRatio="none"' : '' !!} class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
 
             <!-- 0. STRIP BINGKAI ATAS (BIRU) & BAWAH (EMAS) SEPERTI SERTIFIKAT ASLI DINAS -->
             <rect x="0" y="0" width="297" height="2.6" fill="{{ $pDarkest }}" />
@@ -244,10 +244,11 @@
         };
     @endphp
 
+    @if ($doc->showTranscript)
     <section class="certificate-sheet transcript-sheet page-break px-12 relative flex flex-col bg-white select-none" data-density="{{ $initialDensity }}">
 
         <!-- Bingkai & ornamen sudut halaman 2 (selaras dengan halaman 1, versi kecil) -->
-        <svg viewBox="0 0 297 210" class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 297 210"{!! $doc->paper === 'F4' ? ' preserveAspectRatio="none"' : '' !!} class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
             <rect x="0" y="0" width="297" height="2.6" fill="{{ $pDarkest }}" />
             <rect x="0" y="207.6" width="297" height="2.4" fill="{{ $accentColor }}" />
             @include('certificates.partials.corner-ornaments', ['showWaves' => false, 'scale' => 0.4])
@@ -325,15 +326,17 @@
                             <th class="text-center w-12">No</th>
                             <th>Komponen Penilaian &amp; Aspek Kompetensi Magang</th>
                             <th class="text-center w-24">Bobot</th>
-                            <th class="text-center w-28">Skor (0-100)</th>
-                            <th class="text-center w-36">Skor Tertimbang</th>
+                            @if ($doc->showScores)
+                                <th class="text-center w-28">Skor (0-100)</th>
+                                <th class="text-center w-36">Skor Tertimbang</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
                         @if (! $isLecturerOnly)
                             <tr data-row="band" style="background-color: {{ $tBand }}; border-top: 1px solid {{ $tLine }};">
                                 <td class="text-center font-black text-slate-900">A</td>
-                                <td colspan="4" class="font-bold uppercase tracking-wide text-slate-900">
+                                <td colspan="{{ $doc->showScores ? 4 : 2 }}" class="font-bold uppercase tracking-wide text-slate-900">
                                     Penilaian Pembimbing Lapangan Dinas (Dinas Perpustakaan dan Kearsipan)
                                 </td>
                             </tr>
@@ -342,24 +345,28 @@
                                     <td class="text-center text-slate-400">{{ $idx + 1 }}</td>
                                     <td class="font-medium">{{ $mComp['name'] ?? $mComp['label'] ?? ('Aspek ' . ($idx + 1)) }}</td>
                                     <td></td>
-                                    <td class="text-center font-bold">{{ $fmtScore($mComp['score'] ?? null) }}</td>
-                                    <td></td>
+                                    @if ($doc->showScores)
+                                        <td class="text-center font-bold">{{ $fmtScore($mComp['score'] ?? null) }}</td>
+                                        <td></td>
+                                    @endif
                                 </tr>
                             @endforeach
                             <tr data-row="subtotal" class="font-bold" style="background-color: #f8fafc; border-top: 1px solid {{ $tLine }};">
                                 <td colspan="2" class="text-right text-slate-700">Subtotal Nilai Dinas (Rata-rata):</td>
                                 <td class="text-center">{{ $isMentorOnly ? '100%' : ($weightMentor . '%') }}</td>
-                                <td class="text-center">{{ $eval?->nilai_pembimbing ?? 0 }}</td>
-                                <td class="text-center font-black text-slate-900">
-                                    {{ $isMentorOnly ? ($eval?->nilai_pembimbing ?? 0) : round(($weightMentor / 100) * ($eval?->nilai_pembimbing ?? 0), 2) }}
-                                </td>
+                                @if ($doc->showScores)
+                                    <td class="text-center">{{ $eval?->nilai_pembimbing ?? 0 }}</td>
+                                    <td class="text-center font-black text-slate-900">
+                                        {{ $isMentorOnly ? ($eval?->nilai_pembimbing ?? 0) : round(($weightMentor / 100) * ($eval?->nilai_pembimbing ?? 0), 2) }}
+                                    </td>
+                                @endif
                             </tr>
                         @endif
 
                         @if (! $isMentorOnly)
                             <tr data-row="band" style="background-color: {{ $tBand }}; border-top: 1px solid {{ $tLine }};">
                                 <td class="text-center font-black text-slate-900">{{ $isLecturerOnly ? 'A' : 'B' }}</td>
-                                <td colspan="4" class="font-bold uppercase tracking-wide text-slate-900">
+                                <td colspan="{{ $doc->showScores ? 4 : 2 }}" class="font-bold uppercase tracking-wide text-slate-900">
                                     Penilaian Akademik Pembimbing
                                 </td>
                             </tr>
@@ -368,26 +375,34 @@
                                     <td class="text-center text-slate-400">{{ $idx + 1 }}</td>
                                     <td class="font-medium">{{ $lComp['name'] ?? $lComp['label'] ?? ('Aspek ' . ($idx + 1)) }}</td>
                                     <td></td>
-                                    <td class="text-center font-bold">{{ $fmtScore($lComp['score'] ?? null) }}</td>
-                                    <td></td>
+                                    @if ($doc->showScores)
+                                        <td class="text-center font-bold">{{ $fmtScore($lComp['score'] ?? null) }}</td>
+                                        <td></td>
+                                    @endif
                                 </tr>
                             @endforeach
                             <tr data-row="subtotal" class="font-bold" style="background-color: #f8fafc; border-top: 1px solid {{ $tLine }};">
                                 <td colspan="2" class="text-right text-slate-700">Subtotal Nilai Pembimbing (Rata-rata):</td>
                                 <td class="text-center">{{ $isLecturerOnly ? '100%' : ($weightLecturer . '%') }}</td>
-                                <td class="text-center">{{ $eval?->nilai_dosen_calculated ?? 0 }}</td>
-                                <td class="text-center font-black text-slate-900">
-                                    {{ $isLecturerOnly ? ($eval?->nilai_dosen_calculated ?? 0) : round(($weightLecturer / 100) * ($eval?->nilai_dosen_calculated ?? 0), 2) }}
-                                </td>
+                                @if ($doc->showScores)
+                                    <td class="text-center">{{ $eval?->nilai_dosen_calculated ?? 0 }}</td>
+                                    <td class="text-center font-black text-slate-900">
+                                        {{ $isLecturerOnly ? ($eval?->nilai_dosen_calculated ?? 0) : round(($weightLecturer / 100) * ($eval?->nilai_dosen_calculated ?? 0), 2) }}
+                                    </td>
+                                @endif
                             </tr>
                         @endif
 
                         <!-- Nilai akhir: formal, satu warna teks (predikat sudah dijelaskan di keterangan skala) -->
                         <tr data-row="final" class="font-black text-slate-900" style="background-color: {{ $tHead }}; border-top: 2px solid {{ $primaryColor }};">
                             <td colspan="2" class="text-right uppercase tracking-wider">Nilai Akhir Total &amp; Mutu:</td>
-                            <td class="text-center">100%</td>
-                            <td class="tr-final-score text-center">{{ $eval?->nilai_akhir ?? 0 }}</td>
-                            <td class="text-center uppercase tracking-wide">Grade {{ $simpleGrade }}</td>
+                            @if ($doc->showScores)
+                                <td class="text-center">100%</td>
+                                <td class="tr-final-score text-center">{{ $eval?->nilai_akhir ?? 0 }}</td>
+                                <td class="text-center uppercase tracking-wide">Grade {{ $simpleGrade }}</td>
+                            @else
+                                <td class="text-center uppercase tracking-wide">Grade {{ $simpleGrade }}</td>
+                            @endif
                         </tr>
                     </tbody>
                 </table>
@@ -412,3 +427,4 @@
             </div>
         </div>
     </section>
+    @endif
