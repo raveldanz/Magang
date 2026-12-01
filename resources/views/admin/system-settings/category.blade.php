@@ -64,6 +64,13 @@
             <div id="pejabat-daftar" x-show="tab === 'pejabat'" @if ($category['active'] !== 'pejabat') x-cloak @endif>
                 @include('admin.system-settings.partials.signatories', ['signatories' => $signatories ?? []])
             </div>
+            <div id="nomor-tema-tautan" x-show="tab === 'nomor-tema'" @if ($category['active'] !== 'nomor-tema') x-cloak @endif>
+                <a href="{{ route('admin.certificates.index') }}" class="block bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 min-h-[44px] hover:border-blue-300">
+                    <p class="text-sm font-black text-slate-900">Tema Sertifikat</p>
+                    <p class="text-xs text-slate-500 mt-1">Format nomor sertifikat, warna, dan kota diatur di halaman Tema Sertifikat.</p>
+                    <span class="inline-block mt-2 text-sm font-bold text-blue-600">Buka Tema Sertifikat</span>
+                </a>
+            </div>
             <div id="logo-kop-daftar" x-show="tab === 'logo-kop'" @if ($category['active'] !== 'logo-kop') x-cloak @endif>
                 @include('admin.system-settings.partials.logos', ['logos' => $logos ?? []])
             </div>
