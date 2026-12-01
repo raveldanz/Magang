@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\LogbookController as AdminLogbookController;
 use App\Http\Controllers\Admin\MentorController as AdminMentorController;
 use App\Http\Controllers\Admin\PlacementAssignmentController;
 use App\Http\Controllers\Admin\Settings\SettingsTransferController;
+use App\Http\Controllers\Admin\Settings\SignatoryController;
 use App\Http\Controllers\Admin\Settings\SystemSettingsController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UniversityController as AdminUniversityController;
@@ -136,6 +137,10 @@ Route::middleware(['auth', 'super_admin'])
         Route::post('/simpan', [SystemSettingsController::class, 'store'])->name('store');
         Route::get('/ekspor', [SettingsTransferController::class, 'export'])->name('export');
         Route::post('/impor', [SettingsTransferController::class, 'import'])->name('import');
+        Route::post('/pejabat', [SignatoryController::class, 'store'])->name('signatories.store');
+        Route::put('/pejabat/{signatory}', [SignatoryController::class, 'update'])->name('signatories.update');
+        Route::delete('/pejabat/{signatory}', [SignatoryController::class, 'destroy'])->name('signatories.destroy');
+        Route::get('/pejabat/{signatory}/gambar/{jenis}', [SignatoryController::class, 'image'])->name('signatories.image');
         Route::get('/{category}/{section?}', [SystemSettingsController::class, 'show'])
             ->whereIn('category', array_column((new SettingRegistry)->categories(), 'slug'))
             ->name('show');

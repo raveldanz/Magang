@@ -193,6 +193,10 @@ class SystemSettings
 
     public function revert(SystemSettingRevision $rev, User $by): SystemSettingRevision
     {
+        if (! $this->registry->has($rev->key)) {
+            throw ValidationException::withMessages(['revision' => 'Perubahan ini tidak dapat dikembalikan.']);
+        }
+
         $definition = $this->registry->get($rev->key);
         $restoredValue = $rev->old_value;
 

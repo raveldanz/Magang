@@ -49,7 +49,7 @@ class SettingsTransferController extends Controller
             return back()->withErrors(['berkas' => implode(' ', array_merge(...array_values($e->errors())))]);
         }
 
-        if ($parsed['changes'] === []) {
+        if ($parsed['changes'] === [] && $parsed['pejabat'] === []) {
             $message = 'Tidak ada perubahan untuk disimpan.';
 
             if ($parsed['ignored'] !== []) {
@@ -63,6 +63,7 @@ class SettingsTransferController extends Controller
             'nav' => $this->page->navigation(),
             'rows' => $parsed['changes'],
             'ignored' => $parsed['ignored'],
+            'pejabat' => $parsed['pejabat'],
             'kategori' => null,
             'bagian' => null,
             'minDate' => now('Asia/Jakarta')->addDay()->format('Y-m-d'),

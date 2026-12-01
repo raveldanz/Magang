@@ -22,7 +22,26 @@
             </div>
         @endif
 
-        <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6">
+        @if (! empty($pejabat))
+            <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6">
+                <p class="pt-4 text-sm font-bold text-slate-900">Pejabat baru ({{ count($pejabat) }})</p>
+                <p class="text-xs text-slate-500">Dibuat sebagai pejabat baru tanpa gambar tanda tangan dan stempel, berlaku sekarang.</p>
+                @foreach ($pejabat as $i => $p)
+                    <div class="py-3 border-b border-slate-100 last:border-0 text-sm break-words">
+                        {{ $p['name'] }}, {{ $p['position'] }} ({{ implode(' dan ', $p['documents']) }})
+                        @foreach (['name', 'position', 'rank', 'nip', 'mandate_text', 'starts_on', 'ends_on'] as $field)
+                            <input type="hidden" name="pejabat[{{ $i }}][{{ $field }}]" value="{{ $p[$field] ?? '' }}">
+                        @endforeach
+                        <input type="hidden" name="pejabat[{{ $i }}][is_acting]" value="{{ ! empty($p['is_acting']) ? '1' : '0' }}">
+                        @foreach ($p['documents'] as $document)
+                            <input type="hidden" name="pejabat[{{ $i }}][documents][]" value="{{ $document }}">
+                        @endforeach
+                    </div>
+                @endforeach
+            </div>
+        @endif
+
+        <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6 @if (empty($rows)) hidden @endif">
             @foreach ($rows as $row)
                 <div class="py-4 border-b border-slate-100 last:border-0">
                     <p class="text-sm font-bold text-slate-900">{{ $row['label'] }}</p>
