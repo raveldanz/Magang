@@ -22,6 +22,10 @@ class Placement extends Model
         'advisor_notes',
     ];
 
+    protected $casts = [
+        'advisor_waived_at' => 'datetime',
+    ];
+
     /**
      * Hash acak untuk QR verifikasi sertifikat (/verify-certificate/{hash}).
      * Dibuat otomatis bila masih kosong, agar QR tidak pernah berisi ID angka yang mudah ditebak.
@@ -346,6 +350,8 @@ class Placement extends Model
         $app = $this->application?->fresh() ?? $this->application;
         $finalReport = $this->finalreport?->fresh() ?? $this->finalreport;
         $eval = $this->evaluation?->fresh() ?? $this->evaluation;
+        // Penanda tanpa DPL dibaca kebijakan nilai lewat relasi placement pada evaluasi.
+        $eval?->setRelation('placement', $this);
 
         if (! $app || ! $finalReport || strtolower($finalReport->status ?? '') !== 'approved') {
             return false;

@@ -381,6 +381,34 @@
                 </div>
             @endif
 
+            <!-- 3b. Kartu alur tanpa DPL -->
+            @php
+                $advisorWaiver = app(\App\Services\AdvisorWaiver::class);
+                $showWaiverCard = $application->placement
+                    && $advisorWaiver->canAct(auth()->user(), $application->placement)
+                    && $advisorWaiver->eligible($application->placement, now());
+            @endphp
+            @if ($showWaiverCard)
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-amber-200 shadow-xs space-y-4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 block">Alur tanpa DPL</span>
+                        <h3 class="text-base font-black text-gray-900 mt-0.5">Nilai DPL belum masuk</h3>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">Tenggat penilaian DPL sudah lewat. Peserta dapat dinilai dari nilai mentor saja. Tindakan ini tercatat di audit dan tidak dapat dibatalkan.</p>
+                    </div>
+                    <form method="POST" action="{{ route('admin.placements.advisor_waiver', $application->placement->id) }}" class="space-y-3"
+                        onsubmit="return confirm('Nilai peserta ini tanpa DPL?');">
+                        @csrf
+                        <label for="advisor-waiver-reason" class="block text-xs font-semibold text-slate-700">Alasan (10 sampai 500 huruf)</label>
+                        <textarea id="advisor-waiver-reason" name="reason" rows="3" required minlength="10" maxlength="500"
+                            class="w-full rounded-xl border-slate-300 text-sm focus:border-amber-500 focus:ring-amber-500">{{ old('reason') }}</textarea>
+                        <button type="submit"
+                            class="inline-flex items-center justify-center min-h-[44px] w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-xs transition">
+                            Nilai tanpa DPL
+                        </button>
+                    </form>
+                </div>
+            @endif
+
             <!-- 4. Evaluasi Akhir & Transkrip Nilai -->
             @if ($application->placement && $application->placement->evaluation)
                 @php $eval = $application->placement->evaluation; @endphp
