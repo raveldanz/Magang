@@ -165,19 +165,18 @@ class SystemSettingsWriteTest extends TestCase
         $user = User::factory()->create();
         $service = app(SystemSettings::class);
 
-        $revisions = $service->save(['dokumen.kertas' => 'F4'], $user);
-        $first = $revisions->first();
-
-        $service->save(['dokumen.kertas' => 'A4'], $user);
+        $service->save(['dokumen.kertas' => 'F4'], $user);
+        $second = $service->save(['dokumen.kertas' => 'A4'], $user)->first();
         $this->assertSame('A4', $service->get('dokumen.kertas'));
 
-        $restored = $service->revert($first, $user);
+        // Kembalikan = batalkan perubahan itu: nilai sebelum revisi (old_value) dipakai lagi.
+        $restored = $service->revert($second, $user);
 
         $this->assertSame('F4', $restored->new_value);
-        $this->assertSame($first->id, $restored->restored_from_id);
+        $this->assertSame($second->id, $restored->restored_from_id);
         $this->assertSame('F4', $service->get('dokumen.kertas'));
 
-        $first->refresh();
-        $this->assertSame('F4', $first->new_value);
+        $second->refresh();
+        $this->assertSame('A4', $second->new_value);
     }
 }
