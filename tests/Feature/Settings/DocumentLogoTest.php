@@ -138,16 +138,99 @@ class DocumentLogoTest extends TestCase
 
         Carbon::setTestNow(Carbon::parse('2026-12-15 10:00:00', 'Asia/Jakarta'));
 
+        Storage::fake('public');
         $admin = $this->admin();
         $this->actingAs($admin)->post(route('admin.system_settings.logo_kop.store'), $this->payload([
             'alt' => 'Logo Baru Setelah Terbit',
+            'image' => UploadedFile::fake()->image('baru.png', 100, 100)->size(100),
         ]))->assertRedirect();
+
+        $baru = DocumentLogo::where('alt', 'Logo Baru Setelah Terbit')->firstOrFail();
+        $this->assertTrue(DocumentLogo::forDocument('sertifikat', Carbon::now())->contains('id', $baru->id));
 
         $after = $resolver->forCertificate($placement);
         $this->assertSame($countBefore, count($after->logos['sertifikat']));
         $this->assertFalse(collect($after->logos['sertifikat'])->contains('alt', 'Logo Baru Setelah Terbit'));
 
         Carbon::setTestNow();
+    }
+
+    public function test_urutan_dengan_id_dokumen_lain_ditolak(): void
+    {
+        $admin = $this->admin();
+        $ids = DocumentLogo::where('document', 'sertifikat')->orderBy('sort')->pluck('id')->all();
+        $sortBefore = DocumentLogo::orderBy('id')->pluck('sort', 'id')->all();
+        $asing = DocumentLogo::where('document', 'transkrip')->firstOrFail();
+
+        $this->actingAs($admin)->post(route('admin.system_settings.logo_kop.urutan'), [
+            'document' => 'sertifikat',
+            'ids' => array_merge(array_reverse($ids), [$asing->id]),
+        ])->assertSessionHasErrors('ids');
+
+        $this->assertSame($sortBefore, DocumentLogo::orderBy('id')->pluck('sort', 'id')->all());
+    }
+
+    public function test_urutan_yang_tidak_lengkap_atau_ganda_ditolak(): void
+    {
+        $admin = $this->admin();
+        $ids = DocumentLogo::where('document', 'sertifikat')->orderBy('sort')->pluck('id')->all();
+        $sortBefore = DocumentLogo::orderBy('id')->pluck('sort', 'id')->all();
+
+        $this->actingAs($admin)->post(route('admin.system_settings.logo_kop.urutan'), [
+            'document' => 'sertifikat',
+            'ids' => array_slice($ids, 1),
+        ])->assertSessionHasErrors('ids');
+
+        $this->actingAs($admin)->post(route('admin.system_settings.logo_kop.urutan'), [
+            'document' => 'sertifikat',
+            'ids' => [$ids[0], $ids[0]],
+        ])->assertSessionHasErrors('ids.1');
+
+        $this->assertSame($sortBefore, DocumentLogo::orderBy('id')->pluck('sort', 'id')->all());
+    }
+
+    public function test_ubah_logo_tidak_memindahkan_jenis_dokumen(): void
+    {
+        $bawaan = DocumentLogo::where('source', 'bawaan')->where('document', 'sertifikat')->firstOrFail();
+
+        $this->actingAs($this->admin())->put(route('admin.system_settings.logo_kop.update', $bawaan), $this->payload([
+            'document' => 'transkrip',
+            'alt' => $bawaan->alt,
+            'height_px' => $bawaan->height_px,
+        ]))->assertRedirect();
+
+        $this->assertSame('sertifikat', $bawaan->fresh()->document);
+    }
+
+    public function test_logo_bawaan_dengan_tanggal_berakhir_hilang_setelah_tanggal_itu(): void
+    {
+        $bawaan = DocumentLogo::where('source', 'bawaan')->where('document', 'sertifikat')->firstOrFail();
+
+        $this->actingAs($this->admin())->put(route('admin.system_settings.logo_kop.update', $bawaan), $this->payload([
+            'document' => 'sertifikat',
+            'alt' => $bawaan->alt,
+            'height_px' => $bawaan->height_px,
+            'ends_on' => '2026-12-31',
+        ]))->assertRedirect();
+
+        $this->assertTrue(DocumentLogo::forDocument('sertifikat', Carbon::parse('2026-12-31'))->contains('id', $bawaan->id));
+        $this->assertFalse(DocumentLogo::forDocument('sertifikat', Carbon::parse('2027-01-01'))->contains('id', $bawaan->id));
+    }
+
+    public function test_unggahan_pdf_atau_terlalu_besar_ditolak(): void
+    {
+        Storage::fake('public');
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->post(route('admin.system_settings.logo_kop.store'), $this->payload([
+            'image' => UploadedFile::fake()->create('logo.pdf', 100, 'application/pdf'),
+        ]))->assertSessionHasErrors('image');
+
+        $this->actingAs($admin)->post(route('admin.system_settings.logo_kop.store'), $this->payload([
+            'image' => UploadedFile::fake()->image('besar.png', 100, 100)->size(3000),
+        ]))->assertSessionHasErrors('image');
+
+        $this->assertDatabaseMissing('document_logos', ['alt' => 'Logo Contoh']);
     }
 
     public function test_perubahan_logo_tercatat_di_riwayat_tanpa_tombol_kembalikan(): void
