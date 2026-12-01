@@ -47,7 +47,9 @@
                         @forelse ($tab['items'] as $item)
                             @include('admin.system-settings.partials.field', ['item' => $item])
                         @empty
-                            <div class="py-6 text-sm text-slate-500">Belum ada butir pengaturan pada bagian ini.</div>
+                            @unless ($category['slug'] === 'dokumen' && in_array($tab['slug'], ['pejabat', 'logo-kop'], true))
+                                <div class="py-6 text-sm text-slate-500">Belum ada butir pengaturan pada bagian ini.</div>
+                            @endunless
                         @endforelse
                     </section>
                 @endforeach

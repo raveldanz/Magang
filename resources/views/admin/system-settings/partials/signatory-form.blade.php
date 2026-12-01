@@ -15,31 +15,31 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
             <label for="{{ $formId }}-name" class="{{ $label }}">Nama</label>
-            <input id="{{ $formId }}-name" type="text" name="name" value="{{ $row['name'] ?? '' }}" maxlength="150" required class="{{ $input }}">
+            <input id="{{ $formId }}-name" type="text" name="name" value="{{ old('name', $row['name'] ?? '') }}" maxlength="150" required class="{{ $input }}">
         </div>
         <div>
             <label for="{{ $formId }}-position" class="{{ $label }}">Jabatan</label>
-            <input id="{{ $formId }}-position" type="text" name="position" value="{{ $row['position'] ?? '' }}" maxlength="150" required class="{{ $input }}">
+            <input id="{{ $formId }}-position" type="text" name="position" value="{{ old('position', $row['position'] ?? '') }}" maxlength="150" required class="{{ $input }}">
         </div>
         <div>
             <label for="{{ $formId }}-rank" class="{{ $label }}">Pangkat (opsional)</label>
-            <input id="{{ $formId }}-rank" type="text" name="rank" value="{{ $row['rank'] ?? '' }}" maxlength="100" class="{{ $input }}">
+            <input id="{{ $formId }}-rank" type="text" name="rank" value="{{ old('rank', $row['rank'] ?? '') }}" maxlength="100" class="{{ $input }}">
         </div>
         <div>
             <label for="{{ $formId }}-nip" class="{{ $label }}">NIP (opsional)</label>
-            <input id="{{ $formId }}-nip" type="text" name="nip" value="{{ $row['nip'] ?? '' }}" maxlength="50" class="{{ $input }}">
+            <input id="{{ $formId }}-nip" type="text" name="nip" value="{{ old('nip', $row['nip'] ?? '') }}" maxlength="50" class="{{ $input }}">
         </div>
         <div class="sm:col-span-2">
             <label for="{{ $formId }}-mandate" class="{{ $label }}">Teks atas nama (opsional)</label>
-            <input id="{{ $formId }}-mandate" type="text" name="mandate_text" value="{{ $row['mandate_text'] ?? '' }}" maxlength="200" class="{{ $input }}">
+            <input id="{{ $formId }}-mandate" type="text" name="mandate_text" value="{{ old('mandate_text', $row['mandate_text'] ?? '') }}" maxlength="200" class="{{ $input }}">
         </div>
         <div>
             <label for="{{ $formId }}-starts" class="{{ $label }}">Mulai bertugas</label>
-            <input id="{{ $formId }}-starts" type="date" name="starts_on" value="{{ $row['starts_on'] ?? '' }}" required class="{{ $input }}">
+            <input id="{{ $formId }}-starts" type="date" name="starts_on" value="{{ old('starts_on', $row['starts_on'] ?? '') }}" required class="{{ $input }}">
         </div>
         <div>
             <label for="{{ $formId }}-ends" class="{{ $label }}">Berakhir (opsional)</label>
-            <input id="{{ $formId }}-ends" type="date" name="ends_on" value="{{ $row['ends_on'] ?? '' }}" class="{{ $input }}">
+            <input id="{{ $formId }}-ends" type="date" name="ends_on" value="{{ old('ends_on', $row['ends_on'] ?? '') }}" class="{{ $input }}">
         </div>
     </div>
 
@@ -47,11 +47,11 @@
         <legend class="{{ $label }}">Berlaku untuk dokumen</legend>
         <div class="flex flex-col sm:flex-row sm:gap-6">
             <label class="inline-flex items-center gap-3 min-h-[44px]">
-                <input type="checkbox" name="documents[]" value="sertifikat" @checked(in_array('sertifikat', $docs, true)) class="w-6 h-6 rounded border-slate-300 text-blue-600">
+                <input type="checkbox" name="documents[]" value="sertifikat" @checked(in_array('sertifikat', old('documents', $docs), true)) class="w-6 h-6 rounded border-slate-300 text-blue-600">
                 <span class="text-sm text-slate-700">Sertifikat dan transkrip</span>
             </label>
             <label class="inline-flex items-center gap-3 min-h-[44px]">
-                <input type="checkbox" name="documents[]" value="surat" @checked(in_array('surat', $docs, true)) class="w-6 h-6 rounded border-slate-300 text-blue-600">
+                <input type="checkbox" name="documents[]" value="surat" @checked(in_array('surat', old('documents', $docs), true)) class="w-6 h-6 rounded border-slate-300 text-blue-600">
                 <span class="text-sm text-slate-700">Surat penerimaan</span>
             </label>
         </div>
@@ -59,7 +59,7 @@
 
     <label class="inline-flex items-center gap-3 min-h-[44px]">
         <input type="hidden" name="is_acting" value="0">
-        <input type="checkbox" name="is_acting" value="1" @checked(! empty($row['is_acting'])) class="w-6 h-6 rounded border-slate-300 text-blue-600">
+        <input type="checkbox" name="is_acting" value="1" @checked(old('is_acting', ! empty($row['is_acting']))) class="w-6 h-6 rounded border-slate-300 text-blue-600">
         <span class="text-sm text-slate-700">Pelaksana tugas (Plt)</span>
     </label>
 

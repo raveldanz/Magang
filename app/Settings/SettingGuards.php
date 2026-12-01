@@ -3,6 +3,7 @@
 namespace App\Settings;
 
 use App\Models\Signatory;
+use App\Services\Documents\TemplateRenderer;
 use Carbon\CarbonInterface;
 
 class SettingGuards
@@ -13,6 +14,8 @@ class SettingGuards
     ];
 
     private const MESSAGE = 'Mode tanda tangan basah butuh pejabat aktif dengan gambar tanda tangan dan stempel. Lengkapi di Dokumen › Pejabat.';
+
+    public function __construct(private readonly SettingRegistry $registry = new SettingRegistry) {}
 
     /**
      * @param  array<string, mixed>  $changes
@@ -31,6 +34,28 @@ class SettingGuards
 
             if ($active === null || ! $active->hasImages()) {
                 $errors[$key] = self::MESSAGE;
+            }
+        }
+
+        foreach ($changes as $key => $value) {
+            if (! $this->registry->has($key) || ! is_string($value)) {
+                continue;
+            }
+
+            $definition = $this->registry->get($key);
+            if ($definition->type !== 'template') {
+                continue;
+            }
+
+            $allowed = $definition->options['placeholders'] ?? [];
+            $unknown = TemplateRenderer::unknownPlaceholders($value, $allowed);
+
+            if ($unknown !== []) {
+                $errors[$key] = sprintf(
+                    'Isian {%s} tidak dikenal. Isian yang bisa dipakai: %s.',
+                    implode('}, {', $unknown),
+                    $allowed === [] ? 'tidak ada' : implode(', ', $allowed)
+                );
             }
         }
 
