@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdvisorWaiverController;
 use App\Http\Controllers\Admin\AgencyController as AdminAgencyController;
 use App\Http\Controllers\Admin\AgencyProfileController as AdminAgencyProfileController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
@@ -49,6 +50,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::match(['put', 'patch'], '/admin/groups/{id}/status', [AdminApplicationController::class, 'updateGroupStatus'])->name('admin.groups.update_status');
     Route::get('/admin/applications/{id}/letter', [AdminApplicationController::class, 'downloadLetter'])->name('admin.applications.letter');
     Route::patch('/admin/applications/{id}/assignment', [PlacementAssignmentController::class, 'update'])->name('admin.applications.assignment');
+    Route::post('/admin/placements/{placement}/tanpa-dpl', [AdvisorWaiverController::class, 'store'])->name('admin.placements.advisor_waiver');
 
     // Review Logbook Mahasiswa
     Route::get('/admin/logbooks', [AdminLogbookController::class, 'index'])->name('admin.logbooks.index');
