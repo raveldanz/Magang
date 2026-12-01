@@ -9,6 +9,7 @@ use App\Models\Application;
 use App\Models\Certificate;
 use App\Models\SystemFeedback;
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -24,7 +25,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(SystemSettings::class);
     }
 
     /**
