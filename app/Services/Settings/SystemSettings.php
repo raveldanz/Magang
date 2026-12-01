@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\SystemSetting;
 use App\Models\SystemSettingRevision;
 use App\Models\User;
+use App\Settings\SettingDefinition;
 use App\Settings\SettingGuards;
 use App\Settings\SettingRegistry;
 use Carbon\Carbon;
@@ -93,19 +94,6 @@ class SystemSettings
             }
         }
 
-        foreach ($expected as $key => $expectedValue) {
-            if (! array_key_exists($key, $changes)) {
-                continue;
-            }
-            $definition = $this->registry->get($key);
-            if ($this->get($key) !== $expectedValue) {
-                $errors['settings.'.$key] = sprintf(
-                    'Pengaturan "%s" sudah diubah orang lain. Muat ulang halaman lalu ulangi.',
-                    $definition->label
-                );
-            }
-        }
-
         if ($errors) {
             throw ValidationException::withMessages($errors);
         }
@@ -119,16 +107,37 @@ class SystemSettings
             throw ValidationException::withMessages($prefixed);
         }
 
-        $revisions = DB::transaction(function () use ($changes, $by, $effectiveAtResolved, $isImmediate, $note) {
+        $revisions = DB::transaction(function () use ($changes, $expected, $by, $effectiveAtResolved, $isImmediate, $note) {
+            $lockErrors = [];
+            $oldValues = [];
+
+            foreach ($changes as $key => $value) {
+                $definition = $this->registry->get($key);
+                $row = SystemSetting::where('key', $key)->lockForUpdate()->first();
+                $oldValues[$key] = $row ? $this->castValue($definition, $row->value) : $definition->default;
+
+                if (array_key_exists($key, $expected) && $oldValues[$key] !== $expected[$key]) {
+                    $lockErrors['settings.'.$key] = sprintf(
+                        'Pengaturan "%s" sudah diubah orang lain. Muat ulang halaman lalu ulangi.',
+                        $definition->label
+                    );
+                }
+            }
+
+            if ($lockErrors) {
+                throw ValidationException::withMessages($lockErrors);
+            }
+
             $created = collect();
 
             foreach ($changes as $key => $value) {
-                $oldValue = $this->get($key);
+                $definition = $this->registry->get($key);
+                $castValue = $this->castValue($definition, $value);
 
                 $revision = SystemSettingRevision::create([
                     'key' => $key,
-                    'old_value' => $oldValue,
-                    'new_value' => $value,
+                    'old_value' => $oldValues[$key],
+                    'new_value' => $castValue,
                     'user_id' => $by->id,
                     'note' => $note,
                     'effective_at' => $effectiveAtResolved,
@@ -184,13 +193,34 @@ class SystemSettings
 
     public function revert(SystemSettingRevision $rev, User $by): SystemSettingRevision
     {
+        $definition = $this->registry->get($rev->key);
+        $restoredValue = $rev->old_value;
+
+        if ($restoredValue !== null) {
+            $validator = Validator::make(['v' => $restoredValue], ['v' => $definition->rules]);
+            if ($validator->fails()) {
+                throw ValidationException::withMessages([
+                    'settings.'.$rev->key => $validator->errors()->first('v'),
+                ]);
+            }
+
+            $guardErrors = (new SettingGuards)->check([$rev->key => $restoredValue], now());
+            if ($guardErrors) {
+                $prefixed = [];
+                foreach ($guardErrors as $key => $message) {
+                    $prefixed['settings.'.$key] = $message;
+                }
+                throw ValidationException::withMessages($prefixed);
+            }
+        }
+
         $oldValue = $this->get($rev->key);
 
-        $restored = DB::transaction(function () use ($rev, $by, $oldValue) {
+        $restored = DB::transaction(function () use ($rev, $by, $oldValue, $restoredValue) {
             $revision = SystemSettingRevision::create([
                 'key' => $rev->key,
                 'old_value' => $oldValue,
-                'new_value' => $rev->old_value,
+                'new_value' => $restoredValue,
                 'user_id' => $by->id,
                 'note' => null,
                 'effective_at' => now(),
@@ -208,14 +238,16 @@ class SystemSettings
         return $restored;
     }
 
-    public function cancel(SystemSettingRevision $rev, User $by): void
+    public function cancel(SystemSettingRevision $rev, User $by): bool
     {
         if ($rev->applied_at !== null || $rev->cancelled_at !== null) {
-            return;
+            return false;
         }
 
         $rev->update(['cancelled_at' => now()]);
         $this->flush();
+
+        return true;
     }
 
     private function applyRevision(SystemSettingRevision $revision): void
@@ -225,7 +257,7 @@ class SystemSettings
 
         if ($this->registry->has($key)) {
             $definition = $this->registry->get($key);
-            if ($value === $definition->default) {
+            if ($value === null || $value === $definition->default) {
                 SystemSetting::where('key', $key)->delete();
             } else {
                 SystemSetting::updateOrCreate(['key' => $key], ['value' => $value, 'updated_by' => $revision->user_id]);
@@ -242,6 +274,15 @@ class SystemSettings
         ]);
     }
 
+    private function castValue(SettingDefinition $definition, mixed $value): mixed
+    {
+        return match ($definition->type) {
+            'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
+            'int' => (int) $value,
+            default => (string) $value,
+        };
+    }
+
     /**
      * @return array{0: bool, 1: CarbonInterface}
      */
@@ -253,7 +294,7 @@ class SystemSettings
             return [true, $nowJakarta];
         }
 
-        $target = Carbon::parse($effectiveAt->format('Y-m-d'), 'Asia/Jakarta')->startOfDay();
+        $target = Carbon::parse($effectiveAt)->setTimezone('Asia/Jakarta')->startOfDay();
         $todayStart = $nowJakarta->copy()->startOfDay();
 
         if ($target->lt($todayStart)) {
@@ -299,7 +340,7 @@ class SystemSettings
                 $definition = $this->registry->get($key);
                 $validator = Validator::make(['v' => $row->value], ['v' => $definition->rules]);
 
-                $values[$key] = $validator->passes() ? $row->value : $definition->default;
+                $values[$key] = $validator->passes() ? $this->castValue($definition, $row->value) : $definition->default;
             }
 
             $nextDue = null;
