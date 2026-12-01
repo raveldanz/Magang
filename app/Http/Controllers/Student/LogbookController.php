@@ -11,6 +11,7 @@ use App\Models\Placement;
 use App\Services\LogbookCsv;
 use App\Services\PrivateDocumentStorage;
 use App\Services\UniversityResolver;
+use App\Support\EvaluationPolicy;
 use App\Support\UploadRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -246,7 +247,7 @@ class LogbookController extends Controller
     {
         $univ = app(UniversityResolver::class)->forUser($user);
 
-        return $univ ? $univ->requiresAdvisor() : true;
+        return EvaluationPolicy::for($univ)->requiresAdvisor;
     }
 
     public function edit($id)

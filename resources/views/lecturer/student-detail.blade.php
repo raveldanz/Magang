@@ -22,8 +22,9 @@
         if (!$univ && $student) {
             $univ = app(\App\Services\UniversityResolver::class)->forUser($student);
         }
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $evalPolicy = \App\Support\EvaluationPolicy::for($univ, $placement);
+        $scheme = $evalPolicy->scheme;
+        $weightLecturer = $evalPolicy->weightLecturer;
         $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
 
         $app = $placement->application;
@@ -388,7 +389,7 @@
                     <button type="button" @click="activeTab = 'evaluasi'"
                             class="p-3 sm:p-3.5 rounded-xl border transition text-left cursor-pointer group {{ $readyMentorScore ? 'bg-emerald-50/50 border-emerald-200/80 hover:bg-emerald-50' : 'bg-slate-50/70 border-slate-200/70 hover:bg-slate-50' }}">
                         <div class="flex items-center justify-between gap-1">
-                            <span class="text-sm sm:text-[11px] font-semibold text-slate-500 group-hover:text-slate-800 transition">3. Nilai Dinas ({{ $isMentorOnly ? '100%' : ($univ->weight_mentor ?? 60).'%' }})</span>
+                            <span class="text-sm sm:text-[11px] font-semibold text-slate-500 group-hover:text-slate-800 transition">3. Nilai Dinas ({{ $isMentorOnly ? '100%' : $evalPolicy->weightMentor.'%' }})</span>
                             @if($readyMentorScore)
                                 <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             @else
@@ -538,7 +539,7 @@
                                     @endforelse
                                 </div>
                                 <div class="text-xs text-slate-500 flex justify-between pt-1">
-                                    <span>Bobot Pembimbing: {{ $univ->weight_lecturer ?? 40 }}%</span>
+                                    <span>Bobot Pembimbing: {{ $evalPolicy->weightLecturer }}%</span>
                                     <span>Status: <strong class="{{ $hasEval ? 'text-emerald-700' : 'text-amber-700' }}">{{ $hasEval ? 'Telah Dinilai' : 'Belum Diisi' }}</strong></span>
                                 </div>
                             @endif
@@ -571,7 +572,7 @@
                             </div>
 
                             <div class="text-xs text-slate-500 flex justify-between pt-1">
-                                <span>Bobot Lapangan: {{ $isMentorOnly ? 100 : ($univ->weight_mentor ?? 60) }}%</span>
+                                <span>Bobot Lapangan: {{ $isMentorOnly ? 100 : $evalPolicy->weightMentor }}%</span>
                                 <span>Status: <strong class="{{ ($eval?->nilai_pembimbing ?? 0) > 0 ? 'text-emerald-700' : 'text-amber-700' }}">{{ ($eval?->nilai_pembimbing ?? 0) > 0 ? 'Telah Dinilai' : 'Menunggu Mentor' }}</strong></span>
                             </div>
                         </div>

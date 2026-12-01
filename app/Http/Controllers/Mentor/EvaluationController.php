@@ -8,6 +8,7 @@ use App\Models\Evaluation;
 use App\Models\Placement;
 use App\Services\StudentNotifier;
 use App\Services\UniversityResolver;
+use App\Support\EvaluationPolicy;
 use App\Support\Grade;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -206,9 +207,10 @@ class EvaluationController extends Controller
 
         // Cek skema kampus mahasiswa
         $univ = $evaluation->getUniversity();
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $policy = EvaluationPolicy::for($univ, $placement);
+        $scheme = $policy->scheme;
+        $weightMentor = $policy->weightMentor;
+        $weightLecturer = $policy->weightLecturer;
 
         if ($scheme === 'mentor_only' || $weightLecturer === 0) {
             $finalScore = $evaluation->nilai_pembimbing;

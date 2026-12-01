@@ -83,9 +83,10 @@
                 $initialAkademik = old('nilai_akademik', $evaluation->nilai_akademik ?? 0);
                 
                 $univ = $evaluation?->getUniversity();
-                $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-                $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-                $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+                $evalPolicy = \App\Support\EvaluationPolicy::for($univ, $placement ?? null);
+                $scheme = $evalPolicy->scheme;
+                $weightMentor = $evalPolicy->weightMentor;
+                $weightLecturer = $evalPolicy->weightLecturer;
             @endphp
 
             <form method="POST" action="{{ route('admin.certificates.updateRevision', $placement->id) }}" 

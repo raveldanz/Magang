@@ -218,9 +218,10 @@
         if (! $univ && isset($student)) {
             $univ = app(\App\Services\UniversityResolver::class)->forUser($student);
         }
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $evalPolicy = \App\Support\EvaluationPolicy::for($univ, $placement ?? null);
+        $scheme = $evalPolicy->scheme;
+        $weightMentor = $evalPolicy->weightMentor;
+        $weightLecturer = $evalPolicy->weightLecturer;
 
         $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
         $isLecturerOnly = ($weightMentor === 0 && $weightLecturer > 0);

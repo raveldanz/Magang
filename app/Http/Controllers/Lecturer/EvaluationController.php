@@ -10,6 +10,7 @@ use App\Models\Placement;
 use App\Models\University;
 use App\Services\StudentNotifier;
 use App\Services\UniversityResolver;
+use App\Support\EvaluationPolicy;
 use App\Support\Grade;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -97,6 +98,10 @@ class EvaluationController extends Controller
             return redirect()->route('lecturer.students.show', $placement->id)->with('error', $lockReason);
         }
 
+        if (! EvaluationPolicy::dplEnabled()) {
+            return redirect()->route('lecturer.students.show', $placement->id)->with('error', 'Penilaian Pembimbing sedang tidak dipakai. Hubungi Super Admin.');
+        }
+
         $evaluation = Evaluation::firstOrNew(['placement_id' => $placement->id]);
         $univ = $evaluation->getUniversity();
         if (! $univ && $placement->application?->user) {
@@ -105,9 +110,10 @@ class EvaluationController extends Controller
                 $univ = University::find($u->university_id);
             }
         }
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $policy = EvaluationPolicy::for($univ, $placement);
+        $scheme = $policy->scheme;
+        $weightMentor = $policy->weightMentor;
+        $weightLecturer = $policy->weightLecturer;
         $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
 
         $rules = [
@@ -351,9 +357,10 @@ class EvaluationController extends Controller
             $univ = app(UniversityResolver::class)->forUser($student);
         }
 
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $policy = EvaluationPolicy::for($univ, $placement);
+        $scheme = $policy->scheme;
+        $weightMentor = $policy->weightMentor;
+        $weightLecturer = $policy->weightLecturer;
 
         return view('lecturer.grade-sheet', compact(
             'placement',

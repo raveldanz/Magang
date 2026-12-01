@@ -13,6 +13,7 @@ use App\Models\Placement;
 use App\Models\Unit;
 use App\Services\LogbookWeeklyBundler;
 use App\Services\UniversityResolver;
+use App\Support\EvaluationPolicy;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -104,8 +105,9 @@ class DashboardController extends Controller
             if (! $univ && $p->application?->user) {
                 $univ = app(UniversityResolver::class)->forUser($p->application->user);
             }
-            $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-            $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+            $policy = EvaluationPolicy::for($univ, $p);
+            $scheme = $policy->scheme;
+            $weightLecturer = $policy->weightLecturer;
             if ($scheme === 'mentor_only' || $weightLecturer === 0) {
                 return ($eval->nilai_pembimbing ?? 0) > 0;
             }
@@ -148,8 +150,9 @@ class DashboardController extends Controller
             if (! $univ && $app->user) {
                 $univ = app(UniversityResolver::class)->forUser($app->user);
             }
-            $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-            $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+            $policy = EvaluationPolicy::for($univ, $p);
+            $scheme = $policy->scheme;
+            $weightLecturer = $policy->weightLecturer;
             $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
 
             if ($isMentorOnly) {
