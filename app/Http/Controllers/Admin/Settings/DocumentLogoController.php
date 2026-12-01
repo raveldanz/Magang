@@ -44,7 +44,7 @@ class DocumentLogoController extends Controller
         $data = $request->validate([
             'document' => ['required', 'string', 'in:sertifikat,transkrip'],
             'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer'],
+            'ids.*' => ['integer', 'distinct'],
         ]);
 
         $this->manager->reorder($data['document'], $data['ids'], $request->user());

@@ -8,6 +8,7 @@ use App\Models\SystemSettingRevision;
 use App\Models\User;
 use App\Support\SafeUpload;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -51,7 +52,9 @@ class LogoManager
         return DB::transaction(function () use ($logo, $data, $by, $image) {
             $old = $this->snapshot($logo);
 
-            $logo->fill($this->attributes($data));
+            // Jenis dokumen sebuah logo tidak berubah lewat ubah; abaikan 'document' dari input.
+            $logo->fill(Arr::except($this->attributes($data), ['document']));
+            // File gambar lama sengaja dibiarkan: snapshot dokumen terbit bisa masih merujuknya.
             if ($image && $logo->source === 'unggahan') {
                 $logo->path = $this->storeImage($image);
             }
@@ -70,6 +73,7 @@ class LogoManager
             throw ValidationException::withMessages(['logo' => 'Logo bawaan tidak dapat dihapus, hanya disembunyikan atau diberi tanggal berakhir.']);
         }
 
+        // File gambar sengaja tidak dihapus dari disk: snapshot dokumen terbit bisa masih merujuknya.
         DB::transaction(function () use ($logo, $by) {
             $old = $this->snapshot($logo);
             $logo->delete();
@@ -84,8 +88,16 @@ class LogoManager
      */
     public function reorder(string $document, array $ids, User $by): void
     {
+        $ids = array_values(array_map('intval', $ids));
+        $expected = DocumentLogo::where('document', $document)->pluck('id')->map(fn ($id) => (int) $id)->sort()->values()->all();
+        $given = collect($ids)->sort()->values()->all();
+
+        if ($given !== $expected) {
+            throw ValidationException::withMessages(['ids' => 'Daftar logo untuk diurutkan harus mencakup semua logo dokumen ini, tanpa logo dokumen lain.']);
+        }
+
         DB::transaction(function () use ($document, $ids, $by) {
-            $logos = DocumentLogo::where('document', $document)->whereIn('id', $ids)->get()->keyBy('id');
+            $logos = DocumentLogo::where('document', $document)->get()->keyBy('id');
 
             foreach (array_values($ids) as $sort => $id) {
                 $logos->get($id)?->update(['sort' => $sort]);
