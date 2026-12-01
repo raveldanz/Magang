@@ -14,6 +14,7 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
+use App\Support\EvaluationPolicy;
 use App\Support\Grade;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -325,9 +326,10 @@ class CertificateController extends Controller
 
             $evaluation = $placement->evaluation ?? new Evaluation(['placement_id' => $placement->id]);
             $univ = $evaluation->getUniversity();
-            $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-            $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-            $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+            $policy = EvaluationPolicy::for($univ, $placement);
+            $scheme = $policy->scheme;
+            $weightMentor = $policy->weightMentor;
+            $weightLecturer = $policy->weightLecturer;
 
             if ($scheme === 'mentor_only' || $weightLecturer === 0) {
                 $finalScore = $dinasAvg;

@@ -263,8 +263,9 @@
                             $logbooksCount = $p->logbooks->count();
 
                             $univ = $eval?->getUniversity() ?? ($student ? app(\App\Services\UniversityResolver::class)->forUser($student) : null);
-                            $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-                            $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+                            $evalPolicy = \App\Support\EvaluationPolicy::for($univ, $p);
+                            $scheme = $evalPolicy->scheme;
+                            $weightLecturer = $evalPolicy->weightLecturer;
                             $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
 
                             $nilaiDinas = $eval ? ($eval->nilai_pembimbing ?? 0) : 0;
@@ -372,8 +373,9 @@
                                     $logbooksCount = $p->logbooks->count();
 
                                     $univ = $eval?->getUniversity() ?? ($student ? app(\App\Services\UniversityResolver::class)->forUser($student) : null);
-                                    $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-                                    $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+                                    $evalPolicy = \App\Support\EvaluationPolicy::for($univ, $p);
+                                    $scheme = $evalPolicy->scheme;
+                                    $weightLecturer = $evalPolicy->weightLecturer;
                                     $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
                                     $nilaiDinas = $eval ? ($eval->nilai_pembimbing ?? 0) : 0;
                                 @endphp

@@ -6,6 +6,7 @@ use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\University;
 use App\Models\User;
+use App\Support\EvaluationPolicy;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -129,7 +130,7 @@ class UniversityHubService
 
         // Urutan standar prioritas tindakan (sama dengan halaman Pengajuan & pusat kendali dinas):
         // tingkat 1–3 antrean terlama dulu, tingkat lain terbaru dulu. Mahasiswa tanpa pengajuan = tingkat 7.
-        $requireAdvisor = (bool) ($university->require_dpl ?? true);
+        $requireAdvisor = EvaluationPolicy::dplEnabled() && (bool) ($university->require_dpl ?? true);
         $priorities = $students->mapWithKeys(fn ($s) => [
             $s->id => $s->applications->first()?->actionPriority($requireAdvisor) ?? 7,
         ]);

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\UniversityResolver;
+use App\Support\EvaluationPolicy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -254,6 +255,18 @@ class Evaluation extends Model
         return parent::refresh();
     }
 
+    /**
+     * Kebijakan nilai efektif (kampus, atau mentor saja bila DPL dimatikan global / penempatan tanpa DPL).
+     */
+    public function evaluationPolicy(): EvaluationPolicy
+    {
+        // Universitas dulu: penelusurannya ikut memuat placement, sehingga penanda tanpa DPL terbaca tanpa query tambahan.
+        $university = $this->getUniversity();
+        $placement = $this->relationLoaded('placement') ? $this->placement : null;
+
+        return EvaluationPolicy::for($university, $placement);
+    }
+
     private function findUniversity(): ?University
     {
         $student = $this->placement?->application?->user;
@@ -270,10 +283,10 @@ class Evaluation extends Model
      */
     public function getIsCompleteAttribute(): bool
     {
-        $univ = $this->getUniversity();
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $policy = $this->evaluationPolicy();
+        $scheme = $policy->scheme;
+        $weightMentor = $policy->weightMentor;
+        $weightLecturer = $policy->weightLecturer;
 
         $hasMentor = $this->nilai_pembimbing > 0;
         $hasDosen = $this->nilai_dosen_calculated > 0 || ($this->nilai_dosen ?? 0) > 0 || ($this->nilai_akademik ?? 0) > 0;
@@ -303,11 +316,10 @@ class Evaluation extends Model
     {
         $nilaiDinas = $this->nilai_pembimbing;
         $nilaiDosen = $this->nilai_dosen_calculated;
-        $univ = $this->getUniversity();
-
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $policy = $this->evaluationPolicy();
+        $scheme = $policy->scheme;
+        $weightMentor = $policy->weightMentor;
+        $weightLecturer = $policy->weightLecturer;
 
         // 1. Jika terdapat final_score resmi yang tersimpan di DB
         if (isset($this->attributes['final_score']) && (float) $this->attributes['final_score'] > 0) {
