@@ -240,4 +240,21 @@ class SystemSettingsPageTest extends TestCase
                 ->assertDontSee('Tinjau dan simpan');
         }
     }
+
+    public function test_tanpa_tabel_simpan_dan_tinjau_menampilkan_pesan_pembaruan_basis_data(): void
+    {
+        $admin = $this->superAdmin();
+        Schema::drop('system_setting_revisions');
+        Schema::drop('system_settings');
+
+        $this->actingAs($admin)
+            ->post(route('admin.system_settings.store'), ['settings' => ['dokumen.kertas' => 'F4'], 'berlaku' => 'sekarang'])
+            ->assertOk()
+            ->assertSee('Jalankan pembaruan basis data (php artisan migrate) sebelum memakai Pengaturan Sistem.');
+
+        $this->actingAs($admin)
+            ->post(route('admin.system_settings.review'), ['settings' => ['dokumen.kertas' => 'F4']])
+            ->assertOk()
+            ->assertSee('Jalankan pembaruan basis data (php artisan migrate) sebelum memakai Pengaturan Sistem.');
+    }
 }

@@ -68,14 +68,19 @@ class SystemSettingsController extends Controller
 
         return view('admin.system-settings.review', $this->base() + [
             'rows' => $rows,
+            'ignored' => [],
             'kategori' => $request->input('kategori'),
             'bagian' => $request->input('bagian'),
             'minDate' => now('Asia/Jakarta')->addDay()->format('Y-m-d'),
         ]);
     }
 
-    public function store(StoreSettingsRequest $request): RedirectResponse
+    public function store(StoreSettingsRequest $request): View|RedirectResponse
     {
+        if (! $this->page->available()) {
+            return $this->unavailable();
+        }
+
         try {
             $result = $this->page->store(
                 $request->input('settings', []),
@@ -97,8 +102,12 @@ class SystemSettingsController extends Controller
             ->with('success', $message);
     }
 
-    public function revert(Request $request, SystemSettingRevision $revision): RedirectResponse
+    public function revert(Request $request, SystemSettingRevision $revision): View|RedirectResponse
     {
+        if (! $this->page->available()) {
+            return $this->unavailable();
+        }
+
         try {
             $this->page->revert($revision, $request->user());
         } catch (ValidationException $e) {
@@ -108,8 +117,12 @@ class SystemSettingsController extends Controller
         return back()->with('success', 'Perubahan dikembalikan.');
     }
 
-    public function cancel(Request $request, SystemSettingRevision $revision): RedirectResponse
+    public function cancel(Request $request, SystemSettingRevision $revision): View|RedirectResponse
     {
+        if (! $this->page->available()) {
+            return $this->unavailable();
+        }
+
         $done = $this->page->cancel($revision, $request->user());
 
         return $done

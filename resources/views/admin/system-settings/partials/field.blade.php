@@ -40,7 +40,8 @@
                     @endforeach
                 </select>
             @elseif ($item['type'] === 'template')
-                <textarea id="{{ $id }}" name="settings[{{ $key }}]" rows="5" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">{{ $initial }}</textarea>
+                <textarea id="{{ $id }}" name="settings[{{ $key }}]" rows="5" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
+{{ $initial }}</textarea>
                 @if (! empty($item['placeholders']))
                     <p class="mt-1 text-xs text-slate-500">Penanda yang bisa dipakai: {{ collect($item['placeholders'])->map(fn ($p) => '{'.$p.'}')->implode(', ') }}</p>
                 @endif

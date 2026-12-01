@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\InstitutionSyncController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbookController;
 use App\Http\Controllers\Admin\MentorController as AdminMentorController;
 use App\Http\Controllers\Admin\PlacementAssignmentController;
+use App\Http\Controllers\Admin\Settings\SettingsTransferController;
 use App\Http\Controllers\Admin\Settings\SystemSettingsController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UniversityController as AdminUniversityController;
@@ -133,6 +134,8 @@ Route::middleware(['auth', 'super_admin'])
         Route::post('/riwayat/{revision}/batal', [SystemSettingsController::class, 'cancel'])->name('cancel');
         Route::post('/tinjau', [SystemSettingsController::class, 'review'])->name('review');
         Route::post('/simpan', [SystemSettingsController::class, 'store'])->name('store');
+        Route::get('/ekspor', [SettingsTransferController::class, 'export'])->name('export');
+        Route::post('/impor', [SettingsTransferController::class, 'import'])->name('import');
         Route::get('/{category}/{section?}', [SystemSettingsController::class, 'show'])
             ->whereIn('category', array_column((new SettingRegistry)->categories(), 'slug'))
             ->name('show');

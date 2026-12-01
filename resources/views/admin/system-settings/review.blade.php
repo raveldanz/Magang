@@ -15,6 +15,13 @@
             <p class="text-xs text-slate-500">Periksa daftar di bawah. Belum ada yang disimpan.</p>
         </div>
 
+        @if (! empty($ignored))
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                <p class="font-bold">Kunci tidak dikenal diabaikan:</p>
+                <p class="mt-1 break-words">{{ implode(', ', $ignored) }}</p>
+            </div>
+        @endif
+
         <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6">
             @foreach ($rows as $row)
                 <div class="py-4 border-b border-slate-100 last:border-0">
