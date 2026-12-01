@@ -40,11 +40,31 @@
                     @endforeach
                 </select>
             @elseif ($item['type'] === 'template')
-                <textarea id="{{ $id }}" name="settings[{{ $key }}]" rows="5" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
+                <div x-data="{
+                        insert(placeholder) {
+                            const el = document.getElementById('{{ $id }}');
+                            const start = el.selectionStart ?? el.value.length;
+                            const end = el.selectionEnd ?? el.value.length;
+                            el.value = el.value.slice(0, start) + placeholder + el.value.slice(end);
+                            el.focus();
+                            el.selectionStart = el.selectionEnd = start + placeholder.length;
+                            el.dispatchEvent(new Event('input', { bubbles: true }));
+                        }
+                     }">
+                    <textarea id="{{ $id }}" name="settings[{{ $key }}]" rows="5" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
 {{ $initial }}</textarea>
-                @if (! empty($item['placeholders']))
-                    <p class="mt-1 text-xs text-slate-500">Penanda yang bisa dipakai: {{ collect($item['placeholders'])->map(fn ($p) => '{'.$p.'}')->implode(', ') }}</p>
-                @endif
+                    @if (! empty($item['placeholders']))
+                        <div class="mt-2 flex flex-wrap gap-2">
+                            @foreach ($item['placeholders'] as $placeholder)
+                                <button type="button" @click="insert('{{ '{'.$placeholder.'}' }}')"
+                                        class="min-h-[44px] px-3 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100">
+                                    {{ '{'.$placeholder.'}' }}
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                    <p class="mt-1 text-xs text-slate-500">Ketuk isian di atas untuk menyisipkannya. Tulis **teks** untuk membuat teks tebal.</p>
+                </div>
             @elseif ($item['type'] === 'int')
                 <input id="{{ $id }}" type="number" inputmode="numeric" name="settings[{{ $key }}]" value="{{ $initial }}" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
             @else
