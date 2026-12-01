@@ -84,7 +84,7 @@ final class ReadinessChecker
             return [];
         }
 
-        $daysLeft = $today->startOfDay()->diffInDays($active->ends_on, false);
+        $daysLeft = $today->copy()->startOfDay()->diffInDays($active->ends_on, false);
 
         if ($daysLeft < 0 || $daysLeft > self::WARNING_DAYS) {
             return [];
@@ -135,9 +135,13 @@ final class ReadinessChecker
 
     private function hasSuccessor(string $document, Signatory $current): bool
     {
+        // Penerus: pejabat lain yang masih bertugas setelah masa tugas pejabat ini berakhir
+        // (mulai kemudian, atau tumpang tindih seperti Plt, selama tanggal akhirnya lebih akhir/terbuka).
         return Signatory::query()
             ->where('id', '!=', $current->id)
-            ->where('starts_on', '>', $current->ends_on)
+            ->where(function ($query) use ($current) {
+                $query->whereNull('ends_on')->orWhereDate('ends_on', '>', $current->ends_on);
+            })
             ->get()
             ->contains(fn (Signatory $signatory) => in_array($document, $signatory->documents ?? [], true));
     }

@@ -14,7 +14,7 @@ final class DocumentSettings
 {
     /**
      * @param  array{name:string,position:string,rank:?string,nip:?string,mandate_text:?string,is_acting:bool,signature_path:?string,stamp_path:?string}|null  $signatory
-     * @param  array{sertifikat: list<array{url:string,alt:string,height_px:int,separator_before:bool}>, transkrip: list<array{url:string,alt:string,height_px:int,separator_before:bool}>}  $logos
+     * @param  array<string, list<array<string, mixed>>>  $logos
      * @param  array<string, mixed>  $texts
      */
     public function __construct(
@@ -54,18 +54,29 @@ final class DocumentSettings
      */
     public static function fromArray(array $data): self
     {
+        $logos = is_array($data['logos'] ?? null) ? $data['logos'] : null;
+
         return new self(
-            mode: $data['mode'],
-            signatory: $data['signatory'] ?? null,
-            logos: $data['logos'] ?? self::defaultLogos(),
-            texts: $data['texts'] ?? [],
-            contact: $data['contact'] ?? '',
-            showTranscript: $data['showTranscript'] ?? true,
-            showScores: $data['showScores'] ?? true,
-            paper: $data['paper'] ?? 'A4',
-            verifyDetail: $data['verifyDetail'] ?? 'lengkap',
-            legacy: $data['legacy'] ?? false,
+            mode: is_string($data['mode'] ?? null) ? $data['mode'] : 'tte_qr',
+            signatory: is_array($data['signatory'] ?? null) ? $data['signatory'] : null,
+            logos: $logos === null ? self::defaultLogos() : self::resolveLogoUrls($logos),
+            texts: is_array($data['texts'] ?? null) ? $data['texts'] : [],
+            contact: (string) ($data['contact'] ?? ''),
+            showTranscript: (bool) ($data['showTranscript'] ?? true),
+            showScores: (bool) ($data['showScores'] ?? true),
+            paper: (string) ($data['paper'] ?? 'A4'),
+            verifyDetail: (string) ($data['verifyDetail'] ?? 'lengkap'),
+            legacy: (bool) ($data['legacy'] ?? false),
         );
+    }
+
+    /**
+     * URL logo dihitung saat tampil (APP_URL berbeda antara localhost dan demo LAN), jadi salinan
+     * hanya menyimpan sumber dan jalur relatif.
+     */
+    public static function logoUrl(string $source, string $path): string
+    {
+        return $source === 'unggahan' ? asset('storage/'.$path) : asset($path);
     }
 
     /**
@@ -77,7 +88,7 @@ final class DocumentSettings
             'versi' => 1,
             'mode' => $this->mode,
             'signatory' => $this->signatory,
-            'logos' => $this->logos,
+            'logos' => self::stripLogoUrls($this->logos),
             'texts' => $this->texts,
             'contact' => $this->contact,
             'showTranscript' => $this->showTranscript,
@@ -89,7 +100,54 @@ final class DocumentSettings
     }
 
     /**
-     * @return array{sertifikat: list<array{url:string,alt:string,height_px:int,separator_before:bool}>, transkrip: list<array{url:string,alt:string,height_px:int,separator_before:bool}>}
+     * @param  array<string, mixed>  $logos
+     * @return array<string, list<array<string, mixed>>>
+     */
+    private static function resolveLogoUrls(array $logos): array
+    {
+        $resolved = [];
+
+        foreach (['sertifikat', 'transkrip'] as $document) {
+            $items = is_array($logos[$document] ?? null) ? $logos[$document] : [];
+            $resolved[$document] = [];
+
+            foreach ($items as $item) {
+                if (! is_array($item)) {
+                    continue;
+                }
+
+                // Salinan lama menyimpan 'url' absolut; tetap terbaca bila tidak ada jalur relatif.
+                if (isset($item['path']) && is_string($item['path'])) {
+                    $item['url'] = self::logoUrl((string) ($item['source'] ?? 'bawaan'), $item['path']);
+                }
+
+                $resolved[$document][] = $item + ['url' => '', 'alt' => '', 'height_px' => 40, 'separator_before' => false];
+            }
+        }
+
+        return $resolved;
+    }
+
+    /**
+     * @param  array<string, mixed>  $logos
+     * @return array<string, mixed>
+     */
+    private static function stripLogoUrls(array $logos): array
+    {
+        return array_map(
+            fn ($items) => array_map(function ($item) {
+                if (isset($item['path'])) {
+                    unset($item['url']);
+                }
+
+                return $item;
+            }, $items),
+            $logos
+        );
+    }
+
+    /**
+     * @return array<string, list<array<string, mixed>>>
      */
     private static function defaultLogos(): array
     {
@@ -97,7 +155,9 @@ final class DocumentSettings
 
         foreach (DocumentLogo::DEFAULTS as $document => $items) {
             $logos[$document] = array_map(fn (array $item) => [
-                'url' => asset($item['path']),
+                'source' => 'bawaan',
+                'path' => $item['path'],
+                'url' => self::logoUrl('bawaan', $item['path']),
                 'alt' => $item['alt'],
                 'height_px' => $item['height_px'],
                 'separator_before' => $item['separator_before'] ?? false,
