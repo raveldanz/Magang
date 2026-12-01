@@ -13,6 +13,7 @@ use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
 use App\Services\Chat\ChatGroupService;
+use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
 use Illuminate\Http\Request;
@@ -1134,7 +1135,9 @@ class ApplicationController extends Controller
             abort(403, 'Anda tidak memiliki hak akses ke surat pengajuan bidang lain.');
         }
 
-        return view('letters.acceptance', compact('application'));
+        $doc = app(DocumentSettingsResolver::class)->forLetter($application);
+
+        return view('letters.acceptance', compact('application', 'doc'));
     }
 
     /**

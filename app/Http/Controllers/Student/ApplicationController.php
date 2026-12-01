@@ -10,6 +10,7 @@ use App\Models\AuditLog;
 use App\Models\InternshipGroup;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\PrivateDocumentStorage;
 use App\Support\UploadRules;
 use Carbon\Exceptions\InvalidFormatException;
@@ -229,7 +230,9 @@ class ApplicationController extends Controller
             ->whereIn('status', ['accepted', 'active', 'completed'])
             ->findOrFail($id);
 
-        return view('letters.acceptance', compact('application'));
+        $doc = app(DocumentSettingsResolver::class)->forLetter($application);
+
+        return view('letters.acceptance', compact('application', 'doc'));
     }
 
     // Membuat kelompok baru (Ketua)
