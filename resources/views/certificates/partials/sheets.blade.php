@@ -189,7 +189,7 @@
 
             <!-- 4. NARASI KELULUSAN & PERIODE MAGANG (ITALIC) -->
             <div class="mt-2 space-y-1 max-w-3xl mx-auto">
-                @foreach (\App\Services\Documents\TemplateRenderer::lines($doc->texts['dokumen.redaksi.sertifikat_narasi'], []) as $narasiLine)
+                @foreach (\App\Services\Documents\TemplateRenderer::lines($doc->texts['dokumen.redaksi.sertifikat_narasi'], ['instansi' => ($agencyProfile ?? null)?->name ?: 'Dinas Perpustakaan dan Kearsipan Kota Surabaya']) as $narasiLine)
                     <p class="font-cert-body text-sm sm:text-base md:text-[19px] text-black leading-relaxed font-normal">
                         {!! $narasiLine !!}
                     </p>
