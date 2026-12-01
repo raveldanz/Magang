@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\LogbookController as AdminLogbookController;
 use App\Http\Controllers\Admin\MentorController as AdminMentorController;
 use App\Http\Controllers\Admin\PlacementAssignmentController;
 use App\Http\Controllers\Admin\Settings\DocumentLogoController;
+use App\Http\Controllers\Admin\Settings\DocumentPreviewController;
 use App\Http\Controllers\Admin\Settings\SettingsTransferController;
 use App\Http\Controllers\Admin\Settings\SignatoryController;
 use App\Http\Controllers\Admin\Settings\SystemSettingsController;
@@ -146,6 +147,7 @@ Route::middleware(['auth', 'super_admin'])
         Route::put('/logo-kop/{logo}', [DocumentLogoController::class, 'update'])->name('logo_kop.update');
         Route::delete('/logo-kop/{logo}', [DocumentLogoController::class, 'destroy'])->name('logo_kop.destroy');
         Route::post('/logo-kop/urutan', [DocumentLogoController::class, 'reorder'])->name('logo_kop.urutan');
+        Route::post('/pratinjau/{document}', DocumentPreviewController::class)->whereIn('document', ['sertifikat', 'surat'])->name('preview');
         Route::get('/{category}/{section?}', [SystemSettingsController::class, 'show'])
             ->whereIn('category', array_column((new SettingRegistry)->categories(), 'slug'))
             ->name('show');
