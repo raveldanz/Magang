@@ -1,0 +1,60 @@
+@extends('admin.system-settings.layout')
+
+@section('content')
+    <div>
+        <h3 class="text-lg font-black text-slate-900">{{ $category['label'] }}</h3>
+        <p class="text-xs text-slate-500">{{ $category['group'] }}</p>
+    </div>
+
+    @if ($category['empty'])
+        @include('admin.system-settings.partials.empty')
+    @else
+        <form method="POST" action="{{ route('admin.system_settings.review') }}"
+              x-data="{
+                  n: 0,
+                  tab: @js($category['active']),
+                  val(el) { return el.type === 'checkbox' ? (el.checked ? '1' : '0') : el.value; },
+                  count() { this.n = [...this.$root.querySelectorAll('[data-setting]')].filter(e => this.val(e) !== e.dataset.initial).length; },
+                  setDefault(el) {
+                      if (!el) return;
+                      if (el.type === 'checkbox') { el.checked = el.dataset.default === '1'; } else { el.value = el.dataset.default; }
+                      this.count();
+                  },
+                  cancel() { this.$root.reset(); this.$nextTick(() => this.count()); }
+              }"
+              x-init="count(); const h = location.hash.replace('#', ''); if (h && [...$root.querySelectorAll('[data-tab]')].some(t => t.dataset.tab === h)) tab = h;"
+              @input="count()" @change="count()">
+            @csrf
+            <input type="hidden" name="kategori" value="{{ $category['slug'] }}">
+            <input type="hidden" name="bagian" :value="tab">
+
+            @if (count($category['tabs']) > 1)
+                <div class="flex gap-1 overflow-x-auto pb-2" role="tablist">
+                    @foreach ($category['tabs'] as $tab)
+                        <button type="button" role="tab" @click="tab = @js($tab['slug'])"
+                                :class="tab === @js($tab['slug']) ? 'bg-blue-600 text-white' : 'bg-white text-slate-700 border border-slate-200'"
+                                class="shrink-0 min-h-[44px] px-4 rounded-xl text-sm font-bold">
+                            {{ $tab['label'] }}
+                        </button>
+                    @endforeach
+                </div>
+            @endif
+
+            <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6">
+                @foreach ($category['tabs'] as $tab)
+                    <section data-tab="{{ $tab['slug'] }}" id="{{ $tab['slug'] }}" x-show="tab === @js($tab['slug'])" @if (! $loop->first && $category['active'] !== $tab['slug']) x-cloak @endif>
+                        @forelse ($tab['items'] as $item)
+                            @include('admin.system-settings.partials.field', ['item' => $item])
+                        @empty
+                            <div class="py-6 text-sm text-slate-500">Belum ada butir pengaturan pada bagian ini.</div>
+                        @endforelse
+                    </section>
+                @endforeach
+            </div>
+
+            <div class="mt-4">
+                @include('admin.system-settings.partials.savebar')
+            </div>
+        </form>
+    @endif
+@endsection

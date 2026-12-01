@@ -11,11 +11,13 @@ use App\Http\Controllers\Admin\InstitutionSyncController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbookController;
 use App\Http\Controllers\Admin\MentorController as AdminMentorController;
 use App\Http\Controllers\Admin\PlacementAssignmentController;
+use App\Http\Controllers\Admin\Settings\SystemSettingsController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UniversityController as AdminUniversityController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\NotificationController;
+use App\Settings\SettingRegistry;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -115,3 +117,23 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::get('/admin/feedbacks/{id}', [FeedbackController::class, 'show'])->name('admin.feedbacks.show');
     Route::post('/admin/feedbacks/{id}/respond', [FeedbackController::class, 'respond'])->name('admin.feedbacks.respond');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Pengaturan Sistem (hanya Super Admin)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'super_admin'])
+    ->prefix('admin/pengaturan-sistem')
+    ->name('admin.system_settings.')
+    ->group(function () {
+        Route::get('/', [SystemSettingsController::class, 'index'])->name('index');
+        Route::get('/riwayat', [SystemSettingsController::class, 'history'])->name('history');
+        Route::post('/riwayat/{revision}/kembalikan', [SystemSettingsController::class, 'revert'])->name('revert');
+        Route::post('/riwayat/{revision}/batal', [SystemSettingsController::class, 'cancel'])->name('cancel');
+        Route::post('/tinjau', [SystemSettingsController::class, 'review'])->name('review');
+        Route::post('/simpan', [SystemSettingsController::class, 'store'])->name('store');
+        Route::get('/{category}/{section?}', [SystemSettingsController::class, 'show'])
+            ->whereIn('category', array_column((new SettingRegistry)->categories(), 'slug'))
+            ->name('show');
+    });
