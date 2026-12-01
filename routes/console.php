@@ -32,3 +32,6 @@ Schedule::call(function () {
     SystemHealth::recordSchedulerHeartbeat();
     QueueHeartbeat::dispatch();
 })->everyFiveMinutes()->name('system-heartbeat')->withoutOverlapping();
+
+// Terapkan revisi pengaturan sistem terjadwal (effective_at di masa depan) begitu waktunya tiba.
+Schedule::command('settings:apply-scheduled')->everyFiveMinutes()->withoutOverlapping();
