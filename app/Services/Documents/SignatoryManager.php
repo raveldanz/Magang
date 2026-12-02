@@ -6,8 +6,11 @@ use App\Models\AuditLog;
 use App\Models\Signatory;
 use App\Models\SystemSettingRevision;
 use App\Models\User;
+use App\Support\Setting;
+use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Tambah, ubah, dan hapus pejabat penandatangan, lengkap dengan revisi riwayat dan audit.
@@ -28,6 +31,7 @@ class SignatoryManager
             $signatory->created_by = $by->id;
             $this->attachImages($signatory, $signature, $stamp);
             $signatory->save();
+            $this->assertWetModeStillServed();
 
             $this->record($by, null, $this->snapshot($signatory));
             AuditLog::record('SIGNATORY_CREATE', 'Signatory', $signatory->id, ['name' => $signatory->name]);
@@ -47,6 +51,7 @@ class SignatoryManager
             $signatory->fill($this->attributes($data));
             $this->attachImages($signatory, $signature, $stamp);
             $signatory->save();
+            $this->assertWetModeStillServed();
 
             $this->record($by, $old, $this->snapshot($signatory));
             AuditLog::record('SIGNATORY_UPDATE', 'Signatory', $signatory->id, ['name' => $signatory->name]);
@@ -60,10 +65,42 @@ class SignatoryManager
         DB::transaction(function () use ($signatory, $by) {
             $old = $this->snapshot($signatory);
             $signatory->delete();
+            $this->assertWetModeStillServed();
 
             $this->record($by, $old, null);
             AuditLog::record('SIGNATORY_DELETE', 'Signatory', $signatory->id, ['name' => $signatory->name]);
         });
+    }
+
+    /**
+     * Pada mode tanda tangan basah atau gabungan, setiap jenis dokumen harus tetap punya pejabat
+     * aktif hari ini lengkap dengan gambar tanda tangan dan stempel. Dipanggil di dalam transaksi
+     * setelah perubahan ditulis; bila gagal, pengecualian membatalkan seluruh perubahan.
+     *
+     * @throws ValidationException
+     */
+    private function assertWetModeStillServed(): void
+    {
+        $today = Carbon::now('Asia/Jakarta')->startOfDay();
+
+        foreach (['sertifikat', 'surat'] as $document) {
+            $mode = Setting::get('dokumen.pengesahan.'.$document);
+
+            if (! in_array($mode, ['basah', 'gabungan'], true)) {
+                continue;
+            }
+
+            $active = Signatory::activeFor($document, $today);
+
+            if (! $active || ! $active->hasImages()) {
+                throw ValidationException::withMessages([
+                    'pejabat' => sprintf(
+                        'Mode pengesahan %s memakai tanda tangan basah. Pejabat aktif harus punya gambar tanda tangan dan stempel.',
+                        $document
+                    ),
+                ]);
+            }
+        }
     }
 
     /**

@@ -264,16 +264,30 @@ class SettingsPage
         $changes = $this->normalize($settings);
         $effectiveAt = $date ? Carbon::parse($date, 'Asia/Jakarta')->startOfDay() : null;
 
-        $revisions = $changes === []
-            ? collect()
-            : $this->settings->save($changes, $by, $effectiveAt, $note, $this->normalize($expected));
+        $revisions = collect();
+        $imported = 0;
 
-        // Pejabat hasil impor dibuat sebagai pejabat baru tanpa gambar, berlaku sekarang.
-        DB::transaction(function () use ($pejabat, $by) {
-            foreach ($pejabat as $row) {
-                $this->signatories->create($row, $by);
-            }
-        });
+        // Pengaturan dan pejabat hasil impor disimpan dalam satu transaksi: gagal di salah satu
+        // membatalkan semuanya. Pejabat impor dibuat tanpa gambar dan berlaku sekarang.
+        try {
+            DB::transaction(function () use ($changes, $expected, $by, $effectiveAt, $note, $pejabat, &$revisions, &$imported) {
+                if ($changes !== []) {
+                    $revisions = $this->settings->save($changes, $by, $effectiveAt, $note, $this->normalize($expected));
+                }
+
+                foreach ($pejabat as $row) {
+                    if ($this->signatoryExists($row)) {
+                        continue;
+                    }
+
+                    $this->signatories->create($row, $by);
+                    $imported++;
+                }
+            });
+        } finally {
+            // Isi cache dibaca di dalam transaksi; buang supaya tidak menyimpan keadaan yang dibatalkan.
+            $this->settings->flush();
+        }
 
         $scheduled = $revisions->contains(fn ($rev) => $rev->applied_at === null);
         if ($scheduled) {
@@ -283,7 +297,30 @@ class SettingsPage
             ]);
         }
 
-        return ['count' => $revisions->count() + count($pejabat), 'scheduled' => $scheduled, 'date' => $effectiveAt?->translatedFormat('d F Y')];
+        return ['count' => $revisions->count() + $imported, 'scheduled' => $scheduled, 'date' => $effectiveAt?->translatedFormat('d F Y')];
+    }
+
+    /**
+     * Pejabat yang sama persis (nama, jabatan, dokumen, tanggal mulai) sudah ada: lewati saat impor.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function signatoryExists(array $row): bool
+    {
+        $documents = array_values(array_unique((array) ($row['documents'] ?? [])));
+        sort($documents);
+
+        return Signatory::query()
+            ->where('name', trim((string) ($row['name'] ?? '')))
+            ->where('position', trim((string) ($row['position'] ?? '')))
+            ->whereDate('starts_on', $row['starts_on'] ?? null)
+            ->get()
+            ->contains(function (Signatory $signatory) use ($documents) {
+                $existing = array_values(array_unique($signatory->documents ?? []));
+                sort($existing);
+
+                return $existing === $documents;
+            });
     }
 
     public function revert(SystemSettingRevision $revision, User $by): void

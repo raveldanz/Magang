@@ -23,7 +23,11 @@ class DocumentLogoController extends Controller
 
     public function update(DocumentLogoRequest $request, DocumentLogo $logo): RedirectResponse
     {
-        $this->manager->update($logo, $request->safe()->except('image'), $request->user(), $request->file('image'));
+        try {
+            $this->manager->update($logo, $request->safe()->except('image'), $request->user(), $request->file('image'));
+        } catch (ValidationException $e) {
+            return $this->back()->withErrors($e->errors());
+        }
 
         return $this->back('Logo diperbarui.');
     }

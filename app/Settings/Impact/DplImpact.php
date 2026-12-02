@@ -35,8 +35,8 @@ final class DplImpact
             ->count();
 
         return [
-            "{$advisors} akun DPL tidak lagi muncul di menu dan alur; akunnya tidak dihapus.",
-            "{$waiting} peserta yang menunggu nilai DPL dinilai mentor saja.",
+            "{$advisors} akun DPL tidak lagi bisa memasukkan nilai; akunnya tidak dihapus.",
+            "{$waiting} peserta yang menunggu nilai DPL dinilai mentor saja, nilai akhir mengikuti nilai mentor.",
             'Nilai yang sudah final tidak dihitung ulang.',
         ];
     }

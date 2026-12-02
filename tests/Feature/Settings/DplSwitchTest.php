@@ -197,8 +197,8 @@ class DplSwitchTest extends TestCase
                 'expected' => ['alur.dpl_menilai' => '1'],
             ])
             ->assertOk()
-            ->assertSee('1 akun DPL tidak lagi muncul di menu dan alur; akunnya tidak dihapus.')
-            ->assertSee('1 peserta yang menunggu nilai DPL dinilai mentor saja.')
+            ->assertSee('1 akun DPL tidak lagi bisa memasukkan nilai; akunnya tidak dihapus.')
+            ->assertSee('1 peserta yang menunggu nilai DPL dinilai mentor saja, nilai akhir mengikuti nilai mentor.')
             ->assertSee('Nilai yang sudah final tidak dihitung ulang.');
     }
 

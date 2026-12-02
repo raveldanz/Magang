@@ -60,11 +60,13 @@ class AdvisorWaiver
         }
 
         $agencyId = $placement->application?->unit?->agency_profile_id;
+        $unitId = $placement->application?->unit_id;
 
         return $user->role === 'admin'
             && $user->agency_profile_id !== null
             && $agencyId !== null
-            && (int) $user->agency_profile_id === (int) $agencyId;
+            && (int) $user->agency_profile_id === (int) $agencyId
+            && ($user->unit_id === null || (int) $user->unit_id === (int) $unitId);
     }
 
     public function apply(Placement $placement, User $by, string $reason): void

@@ -58,7 +58,7 @@
                                     @foreach ($upIds as $id)
                                         <input type="hidden" name="ids[]" value="{{ $id }}">
                                     @endforeach
-                                    <button type="submit" @disabled($index === 0) class="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 disabled:opacity-40">&uarr;</button>
+                                    <button type="submit" aria-label="Naikkan urutan" @disabled($index === 0) class="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 disabled:opacity-40">&uarr;</button>
                                 </form>
                                 <form method="POST" action="{{ route('admin.system_settings.logo_kop.urutan') }}">
                                     @csrf
@@ -66,7 +66,7 @@
                                     @foreach ($downIds as $id)
                                         <input type="hidden" name="ids[]" value="{{ $id }}">
                                     @endforeach
-                                    <button type="submit" @disabled($index === count($ids) - 1) class="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 disabled:opacity-40">&darr;</button>
+                                    <button type="submit" aria-label="Turunkan urutan" @disabled($index === count($ids) - 1) class="min-h-[44px] min-w-[44px] px-3 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 disabled:opacity-40">&darr;</button>
                                 </form>
                                 <button type="button" @click="edit = !edit" class="min-h-[44px] px-4 rounded-xl border border-slate-300 text-xs font-bold text-slate-700">Ubah</button>
                                 @if ($row['source'] !== 'bawaan')

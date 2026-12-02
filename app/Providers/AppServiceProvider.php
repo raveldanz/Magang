@@ -12,6 +12,7 @@ use App\Models\User;
 use App\Observers\ApplicationLetterSnapshotObserver;
 use App\Observers\CertificateSnapshotObserver;
 use App\Services\Settings\SystemSettings;
+use App\Settings\SettingRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -27,6 +28,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(SettingRegistry::class);
         $this->app->scoped(SystemSettings::class);
     }
 
