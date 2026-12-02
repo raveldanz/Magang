@@ -14,6 +14,7 @@ use App\Models\StudentProfile;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Data contoh tetap (nama fiktif) untuk tes pembanding keluaran dokumen resmi.
@@ -216,6 +217,25 @@ trait DocumentFixtures
     /**
      * Samakan bagian keluaran yang memang berubah antar-jalan tanpa mengubah isi dokumen.
      */
+    /**
+     * Golden direkam dengan id berurutan dari data awal migrasi (SQLite :memory: baru tiap tes). Di PostgreSQL, urutan id
+     * tidak ikut dibatalkan rollback antar tes, jadi dikembalikan ke awal agar nomor dokumen sama.
+     */
+    protected function resetIdSequences(): void
+    {
+        if (DB::getDriverName() !== 'pgsql') {
+            return;
+        }
+
+        $tables = DB::select("SELECT table_name FROM information_schema.columns
+            WHERE table_schema = current_schema() AND column_name = 'id' AND column_default LIKE 'nextval%'");
+        foreach ($tables as $row) {
+            $table = $row->table_name;
+            $next = (int) DB::table($table)->max('id') + 1;
+            DB::statement('SELECT setval(pg_get_serial_sequence(?, ?), ?, false)', [$table, 'id', $next]);
+        }
+    }
+
     protected function normalizeHtml(string $html): string
     {
         // Pemuat gambar cadangan (onerror) hanya skrip peramban; tidak memengaruhi isi dokumen.

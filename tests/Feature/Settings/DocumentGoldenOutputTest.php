@@ -24,6 +24,7 @@ class DocumentGoldenOutputTest extends TestCase
         parent::setUp();
 
         $this->artisan('migrate');
+        $this->resetIdSequences();
         // Nama berkas Vite ber-hash berubah tiap build; keluaran dokumen tidak bergantung padanya.
         $this->withoutVite();
         // Alamat dasar tautan dan QR tidak boleh bergantung pada APP_URL/APP_PUBLIC_URL di .env mesin yang menjalankan tes.

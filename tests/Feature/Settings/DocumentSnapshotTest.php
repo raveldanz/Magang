@@ -104,7 +104,7 @@ class DocumentSnapshotTest extends TestCase
 
         DB::table('system_settings')->insert([
             'key' => 'dokumen.redaksi.sertifikat_judul',
-            'value' => 'PIAGAM',
+            'value' => json_encode('PIAGAM'),
             'updated_by' => null,
             'created_at' => now(),
             'updated_at' => now(),
@@ -132,7 +132,7 @@ class DocumentSnapshotTest extends TestCase
 
         DB::table('system_settings')->insert([
             'key' => 'dokumen.redaksi.sertifikat_judul',
-            'value' => 'PIAGAM',
+            'value' => json_encode('PIAGAM'),
             'updated_by' => null,
             'created_at' => now(),
             'updated_at' => now(),
