@@ -21,6 +21,8 @@ class SettingsTransfer
 
     private const VERSI = 1;
 
+    private const MAX_SIGNATORIES = 50;
+
     public function __construct(
         private readonly SettingRegistry $registry,
         private readonly SystemSettings $settings,
@@ -112,9 +114,12 @@ class SettingsTransfer
             throw ValidationException::withMessages($errors);
         }
 
+        $normalized = $this->page->normalize($accepted);
+
         $changes = [];
-        foreach ($accepted as $key => $value) {
+        foreach ($accepted as $key => $raw) {
             $definition = $this->registry->get($key);
+            $value = $normalized[$key] ?? $raw;
             $old = $this->settings->get($key);
 
             if ($old === $value) {
@@ -146,6 +151,12 @@ class SettingsTransfer
     private function parseSignatories(mixed $raw, array &$errors): array
     {
         if (! is_array($raw)) {
+            return [];
+        }
+
+        if (count($raw) > self::MAX_SIGNATORIES) {
+            $errors['berkas'] = sprintf('Berkas memuat terlalu banyak pejabat (maksimal %d).', self::MAX_SIGNATORIES);
+
             return [];
         }
 

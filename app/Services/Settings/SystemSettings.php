@@ -31,6 +31,9 @@ class SystemSettings
      */
     private ?array $payload = null;
 
+    /** Sudah mencoba menerapkan perubahan terjadwal pada permintaan ini. */
+    private bool $dueAttempted = false;
+
     public function __construct(private readonly SettingRegistry $registry) {}
 
     public function get(string $key): mixed
@@ -82,6 +85,7 @@ class SystemSettings
     {
         Cache::forget(self::CACHE_KEY);
         $this->payload = null;
+        $this->dueAttempted = false;
     }
 
     /**
@@ -169,9 +173,12 @@ class SystemSettings
 
     public function applyDue(): int
     {
-        if (! $this->available()) {
+        if ($this->dueAttempted || ! $this->available()) {
             return 0;
         }
+
+        // Satu percobaan per permintaan: bila gagal, get() tidak mengulang setiap panggilan.
+        $this->dueAttempted = true;
 
         try {
             $applied = 0;
@@ -181,9 +188,15 @@ class SystemSettings
                     ->where('effective_at', '<=', now())
                     ->orderBy('effective_at')
                     ->orderBy('id')
+                    ->lockForUpdate()
                     ->get();
 
                 foreach ($due as $revision) {
+                    // Proses lain mungkin sudah menerapkannya saat kita menunggu kunci.
+                    if ($revision->fresh()?->applied_at !== null) {
+                        continue;
+                    }
+
                     $this->applyRevision($revision);
                     $applied++;
                 }
@@ -336,17 +349,36 @@ class SystemSettings
      */
     private function payload(): array
     {
-        return $this->payload ??= Cache::rememberForever(self::CACHE_KEY, fn () => $this->load());
+        if ($this->payload !== null) {
+            return $this->payload;
+        }
+
+        $cached = Cache::get(self::CACHE_KEY);
+        if (is_array($cached) && array_key_exists('values', $cached)) {
+            return $this->payload = $cached;
+        }
+
+        $loaded = $this->load();
+
+        if ($loaded === null) {
+            // Gagal memuat (tabel belum ada atau basis data bermasalah): pakai bawaan untuk
+            // permintaan ini saja dan jangan simpan ke cache supaya pulih sendiri nanti.
+            return $this->payload = ['values' => [], 'next_due' => null];
+        }
+
+        Cache::forever(self::CACHE_KEY, $loaded);
+
+        return $this->payload = $loaded;
     }
 
     /**
-     * @return array{values: array<string, mixed>, next_due: ?string}
+     * @return array{values: array<string, mixed>, next_due: ?string}|null null bila pemuatan gagal
      */
-    private function load(): array
+    private function load(): ?array
     {
         try {
             if (! Schema::hasTable('system_settings')) {
-                return ['values' => [], 'next_due' => null];
+                return null;
             }
 
             $values = [];
@@ -371,7 +403,7 @@ class SystemSettings
 
             return ['values' => $values, 'next_due' => $nextDue];
         } catch (\Throwable) {
-            return ['values' => [], 'next_due' => null];
+            return null;
         }
     }
 }

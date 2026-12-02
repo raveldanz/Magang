@@ -58,7 +58,18 @@ final class ReadinessChecker
 
         $active = Signatory::activeFor($document, $today);
 
-        if ($active && ! $active->hasImages()) {
+        if (! $active) {
+            return [[
+                'message' => sprintf('Belum ada pejabat aktif untuk %s', $this->label($document)),
+                'detail' => sprintf(
+                    'Mode pengesahan %s memakai tanda tangan basah, tetapi belum ada pejabat aktif yang bertugas hari ini.',
+                    $this->label($document)
+                ),
+                'url' => $this->url(),
+            ]];
+        }
+
+        if (! $active->hasImages()) {
             return [[
                 'message' => sprintf('Pejabat %s belum punya gambar tanda tangan/stempel', $this->label($document)),
                 'detail' => sprintf(

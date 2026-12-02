@@ -21,10 +21,12 @@ class DocumentSettingsResolver
 {
     public function forCertificate(Placement $placement): DocumentSettings
     {
-        $snapshot = DocumentSnapshot::where('documentable_type', Placement::class)
-            ->where('documentable_id', $placement->id)
-            ->where('kind', 'sertifikat')
-            ->first();
+        try {
+            $snapshot = $this->findSnapshot(Placement::class, $placement->id, 'sertifikat');
+        } catch (\Throwable $e) {
+            // Tabel salinan belum ada (basis data belum dimigrasi): tampilkan dokumen dengan perilaku lama.
+            return DocumentSettings::legacy('sertifikat');
+        }
 
         if ($snapshot) {
             return $this->fromSnapshot($snapshot);
@@ -32,19 +34,24 @@ class DocumentSettingsResolver
 
         $certificate = $placement->certificate ?? $placement->certificate()->first();
 
+        // Tanggal yang sama dengan yang dipakai pengamat saat sertifikat disahkan, supaya
+        // pratinjau sebelum persetujuan sama dengan dokumen yang akhirnya terbit.
+        $date = $certificate?->issued_at ?? now();
+
         if ($certificate && $certificate->approval_status === 'approved') {
-            return $this->captureSafely($placement, 'sertifikat', $certificate->issued_at ?? now());
+            return $this->captureSafely($placement, 'sertifikat', $date);
         }
 
-        return $this->current('sertifikat', now());
+        return $this->current('sertifikat', $date);
     }
 
     public function forLetter(Application $application): DocumentSettings
     {
-        $snapshot = DocumentSnapshot::where('documentable_type', Application::class)
-            ->where('documentable_id', $application->id)
-            ->where('kind', 'surat')
-            ->first();
+        try {
+            $snapshot = $this->findSnapshot(Application::class, $application->id, 'surat');
+        } catch (\Throwable $e) {
+            return DocumentSettings::legacy('surat');
+        }
 
         if ($snapshot) {
             return $this->fromSnapshot($snapshot);
@@ -57,6 +64,14 @@ class DocumentSettingsResolver
         }
 
         return $this->current('surat', now());
+    }
+
+    private function findSnapshot(string $type, int $id, string $kind): ?DocumentSnapshot
+    {
+        return DocumentSnapshot::where('documentable_type', $type)
+            ->where('documentable_id', $id)
+            ->where('kind', $kind)
+            ->first();
     }
 
     /**

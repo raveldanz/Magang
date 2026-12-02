@@ -169,6 +169,30 @@ class AdvisorWaiverTest extends TestCase
         $this->assertNotNull($this->placement->fresh()->advisor_waived_at);
     }
 
+    public function test_admin_unit_lain_di_instansi_yang_sama_tidak_bisa(): void
+    {
+        $this->enable();
+
+        $otherUnit = Unit::create(['agency_profile_id' => $this->agency->id, 'name' => 'Bidang Lain', 'quota' => 5]);
+        $adminOtherUnit = User::factory()->create([
+            'role' => 'admin',
+            'agency_profile_id' => $this->agency->id,
+            'unit_id' => $otherUnit->id,
+        ]);
+
+        $this->waive($adminOtherUnit)->assertForbidden();
+        $this->assertNull($this->placement->fresh()->advisor_waived_at);
+
+        $adminOwnUnit = User::factory()->create([
+            'role' => 'admin',
+            'agency_profile_id' => $this->agency->id,
+            'unit_id' => $this->application->unit_id,
+        ]);
+
+        $this->waive($adminOwnUnit)->assertSessionHasNoErrors();
+        $this->assertNotNull($this->placement->fresh()->advisor_waived_at);
+    }
+
     public function test_alasan_wajib_minimal_10_huruf(): void
     {
         $this->enable();

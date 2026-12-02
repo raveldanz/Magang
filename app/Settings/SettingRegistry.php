@@ -6,6 +6,9 @@ use Illuminate\Validation\Rule;
 
 final class SettingRegistry
 {
+    /** @var array<string, SettingDefinition>|null */
+    private ?array $definitions = null;
+
     /**
      * @return array<int, array{slug: string, label: string, group: string, sections: array<string, string>}>
      */
@@ -40,6 +43,14 @@ final class SettingRegistry
      * @return array<string, SettingDefinition>
      */
     public function definitions(): array
+    {
+        return $this->definitions ??= $this->buildDefinitions();
+    }
+
+    /**
+     * @return array<string, SettingDefinition>
+     */
+    private function buildDefinitions(): array
     {
         $sertifikatSuratOptions = [
             'tte_qr' => 'TTE ber-QR',
@@ -253,7 +264,7 @@ final class SettingRegistry
             category: 'dokumen',
             section: 'cek-keaslian',
             label: 'Rincian cek keaslian',
-            help: 'Tingkat rincian data yang ditampilkan pada halaman cek keaslian.',
+            help: 'Tingkat rincian data yang ditampilkan pada halaman cek keaslian. Hanya berlaku untuk dokumen yang terbit setelah perubahan.',
             type: 'select',
             default: 'lengkap',
             rules: ['required', 'string', Rule::in(array_keys($cekKeaslianOptions))],

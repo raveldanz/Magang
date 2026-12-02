@@ -50,12 +50,16 @@ class LogoManager
     public function update(DocumentLogo $logo, array $data, User $by, ?UploadedFile $image = null): DocumentLogo
     {
         return DB::transaction(function () use ($logo, $data, $by, $image) {
+            if ($image && $logo->source === 'bawaan') {
+                throw ValidationException::withMessages(['image' => 'Gambar logo bawaan tidak dapat diganti. Tambahkan logo baru lalu sembunyikan logo bawaan.']);
+            }
+
             $old = $this->snapshot($logo);
 
             // Jenis dokumen sebuah logo tidak berubah lewat ubah; abaikan 'document' dari input.
             $logo->fill(Arr::except($this->attributes($data), ['document']));
             // File gambar lama sengaja dibiarkan: snapshot dokumen terbit bisa masih merujuknya.
-            if ($image && $logo->source === 'unggahan') {
+            if ($image) {
                 $logo->path = $this->storeImage($image);
             }
             $logo->save();

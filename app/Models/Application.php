@@ -583,7 +583,7 @@ class Application extends Model
             return 'mentor';
         }
 
-        if ($requireAdvisor && ! $placement->academic_advisor_id) {
+        if ($requireAdvisor && ! $placement->academic_advisor_id && ! $placement->advisor_waived_at) {
             return 'dosen';
         }
 
