@@ -5,6 +5,7 @@ namespace Tests\Feature\Settings;
 use App\Enums\ApplicationStatus;
 use App\Models\AgencyProfile;
 use App\Models\Application;
+use App\Models\AuditLog;
 use App\Models\Evaluation;
 use App\Models\FinalReport;
 use App\Models\Placement;
@@ -189,5 +190,69 @@ class AdvisorWaiverTest extends TestCase
             'target_id' => $this->placement->id,
         ]);
         $this->assertSame('DPL tidak memberi nilai sampai tenggat.', $this->placement->fresh()->advisor_waived_reason);
+    }
+
+    public function test_pengajuan_tidak_aktif_tidak_memenuhi_syarat(): void
+    {
+        $this->enable();
+        $this->application->update(['status' => ApplicationStatus::RESIGNED]);
+
+        $this->assertFalse($this->eligible());
+    }
+
+    public function test_kiriman_kedua_ditolak_dan_audit_tidak_ganda(): void
+    {
+        $this->enable();
+
+        $this->waive($this->superAdmin)->assertSessionHasNoErrors();
+        $this->waive($this->superAdmin, 'Alasan kedua yang berbeda isinya.')
+            ->assertSessionHas('error', 'Penempatan ini belum memenuhi syarat dinilai tanpa DPL.');
+
+        $this->assertSame(1, AuditLog::where('action', 'ADVISOR_WAIVED')->count());
+        $this->assertSame('DPL tidak memberi nilai sampai tenggat.', $this->placement->fresh()->advisor_waived_reason);
+    }
+
+    public function test_admin_dinas_lain_tidak_melihat_kartu(): void
+    {
+        $this->enable();
+        $other = AgencyProfile::create(['agency_name' => 'Dinas Lain', 'quota' => 5]);
+        $adminOther = User::factory()->create(['role' => 'admin', 'agency_profile_id' => $other->id]);
+
+        $response = $this->actingAs($adminOther)->get(route('admin.applications.show', $this->application->id));
+
+        $response->assertDontSee('Nilai DPL belum masuk');
+    }
+
+    public function test_tanpa_pengecualian_nilai_tetap_kebijakan_kampus(): void
+    {
+        $this->completeMentorSide();
+
+        $evaluation = Evaluation::where('placement_id', $this->placement->id)->first();
+        $university = University::first();
+
+        $this->assertFalse((bool) $evaluation->useUniversity($university, $this->placement->fresh())->is_complete);
+        $this->assertFalse($this->placement->fresh()->syncCompletionStatus());
+    }
+
+    public function test_hub_kampus_dan_urutan_prioritas_mengikuti_pengecualian(): void
+    {
+        $this->enable();
+        $this->completeMentorSide();
+        $this->placement->forceFill(['advisor_waived_at' => now()])->save();
+
+        $placement = $this->placement->fresh();
+        $evaluation = Evaluation::where('placement_id', $placement->id)->first();
+
+        // Jalur hub/ekspor kampus menetapkan universitas langsung; penanda tanpa DPL tetap terbaca.
+        $scoped = $evaluation->useUniversity(University::first(), $placement);
+        $this->assertTrue((bool) $scoped->is_complete);
+        $this->assertEquals(80.0, (float) $scoped->nilai_akhir);
+
+        // Urutan SQL: siap diluluskan (tingkat 2), sama dengan hitungan PHP.
+        $tier = Application::query()
+            ->whereKey($this->application->id)
+            ->selectRaw(Application::actionPrioritySql().' AS tier')
+            ->value('tier');
+        $this->assertSame(2, (int) $tier);
     }
 }

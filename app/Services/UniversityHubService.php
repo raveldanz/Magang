@@ -49,7 +49,7 @@ class UniversityHubService
         // bukan kolom lama nilai_akademik yang kosong bila DPL menilai lewat aspek score_*).
         $isPassed = function ($p, string $val) use ($university) {
             return $val === 'completed'
-                || (optional($p->finalreport)->status === 'approved' && $p->has_filled_logbook && (bool) $p->evaluation?->useUniversity($university)->is_complete);
+                || (optional($p->finalreport)->status === 'approved' && $p->has_filled_logbook && (bool) $p->evaluation?->useUniversity($university, $p)->is_complete);
         };
 
         foreach ($dosens as $dosen) {
@@ -125,7 +125,7 @@ class UniversityHubService
         // Semua mahasiswa di daftar ini berasal dari kampus ini: tetapkan langsung agar accessor
         // nilai (nilai_akhir, is_complete) memakai kebijakan kampus tanpa query berantai per baris.
         foreach ($students as $s) {
-            $s->applications->each(fn ($a) => $a->placement?->evaluation?->useUniversity($university));
+            $s->applications->each(fn ($a) => $a->placement?->evaluation?->useUniversity($university, $a->placement));
         }
 
         // Urutan standar prioritas tindakan (sama dengan halaman Pengajuan & pusat kendali dinas):

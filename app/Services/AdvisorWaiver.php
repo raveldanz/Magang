@@ -29,6 +29,11 @@ class AdvisorWaiver
                 return false;
             }
 
+            $status = $application->status instanceof \BackedEnum ? $application->status->value : $application->status;
+            if ($status !== 'active') {
+                return false;
+            }
+
             $university = $application->user ? app(UniversityResolver::class)->forUser($application->user) : null;
             $policy = EvaluationPolicy::for($university);
             if (! $policy->requiresAdvisor || $policy->isMentorOnly()) {
@@ -65,6 +70,12 @@ class AdvisorWaiver
     public function apply(Placement $placement, User $by, string $reason): void
     {
         DB::transaction(function () use ($placement, $by, $reason) {
+            // Kunci baris agar dua kiriman bersamaan tidak mencatat pengecualian dua kali.
+            $locked = Placement::whereKey($placement->id)->lockForUpdate()->first();
+            if (! $locked || $locked->advisor_waived_at) {
+                return;
+            }
+
             $placement->forceFill([
                 'advisor_waived_at' => now(),
                 'advisor_waived_by' => $by->id,

@@ -727,7 +727,7 @@ class UniversityController extends Controller
                 $placement = $app->placement;
                 $dosen = $placement?->academicAdvisor;
                 $mentor = $placement?->mentor ?? $placement?->pembimbing;
-                $eval = $placement?->evaluation?->useUniversity($university);
+                $eval = $placement?->evaluation?->useUniversity($university, $placement);
 
                 // Sumber nilai sama dengan tabel & sertifikat: accessor resmi di model Evaluation
                 $mentorScore = ($eval && $eval->nilai_pembimbing > 0) ? number_format($eval->nilai_pembimbing, 2) : '-';
