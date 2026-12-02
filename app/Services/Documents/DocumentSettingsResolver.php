@@ -10,6 +10,7 @@ use App\Models\Signatory;
 use App\Support\Setting;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * Titik baca tunggal pengaturan dokumen: dokumen yang sudah punya salinan (dibuat saat terbit)
@@ -66,8 +67,17 @@ class DocumentSettingsResolver
         return $this->current('surat', now());
     }
 
+    private ?bool $snapshotsAvailable = null;
+
     private function findSnapshot(string $type, int $id, string $kind): ?DocumentSnapshot
     {
+        // Diperiksa dulu, bukan hanya ditangkap: di PostgreSQL query yang gagal di dalam transaksi
+        // membatalkan seluruh transaksi, sehingga query berikutnya ikut gagal.
+        $this->snapshotsAvailable ??= Schema::hasTable('document_snapshots');
+        if (! $this->snapshotsAvailable) {
+            throw new \RuntimeException('Tabel document_snapshots belum ada.');
+        }
+
         return DocumentSnapshot::where('documentable_type', $type)
             ->where('documentable_id', $id)
             ->where('kind', $kind)

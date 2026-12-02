@@ -36,6 +36,7 @@ class SignatureModeTest extends TestCase
         parent::setUp();
 
         $this->artisan('migrate');
+        $this->resetIdSequences();
         $this->withoutVite();
         URL::forceRootUrl('http://localhost');
         config(['app.url' => 'http://localhost', 'app.public_url' => '']);
