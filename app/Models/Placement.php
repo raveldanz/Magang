@@ -351,7 +351,10 @@ class Placement extends Model
         $finalReport = $this->finalreport?->fresh() ?? $this->finalreport;
         $eval = $this->evaluation?->fresh() ?? $this->evaluation;
         // Penanda tanpa DPL dibaca kebijakan nilai lewat relasi placement pada evaluasi.
-        $eval?->setRelation('placement', $this);
+        // Hanya pada salinan segar: relasi evaluation milik $this tidak boleh menunjuk balik (melingkar).
+        if ($eval && $eval !== $this->evaluation) {
+            $eval->setRelation('placement', $this);
+        }
 
         if (! $app || ! $finalReport || strtolower($finalReport->status ?? '') !== 'approved') {
             return false;

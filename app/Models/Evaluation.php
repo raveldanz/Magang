@@ -226,6 +226,12 @@ class Evaluation extends Model
     protected $resolvedUniversity = false;
 
     /**
+     * Penempatan yang diserahkan pemanggil bersama universitas (lihat useUniversity), supaya penanda
+     * tanpa DPL terbaca tanpa query per baris dan tanpa relasi melingkar placement-evaluation.
+     */
+    protected ?Placement $policyPlacement = null;
+
+    /**
      * Dapatkan data Universitas asal Mahasiswa
      */
     public function getUniversity()
@@ -241,9 +247,10 @@ class Evaluation extends Model
      * Tetapkan universitas yang sudah diketahui pemanggil (mis. halaman detail kampus),
      * agar accessor nilai tidak perlu menelusuri placement → application → user lagi.
      */
-    public function useUniversity(?University $university): static
+    public function useUniversity(?University $university, ?Placement $placement = null): static
     {
         $this->resolvedUniversity = $university;
+        $this->policyPlacement = $placement;
 
         return $this;
     }
@@ -262,7 +269,7 @@ class Evaluation extends Model
     {
         // Universitas dulu: penelusurannya ikut memuat placement, sehingga penanda tanpa DPL terbaca tanpa query tambahan.
         $university = $this->getUniversity();
-        $placement = $this->relationLoaded('placement') ? $this->placement : null;
+        $placement = $this->policyPlacement ?? ($this->relationLoaded('placement') ? $this->placement : null);
 
         return EvaluationPolicy::for($university, $placement);
     }
