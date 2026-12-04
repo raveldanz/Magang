@@ -12,6 +12,7 @@ use App\Models\University;
 use App\Models\User;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
+use App\Services\Settings\SystemSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
@@ -173,6 +174,39 @@ class AdvisorSelfRegistrationTest extends TestCase
             'password_confirmation' => 'RahasiaGuru123',
         ])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('users', ['email' => 'dosen@mail.ugm.ac.id', 'role' => 'dosen']);
+    }
+
+    public function test_kewajiban_email_pendidikan_bisa_diatur_terpisah_untuk_kedua_peran(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        foreach ([false, true] as $studentRequired) {
+            foreach ([false, true] as $advisorRequired) {
+                app(SystemSettings::class)->save([
+                    'pendaftaran.email_pendidikan.mahasiswa' => $studentRequired,
+                    'pendaftaran.email_pendidikan.dosen' => $advisorRequired,
+                ], $admin);
+                foreach (['student' => $studentRequired, 'advisor' => $advisorRequired] as $role => $required) {
+                    $email = sprintf('%s-%d-%d@gmail.com', $role, $studentRequired, $advisorRequired);
+                    $response = $this->post('/register', [
+                        'register_as' => $role,
+                        'name' => 'Pendaftar Contoh',
+                        'email' => $email,
+                        'university' => 'unesa',
+                        'password' => 'RahasiaPeserta123',
+                        'password_confirmation' => 'RahasiaPeserta123',
+                    ]);
+                    if ($required) {
+                        $response->assertSessionHasErrors('email');
+                        $this->assertDatabaseMissing('users', ['email' => $email]);
+                    } else {
+                        $response->assertSessionHasNoErrors();
+                        $this->assertDatabaseHas('users', ['email' => $email]);
+                        auth()->logout();
+                    }
+                    session()->forget('errors');
+                }
+            }
+        }
     }
 
     public function test_student_may_register_with_personal_email(): void

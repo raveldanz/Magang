@@ -53,7 +53,7 @@
                                 <span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-md">
                                     Terpilih
                                 </span>
-                            @elseif ($application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
+                            @elseif ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                                 <span class="px-2 py-0.5 text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 rounded-md animate-pulse">
                                     Perlu Ditentukan
                                 </span>
@@ -66,13 +66,13 @@
                                     <p class="truncate font-mono">{{ $academicAdvisor->email }}</p>
                                     <p class="truncate">{{ is_string($academicAdvisor->university) ? $academicAdvisor->university : ($academicAdvisor->universityRelation?->name ?? $academicAdvisor->university?->name ?? $univName ?? $profile->universitas) }}</p>
                                 </div>
-                            @elseif ($application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
+                            @elseif ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                                 <p class="text-xs text-slate-600">Belum memilih pembimbing</p>
                             @else
                                 <p class="text-xs text-slate-400">Belum Tersedia</p>
                             @endif
                         </div>
-                        @if ($application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
+                        @if ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                             <div class="mt-2.5 pt-2 border-t border-slate-50">
                                 <button type="button"
                                     onclick="const el = document.getElementById('change-advisor-box-mobile'); el.classList.toggle('hidden'); if(!el.classList.contains('hidden')) el.scrollIntoView({behavior: 'smooth'});"
@@ -84,7 +84,7 @@
                     </div>
 
                     <!-- FORM PILIH DOSEN PEMBIMBING (MOBILE - TEPAT DI BAWAH KARTU DOSEN PEMBIMBING) -->
-                    @if ($application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
+                    @if ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                         <div id="change-advisor-box-mobile" class="{{ $academicAdvisor ? 'hidden' : '' }} bg-white rounded-2xl p-4 border border-slate-200 shadow-sm space-y-3 scroll-mt-6">
                             <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
                                 <h4 class="font-bold text-slate-800 text-sm">Pilih Pembimbing</h4>

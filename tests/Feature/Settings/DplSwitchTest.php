@@ -165,6 +165,33 @@ class DplSwitchTest extends TestCase
             ->assertSessionHas('error', 'Penilaian Pembimbing sedang tidak dipakai. Hubungi Super Admin.');
     }
 
+    public function test_dpl_dimatikan_menu_nilai_dan_penugasan_disembunyikan(): void
+    {
+        $this->setDpl(false);
+
+        $this->actingAs($this->dosen)
+            ->get(route('lecturer.students.show', $this->placement->id))
+            ->assertOk()
+            ->assertDontSee(route('lecturer.evaluations.create', $this->placement->id))
+            ->assertSee('Nilai Mentor Lapangan')
+            ->assertSee('Logbook');
+
+        $this->actingAs($this->superAdmin)
+            ->get(route('admin.applications.show', $this->application->id))
+            ->assertOk()
+            ->assertDontSee('Plotting Pembimbing Kampus/Sekolah');
+
+        $this->actingAs($this->application->user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee(route('student.select_advisor'))
+            ->assertDontSee(route('student.create_advisor'));
+
+        $this->post(route('student.select_advisor'), ['academic_advisor_id' => $this->dosen->id])
+            ->assertForbidden();
+        $this->assertEquals($this->dosen->id, $this->placement->fresh()->academic_advisor_id);
+    }
+
     public function test_formulir_kebijakan_kampus_tetap_menampilkan_nilai_mentah(): void
     {
         $this->setDpl(false);

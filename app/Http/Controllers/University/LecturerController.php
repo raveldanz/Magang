@@ -7,6 +7,7 @@ use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\University;
 use App\Models\User;
+use App\Rules\EducationEmail;
 use App\Services\AdvisorApprovalService;
 use App\Services\UniversityResolver;
 use Illuminate\Http\Request;
@@ -113,7 +114,7 @@ class LecturerController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => ['required', 'email', 'max:255', 'unique:users,email', new EducationEmail('dosen')],
             'nidn' => 'nullable|string|max:50',
         ], [
             'name.required' => 'Nama lengkap beserta gelar pembimbing wajib diisi.',

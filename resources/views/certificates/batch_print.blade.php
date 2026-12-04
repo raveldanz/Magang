@@ -13,7 +13,9 @@
     @vite(['resources/css/app.css'])
 
     @php
-        $paperF4 = (($certificatesData[0]['doc'] ?? \App\Services\Documents\DocumentSettings::legacy('sertifikat'))->paper === 'F4');
+        $paperSizes = collect($certificatesData)->pluck('doc.paper');
+        $mixedPaper = $paperSizes->contains('F4') && $paperSizes->contains(fn ($paper) => $paper !== 'F4');
+        $paperF4 = ! $mixedPaper && $paperSizes->first() === 'F4';
     @endphp
 
     <style>
@@ -94,6 +96,24 @@
                 transform-origin: top left;
             }
         }
+        @if ($mixedPaper)
+            @page certificate-f4 {
+                size: 330mm 215mm;
+                margin: 0;
+            }
+
+            .certificate-paper-f4 .certificate-sheet {
+                width: 330mm;
+                height: 215mm;
+                max-height: 215mm;
+            }
+
+            @media print {
+                .certificate-paper-f4 {
+                    page: certificate-f4;
+                }
+            }
+        @endif
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
@@ -121,7 +141,13 @@
 
     @foreach ($certificatesData as $idx => $data)
         {{-- Desain identik dengan cetak satuan: satu sumber di partials/sheets --}}
+        @if ($mixedPaper && $paperSizes[$idx] === 'F4')
+            <div class="certificate-paper-f4">
+        @endif
         @include('certificates.partials.sheets', $data)
+        @if ($mixedPaper && $paperSizes[$idx] === 'F4')
+            </div>
+        @endif
     @endforeach
 
     @include('certificates.partials.sheets-script')

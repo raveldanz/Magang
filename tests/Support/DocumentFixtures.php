@@ -75,10 +75,11 @@ trait DocumentFixtures
      *
      * @param  string  $scheme  'mentor_only' atau 'dual_evaluation'
      */
-    protected function makeCompletedPlacement(string $scheme = 'mentor_only'): Placement
+    protected function makeCompletedPlacement(string $scheme = 'mentor_only', int $sequence = 1): Placement
     {
         $unit = $this->makeAgencyUnit();
         $dual = $scheme === 'dual_evaluation';
+        $certificateNumber = str_replace('/0001/', '/'.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT).'/', self::GOLDEN_CERTIFICATE_NUMBER);
 
         $univ = University::create([
             'name' => 'Universitas Contoh',
@@ -88,7 +89,9 @@ trait DocumentFixtures
             'require_dpl' => $dual,
         ]);
 
-        $student = $this->makeStudent($univ, 'Peserta Contoh Satu', '0000000001', 'peserta.satu@example.test');
+        $student = $sequence === 1
+            ? $this->makeStudent($univ, 'Peserta Contoh Satu', '0000000001', 'peserta.satu@example.test')
+            : $this->makeStudent($univ, "Peserta Contoh {$sequence}", str_pad((string) $sequence, 10, '0', STR_PAD_LEFT), "peserta.{$sequence}@example.test");
 
         $application = Application::create([
             'user_id' => $student->id,
@@ -100,8 +103,8 @@ trait DocumentFixtures
 
         $placement = Placement::create([
             'application_id' => $application->id,
-            'certificate_number' => self::GOLDEN_CERTIFICATE_NUMBER,
-            'certificate_hash' => self::GOLDEN_CERTIFICATE_HASH,
+            'certificate_number' => $certificateNumber,
+            'certificate_hash' => $sequence === 1 ? self::GOLDEN_CERTIFICATE_HASH : hash('sha256', "golden-certificate-{$sequence}"),
         ]);
 
         $scores = [
@@ -141,7 +144,7 @@ trait DocumentFixtures
 
         Certificate::create([
             'placement_id' => $placement->id,
-            'certificate_number' => self::GOLDEN_CERTIFICATE_NUMBER,
+            'certificate_number' => $certificateNumber,
             'file_path' => 'certificates/contoh.pdf',
             'approval_status' => 'approved',
             'issued_at' => '2026-11-20',
