@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Supervisor;
 
 use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LetterDecisionRequest;
 use App\Models\AgencyProfile;
 use App\Models\Application;
 use App\Models\AuditLog;
@@ -11,7 +12,9 @@ use App\Models\InternshipGroup;
 use App\Models\Placement;
 use App\Models\Unit;
 use App\Services\Documents\LetterNumberAllocator;
+use App\Support\EvaluationPolicy;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -110,7 +113,7 @@ class ApplicationApprovalController extends Controller
     /**
      * Aksi ACC: Setujui & Terbitkan Surat Balasan Resmi
      */
-    public function approve(Request $request, $id)
+    public function approve(LetterDecisionRequest $request, $id)
     {
         $application = Application::with(['unit', 'placement', 'user', 'group.applications'])->findOrFail($id);
         $user = Auth::user();
@@ -161,32 +164,31 @@ class ApplicationApprovalController extends Controller
 
         $year = date('Y');
         $paddedId = str_pad($application->id, 3, '0', STR_PAD_LEFT);
-        $autoLetterNumber = $application->letter_number ?: "500.12.1/{$paddedId}/436.7.14/{$year}";
         $letterToken = $application->letter_token ?: Str::random(32);
-        $letterDate = $application->letter_date ?: date('Y-m-d');
 
-        DB::transaction(function () use ($application, $newStatus, $autoLetterNumber, $letterToken, $letterDate, $paddedId, $year, $user) {
+        DB::transaction(function () use ($application, $newStatus, $request, $letterToken, $paddedId, $year, $user, $unit) {
+            $group = $application->group()->lockForUpdate()->first();
+            $application = Application::query()->lockForUpdate()->findOrFail($application->id);
+            $application->setRelation('group', $group);
+            $letterToken = $application->letter_token ?: $letterToken;
             $oldStatus = $application->status instanceof ApplicationStatus ? $application->status->value : (string) $application->status;
 
-            // Mode nomor otomatis: ambil urutan baru hanya bila pengajuan dan kelompoknya belum bernomor.
-            if (! $application->letter_number && app(LetterNumberAllocator::class)->isAutomatic()) {
-                $existingGroupNumber = $application->group_id ? InternshipGroup::find($application->group_id)?->letter_number : null;
-                if (! $existingGroupNumber) {
-                    $autoLetterNumber = app(LetterNumberAllocator::class)->next(now());
-                }
+            $allocator = app(LetterNumberAllocator::class);
+            $structured = $allocator->usesDispusipFormat($unit?->agency_profile_id);
+            if ($structured) {
+                [$number, $date] = $allocator->dispusipDetails($application, $request->validated('letter_sequence'), $request->validated('letter_date'), true);
+            } else {
+                $date = $group?->letter_date?->toDateString() ?: ($application->letter_date ?: now()->toDateString());
+                $number = $group?->letter_number ?: ($application->letter_number ?: $allocator->resolve("500.12.1/{$paddedId}/436.7.14/{$year}", Carbon::parse($date)));
             }
 
             // Jika pengajuan kelompok, sinkronkan seluruh anggota kelompok yang tidak ditolak/mengundurkan diri bersama-sama
             if ($application->group_id) {
-                $group = InternshipGroup::find($application->group_id);
                 if ($group) {
-                    $groupLetterNumber = $group->letter_number ?: $autoLetterNumber;
-                    $groupLetterDate = $group->letter_date ?: $letterDate;
-
                     $group->update([
                         'status' => $newStatus,
-                        'letter_number' => $groupLetterNumber,
-                        'letter_date' => $groupLetterDate,
+                        'letter_number' => $number,
+                        'letter_date' => $date,
                         'letter_token' => $group->letter_token ?: $letterToken,
                     ]);
 
@@ -213,10 +215,11 @@ class ApplicationApprovalController extends Controller
                     foreach ($allGroupApps as $memberApp) {
                         $memberPaddedId = str_pad($memberApp->id, 3, '0', STR_PAD_LEFT);
                         $memberTargetStatus = ($memberApp->statusValue() === 'active') ? 'active' : $newStatus;
+                        $keepIssued = $structured && $memberApp->letter_number && in_array($memberApp->statusValue(), ['accepted', 'active'], true);
                         $memberApp->update([
                             'status' => $memberTargetStatus,
-                            'letter_number' => $groupLetterNumber,
-                            'letter_date' => $groupLetterDate,
+                            'letter_number' => $keepIssued ? $memberApp->letter_number : $number,
+                            'letter_date' => $keepIssued ? $memberApp->letter_date : $date,
                             'letter_token' => $memberApp->letter_token ?: Str::random(32),
                             'unit_id' => $memberApp->unit_id ?: $application->unit_id,
                             'start_date' => $memberApp->start_date ?: $application->start_date,
@@ -237,8 +240,8 @@ class ApplicationApprovalController extends Controller
                             $memberPlacementData['pembimbing_id'] = $mentorId;
                         }
 
-                        $advisorId = $memberPlacement?->academic_advisor_id ?: $leadPlacement?->academic_advisor_id;
-                        if ($advisorId) {
+                        $advisorId = $leadPlacement?->academic_advisor_id;
+                        if (EvaluationPolicy::dplEnabled() && $advisorId && ! $memberPlacement?->academic_advisor_id) {
                             $memberPlacementData['academic_advisor_id'] = $advisorId;
                         }
 
@@ -252,8 +255,8 @@ class ApplicationApprovalController extends Controller
                 // Pengajuan Individu
                 $application->update([
                     'status' => $newStatus,
-                    'letter_number' => $autoLetterNumber,
-                    'letter_date' => $letterDate,
+                    'letter_number' => $number,
+                    'letter_date' => $date,
                     'letter_token' => $letterToken,
                     'rejection_note' => null,
                     'rejection_reason' => null,

@@ -30,7 +30,7 @@ final class SettingRegistry
                 'peran' => 'Peran',
                 'tenggat' => 'Tenggat',
             ]],
-            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => []],
+            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => ['email' => 'Email pendidikan']],
             ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => []],
             ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => []],
             ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
@@ -181,8 +181,10 @@ final class SettingRegistry
         );
 
         $nomorSuratModeOptions = [
-            'manual' => 'Diketik saat ACC',
-            'otomatis' => 'Otomatis berurutan',
+            'manual_dispusip' => 'Urutan manual Dispusip',
+            'otomatis_dispusip' => 'Urutan otomatis Dispusip',
+            'manual' => 'Nomor lengkap manual (format lama)',
+            'otomatis' => 'Otomatis dengan pola khusus',
         ];
 
         $list[] = new SettingDefinition(
@@ -192,7 +194,7 @@ final class SettingRegistry
             label: 'Mode nomor surat',
             help: 'Cara penentuan nomor surat saat ACC.',
             type: 'select',
-            default: 'manual',
+            default: 'manual_dispusip',
             rules: ['required', 'string', Rule::in(array_keys($nomorSuratModeOptions))],
             options: $nomorSuratModeOptions,
             usedIn: 'Surat penerimaan',
@@ -272,6 +274,21 @@ final class SettingRegistry
             usedIn: 'Cek keaslian',
             keywords: ['cek keaslian', 'verifikasi', 'rincian'],
         );
+
+        foreach (['mahasiswa' => false, 'dosen' => true] as $role => $default) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.email_pendidikan.'.$role,
+                category: 'pendaftaran',
+                section: 'email',
+                label: 'Wajib email pendidikan untuk '.$role,
+                help: 'Saat aktif, alamat dari penyedia email pribadi umum ditolak ketika akun dibuat.',
+                type: 'bool',
+                default: $default,
+                rules: ['required', 'boolean'],
+                usedIn: 'Pendaftaran dan pembuatan akun',
+                keywords: ['email', 'pendidikan', $role],
+            );
+        }
 
         $list[] = new SettingDefinition(
             key: 'alur.dpl_menilai',

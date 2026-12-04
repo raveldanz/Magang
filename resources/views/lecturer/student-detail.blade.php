@@ -26,6 +26,7 @@
         $scheme = $evalPolicy->scheme;
         $weightLecturer = $evalPolicy->weightLecturer;
         $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
+        $dplEnabled = \App\Support\EvaluationPolicy::dplEnabled();
 
         $app = $placement->application;
         $appStatusVal = $app ? ($app->status instanceof \BackedEnum ? $app->status->value : $app->status) : 'active';
@@ -434,7 +435,7 @@
                                 : 'border-transparent text-slate-500 hover:text-slate-700 font-medium'"
                             class="flex-1 sm:flex-initial min-h-[48px] sm:min-h-0 py-3 px-1 border-b-2 text-sm text-center transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2">
                         <span class="sm:hidden">Nilai</span>
-                        <span class="hidden sm:inline">Evaluasi & Nilai</span>
+                        <span class="hidden sm:inline">{{ $dplEnabled ? 'Evaluasi & Nilai' : 'Nilai Dinas' }}</span>
                     </button>
 
                     <button type="button" @click="activeTab = 'logbook'"
@@ -488,6 +489,7 @@
                             Lembar Nilai Evaluasi Magang
                         </h3>
 
+                        @if ($dplEnabled)
                         <div>
                             @if (! empty($evaluationLockReason))
                                 <a href="{{ route('lecturer.evaluations.create', $placement->id) }}"
@@ -501,11 +503,13 @@
                                 </a>
                             @endif
                         </div>
+                        @endif
                     </div>
 
                     <!-- Komparasi Nilai (Clean Soft Gray Cards - No Outlines) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 {{ $dplEnabled ? 'md:grid-cols-2' : '' }} gap-4">
                         <!-- Nilai Pembimbing -->
+                        @if ($dplEnabled)
                         <div class="p-5 bg-slate-50 rounded-2xl space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -520,17 +524,10 @@
 
                             @if ($isMentorOnly)
                                 <div class="p-3 bg-white rounded-xl shadow-2xs space-y-1">
-                                    @if ($evalPolicy->source === 'global')
-                                        <p class="text-xs font-semibold text-slate-700">Penilaian Pembimbing dimatikan di Pengaturan Sistem</p>
-                                        <p class="text-xs text-slate-600 leading-relaxed">
-                                            Untuk sementara seluruh nilai angka (100%) diberikan oleh Mentor Lapangan di instansi. Pembimbing tetap mendampingi peserta magang, menyetujui logbook, dan mereview laporan akhir.
-                                        </p>
-                                    @else
                                         <p class="text-xs font-semibold text-slate-700">Kebijakan Kampus: 100% Penilaian Mentor Dinas</p>
                                         <p class="text-xs text-slate-600 leading-relaxed">
                                             Perguruan tinggi menetapkan bahwa seluruh nilai angka (100%) diberikan oleh Mentor Lapangan di instansi. Pembimbing mendampingi peserta magang, menyetujui logbook, mereview laporan akhir, dan memberikan catatan evaluasi akhir.
                                         </p>
-                                    @endif
                                 </div>
                             @else
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
@@ -551,6 +548,7 @@
                                 </div>
                             @endif
                         </div>
+                        @endif
 
                         <!-- Nilai Mentor -->
                         <div class="p-5 bg-slate-50 rounded-2xl space-y-3">

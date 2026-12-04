@@ -10,6 +10,7 @@ use App\Models\AuditLog;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Rules\EducationEmail;
 use App\Services\AdvisorApprovalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -250,7 +251,7 @@ class UserController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => ['required', 'email', 'max:255', 'unique:users,email', new EducationEmail((string) $request->input('role'))],
             'role' => 'required|in:'.($this->currentUserIsSuperAdmin() ? 'admin,supervisor,mentor,dosen,universitas,mahasiswa' : 'admin,mentor,mahasiswa'),
             'password' => 'nullable|string|min:6',
             'agency_profile_id' => 'nullable|exists:agency_profiles,id',

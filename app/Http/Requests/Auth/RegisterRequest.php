@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Auth;
 
 use App\Models\User;
+use App\Rules\EducationEmail;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules;
 
@@ -11,14 +12,6 @@ use Illuminate\Validation\Rules;
  */
 class RegisterRequest extends FormRequest
 {
-    /**
-     * Penyedia email pribadi yang ditolak saat Pembimbing (dosen/guru) daftar mandiri (gmail.com,
-     * yahoo.co.id, dst.). Peserta magang boleh memakai email pribadi karena banyak siswa SMA/SMK
-     * tidak punya email sekolah. Hanya label pertama setelah "@" yang dicocokkan, sehingga
-     * subdomain kampus seperti mail.ugm.ac.id atau live.undip.ac.id tetap diterima.
-     */
-    private const PERSONAL_EMAIL_DOMAIN = '/@(gmail|googlemail|yahoo|ymail|rocketmail|hotmail|outlook|live|msn|icloud|me|aol|mail|protonmail|proton|yandex|gmx)\.[a-z]{2,}(\.[a-z]{2})?$/i';
-
     public function authorize(): bool
     {
         return true;
@@ -42,11 +35,7 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => [
                 'required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class,
-                function (string $attribute, mixed $value, \Closure $fail): void {
-                    if ($this->registersAdvisor() && is_string($value) && preg_match(self::PERSONAL_EMAIL_DOMAIN, $value)) {
-                        $fail('Akun Pembimbing wajib memakai email resmi kampus (.ac.id), sekolah (.sch.id), atau instansi (.go.id).');
-                    }
-                },
+                new EducationEmail($this->registersAdvisor() ? 'dosen' : 'mahasiswa'),
             ],
             'selected_institution_id' => ['nullable', 'integer'],
             'university' => ['nullable', 'required_if:register_as,advisor', 'string', 'max:255'],

@@ -104,6 +104,32 @@ class DocumentContentSettingsTest extends TestCase
             ->assertSee('215mm 330mm');
     }
 
+    public function test_cetak_kolektif_memakai_ukuran_kertas_setiap_sertifikat_terbit(): void
+    {
+        $admin = $this->superAdmin();
+        $a4 = $this->makeCompletedPlacement();
+        $this->actingAs($admin)->get(route('admin.certificates.show', $a4->id))->assertOk();
+
+        $this->setSetting('dokumen.kertas', 'F4');
+        $f4 = $this->makeCompletedPlacement(sequence: 2);
+        $this->get(route('admin.certificates.show', $f4->id))->assertOk();
+        $this->setSetting('dokumen.kertas', 'A4');
+
+        $response = $this->get(route('admin.certificates.batchPrint'))
+            ->assertOk()
+            ->assertSee('size: A4 landscape;')
+            ->assertSee('@page certificate-f4')
+            ->assertSee('size: 330mm 215mm;');
+
+        $document = new \DOMDocument;
+        $document->loadHTML($response->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING | LIBXML_NONET);
+        $xpath = new \DOMXPath($document);
+        $f4Sheets = $xpath->query('//*[@class="certificate-paper-f4"]//*[contains(@class, "certificate-sheet")]');
+        $this->assertCount(2, $f4Sheets);
+        $this->assertStringContainsString('Peserta Contoh 2', $f4Sheets->item(0)->textContent);
+        $this->assertCount(2, $xpath->query('//*[contains(@class, "certificate-sheet") and not(ancestor::*[@class="certificate-paper-f4"])]'));
+    }
+
     public function test_cek_keaslian_ringkas_tanpa_nim_dan_nilai(): void
     {
         $this->makeCompletedPlacement('mentor_only');

@@ -64,7 +64,7 @@
             @if($application->group_id && $application->group)
                 <!-- Panel Terintegrasi Kelompok Magang -->
                 <div class="bg-gradient-to-r from-indigo-50/90 via-blue-50/50 to-white rounded-2xl border border-indigo-200 p-5 sm:p-6 shadow-2xs space-y-3.5"
-                     x-data="{ showGroupModal: false, groupAction: 'accepted', groupMentorId: '', groupRejectNote: '' }">
+                     x-data="{ showGroupModal: @js(old('_letter_form') === 'group' && ($errors->has('letter_sequence') || $errors->has('letter_date'))), groupAction: 'accepted', groupMentorId: '', groupRejectNote: '' }">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-100">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -167,6 +167,7 @@
                             <form method="POST" action="{{ route('admin.groups.update_status', $application->group->id) }}" class="space-y-4">
                                 @csrf
                                 @method('PUT')
+                                <input type="hidden" name="_letter_form" value="group">
 
                                 <div class="grid grid-cols-2 gap-2">
                                     <button type="button" 
@@ -189,6 +190,14 @@
                                 @endif
 
                                 <input type="hidden" name="status" :value="groupAction">
+
+                                @php $letterAllocator = app(\App\Services\Documents\LetterNumberAllocator::class); @endphp
+                                @if ($letterAllocator->usesDispusipFormat($application->group->unit?->agency_profile_id))
+                                    <div x-show="groupAction === 'accepted'">
+                                        <x-dispusip-letter-fields id="group-letter"
+                                            :issued="$letterAllocator->preparedDispusipLetter($application->group)" />
+                                    </div>
+                                @endif
 
                                 <div x-show="groupAction === 'accepted'" class="space-y-2">
                                     <label class="block text-xs font-bold text-slate-700">
@@ -943,6 +952,7 @@
                         </div>
 
                         <!-- Dropdown Dosen Pembimbing (Searchable Combobox) -->
+                        @if (\App\Support\EvaluationPolicy::dplEnabled())
                         <div>
                             <x-searchable-select
                                 name="academic_advisor_id"
@@ -953,7 +963,13 @@
                             />
                             <p class="text-[11px] text-slate-500 mt-1 font-medium">Pembimbing resmi dari kampus/sekolah peserta magang yang bersangkutan.</p>
                         </div>
+                        @endif
 
+                        @php $letterAllocator = app(\App\Services\Documents\LetterNumberAllocator::class); @endphp
+                        @if ($letterAllocator->usesDispusipFormat($application->unit?->agency_profile_id))
+                            <x-dispusip-letter-fields id="application-letter"
+                                :issued="$letterAllocator->preparedDispusipLetter($application)" />
+                        @else
                         <!-- Grid Nomor Surat & Tanggal Surat -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                             <div>
@@ -968,6 +984,8 @@
                                     class="w-full text-xs border-slate-200 rounded-xl shadow-2xs focus:ring-emerald-500 focus:border-emerald-500 bg-white py-2.5">
                             </div>
                         </div>
+
+                        @endif
 
                         <!-- Grid Tanggal Pelaksanaan Magang -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">

@@ -31,6 +31,7 @@
                 $finalReport = optional($placement)->finalreport ?? optional($placement)->finalReport;
                 $mentor = $placement ? ($placement->mentor ?? $placement->pembimbing) : null;
                 $academicAdvisor = $placement ? ($placement->academicAdvisor ?? $placement->dosen) : null;
+                $dplEnabled = \App\Support\EvaluationPolicy::dplEnabled();
                 $logbooksCount = $placement ? ($placement->logbooks ? $placement->logbooks->count() : 0) : 0;
 
                 $targetDays = 30;
@@ -77,11 +78,12 @@
                 if (!empty($profile?->nim)) $stepCount++;
                 if (!empty($application) && !in_array($rawSt, ['resigned', 'rejected'])) $stepCount++;
                 if ($application && in_array($rawSt, ['accepted', 'active', 'completed'])) $stepCount++;
-                if (!empty($academicAdvisor) && !in_array($rawSt, ['resigned', 'rejected'])) $stepCount++;
+                if ($dplEnabled && !empty($academicAdvisor) && !in_array($rawSt, ['resigned', 'rejected'])) $stepCount++;
                 if ($logbooksCount > 0) $stepCount++;
                 if ($finalReport && $rawFinalSt === 'approved') $stepCount++;
                 if ($isPassed) $stepCount++;
-                $progressPercent = round(($stepCount / 7) * 100);
+                $totalSteps = $dplEnabled ? 7 : 6;
+                $progressPercent = round(($stepCount / $totalSteps) * 100);
             @endphp
 
             <section class="ui-card mb-4 space-y-3 md:hidden" aria-labelledby="student-next-heading">
@@ -164,7 +166,7 @@
                                     <div class="h-1.5 bg-emerald-400 rounded-full transition-all duration-500" style="width: {{ $progressPercent }}%;"></div>
                                 </div>
                                 <div class="pt-1 flex items-center justify-between text-[11px]">
-                                    <span class="text-blue-200/90">{{ $stepCount }} dari 7 Tahap</span>
+                                    <span class="text-blue-200/90">{{ $stepCount }} dari {{ $totalSteps }} Tahap</span>
                                     <button type="button" @click="showDetailModal = true" class="min-h-[44px] md:min-h-0 font-bold text-white hover:text-amber-300 underline transition cursor-pointer">
                                         Lihat Detail
                                     </button>
@@ -179,7 +181,7 @@
                     aria-labelledby="modal-title" role="dialog" aria-modal="true">
                     @php
                         $isAccepted = !empty($application) && in_array($rawSt, ['accepted', 'active', 'completed'], true);
-                        $canProceed = $isAccepted && !empty($academicAdvisor);
+                        $canProceed = $isAccepted && (! $dplEnabled || !empty($academicAdvisor));
                     @endphp
                     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
                         <div x-show="showDetailModal" x-transition:enter="ease-out duration-200"
@@ -205,7 +207,7 @@
                                         Rincian Tahapan Magang
                                     </h3>
                                     <p class="text-xs text-slate-500 mt-0.5">
-                                        {{ $stepCount }} dari 7 tahap telah terpenuhi ({{ $progressPercent }}%)
+                                        {{ $stepCount }} dari {{ $totalSteps }} tahap telah terpenuhi ({{ $progressPercent }}%)
                                     </p>
                                 </div>
                                 <button type="button" @click="showDetailModal = false"
@@ -243,7 +245,7 @@
                                                 @elseif($rawSt === 'completed')
                                                     Magang Anda telah selesai. E-Sertifikat dapat dibuka setelah syarat berikut terpenuhi:
                                                     {{ implode(' ', $certificateBlockers) }}
-                                                @elseif(!$academicAdvisor)
+                                                @elseif($dplEnabled && !$academicAdvisor)
                                                     Pengajuan diterima! Silakan <strong>pilih Pembimbing</strong> dari perguruan tinggi Anda.
                                                 @elseif($logbooksCount < 30)
                                                     Terus catat aktivitas kerja harian Anda (sudah terisi <strong>{{ $logbooksCount }} hari</strong>, tersisa <strong>{{ max(0, 30 - $logbooksCount) }} hari kerja</strong>).
@@ -284,7 +286,7 @@
                                                 <span class="px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 inline-block">
                                                     Menunggu Sertifikat
                                                 </span>
-                                            @elseif(!$academicAdvisor)
+                                            @elseif($dplEnabled && !$academicAdvisor)
                                                 <a href="#change-advisor-box" @click="showDetailModal = false"
                                                     class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition inline-block">
                                                     Pilih Pembimbing
@@ -364,6 +366,7 @@
                                 </div>
 
                                 <!-- 3. Pembimbing -->
+                                @if ($dplEnabled)
                                 <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
                                         <div class="font-bold text-slate-800">3. Pembimbing</div>
@@ -389,10 +392,11 @@
                                     </div>
                                 </div>
 
-                                <!-- 4. Logbook Kegiatan Harian -->
+                                @endif
+                                <!-- Logbook Kegiatan Harian -->
                                 <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
-                                        <div class="font-bold text-slate-800">4. Logbook Kegiatan Harian</div>
+                                        <div class="font-bold text-slate-800">{{ $dplEnabled ? 4 : 3 }}. Logbook Kegiatan Harian</div>
                                         <div class="text-slate-500 mt-0.5">
                                              Status: <strong>{{ $logbooksCount }} hari terisi</strong>
                                         </div>
@@ -425,7 +429,7 @@
                                 <!-- 5. Laporan Akhir Ilmiah Magang -->
                                 <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
-                                        <div class="font-bold text-slate-800">5. Laporan Akhir Ilmiah Magang</div>
+                                        <div class="font-bold text-slate-800">{{ $dplEnabled ? 5 : 4 }}. Laporan Akhir Ilmiah Magang</div>
                                         <div class="text-slate-500 mt-0.5">Dokumen pertanggungjawaban kegiatan magang
                                             yang disahkan Pembimbing dan Mentor</div>
                                     </div>
@@ -458,7 +462,7 @@
                                 <!-- 6. Nilai & Sertifikat -->
                                 <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
-                                        <div class="font-bold text-slate-800">6. Nilai Kelulusan & E-Sertifikat Resmi</div>
+                                        <div class="font-bold text-slate-800">{{ $dplEnabled ? 6 : 5 }}. Nilai Kelulusan & E-Sertifikat Resmi</div>
                                     </div>
                                     <div class="shrink-0">
                                         @if($isPassed)
@@ -567,7 +571,9 @@
                     </div>
                 @endif
 
-            @include('student.partials.new_dosen_modals')
+            @if ($dplEnabled)
+                @include('student.partials.new_dosen_modals')
+            @endif
 
                 <!-- ==================================================== -->
                 <!-- 4 & 5. DESKTOP VIEW: STATUS CARDS & DETAIL PENEMPATAN -->
@@ -634,7 +640,7 @@
                                         <span class="px-2.5 py-0.5 text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">
                                             Terpilih
                                         </span>
-                                    @elseif ($application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
+                                    @elseif ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                                         <span class="px-2.5 py-0.5 text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200 rounded-full animate-pulse">
                                             Perlu Ditentukan
                                         </span>
@@ -649,7 +655,7 @@
                                             <p class="truncate"><span class="text-slate-400">Email:</span> <span class="font-mono text-slate-700">{{ $academicAdvisor->email }}</span></p>
                                             <p class="truncate"><span class="text-slate-400">{{ $profile?->isSchoolStudent() ? 'Sekolah' : 'Kampus' }}:</span> <strong>{{ is_string($academicAdvisor->university) ? $academicAdvisor->university : ($academicAdvisor->universityRelation?->name ?? $academicAdvisor->university?->name ?? $univName ?? $profile->universitas) }}</strong></p>
                                         </div>
-                                    @elseif ($application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
+                                    @elseif ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                                         <p class="text-sm font-semibold text-slate-700">Belum memilih pembimbing</p>
                                         <p class="text-xs text-slate-400 mt-1">Pembimbing akademik dari perguruan tinggi Anda.</p>
                                     @else
@@ -659,7 +665,7 @@
                                 </div>
                             </div>
                             <div class="mt-4 pt-2 border-t border-slate-50 flex items-center justify-between">
-                                @if ($application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
+                                @if ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                                     <button type="button"
                                         onclick="const el = document.getElementById('change-advisor-box'); el.classList.toggle('hidden'); if(!el.classList.contains('hidden')) el.scrollIntoView({behavior: 'smooth'});"
                                         class="text-xs font-bold text-blue-600 hover:text-blue-800 cursor-pointer">
@@ -702,7 +708,7 @@
                     </div>
 
                     <!-- FORM PILIH PEMBIMBING (DESKTOP - MUNCUL TEPAT DI BAWAH 3 KARTU, DETAIL PENEMPATAN TURUN KE BAWAH) -->
-                    @if ($application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
+                    @if ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                         <div id="change-advisor-box" class="{{ $academicAdvisor ? 'hidden' : '' }} bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4 scroll-mt-6">
                             <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                                 <h4 class="font-bold text-slate-800 text-base">Pilih Pembimbing</h4>

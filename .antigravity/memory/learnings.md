@@ -4691,3 +4691,17 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
   1. Jangan membaca `evaluation_scheme`, `weight_mentor`, `weight_lecturer`, atau `require_dpl` langsung di luar formulir kebijakan kampus dan `DplImpact`; pakai `EvaluationPolicy`.
   2. Setiap perubahan aturan nilai di PHP harus diikuti padanannya di `actionPrioritySql()`, dengan tes yang membandingkan tingkatnya.
   3. Pemanggil yang menetapkan universitas langsung wajib meneruskan penempatan ke `useUniversity`.
+
+### [LRN-171] Ukuran Kertas Campuran dan Penomoran Surat Saat Pengesahan
+- **Date:** 2026-12-04
+- **Problem / Symptom:** Cetak kolektif mengikuti ukuran sertifikat pertama. Pengesahan lewat jalur berbeda dapat mengambil tahun nomor surat dari waktu eksekusi walaupun tanggal surat berbeda.
+- **Root Cause:** Cetak kolektif memakai satu aturan `@page` global. Jalur ACC sebelumnya memanggil penghitung tanpa meneruskan tanggal surat yang disimpan.
+- **Fix Applied:** Dokumen campuran memakai halaman cetak bernama untuk F4. Penomoran memakai tanggal surat yang disimpan. Mode urutan manual Dispusip meminta urutan saat ACC akhir dan memakai kembali nomor surat kelompok yang sudah terbit.
+- **Prevention Rule:** Periksa dimensi PDF setiap halaman saat beberapa ukuran dicetak bersama. Tulis kelas ukuran logo bawaan sebagai literal agar Tailwind memasukkannya saat build. Gunakan satu tanggal sumber untuk nomor dan isi surat serta uji penerbitan satuan, kelompok, massal, dan Atasan.
+
+### [LRN-172] Sakelar DPL Harus Berlaku pada Aksi dan Antarmuka
+- **Date:** 2026-12-04
+- **Problem / Symptom:** Saat DPL dimatikan, antarmuka masih menawarkan penilaian dan penugasan. Dasbor mahasiswa juga masih menunggu pembimbing sebelum menampilkan langkah logbook.
+- **Root Cause:** Pemeriksaan sakelar ada pada kebijakan dan formulir nilai, tetapi alur penugasan dan indikator dasbor belum membaca pemeriksaan yang sama.
+- **Fix Applied:** Antarmuka dan pengendali penugasan memakai `EvaluationPolicy::dplEnabled()`. Riwayat dan penugasan yang sudah tersimpan tetap tersedia.
+- **Prevention Rule:** Untuk sakelar global, uji tampilan dan rute mutasi langsung serta pastikan alur yang tidak bergantung pada sakelar masih bisa dipakai.

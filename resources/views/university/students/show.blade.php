@@ -1,4 +1,5 @@
 <x-app-layout>
+    @php $dplEnabled = \App\Support\EvaluationPolicy::dplEnabled(); @endphp
     <x-slot name="header">
         <div class="flex flex-col gap-3">
             <!-- Baris 1: Judul Halaman -->
@@ -126,7 +127,7 @@
                             <h3 class="font-bold text-sm text-slate-900 leading-tight">Pembimbing</h3>
                             <p class="text-[11px] text-slate-400 mt-0.5">Pembimbing & Mentor Dinas</p>
                         </div>
-                        @if (! in_array($application->statusValue(), ['rejected', 'resigned', 'draft'], true))
+                        @if ($dplEnabled && ! in_array($application->statusValue(), ['rejected', 'resigned', 'draft'], true))
                         <button type="button"
                                 @click="showAssignModal = true"
                                 class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg transition shrink-0">
@@ -382,6 +383,7 @@
         </div>
 
         <!-- MODAL: TUGASKAN / GANTI DOSEN PEMBIMBING -->
+        @if ($dplEnabled)
         <div x-show="showAssignModal" 
              x-cloak 
              style="display: none;"
@@ -432,6 +434,7 @@
                 </form>
             </div>
         </div>
+        @endif
 
     </div>
 </x-app-layout>

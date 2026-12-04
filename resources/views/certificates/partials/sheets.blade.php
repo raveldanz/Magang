@@ -91,14 +91,7 @@
     $pDarkest = $pPalette['darkest'];
 @endphp
     @php
-        // Logo Utama Dinas & Kota Surabaya (Transparan Presisi)
-        $officialLogosStripUrl = asset('images/certificates/logos_official_strip.png');
         $surabayaLogoUrl = asset('images/certificates/logo_surabaya.png');
-        $surabayaWordmarkUrl = asset('images/certificates/logo_surabaya_wordmark.png');
-        $dispusipLogoUrl = asset('images/certificates/logo_dispusip.png');
-        $berakhlakLogoUrl = asset('images/certificates/logo_berakhlak.png');
-        $banggaLogoUrl = asset('images/certificates/logo_bangga_melayani.png');
-        $zonaLogoUrl = asset('images/certificates/logo_zona_integritas.png');
 
         // Simple Grade untuk Halaman 2
         $simpleGrade = $eval->grade_calculated ?? ($eval->grade ?? 'A');
@@ -134,7 +127,13 @@
                         @endif
                         @php
                             $certLogoHeight = (int) ($certLogo['height_px'] ?? 40);
-                            $certLogoDefaultClass = in_array($certLogoHeight, [40, 30, 34, 27], true) ? "h-[{$certLogoHeight}px]" : null;
+                            $certLogoDefaultClass = match ($certLogoHeight) {
+                                40 => 'h-[40px]',
+                                30 => 'h-[30px]',
+                                34 => 'h-[34px]',
+                                27 => 'h-[27px]',
+                                default => null,
+                            };
                         @endphp
                         @if ($certLogoDefaultClass)
                             <img src="{{ $certLogo['url'] }}" alt="{{ $certLogo['alt'] }}" class="{{ $certLogoDefaultClass }} w-auto object-contain" onerror="this.style.display='none'">
