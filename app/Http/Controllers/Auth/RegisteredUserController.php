@@ -8,6 +8,7 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Models\University;
 use App\Models\User;
 use App\Services\UniversityResolver;
+use App\Support\RegistrationWindow;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -23,7 +24,7 @@ class RegisteredUserController extends Controller
      */
     public function create(): View
     {
-        return view('auth.register');
+        return view('auth.register', ['studentRegistrationOpen' => RegistrationWindow::isOpen('akun')]);
     }
 
     /**
@@ -36,6 +37,9 @@ class RegisteredUserController extends Controller
     public function store(RegisterRequest $request): RedirectResponse
     {
         $isAdvisor = $request->registersAdvisor();
+        if (! $isAdvisor && ! RegistrationWindow::isOpen('akun')) {
+            throw ValidationException::withMessages(['register_as' => 'Pendaftaran akun peserta magang sedang ditutup.']);
+        }
 
         $user = DB::transaction(function () use ($request, $isAdvisor) {
             $data = [

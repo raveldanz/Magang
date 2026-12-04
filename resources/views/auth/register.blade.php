@@ -25,7 +25,7 @@
             Dinas Perpustakaan dan Kearsipan Kota Surabaya
         </p>
         <p class="text-xs text-slate-500 mt-0.5">
-            Pilih jenis akun sesuai peran Anda dalam pelaksanaan magang / PKL
+            {{ $studentRegistrationOpen ? 'Pilih jenis akun sesuai peran Anda dalam pelaksanaan magang / PKL' : 'Pendaftaran akun peserta magang sedang ditutup. Pembimbing tetap dapat mendaftar.' }}
         </p>
     </div>
 
@@ -33,7 +33,7 @@
     <div class="bg-white p-5 sm:px-8 sm:py-6 shadow-xl shadow-slate-200/60 rounded-3xl border border-slate-200/80"
         x-data="{
             educationEmail: @js(['advisor' => \App\Rules\EducationEmail::requiredFor('dosen'), 'student' => \App\Rules\EducationEmail::requiredFor('mahasiswa')]),
-            roleType: @js(old('register_as') === 'advisor' ? 'advisor' : 'student'),
+            roleType: @js(! $studentRegistrationOpen || old('register_as') === 'advisor' ? 'advisor' : 'student'),
             institutionQuery: @js((string) old('university', '')),
             institutionOpen: false,
             selectedCode: '',
@@ -64,6 +64,7 @@
             <input type="hidden" name="register_as" :value="roleType">
 
             <!-- Tab Switcher: Peserta Magang vs Pembimbing -->
+            @if ($studentRegistrationOpen)
             <div>
                 <label class="block font-bold text-slate-700 text-xs uppercase tracking-wider mb-1.5 text-center">
                     Daftar Sebagai:
@@ -86,6 +87,9 @@
                     </button>
                 </div>
             </div>
+
+            @endif
+            <x-input-error :messages="$errors->get('register_as')" />
 
             <!-- Name -->
             <div>

@@ -12,8 +12,10 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\PrivateDocumentStorage;
+use App\Support\RegistrationWindow;
 use App\Support\UploadRules;
 use Carbon\Exceptions\InvalidFormatException;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -65,7 +67,7 @@ class ApplicationController extends Controller
         // 3. Ambil seluruh riwayat pengajuan mahasiswa
         $applicationHistory = Application::with(['documents', 'unit.agencyProfile', 'group.leader', 'group.applications.user.studentProfile'])
             ->where('user_id', $user->id)
-            ->latest()
+            ->latest()->orderByDesc('id')
             ->get();
 
         // 3b. Cek apakah pengajuan terakhir mahasiswa adalah anggota kelompok yang ditolak (perlu perbaikan berkas untuk kembali ke kelompoknya)
@@ -78,13 +80,29 @@ class ApplicationController extends Controller
         $defaultAgency = $agencies->first();
         $maxGroupMembers = Unit::MAX_GROUP_MEMBERS;
 
-        return view('student.application.create', compact('units', 'groupedUnits', 'agencies', 'activeApplication', 'draftGroup', 'applicationHistory', 'maxGroupMembers', 'rejectedGroupApplication'));
+        $applicationsOpen = RegistrationWindow::isOpen('pengajuan');
+
+        return view('student.application.create', compact('units', 'groupedUnits', 'agencies', 'activeApplication', 'draftGroup', 'applicationHistory', 'maxGroupMembers', 'rejectedGroupApplication', 'applicationsOpen'));
     }
 
     // Menyimpan data pengajuan magang & upload dokumen
     public function store(Request $request)
     {
         $user = Auth::user();
+
+        if ($request->has('revision_id') || ! RegistrationWindow::isOpen('pengajuan')) {
+            $revision = Application::where('user_id', $user->id)->latest()->orderByDesc('id')->first();
+            if (! $revision || $revision->statusValue() !== 'rejected' || $revision->group_id
+                || $request->integer('revision_id') !== $revision->id) {
+                return $this->closedWindowResponse();
+            }
+
+            $request->merge([
+                'unit_id' => $revision->unit_id,
+                'start_date' => $revision->start_date,
+                'end_date' => $revision->end_date,
+            ]);
+        }
 
         // 1. Cek kelengkapan profil mahasiswa
         if (! $user->studentProfile) {
@@ -159,6 +177,12 @@ class ApplicationController extends Controller
         }
 
         return redirect()->back()->with('success', 'Pengajuan magang dan dokumen persyaratan berhasil dikirim!');
+    }
+
+    private function closedWindowResponse(): RedirectResponse
+    {
+        return redirect()->route('student.application.create')
+            ->with('error', 'Periode pengajuan magang baru sedang ditutup.');
     }
 
     private function internshipDurationRule(Request $request): \Closure
@@ -238,6 +262,10 @@ class ApplicationController extends Controller
     // Membuat kelompok baru (Ketua)
     public function createGroup(Request $request)
     {
+        if (! RegistrationWindow::isOpen('pengajuan')) {
+            return $this->closedWindowResponse();
+        }
+
         $user = Auth::user();
 
         if (! $user->studentProfile) {
@@ -342,6 +370,10 @@ class ApplicationController extends Controller
             }
 
             return redirect()->back()->with('error', 'Kode kelompok tidak valid atau pendaftaran kelompok tersebut sudah dikirim/ditutup.');
+        }
+
+        if (! RegistrationWindow::isOpen('pengajuan')) {
+            return $this->closedWindowResponse();
         }
 
         // Validasi kesamaan kampus
@@ -471,6 +503,10 @@ class ApplicationController extends Controller
     // Ketua mengirim pengajuan kelompok ke Admin
     public function submitGroup(Request $request)
     {
+        if (! RegistrationWindow::isOpen('pengajuan')) {
+            return $this->closedWindowResponse();
+        }
+
         $user = Auth::user();
         $group = InternshipGroup::with(['applications.user', 'unit'])->where('leader_user_id', $user->id)
             ->where('status', 'draft')

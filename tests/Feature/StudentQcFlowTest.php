@@ -13,6 +13,7 @@ use App\Models\StudentProfile;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -81,6 +82,31 @@ class StudentQcFlowTest extends TestCase
             'proposal_kampus' => UploadedFile::fake()->create('proposal.pdf', 100, 'application/pdf'),
             'proposal_kampus' => UploadedFile::fake()->create('proposal.pdf', 100, 'application/pdf'),
         ];
+    }
+
+    public function test_closed_period_blocks_new_applications_and_preserves_the_rejected_period_on_revision(): void
+    {
+        app(SystemSettings::class)->save(['pendaftaran.pengajuan.mode' => 'tutup'], User::factory()->create(['role' => 'super_admin']));
+        $this->actingAs($this->student)->get(route('student.application.create'))
+            ->assertOk()->assertSee('Periode pengajuan magang baru sedang ditutup');
+        foreach (['student.application.store', 'student.group.create', 'student.group.submit'] as $route) {
+            $this->post(route($route))->assertSessionHas('error', 'Periode pengajuan magang baru sedang ditutup.');
+        }
+        $this->assertDatabaseCount('applications', 0);
+        $previous = Application::create([
+            'user_id' => $this->student->id,
+            'unit_id' => $this->unit->id,
+            'status' => 'rejected',
+            'start_date' => '2027-01-01',
+            'end_date' => '2027-03-01',
+        ]);
+        $payload = $this->applicationPayload('2028-01-01', '2028-03-01');
+        $this->post(route('student.application.store'), ['revision_id' => $previous->id + 1] + $payload)
+            ->assertSessionHas('error');
+        $this->assertDatabaseCount('applications', 1);
+        $this->post(route('student.application.store'), ['revision_id' => $previous->id] + $payload)
+            ->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->assertSame('2027-01-01', Application::latest('id')->firstOrFail()->start_date);
     }
 
     public function test_both_campus_documents_are_required_separately(): void
