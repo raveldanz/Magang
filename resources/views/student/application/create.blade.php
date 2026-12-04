@@ -536,8 +536,7 @@
                                     <div>
                                         <p class="font-bold">Anda Terdaftar Sebagai Anggota</p>
                                         <p class="text-blue-800 mt-0.5">Mohon tunggu Ketua Kelompok yaitu
-                                            <strong>{{ $draftGroup->leader->name }}</strong> mengunggah Proposal Kampus
-                                            dan Surat Pengantar dan mengirimkan berkas pengajuan ini ke Admin Dinas.
+                                            <strong>{{ $draftGroup->leader->name }}</strong> mengirim pengajuan kelompok ke Admin Dinas.
                                         </p>
                                     </div>
                                 </div>
@@ -548,7 +547,7 @@
                                 @csrf
                                 <input type="hidden" name="revision_id" value="{{ $applicationHistory->first()->id }}">
                                 <h3 class="font-semibold">Perbaiki berkas pengajuan individu</h3>
-                                <p class="text-sm">Bidang dan periode magang mengikuti pengajuan yang ditolak. Unggah kembali kedua dokumen kampus.</p>
+                                <p class="text-sm">Bidang dan periode magang mengikuti pengajuan yang ditolak.</p>
                                 @include('student.application.campus-documents', ['scope' => 'revisi-individu', 'required' => true])
                                 <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Kirim perbaikan berkas</button>
                             </form>
@@ -888,8 +887,7 @@
                                     <div class="space-y-5">
                                         <div>
                                             <h3 class="text-sm font-bold text-slate-900">Dokumen Persyaratan Magang</h3>
-                                            <p class="text-xs text-slate-500 mt-0.5">Unggah proposal kampus dan surat pengantar
-                                                sebagai dua PDF terpisah. CV dan KTM/KTP diambil dari Profil Saya.</p>
+                                            <p class="text-xs text-slate-500 mt-0.5">CV dan KTM/KTP diambil dari Profil Saya.</p>
                                         </div>
 
                                         @include('student.application.campus-documents', ['scope' => 'perorangan', 'required' => true])
@@ -899,9 +897,9 @@
                                             $studentProfile = Auth::user()->studentProfile;
                                             $hasCv = !empty($studentProfile?->cv_path);
                                             $hasIdCard = !empty($studentProfile?->id_card_path);
-                                            $allComplete = $hasCv && $hasIdCard;
+                                            $allComplete = $studentProfile->hasCompletePersonalDocuments();
 
-                                            $cvDisplayName = $hasCv ? ('CV_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.pdf') : '';
+                                            $cvDisplayName = $hasCv ? ('CV_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . pathinfo($studentProfile->cv_path, PATHINFO_EXTENSION)) : '';
                                             $idCardExt = $hasIdCard ? pathinfo($studentProfile->id_card_path, PATHINFO_EXTENSION) : 'pdf';
                                             $idCardDisplayName = $hasIdCard ? ('KTM_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . $idCardExt) : '';
                                         @endphp
@@ -946,7 +944,7 @@
                                                 <!-- 1. CV -->
                                                 <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
                                                     <span class="block text-xs font-bold text-slate-800">1. Curriculum
-                                                        Vitae</span>
+                                                        Vitae {{ $documentPolicy->required('cv') ? '(wajib)' : '(opsional)' }}</span>
                                                     <div class="min-w-0">
                                                         @if($hasCv)
                                                             <a href="{{ route('student.document', ['userId' => Auth::id(), 'type' => 'cv']) }}"
@@ -956,7 +954,7 @@
                                                                 {{ $cvDisplayName }}
                                                             </a>
                                                         @else
-                                                            <span class="text-xs text-rose-500 italic block">Belum diunggah di
+                                                            <span class="text-xs text-slate-500 italic block">Belum diunggah di
                                                                 profil</span>
                                                         @endif
                                                     </div>
@@ -965,7 +963,7 @@
                                                 <!-- 2. KTM -->
                                                 <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
                                                     <span class="block text-xs font-bold text-slate-800">2. KTM/KTP atau Kartu
-                                                        Pelajar</span>
+                                                        Pelajar {{ $documentPolicy->required('id_card') ? '(wajib)' : '(opsional)' }}</span>
                                                     <div class="min-w-0">
                                                         @if($hasIdCard)
                                                             <a href="{{ route('student.document', ['userId' => Auth::id(), 'type' => 'id_card']) }}"
@@ -975,7 +973,7 @@
                                                                 {{ $idCardDisplayName }}
                                                             </a>
                                                         @else
-                                                            <span class="text-xs text-rose-500 italic block">Belum diunggah di
+                                                            <span class="text-xs text-slate-500 italic block">Belum diunggah di
                                                                 profil</span>
                                                         @endif
                                                     </div>

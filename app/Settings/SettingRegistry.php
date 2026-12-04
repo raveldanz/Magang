@@ -2,6 +2,7 @@
 
 namespace App\Settings;
 
+use App\Support\ParticipantDocumentPolicy;
 use Illuminate\Validation\Rule;
 
 final class SettingRegistry
@@ -30,7 +31,12 @@ final class SettingRegistry
                 'peran' => 'Peran',
                 'tenggat' => 'Tenggat',
             ]],
-            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => ['email' => 'Email pendidikan', 'periode' => 'Periode pendaftaran']],
+            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => [
+                'email' => 'Email pendidikan',
+                'periode' => 'Periode pendaftaran',
+                'berkas-mahasiswa' => 'Berkas mahasiswa',
+                'berkas-siswa' => 'Berkas siswa',
+            ]],
             ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => []],
             ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => []],
             ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
@@ -361,6 +367,34 @@ final class SettingRegistry
             usedIn: 'Penempatan magang',
             keywords: ['tenggat', 'dpl', 'hari'],
         );
+
+        $maxMb = max(1, intdiv(ParticipantDocumentPolicy::serverLimitKb(), 1024));
+        foreach (['mahasiswa', 'siswa'] as $track) {
+            foreach (ParticipantDocumentPolicy::DOCUMENTS as $field => $label) {
+                $prefix = "pendaftaran.berkas.{$track}.{$field}";
+                $section = 'berkas-'.$track;
+                $usage = in_array($field, ['cv', 'id_card'], true) ? 'Profil dan pengajuan '.$track : 'Pengajuan '.$track;
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.wajib', category: 'pendaftaran', section: $section,
+                    label: $label.' wajib untuk '.$track,
+                    help: 'Aktifkan untuk mewajibkan berkas ini saat pengajuan.',
+                    type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: $usage,
+                );
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.format', category: 'pendaftaran', section: $section,
+                    label: 'Format '.$label.' untuk '.$track, help: 'Jenis berkas yang dapat diunggah.',
+                    type: 'select', default: ParticipantDocumentPolicy::defaultFormat($field),
+                    rules: ['required', 'string', Rule::in(array_keys(ParticipantDocumentPolicy::FORMATS))],
+                    options: ParticipantDocumentPolicy::FORMATS, usedIn: $usage,
+                );
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.maks_mb', category: 'pendaftaran', section: $section,
+                    label: 'Ukuran maksimum '.$label.' untuk '.$track.' (MB)',
+                    help: 'Isi ukuran maksimum per berkas dalam MB. Batas unggah PHP juga berlaku.',
+                    type: 'int', default: 2, rules: ['required', 'integer', 'min:1', 'max:'.$maxMb], usedIn: $usage,
+                );
+            }
+        }
 
         $definitions = [];
         foreach ($list as $definition) {
