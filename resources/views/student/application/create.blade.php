@@ -36,6 +36,12 @@
                 </div>
             @endif
 
+            @unless($applicationsOpen)
+                <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">
+                    Periode pengajuan magang baru sedang ditutup. Anda tetap dapat melihat status dan riwayat pengajuan serta mengirim perbaikan berkas yang ditolak.
+                </p>
+            @endunless
+
             <!-- Alert Penolakan dari Admin -->
             @if ($applicationHistory->first()?->statusValue() === 'rejected')
                 <div class="p-5 bg-red-50 border border-red-200 rounded-2xl shadow-sm space-y-2">
@@ -54,7 +60,7 @@
                     </div>
                     @if(empty($rejectedGroupApplication))
                         <p class="text-[11px] text-red-600">
-                            Silakan buat pengajuan baru di bawah sesuai catatan admin di atas.
+                            Silakan kirim kembali berkas pengajuan sesuai catatan admin di atas.
                         </p>
                     @endif
                 </div>
@@ -216,14 +222,16 @@
                         </h3>
                     </div>
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        Anda dapat mendaftar kembali ke program magang dengan memilih instansi & divisi kerja yang tersedia
-                        di bawah serta mengirimkan berkas pengajuan baru.
+                        {{ $applicationsOpen ? 'Anda dapat mendaftar kembali dengan memilih bidang dan mengirim pengajuan baru.' : 'Anda dapat mendaftar kembali saat periode pengajuan dibuka.' }}
                     </p>
                 </div>
             @endif
 
             <!-- 1. FORM PENGAJUAN BARU / STATUS BANNER (Disembunyikan jika mahasiswa masih berada dalam mode perbaikan berkas kelompok) -->
-            @if (empty($rejectedGroupApplication) || !$rejectedGroupApplication->group)
+            @php
+                $individualRevision = $applicationHistory->first()?->statusValue() === 'rejected' && ! $applicationHistory->first()->group_id;
+            @endphp
+            @if (! $rejectedGroupApplication && ($applicationsOpen || $activeApplication || $draftGroup || $individualRevision))
                 <div
                     class="bg-white rounded-2xl border border-slate-100 shadow-sm shadow-slate-200/50 p-6 sm:p-8 space-y-6">
 
@@ -463,7 +471,7 @@
                                         <span>Kirim Berkas Pengajuan Kelompok ke Admin Dinas</span>
                                     </h4>
 
-                                    @if($memberCount >= 2)
+                                    @if($applicationsOpen && $memberCount >= 2)
                                         <form action="{{ route('student.group.submit') }}"
                                             data-autosave="kirim-kelompok-{{ auth()->id() }}" method="POST"
                                             enctype="multipart/form-data" class="space-y-4"
@@ -495,6 +503,7 @@
                                             @csrf
                                         </form>
                                     @else
+                                        @if($applicationsOpen)
                                         <div
                                             class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-1">
                                             <p class="font-bold">Menunggu Anggota Tambahan:</p>
@@ -503,6 +512,7 @@
                                                     class="font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-amber-200">{{ $draftGroup->code }}</strong>
                                                 kepada rekan Anda agar mereka dapat bergabung.</p>
                                         </div>
+                                        @endif
                                         <div class="pt-2">
                                             <form action="{{ route('student.group.cancel') }}" method="POST"
                                                 onsubmit="return confirm('Batalkan dan hapus kelompok ini?');">
@@ -533,6 +543,15 @@
                                 </div>
                             @endif
                         </div>
+                    @elseif (! $applicationsOpen)
+                            <form method="POST" action="{{ route('student.application.store') }}" enctype="multipart/form-data" class="space-y-4 p-5">
+                                @csrf
+                                <input type="hidden" name="revision_id" value="{{ $applicationHistory->first()->id }}">
+                                <h3 class="font-semibold">Perbaiki berkas pengajuan individu</h3>
+                                <p class="text-sm">Bidang dan periode magang mengikuti pengajuan yang ditolak. Unggah kembali kedua dokumen kampus.</p>
+                                @include('student.application.campus-documents', ['scope' => 'revisi-individu', 'required' => true])
+                                <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Kirim perbaikan berkas</button>
+                            </form>
                     @else
                         <div x-data="{
                                                             regMode: '{{ old('_application_mode') === 'group' || old('group_code') || old('name') || request('mode') === 'group' ? 'group' : (old('_application_mode') === 'individual' || old('unit_id') || request('mode') === 'individual' ? 'individual' : '') }}'

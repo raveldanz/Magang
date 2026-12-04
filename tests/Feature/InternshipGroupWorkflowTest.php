@@ -10,6 +10,7 @@ use App\Models\StudentProfile;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -980,6 +981,23 @@ class InternshipGroupWorkflowTest extends TestCase
         $dashboardResponse->assertDontSee('Pengesahan Sertifikat');
     }
 
+    public function test_closing_the_period_prevents_a_new_member_from_joining_a_draft(): void
+    {
+        $group = InternshipGroup::create([
+            'code' => InternshipGroup::generateUniqueCode(),
+            'name' => 'Tim Uji',
+            'leader_user_id' => $this->leader->id,
+            'unit_id' => $this->unit->id,
+            'start_date' => '2027-02-01',
+            'end_date' => '2027-04-01',
+            'status' => 'draft',
+        ]);
+        app(SystemSettings::class)->save(['pendaftaran.pengajuan.mode' => 'tutup'], $this->admin);
+        $this->actingAs($this->member)->post(route('student.group.join'), ['group_code' => $group->code])
+            ->assertSessionHas('error', 'Periode pengajuan magang baru sedang ditutup.');
+        $this->assertDatabaseMissing('applications', ['user_id' => $this->member->id]);
+    }
+
     public function test_rejected_members_are_not_overwritten_when_other_group_members_are_approved_and_can_resubmit_back_to_group(): void
     {
         Storage::fake('local');
@@ -1106,6 +1124,7 @@ class InternshipGroupWorkflowTest extends TestCase
         $this->assertDatabaseMissing('placements', ['application_id' => $member1App->id]);
 
         // 4. Member 1 memperbaiki proposal dan mengirim ulang ke kelompoknya via student.group.resubmit
+        app(SystemSettings::class)->save(['pendaftaran.pengajuan.mode' => 'tutup'], $this->admin);
         $newProposal = UploadedFile::fake()->create('proposal_perbaikan.pdf', 200, 'application/pdf');
         $resubmitResp = $this->actingAs($this->member)->post(route('student.group.resubmit'), [
             'proposal_kampus' => $newProposal,

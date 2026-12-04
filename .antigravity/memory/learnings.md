@@ -4705,3 +4705,10 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Pemeriksaan sakelar ada pada kebijakan dan formulir nilai, tetapi alur penugasan dan indikator dasbor belum membaca pemeriksaan yang sama.
 - **Fix Applied:** Antarmuka dan pengendali penugasan memakai `EvaluationPolicy::dplEnabled()`. Riwayat dan penugasan yang sudah tersimpan tetap tersedia.
 - **Prevention Rule:** Untuk sakelar global, uji tampilan dan rute mutasi langsung serta pastikan alur yang tidak bergantung pada sakelar masih bisa dipakai.
+
+### [LRN-173] Tanggal revisi pengajuan individu mengikuti data pengajuan asal
+- **Date:** 2026-12-04
+- **Problem / Symptom:** Pengiriman perbaikan berkas individu saat periode ditutup gagal karena pemanggilan metode tanggal pada string.
+- **Root Cause:** Atribut tanggal pada Application dikembalikan sebagai string. Model InternshipGroup mengubah atribut sejenis menjadi objek tanggal.
+- **Fix Applied:** Pengendali menyalin tanggal asli langsung dari Application dan memvalidasi periode seperti saat pengajuan pertama.
+- **Prevention Rule:** Uji pengiriman perbaikan lewat rute peserta dengan tanggal pengganti dan pastikan pengajuan yang tersimpan memakai tanggal asal.

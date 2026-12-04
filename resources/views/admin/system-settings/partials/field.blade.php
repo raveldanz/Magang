@@ -68,7 +68,7 @@
             @elseif ($item['type'] === 'int')
                 <input id="{{ $id }}" type="number" inputmode="numeric" name="settings[{{ $key }}]" value="{{ $initial }}" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
             @else
-                <input id="{{ $id }}" type="text" name="settings[{{ $key }}]" value="{{ $initial }}" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
+                <input id="{{ $id }}" type="{{ $item['type'] === 'date' ? 'date' : 'text' }}" name="settings[{{ $key }}]" value="{{ $initial }}" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
             @endif
         </div>
 

@@ -30,7 +30,7 @@ final class SettingRegistry
                 'peran' => 'Peran',
                 'tenggat' => 'Tenggat',
             ]],
-            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => ['email' => 'Email pendidikan']],
+            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => ['email' => 'Email pendidikan', 'periode' => 'Periode pendaftaran']],
             ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => []],
             ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => []],
             ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
@@ -274,6 +274,36 @@ final class SettingRegistry
             usedIn: 'Cek keaslian',
             keywords: ['cek keaslian', 'verifikasi', 'rincian'],
         );
+
+        $windowModes = ['buka' => 'Selalu dibuka', 'tutup' => 'Ditutup', 'terjadwal' => 'Sesuai tanggal'];
+        foreach (['pengajuan' => 'pengajuan magang', 'akun' => 'pendaftaran akun'] as $scope => $label) {
+            $list[] = new SettingDefinition(
+                key: "pendaftaran.{$scope}.mode",
+                category: 'pendaftaran',
+                section: 'periode',
+                label: 'Periode '.$label,
+                help: 'Pilih kapan '.$label.' dibuka. Untuk jadwal, isi tanggal mulai dan selesai dalam WIB.',
+                type: 'select',
+                default: 'buka',
+                rules: ['required', 'string', Rule::in(array_keys($windowModes))],
+                options: $windowModes,
+                usedIn: ucfirst($label),
+            );
+
+            foreach (['mulai', 'selesai'] as $bound) {
+                $list[] = new SettingDefinition(
+                    key: "pendaftaran.{$scope}.{$bound}",
+                    category: 'pendaftaran',
+                    section: 'periode',
+                    label: 'Tanggal '.$bound.' '.$label,
+                    help: 'Tanggal ini termasuk dalam periode yang dibuka.',
+                    type: 'date',
+                    default: '',
+                    rules: ['nullable', 'string', 'date_format:Y-m-d'],
+                    usedIn: ucfirst($label),
+                );
+            }
+        }
 
         foreach (['mahasiswa' => false, 'dosen' => true] as $role => $default) {
             $list[] = new SettingDefinition(
