@@ -13,6 +13,7 @@ use App\Models\University;
 use App\Models\User;
 use App\Services\UniversityResolver;
 use App\Support\CsvSafe;
+use App\Support\EvaluationPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -225,6 +226,8 @@ class DashboardController extends Controller
      */
     public function assignAdvisor(Request $request, $applicationId)
     {
+        abort_unless(EvaluationPolicy::dplEnabled(), 403, 'Penugasan Pembimbing sedang tidak tersedia.');
+
         $user = Auth::user();
         $universityId = $user->university_id;
         $university = $universityId

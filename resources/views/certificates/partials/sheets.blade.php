@@ -81,6 +81,7 @@
 @endonce
 @php
     \Carbon\Carbon::setLocale('id'); // nama bulan Indonesia juga pada cetak kolektif
+    $doc = $doc ?? \App\Services\Documents\DocumentSettings::legacy('sertifikat');
     $theme = $theme ?? \App\Models\CertificateTheme::getActive();
     $primaryColor = $theme->primary_color ?? '#00A3C4';
     $secondaryColor = $theme->secondary_color ?? '#F36F21';
@@ -90,14 +91,7 @@
     $pDarkest = $pPalette['darkest'];
 @endphp
     @php
-        // Logo Utama Dinas & Kota Surabaya (Transparan Presisi)
-        $officialLogosStripUrl = asset('images/certificates/logos_official_strip.png');
         $surabayaLogoUrl = asset('images/certificates/logo_surabaya.png');
-        $surabayaWordmarkUrl = asset('images/certificates/logo_surabaya_wordmark.png');
-        $dispusipLogoUrl = asset('images/certificates/logo_dispusip.png');
-        $berakhlakLogoUrl = asset('images/certificates/logo_berakhlak.png');
-        $banggaLogoUrl = asset('images/certificates/logo_bangga_melayani.png');
-        $zonaLogoUrl = asset('images/certificates/logo_zona_integritas.png');
 
         // Simple Grade untuk Halaman 2
         $simpleGrade = $eval->grade_calculated ?? ($eval->grade ?? 'A');
@@ -111,7 +105,7 @@
     <main class="certificate-sheet relative flex flex-col justify-between overflow-hidden bg-white select-none">
         
         <!-- DYNAMIC SVG VECTOR ARTWORK (SUDUT KIRI ATAS & SUDUT KANAN BAWAH) -->
-        <svg viewBox="0 0 297 210" class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 297 210"{!! $doc->paper === 'F4' ? ' preserveAspectRatio="none"' : '' !!} class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
 
             <!-- 0. STRIP BINGKAI ATAS (BIRU) & BAWAH (EMAS) SEPERTI SERTIFIKAT ASLI DINAS -->
             <rect x="0" y="0" width="297" height="2.6" fill="{{ $pDarkest }}" />
@@ -127,23 +121,36 @@
             <div class="pt-1 flex items-center justify-center">
                 <div class="inline-flex items-center justify-center gap-[16px] rounded-full px-7 h-[56px] max-w-[94%]"
                      style="background: linear-gradient(90deg, {{ $pPalette['lighter'] }}40 0%, #ffffff 28%, #ffffff 72%, {{ $sPalette['lighter'] }}40 100%); border: 1px solid {{ $pPalette['light'] }}; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10), inset 0 0 0 1px rgba(255,255,255,0.7);">
-                    <img src="{{ $surabayaLogoUrl }}" alt="Pemerintah Kota Surabaya" class="h-[40px] w-auto object-contain" onerror="this.onerror=null; this.src='{{ asset('images/certificates/logo_surabaya.png') }}';">
-                    <img src="{{ $dispusipLogoUrl }}" alt="Dispusip Kota Surabaya" class="h-[40px] w-auto object-contain" onerror="this.style.display='none'">
-                    <img src="{{ $berakhlakLogoUrl }}" alt="BerAKHLAK" class="h-[30px] w-auto object-contain" onerror="this.style.display='none'">
-                    <img src="{{ $banggaLogoUrl }}" alt="Bangga Melayani Bangsa" class="h-[34px] w-auto object-contain" onerror="this.style.display='none'">
-                    <img src="{{ $zonaLogoUrl }}" alt="Zona Integritas" class="h-[30px] w-auto object-contain" onerror="this.style.display='none'">
-                    <span class="self-center block w-[2px] h-[36px] bg-black rounded-full"></span>
-                    <img src="{{ $surabayaWordmarkUrl }}" alt="Surabaya City of Heroes" class="h-[27px] w-auto object-contain" onerror="this.style.display='none'">
+                    @foreach ($doc->logos['sertifikat'] as $certLogo)
+                        @if ($certLogo['separator_before'] ?? false)
+                            <span class="self-center block w-[2px] h-[36px] bg-black rounded-full"></span>
+                        @endif
+                        @php
+                            $certLogoHeight = (int) ($certLogo['height_px'] ?? 40);
+                            $certLogoDefaultClass = match ($certLogoHeight) {
+                                40 => 'h-[40px]',
+                                30 => 'h-[30px]',
+                                34 => 'h-[34px]',
+                                27 => 'h-[27px]',
+                                default => null,
+                            };
+                        @endphp
+                        @if ($certLogoDefaultClass)
+                            <img src="{{ $certLogo['url'] }}" alt="{{ $certLogo['alt'] }}" class="{{ $certLogoDefaultClass }} w-auto object-contain" onerror="this.style.display='none'">
+                        @else
+                            <img src="{{ $certLogo['url'] }}" alt="{{ $certLogo['alt'] }}" class="w-auto object-contain" style="height: {{ $certLogoHeight }}px;" onerror="this.style.display='none'">
+                        @endif
+                    @endforeach
                 </div>
             </div>
 
             <!-- 2. JUDUL SERTIFIKAT & NOMOR REGISTRASI RESMI -->
             <div class="mt-2 space-y-1">
                 <h1 class="font-cert-title text-4xl sm:text-5xl md:text-[58px] text-black tracking-[0.03em] uppercase leading-none">
-                    SERTIFIKAT
+                    {{ $doc->texts['dokumen.redaksi.sertifikat_judul'] }}
                 </h1>
                 <h2 class="font-cert-serif text-3xl sm:text-4xl md:text-[38px] font-normal text-black tracking-[0.06em] uppercase leading-none pt-2">
-                    MAGANG
+                    {{ $doc->texts['dokumen.redaksi.sertifikat_subjudul'] }}
                 </h2>
                 <p class="font-cert-serif text-sm sm:text-base md:text-[18px] font-bold text-black tracking-wide pt-3">
                     Nomor : {{ $regNumber }}
@@ -181,58 +188,17 @@
 
             <!-- 4. NARASI KELULUSAN & PERIODE MAGANG (ITALIC) -->
             <div class="mt-2 space-y-1 max-w-3xl mx-auto">
-                <p class="font-cert-body text-sm sm:text-base md:text-[19px] text-black leading-relaxed font-normal">
-                    Atas partisipasinya dalam mengikuti kerja magang
-                </p>
-                <p class="font-cert-body text-sm sm:text-base md:text-[19px] text-black leading-relaxed font-normal">
-                    di Dinas Perpustakaan dan Kearsipan Kota Surabaya
-                </p>
+                @foreach (\App\Services\Documents\TemplateRenderer::lines($doc->texts['dokumen.redaksi.sertifikat_narasi'], ['instansi' => ($agencyProfile ?? null)?->name ?: 'Dinas Perpustakaan dan Kearsipan Kota Surabaya']) as $narasiLine)
+                    <p class="font-cert-body text-sm sm:text-base md:text-[19px] text-black leading-relaxed font-normal">
+                        {!! $narasiLine !!}
+                    </p>
+                @endforeach
                 <p class="font-cert-body text-sm sm:text-base md:text-[19px] font-normal text-black pt-2">
                     {{ \Carbon\Carbon::parse($application->start_date)->translatedFormat('d F Y') }} s.d. {{ \Carbon\Carbon::parse($application->end_date)->translatedFormat('d F Y') }}
                 </p>
             </div>
 
-            <!-- 5. KOTA TANGGAL & KOTAK TTE ELEKTRONIK RESMI STANDAR BSrE -->
-            <div class="mt-2 mb-2 sm:mb-3 flex flex-col items-center">
-                <p class="font-cert-body text-xs sm:text-sm md:text-[18px] font-bold text-black">
-                    {{ $theme->city ?? 'Surabaya' }}, {{ \Carbon\Carbon::parse($placement->certificate?->issued_at ?? now())->translatedFormat('d F Y') }}
-                </p>
-                <p class="font-cert-body text-xs sm:text-sm md:text-[18px] font-bold text-black mt-0.5">
-                    {{ $theme->mandate_text ?? 'a.n. Kepala Dinas Perpustakaan dan Kearsipan Kota Surabaya' }}
-                </p>
-
-                <!-- Kotak TTE Resmi Standar BSrE / Kominfo -->
-                <div class="mt-2.5 flex items-center gap-4 px-3.5 py-2 bg-white border-[1.5px] border-black text-left font-cert-tte" style="width: 480px; max-width: 95%; height: 108px;">
-
-                    <!-- Sisi Kiri Kotak: QR (zona tenang putih, ECC H, lambang Surabaya kecil di tengah) -->
-                    <div class="relative w-[88px] h-[88px] shrink-0 bg-white" style="padding: 3px;">
-                        <div class="qr-wrap w-full h-full" aria-label="QR Verifikasi Sertifikat">
-                            {!! $qrSvg !!}
-                        </div>
-                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
-                            <div class="w-[20px] h-[20px] bg-white rounded-full flex items-center justify-center" style="padding: 2px;">
-                                <img src="{{ $surabayaLogoUrl }}?v={{ @filemtime(public_path('images/certificates/logo_surabaya.png')) ?: 1 }}"
-                                     alt="SBY"
-                                     class="w-full h-full object-contain"
-                                     onerror="this.onerror=null; this.src='{{ asset('images/certificates/logo_surabaya.png') }}';">
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Sisi Kanan Kotak: Teks Penandatanganan Elektronik -->
-                    <div class="leading-snug text-black flex-1 min-w-0">
-                        <div class="text-[10px] text-black">Ditandatangani secara elektronik oleh:</div>
-                        <div class="text-[11px] text-black">{{ $theme->signee_position ?? 'Sekretaris' }},</div>
-                        <div class="mt-1 font-bold text-[14px] text-black tracking-tight">{{ $theme->signee_name ?? 'Dra. NOVELIJA, SH' }}</div>
-                        <div class="text-[10px] text-black uppercase">{{ $theme->signee_rank ?? 'PEMBINA TK I' }}</div>
-                        <div class="text-[10px] text-black">NIP. {{ $theme->signee_nip ?? '197111141992012001' }}</div>
-                        @if (!empty($verifyCertificateUrl))
-                            <div class="mt-1 pt-1 border-t border-slate-300 text-[7.5px] leading-tight text-slate-600 font-mono break-all">{{ preg_replace('#^https?://#', '', $verifyCertificateUrl) }}</div>
-                        @endif
-                    </div>
-
-                </div>
-            </div>
+@include('certificates.partials.signature', ['verifyUrl' => $verifyCertificateUrl ?? null])
 
         </div>
     </main>
@@ -251,9 +217,10 @@
         if (! $univ && isset($student)) {
             $univ = app(\App\Services\UniversityResolver::class)->forUser($student);
         }
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $evalPolicy = \App\Support\EvaluationPolicy::for($univ, $placement ?? null);
+        $scheme = $evalPolicy->scheme;
+        $weightMentor = $evalPolicy->weightMentor;
+        $weightLecturer = $evalPolicy->weightLecturer;
 
         $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
         $isLecturerOnly = ($weightMentor === 0 && $weightLecturer > 0);
@@ -277,10 +244,11 @@
         };
     @endphp
 
+    @if ($doc->showTranscript)
     <section class="certificate-sheet transcript-sheet page-break px-12 relative flex flex-col bg-white select-none" data-density="{{ $initialDensity }}">
 
         <!-- Bingkai & ornamen sudut halaman 2 (selaras dengan halaman 1, versi kecil) -->
-        <svg viewBox="0 0 297 210" class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 297 210"{!! $doc->paper === 'F4' ? ' preserveAspectRatio="none"' : '' !!} class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
             <rect x="0" y="0" width="297" height="2.6" fill="{{ $pDarkest }}" />
             <rect x="0" y="207.6" width="297" height="2.4" fill="{{ $accentColor }}" />
             @include('certificates.partials.corner-ornaments', ['showWaves' => false, 'scale' => 0.4])
@@ -290,10 +258,10 @@
         <div class="relative z-10 px-8 shrink-0" data-tr-part="kop">
             <div class="tr-kop flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <img src="{{ $surabayaLogoUrl }}" alt="Pemerintah Kota Surabaya" class="tr-logo w-auto object-contain"
-                         onerror="this.onerror=null; this.src='{{ asset('images/certificates/logo_surabaya.png') }}';">
-                    <img src="{{ $dispusipLogoUrl }}" alt="Dinas Perpustakaan dan Kearsipan" class="tr-logo w-auto object-contain"
-                         onerror="this.onerror=null; this.src='{{ asset('images/logos/dispusip.png') }}';">
+                    @foreach ($doc->logos['transkrip'] as $trLogo)
+                        <img src="{{ $trLogo['url'] }}" alt="{{ $trLogo['alt'] }}" class="tr-logo w-auto object-contain"
+                             onerror="this.style.display='none'">
+                    @endforeach
                     <div class="leading-tight">
                         <div class="font-bold text-[10px] uppercase tracking-[0.14em] text-slate-500">Pemerintah Kota Surabaya</div>
                         <div class="tr-kop-title font-black text-slate-900 uppercase">Dinas Perpustakaan dan Kearsipan</div>
@@ -358,15 +326,17 @@
                             <th class="text-center w-12">No</th>
                             <th>Komponen Penilaian &amp; Aspek Kompetensi Magang</th>
                             <th class="text-center w-24">Bobot</th>
-                            <th class="text-center w-28">Skor (0-100)</th>
-                            <th class="text-center w-36">Skor Tertimbang</th>
+                            @if ($doc->showScores)
+                                <th class="text-center w-28">Skor (0-100)</th>
+                                <th class="text-center w-36">Skor Tertimbang</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
                         @if (! $isLecturerOnly)
                             <tr data-row="band" style="background-color: {{ $tBand }}; border-top: 1px solid {{ $tLine }};">
                                 <td class="text-center font-black text-slate-900">A</td>
-                                <td colspan="4" class="font-bold uppercase tracking-wide text-slate-900">
+                                <td colspan="{{ $doc->showScores ? 4 : 2 }}" class="font-bold uppercase tracking-wide text-slate-900">
                                     Penilaian Pembimbing Lapangan Dinas (Dinas Perpustakaan dan Kearsipan)
                                 </td>
                             </tr>
@@ -375,24 +345,28 @@
                                     <td class="text-center text-slate-400">{{ $idx + 1 }}</td>
                                     <td class="font-medium">{{ $mComp['name'] ?? $mComp['label'] ?? ('Aspek ' . ($idx + 1)) }}</td>
                                     <td></td>
-                                    <td class="text-center font-bold">{{ $fmtScore($mComp['score'] ?? null) }}</td>
-                                    <td></td>
+                                    @if ($doc->showScores)
+                                        <td class="text-center font-bold">{{ $fmtScore($mComp['score'] ?? null) }}</td>
+                                        <td></td>
+                                    @endif
                                 </tr>
                             @endforeach
                             <tr data-row="subtotal" class="font-bold" style="background-color: #f8fafc; border-top: 1px solid {{ $tLine }};">
                                 <td colspan="2" class="text-right text-slate-700">Subtotal Nilai Dinas (Rata-rata):</td>
                                 <td class="text-center">{{ $isMentorOnly ? '100%' : ($weightMentor . '%') }}</td>
-                                <td class="text-center">{{ $eval?->nilai_pembimbing ?? 0 }}</td>
-                                <td class="text-center font-black text-slate-900">
-                                    {{ $isMentorOnly ? ($eval?->nilai_pembimbing ?? 0) : round(($weightMentor / 100) * ($eval?->nilai_pembimbing ?? 0), 2) }}
-                                </td>
+                                @if ($doc->showScores)
+                                    <td class="text-center">{{ $eval?->nilai_pembimbing ?? 0 }}</td>
+                                    <td class="text-center font-black text-slate-900">
+                                        {{ $isMentorOnly ? ($eval?->nilai_pembimbing ?? 0) : round(($weightMentor / 100) * ($eval?->nilai_pembimbing ?? 0), 2) }}
+                                    </td>
+                                @endif
                             </tr>
                         @endif
 
                         @if (! $isMentorOnly)
                             <tr data-row="band" style="background-color: {{ $tBand }}; border-top: 1px solid {{ $tLine }};">
                                 <td class="text-center font-black text-slate-900">{{ $isLecturerOnly ? 'A' : 'B' }}</td>
-                                <td colspan="4" class="font-bold uppercase tracking-wide text-slate-900">
+                                <td colspan="{{ $doc->showScores ? 4 : 2 }}" class="font-bold uppercase tracking-wide text-slate-900">
                                     Penilaian Akademik Pembimbing
                                 </td>
                             </tr>
@@ -401,26 +375,34 @@
                                     <td class="text-center text-slate-400">{{ $idx + 1 }}</td>
                                     <td class="font-medium">{{ $lComp['name'] ?? $lComp['label'] ?? ('Aspek ' . ($idx + 1)) }}</td>
                                     <td></td>
-                                    <td class="text-center font-bold">{{ $fmtScore($lComp['score'] ?? null) }}</td>
-                                    <td></td>
+                                    @if ($doc->showScores)
+                                        <td class="text-center font-bold">{{ $fmtScore($lComp['score'] ?? null) }}</td>
+                                        <td></td>
+                                    @endif
                                 </tr>
                             @endforeach
                             <tr data-row="subtotal" class="font-bold" style="background-color: #f8fafc; border-top: 1px solid {{ $tLine }};">
                                 <td colspan="2" class="text-right text-slate-700">Subtotal Nilai Pembimbing (Rata-rata):</td>
                                 <td class="text-center">{{ $isLecturerOnly ? '100%' : ($weightLecturer . '%') }}</td>
-                                <td class="text-center">{{ $eval?->nilai_dosen_calculated ?? 0 }}</td>
-                                <td class="text-center font-black text-slate-900">
-                                    {{ $isLecturerOnly ? ($eval?->nilai_dosen_calculated ?? 0) : round(($weightLecturer / 100) * ($eval?->nilai_dosen_calculated ?? 0), 2) }}
-                                </td>
+                                @if ($doc->showScores)
+                                    <td class="text-center">{{ $eval?->nilai_dosen_calculated ?? 0 }}</td>
+                                    <td class="text-center font-black text-slate-900">
+                                        {{ $isLecturerOnly ? ($eval?->nilai_dosen_calculated ?? 0) : round(($weightLecturer / 100) * ($eval?->nilai_dosen_calculated ?? 0), 2) }}
+                                    </td>
+                                @endif
                             </tr>
                         @endif
 
                         <!-- Nilai akhir: formal, satu warna teks (predikat sudah dijelaskan di keterangan skala) -->
                         <tr data-row="final" class="font-black text-slate-900" style="background-color: {{ $tHead }}; border-top: 2px solid {{ $primaryColor }};">
                             <td colspan="2" class="text-right uppercase tracking-wider">Nilai Akhir Total &amp; Mutu:</td>
-                            <td class="text-center">100%</td>
-                            <td class="tr-final-score text-center">{{ $eval?->nilai_akhir ?? 0 }}</td>
-                            <td class="text-center uppercase tracking-wide">Grade {{ $simpleGrade }}</td>
+                            @if ($doc->showScores)
+                                <td class="text-center">100%</td>
+                                <td class="tr-final-score text-center">{{ $eval?->nilai_akhir ?? 0 }}</td>
+                                <td class="text-center uppercase tracking-wide">Grade {{ $simpleGrade }}</td>
+                            @else
+                                <td class="text-center uppercase tracking-wide">Grade {{ $simpleGrade }}</td>
+                            @endif
                         </tr>
                     </tbody>
                 </table>
@@ -441,7 +423,8 @@
                 <p class="font-semibold text-slate-700">
                     Lampiran transkrip nilai ini merupakan satu kesatuan sah dan tak terpisahkan dari Sertifikat Magang Nomor: <span class="font-bold text-slate-900">{{ $regNumber }}</span>.
                 </p>
-                <p class="text-[9px] text-slate-400 mt-0.5">Telah disahkan dan terverifikasi secara elektronik melalui Tanda Tangan Elektronik (TTE) pada lembar utama.</p>
+                <p class="text-[9px] text-slate-400 mt-0.5">{{ $doc->signatureMode() === 'tte_qr' ? 'Telah disahkan dan terverifikasi secara elektronik melalui Tanda Tangan Elektronik (TTE) pada lembar utama.' : 'Telah disahkan dengan tanda tangan dan stempel pejabat pada lembar utama.' }}</p>
             </div>
         </div>
     </section>
+    @endif

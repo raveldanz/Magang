@@ -1,4 +1,5 @@
 <x-app-layout>
+    @php $dplEnabled = \App\Support\EvaluationPolicy::dplEnabled(); @endphp
     <x-slot name="header">
         <h2 class="font-bold text-xl text-slate-800 leading-tight">
             {{ __('Portal Monitoring Magang — ') . ($university->name ?? $user->name) }}
@@ -281,18 +282,20 @@
                             @if ($dosen)
                                 <div class="font-semibold text-slate-900 text-xs">{{ $dosen->name }}</div>
                                 <div class="text-[11px] text-slate-400 font-mono">{{ $dosen->email }}</div>
+                                @if ($dplEnabled)
                                 <button type="button" 
                                         @click="assignModal = { show: true, appId: '{{ $app->id }}', studentName: @js((string) ($student->name)), currentAdvisorId: '{{ $dosen->id }}' }"
                                         class="mt-1 text-[11px] text-blue-600 hover:text-blue-800 font-bold underline cursor-pointer">
                                     Ganti Pembimbing
                                 </button>
+                                @endif
                             @else
                                 <div>
                                     <span class="text-xs text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md font-semibold">
                                         Belum Ditentukan
                                     </span>
                                 </div>
-                                @if (! in_array($app->statusValue(), ['rejected', 'resigned', 'draft'], true))
+                                @if ($dplEnabled && ! in_array($app->statusValue(), ['rejected', 'resigned', 'draft'], true))
                                 <button type="button"
                                         @click="assignModal = { show: true, appId: '{{ $app->id }}', studentName: @js((string) ($student->name)), currentAdvisorId: '' }"
                                         class="mt-1 text-[11px] text-blue-600 hover:text-blue-800 font-bold bg-blue-50 hover:bg-blue-100 border border-blue-200 px-2 py-0.5 rounded-md inline-block cursor-pointer">
@@ -331,6 +334,7 @@
         <!-- ========================================== -->
         <!-- MODAL: PLOTTING / TUGASKAN DOSEN PEMBIMBING -->
         <!-- ========================================== -->
+        @if ($dplEnabled)
         <div x-show="assignModal.show" 
              x-cloak 
              style="display: none;"
@@ -388,6 +392,7 @@
                 </form>
             </div>
         </div>
+        @endif
 
     </div>
 </x-app-layout>

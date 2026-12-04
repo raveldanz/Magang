@@ -8,7 +8,9 @@ use App\Models\Application;
 use App\Models\Placement;
 use App\Models\University;
 use App\Models\User;
+use App\Rules\EducationEmail;
 use App\Services\UniversityResolver;
+use App\Support\EvaluationPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -132,6 +134,8 @@ class DashboardController extends Controller
      */
     public function selectAdvisor(Request $request)
     {
+        abort_unless(EvaluationPolicy::dplEnabled(), 403, 'Penugasan Pembimbing sedang tidak tersedia.');
+
         $user = Auth::user();
 
         $request->validate([
@@ -217,11 +221,13 @@ class DashboardController extends Controller
      */
     public function storeNewAdvisor(Request $request)
     {
+        abort_unless(EvaluationPolicy::dplEnabled(), 403, 'Penugasan Pembimbing sedang tidak tersedia.');
+
         $user = Auth::user();
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
+            'email' => ['required', 'email', 'max:255', new EducationEmail('dosen')],
             'nidn' => 'nullable|string|max:50',
             'university_id' => 'nullable|exists:universities,id',
         ]);

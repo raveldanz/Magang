@@ -64,7 +64,7 @@
             @if($application->group_id && $application->group)
                 <!-- Panel Terintegrasi Kelompok Magang -->
                 <div class="bg-gradient-to-r from-indigo-50/90 via-blue-50/50 to-white rounded-2xl border border-indigo-200 p-5 sm:p-6 shadow-2xs space-y-3.5"
-                     x-data="{ showGroupModal: false, groupAction: 'accepted', groupMentorId: '', groupRejectNote: '' }">
+                     x-data="{ showGroupModal: @js(old('_letter_form') === 'group' && ($errors->has('letter_sequence') || $errors->has('letter_date'))), groupAction: 'accepted', groupMentorId: '', groupRejectNote: '' }">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-100">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-xs">
@@ -167,6 +167,7 @@
                             <form method="POST" action="{{ route('admin.groups.update_status', $application->group->id) }}" class="space-y-4">
                                 @csrf
                                 @method('PUT')
+                                <input type="hidden" name="_letter_form" value="group">
 
                                 <div class="grid grid-cols-2 gap-2">
                                     <button type="button" 
@@ -189,6 +190,14 @@
                                 @endif
 
                                 <input type="hidden" name="status" :value="groupAction">
+
+                                @php $letterAllocator = app(\App\Services\Documents\LetterNumberAllocator::class); @endphp
+                                @if ($letterAllocator->usesDispusipFormat($application->group->unit?->agency_profile_id))
+                                    <div x-show="groupAction === 'accepted'">
+                                        <x-dispusip-letter-fields id="group-letter"
+                                            :issued="$letterAllocator->preparedDispusipLetter($application->group)" />
+                                    </div>
+                                @endif
 
                                 <div x-show="groupAction === 'accepted'" class="space-y-2">
                                     <label class="block text-xs font-bold text-slate-700">
@@ -378,6 +387,34 @@
                         <span class="text-slate-400">Status Validasi Laporan:</span>
                         <x-status-badge type="review" :status="$application->placement->finalreport->status" />
                     </div>
+                </div>
+            @endif
+
+            <!-- 3b. Kartu alur tanpa DPL -->
+            @php
+                $advisorWaiver = app(\App\Services\AdvisorWaiver::class);
+                $showWaiverCard = $application->placement
+                    && $advisorWaiver->canAct(auth()->user(), $application->placement)
+                    && $advisorWaiver->eligible($application->placement, now());
+            @endphp
+            @if ($showWaiverCard)
+                <div class="bg-white p-6 sm:p-7 rounded-2xl border border-amber-200 shadow-xs space-y-4">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 block">Alur tanpa DPL</span>
+                        <h3 class="text-base font-black text-gray-900 mt-0.5">Nilai DPL belum masuk</h3>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">Tenggat penilaian DPL sudah lewat. Peserta dapat dinilai dari nilai mentor saja. Tindakan ini tercatat di audit dan tidak dapat dibatalkan.</p>
+                    </div>
+                    <form method="POST" action="{{ route('admin.placements.advisor_waiver', $application->placement->id) }}" class="space-y-3"
+                        onsubmit="return confirm('Nilai peserta ini tanpa DPL?');">
+                        @csrf
+                        <label for="advisor-waiver-reason" class="block text-xs font-semibold text-slate-700">Alasan (10 sampai 500 huruf)</label>
+                        <textarea id="advisor-waiver-reason" name="reason" rows="3" required minlength="10" maxlength="500"
+                            class="w-full rounded-xl border-slate-300 text-sm focus:border-amber-500 focus:ring-amber-500">{{ old('reason') }}</textarea>
+                        <button type="submit"
+                            class="inline-flex items-center justify-center min-h-[44px] w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-xs transition">
+                            Nilai tanpa DPL
+                        </button>
+                    </form>
                 </div>
             @endif
 
@@ -915,6 +952,7 @@
                         </div>
 
                         <!-- Dropdown Dosen Pembimbing (Searchable Combobox) -->
+                        @if (\App\Support\EvaluationPolicy::dplEnabled())
                         <div>
                             <x-searchable-select
                                 name="academic_advisor_id"
@@ -925,7 +963,13 @@
                             />
                             <p class="text-[11px] text-slate-500 mt-1 font-medium">Pembimbing resmi dari kampus/sekolah peserta magang yang bersangkutan.</p>
                         </div>
+                        @endif
 
+                        @php $letterAllocator = app(\App\Services\Documents\LetterNumberAllocator::class); @endphp
+                        @if ($letterAllocator->usesDispusipFormat($application->unit?->agency_profile_id))
+                            <x-dispusip-letter-fields id="application-letter"
+                                :issued="$letterAllocator->preparedDispusipLetter($application)" />
+                        @else
                         <!-- Grid Nomor Surat & Tanggal Surat -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                             <div>
@@ -940,6 +984,8 @@
                                     class="w-full text-xs border-slate-200 rounded-xl shadow-2xs focus:ring-emerald-500 focus:border-emerald-500 bg-white py-2.5">
                             </div>
                         </div>
+
+                        @endif
 
                         <!-- Grid Tanggal Pelaksanaan Magang -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">

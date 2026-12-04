@@ -587,7 +587,8 @@
 
                         @php
                             $univ = $evaluation?->getUniversity();
-                            $scheme = $evaluation?->evaluation_scheme ?? ($univ->evaluation_scheme ?? 'dual_evaluation');
+                            $evalPolicy = \App\Support\EvaluationPolicy::for($univ, $placement ?? null);
+                            $scheme = $evaluation?->evaluation_scheme ?? ($univ || $evalPolicy->source !== 'kampus' ? $evalPolicy->scheme : 'dual_evaluation');
                             $isMentorOnly = ($scheme === 'mentor_only');
 
                             $hasMentorScore = $evaluation && ($evaluation->nilai_pembimbing ?? 0) > 0;

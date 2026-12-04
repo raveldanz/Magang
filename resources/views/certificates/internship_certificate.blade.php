@@ -47,6 +47,10 @@
         $sLight   = $sPalette['light'];
     @endphp
 
+    @php
+        $paperF4 = (($doc ?? \App\Services\Documents\DocumentSettings::legacy('sertifikat'))->paper === 'F4');
+    @endphp
+
     <style>
         :root {
             --theme-primary: {{ $primaryColor }};
@@ -55,7 +59,7 @@
         }
 
         @page {
-            size: A4 landscape;
+            size: {{ $paperF4 ? '330mm 215mm' : 'A4 landscape' }};
             margin: 0;
         }
 
@@ -67,9 +71,9 @@
         }
 
         .certificate-sheet {
-            width: 297mm;
-            height: 210mm;
-            max-height: 210mm;
+            width: {{ $paperF4 ? '330mm' : '297mm' }};
+            height: {{ $paperF4 ? '215mm' : '210mm' }};
+            max-height: {{ $paperF4 ? '215mm' : '210mm' }};
             margin: 0 auto;
             background: #ffffff;
             box-sizing: border-box;

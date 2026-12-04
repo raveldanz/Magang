@@ -18,6 +18,12 @@
                         @endif
                     </div>
 
+                    @unless (\App\Support\EvaluationPolicy::dplEnabled())
+                        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm font-semibold text-amber-900">
+                            Penilaian DPL sedang dimatikan di Pengaturan Sistem; kebijakan di bawah berlaku lagi saat dinyalakan.
+                        </div>
+                    @endunless
+
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <!-- Kartu Skema -->
                         <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100 space-y-3">

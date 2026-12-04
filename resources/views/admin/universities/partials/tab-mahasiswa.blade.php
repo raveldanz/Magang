@@ -1,4 +1,5 @@
 {{-- Halaman detail kampus (admin): Tab Mahasiswa & status magang. Di-include dari admin/universities/show.blade.php. --}}
+@php $dplEnabled = \App\Support\EvaluationPolicy::dplEnabled(); @endphp
             <!-- ============================================================== -->
             <!-- TAB 2: MAHASISWA KAMPUS TERDAFTAR & STATUS MAGANG              -->
             <!-- ============================================================== -->
@@ -80,7 +81,7 @@
                                         $mentor = $placement?->mentor ?? $placement?->pembimbing;
                                         $eval = $placement?->evaluation;
                                         $actionHint = $latestApp?->actionHint($requireAdvisor);
-                                        $canAssignDpl = $isSuperAdmin && $latestApp && in_array($latestApp->statusValue(), ['accepted', 'active'], true);
+                                        $canAssignDpl = $dplEnabled && $isSuperAdmin && $latestApp && in_array($latestApp->statusValue(), ['accepted', 'active'], true);
                                         $metaLine = collect([
                                             $profile?->jurusan,
                                             $profile?->nim ? 'NIM ' . $profile->nim : null,

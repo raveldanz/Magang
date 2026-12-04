@@ -12,9 +12,15 @@
     
     @vite(['resources/css/app.css'])
 
+    @php
+        $paperSizes = collect($certificatesData)->pluck('doc.paper');
+        $mixedPaper = $paperSizes->contains('F4') && $paperSizes->contains(fn ($paper) => $paper !== 'F4');
+        $paperF4 = ! $mixedPaper && $paperSizes->first() === 'F4';
+    @endphp
+
     <style>
         @page {
-            size: A4 landscape;
+            size: {{ $paperF4 ? '330mm 215mm' : 'A4 landscape' }};
             margin: 0;
         }
 
@@ -34,9 +40,9 @@
         }
 
         .certificate-sheet {
-            width: 297mm;
-            height: 210mm;
-            max-height: 210mm;
+            width: {{ $paperF4 ? '330mm' : '297mm' }};
+            height: {{ $paperF4 ? '215mm' : '210mm' }};
+            max-height: {{ $paperF4 ? '215mm' : '210mm' }};
             margin: 0 auto;
             background: #ffffff;
             box-sizing: border-box;
@@ -90,6 +96,24 @@
                 transform-origin: top left;
             }
         }
+        @if ($mixedPaper)
+            @page certificate-f4 {
+                size: 330mm 215mm;
+                margin: 0;
+            }
+
+            .certificate-paper-f4 .certificate-sheet {
+                width: 330mm;
+                height: 215mm;
+                max-height: 215mm;
+            }
+
+            @media print {
+                .certificate-paper-f4 {
+                    page: certificate-f4;
+                }
+            }
+        @endif
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-blue-600 selection:text-white">
@@ -117,7 +141,13 @@
 
     @foreach ($certificatesData as $idx => $data)
         {{-- Desain identik dengan cetak satuan: satu sumber di partials/sheets --}}
+        @if ($mixedPaper && $paperSizes[$idx] === 'F4')
+            <div class="certificate-paper-f4">
+        @endif
         @include('certificates.partials.sheets', $data)
+        @if ($mixedPaper && $paperSizes[$idx] === 'F4')
+            </div>
+        @endif
     @endforeach
 
     @include('certificates.partials.sheets-script')

@@ -1,0 +1,397 @@
+<?php
+
+namespace App\Settings;
+
+use Illuminate\Validation\Rule;
+
+final class SettingRegistry
+{
+    /** @var array<string, SettingDefinition>|null */
+    private ?array $definitions = null;
+
+    /**
+     * @return array<int, array{slug: string, label: string, group: string, sections: array<string, string>}>
+     */
+    public function categories(): array
+    {
+        return [
+            ['slug' => 'identitas', 'label' => 'Identitas', 'group' => 'Tampilan', 'sections' => []],
+            ['slug' => 'dokumen', 'label' => 'Dokumen', 'group' => 'Tampilan', 'sections' => [
+                'pengesahan' => 'Pengesahan',
+                'pejabat' => 'Pejabat',
+                'logo-kop' => 'Logo kop',
+                'redaksi' => 'Redaksi',
+                'nomor-tema' => 'Nomor dan tema',
+                'isi-kertas' => 'Isi dan kertas',
+                'cek-keaslian' => 'Cek keaslian',
+            ]],
+            ['slug' => 'galeri-proyek', 'label' => 'Galeri Proyek', 'group' => 'Tampilan', 'sections' => []],
+            ['slug' => 'alur-peran', 'label' => 'Alur Peran', 'group' => 'Alur', 'sections' => [
+                'peran' => 'Peran',
+                'tenggat' => 'Tenggat',
+            ]],
+            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => ['email' => 'Email pendidikan']],
+            ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => []],
+            ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => []],
+            ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
+            ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => []],
+            ['slug' => 'keamanan', 'label' => 'Keamanan', 'group' => 'Sistem', 'sections' => []],
+        ];
+    }
+
+    /**
+     * @return array<string, SettingDefinition>
+     */
+    public function definitions(): array
+    {
+        return $this->definitions ??= $this->buildDefinitions();
+    }
+
+    /**
+     * @return array<string, SettingDefinition>
+     */
+    private function buildDefinitions(): array
+    {
+        $sertifikatSuratOptions = [
+            'tte_qr' => 'TTE ber-QR',
+            'basah' => 'Tanda tangan basah',
+            'gabungan' => 'Gabungan',
+        ];
+
+        $list = [
+            new SettingDefinition(
+                key: 'dokumen.pengesahan.sertifikat',
+                category: 'dokumen',
+                section: 'pengesahan',
+                label: 'Pengesahan sertifikat dan transkrip',
+                help: 'Cara pengesahan yang dipakai pada sertifikat dan transkrip.',
+                type: 'select',
+                default: 'tte_qr',
+                rules: ['required', 'string', Rule::in(array_keys($sertifikatSuratOptions))],
+                options: $sertifikatSuratOptions,
+                usedIn: 'Sertifikat dan transkrip',
+                keywords: ['sertifikat', 'transkrip', 'tte', 'tanda tangan', 'pengesahan'],
+            ),
+            new SettingDefinition(
+                key: 'dokumen.pengesahan.surat',
+                category: 'dokumen',
+                section: 'pengesahan',
+                label: 'Pengesahan surat penerimaan',
+                help: 'Cara pengesahan yang dipakai pada surat penerimaan.',
+                type: 'select',
+                default: 'tte_qr',
+                rules: ['required', 'string', Rule::in(array_keys($sertifikatSuratOptions))],
+                options: $sertifikatSuratOptions,
+                usedIn: 'Surat penerimaan',
+                keywords: ['surat', 'penerimaan', 'tte', 'tanda tangan', 'pengesahan'],
+            ),
+            new SettingDefinition(
+                key: 'dokumen.redaksi.sertifikat_judul',
+                category: 'dokumen',
+                section: 'redaksi',
+                label: 'Judul sertifikat',
+                help: 'Judul utama yang tercetak di sertifikat.',
+                type: 'text',
+                default: 'SERTIFIKAT',
+                rules: ['required', 'string', 'max:40'],
+                usedIn: 'Sertifikat',
+                keywords: ['sertifikat', 'judul', 'redaksi'],
+            ),
+            new SettingDefinition(
+                key: 'dokumen.redaksi.sertifikat_subjudul',
+                category: 'dokumen',
+                section: 'redaksi',
+                label: 'Subjudul sertifikat',
+                help: 'Subjudul yang tercetak di bawah judul sertifikat.',
+                type: 'text',
+                default: 'MAGANG',
+                rules: ['required', 'string', 'max:40'],
+                usedIn: 'Sertifikat',
+                keywords: ['sertifikat', 'subjudul', 'redaksi'],
+            ),
+        ];
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.redaksi.sertifikat_narasi',
+            category: 'dokumen',
+            section: 'redaksi',
+            label: 'Narasi sertifikat',
+            help: 'Narasi penghargaan pada sertifikat, tiap baris menjadi satu paragraf.',
+            type: 'template',
+            default: "Atas partisipasinya dalam mengikuti kerja magang\ndi Dinas Perpustakaan dan Kearsipan Kota Surabaya",
+            rules: ['required', 'string', 'max:2000'],
+            options: ['placeholders' => ['instansi']],
+            usedIn: 'Sertifikat',
+            keywords: ['sertifikat', 'narasi', 'redaksi'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.redaksi.surat_pembuka',
+            category: 'dokumen',
+            section: 'redaksi',
+            label: 'Paragraf pembuka surat',
+            help: 'Paragraf pembuka pada surat penerimaan.',
+            type: 'template',
+            default: 'Menindaklanjuti surat permohonan izin {jenis_kegiatan} dari {jenis_lembaga} Saudara, bersama ini disampaikan bahwa Pemerintah Kota Surabaya melalui {instansi} menyetujui / menerima {sasaran} berikut:',
+            rules: ['required', 'string', 'max:2000'],
+            options: ['placeholders' => ['jenis_kegiatan', 'jenis_lembaga', 'instansi', 'sasaran']],
+            usedIn: 'Surat penerimaan',
+            keywords: ['surat', 'pembuka', 'redaksi'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.redaksi.surat_pelaksanaan',
+            category: 'dokumen',
+            section: 'redaksi',
+            label: 'Paragraf pelaksanaan surat',
+            help: 'Paragraf pelaksanaan pada surat penerimaan.',
+            type: 'template',
+            default: 'Untuk melaksanakan Praktik Kerja Magang pada **{instansi}** dengan jadwal pelaksanaan mulai tanggal **{tanggal_mulai}** s.d. **{tanggal_selesai}** pada Unit Kerja **{unit}**. Untuk informasi lebih lanjut, silakan hubungi **{narahubung}** selaku narahubung magang.',
+            rules: ['required', 'string', 'max:2000'],
+            options: ['placeholders' => ['instansi', 'tanggal_mulai', 'tanggal_selesai', 'unit', 'narahubung']],
+            usedIn: 'Surat penerimaan',
+            keywords: ['surat', 'pelaksanaan', 'redaksi'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.redaksi.surat_penutup',
+            category: 'dokumen',
+            section: 'redaksi',
+            label: 'Paragraf penutup surat',
+            help: 'Paragraf penutup pada surat penerimaan.',
+            type: 'template',
+            default: 'Demikian surat pemberitahuan ini disampaikan untuk dapat dipergunakan sebagaimana mestinya. Atas perhatian dan kerja samanya, diucapkan terima kasih.',
+            rules: ['required', 'string', 'max:2000'],
+            options: ['placeholders' => []],
+            usedIn: 'Surat penerimaan',
+            keywords: ['surat', 'penutup', 'redaksi'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.surat.narahubung',
+            category: 'dokumen',
+            section: 'pejabat',
+            label: 'Narahubung magang',
+            help: 'Nama narahubung yang disebut pada surat penerimaan.',
+            type: 'text',
+            default: 'Pak Nanang',
+            rules: ['required', 'string', 'max:100'],
+            usedIn: 'Surat penerimaan',
+            keywords: ['narahubung', 'kontak', 'pejabat'],
+        );
+
+        $nomorSuratModeOptions = [
+            'manual_dispusip' => 'Urutan manual Dispusip',
+            'otomatis_dispusip' => 'Urutan otomatis Dispusip',
+            'manual' => 'Nomor lengkap manual (format lama)',
+            'otomatis' => 'Otomatis dengan pola khusus',
+        ];
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.nomor_surat.mode',
+            category: 'dokumen',
+            section: 'nomor-tema',
+            label: 'Mode nomor surat',
+            help: 'Cara penentuan nomor surat saat ACC.',
+            type: 'select',
+            default: 'manual_dispusip',
+            rules: ['required', 'string', Rule::in(array_keys($nomorSuratModeOptions))],
+            options: $nomorSuratModeOptions,
+            usedIn: 'Surat penerimaan',
+            keywords: ['nomor surat', 'mode', 'otomatis', 'manual'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.nomor_surat.pola',
+            category: 'dokumen',
+            section: 'nomor-tema',
+            label: 'Pola nomor surat',
+            help: 'Pola penomoran surat, wajib memuat {NUMBER}.',
+            type: 'text',
+            default: '500.12.2/{NUMBER}/436.7.14/{YEAR}',
+            rules: ['required', 'string', 'max:255', 'regex:/\{NUMBER\}/'],
+            usedIn: 'Surat penerimaan',
+            keywords: ['nomor surat', 'pola', 'format'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.sertifikat.tampil_transkrip',
+            category: 'dokumen',
+            section: 'isi-kertas',
+            label: 'Tampilkan transkrip',
+            help: 'Menampilkan transkrip nilai pada sertifikat.',
+            type: 'bool',
+            default: true,
+            rules: ['required', 'boolean'],
+            usedIn: 'Sertifikat',
+            keywords: ['transkrip', 'sertifikat', 'nilai'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.sertifikat.tampil_nilai_angka',
+            category: 'dokumen',
+            section: 'isi-kertas',
+            label: 'Tampilkan nilai angka',
+            help: 'Menampilkan kolom Skor dan Skor Tertimbang pada transkrip.',
+            type: 'bool',
+            default: true,
+            rules: ['required', 'boolean'],
+            usedIn: 'Transkrip',
+            keywords: ['nilai', 'angka', 'skor', 'transkrip'],
+        );
+
+        $kertasOptions = ['A4' => 'A4', 'F4' => 'F4'];
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.kertas',
+            category: 'dokumen',
+            section: 'isi-kertas',
+            label: 'Ukuran kertas dokumen',
+            help: 'Ukuran kertas yang dipakai saat dokumen dicetak.',
+            type: 'select',
+            default: 'A4',
+            rules: ['required', 'string', Rule::in(array_keys($kertasOptions))],
+            options: $kertasOptions,
+            usedIn: 'Semua dokumen',
+            keywords: ['kertas', 'ukuran', 'cetak'],
+        );
+
+        $cekKeaslianOptions = [
+            'lengkap' => 'Lengkap',
+            'ringkas' => 'Ringkas (tanpa NIM dan nilai)',
+        ];
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.cek_keaslian.rincian',
+            category: 'dokumen',
+            section: 'cek-keaslian',
+            label: 'Rincian cek keaslian',
+            help: 'Tingkat rincian data yang ditampilkan pada halaman cek keaslian. Hanya berlaku untuk dokumen yang terbit setelah perubahan.',
+            type: 'select',
+            default: 'lengkap',
+            rules: ['required', 'string', Rule::in(array_keys($cekKeaslianOptions))],
+            options: $cekKeaslianOptions,
+            usedIn: 'Cek keaslian',
+            keywords: ['cek keaslian', 'verifikasi', 'rincian'],
+        );
+
+        foreach (['mahasiswa' => false, 'dosen' => true] as $role => $default) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.email_pendidikan.'.$role,
+                category: 'pendaftaran',
+                section: 'email',
+                label: 'Wajib email pendidikan untuk '.$role,
+                help: 'Saat aktif, alamat dari penyedia email pribadi umum ditolak ketika akun dibuat.',
+                type: 'bool',
+                default: $default,
+                rules: ['required', 'boolean'],
+                usedIn: 'Pendaftaran dan pembuatan akun',
+                keywords: ['email', 'pendidikan', $role],
+            );
+        }
+
+        $list[] = new SettingDefinition(
+            key: 'alur.dpl_menilai',
+            category: 'alur-peran',
+            section: 'peran',
+            label: 'DPL menilai mahasiswa',
+            help: 'Dosen Pembimbing Lapangan ikut memberi nilai akhir mahasiswa.',
+            type: 'bool',
+            default: true,
+            rules: ['required', 'boolean'],
+            usedIn: 'Penilaian akhir',
+            keywords: ['dpl', 'dosen pembimbing lapangan', 'nilai', 'penilaian'],
+            risky: true,
+            impact: 'dpl',
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'alur.tanpa_dpl.aktif',
+            category: 'alur-peran',
+            section: 'peran',
+            label: 'Aktifkan alur tanpa DPL',
+            help: 'Mengizinkan penempatan magang berjalan tanpa Dosen Pembimbing Lapangan.',
+            type: 'bool',
+            default: false,
+            rules: ['required', 'boolean'],
+            usedIn: 'Penempatan magang',
+            keywords: ['dpl', 'tanpa dpl', 'peran'],
+            risky: true,
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'alur.tanpa_dpl.tenggat_hari',
+            category: 'alur-peran',
+            section: 'tenggat',
+            label: 'Tenggat nilai DPL (hari)',
+            help: 'Jumlah hari setelah tanggal selesai magang sebelum admin boleh menilai peserta tanpa nilai DPL.',
+            type: 'int',
+            default: 14,
+            rules: ['required', 'integer', 'min:1', 'max:180'],
+            usedIn: 'Penempatan magang',
+            keywords: ['tenggat', 'dpl', 'hari'],
+        );
+
+        $definitions = [];
+        foreach ($list as $definition) {
+            $definitions[$definition->key] = $definition;
+        }
+
+        return $definitions;
+    }
+
+    public function get(string $key): SettingDefinition
+    {
+        $definitions = $this->definitions();
+
+        if (! isset($definitions[$key])) {
+            throw new \InvalidArgumentException(sprintf('Kunci pengaturan "%s" tidak dikenal.', $key));
+        }
+
+        return $definitions[$key];
+    }
+
+    public function has(string $key): bool
+    {
+        return isset($this->definitions()[$key]);
+    }
+
+    /**
+     * @return array<string, SettingDefinition>
+     */
+    public function forSection(string $category, string $section): array
+    {
+        return array_filter(
+            $this->definitions(),
+            fn (SettingDefinition $definition) => $definition->category === $category && $definition->section === $section
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function defaults(): array
+    {
+        return array_map(fn (SettingDefinition $definition) => $definition->default, $this->definitions());
+    }
+
+    /**
+     * @return array<int, array{key: string, label: string, help: string, keywords: array<int, string>, url: string}>
+     */
+    public function searchIndex(): array
+    {
+        $index = [];
+
+        foreach ($this->definitions() as $definition) {
+            $index[] = [
+                'key' => $definition->key,
+                'label' => $definition->label,
+                'help' => $definition->help,
+                'keywords' => $definition->keywords,
+                'url' => sprintf('/admin/pengaturan-sistem/%s#%s', $definition->category, $definition->section),
+            ];
+        }
+
+        return $index;
+    }
+}

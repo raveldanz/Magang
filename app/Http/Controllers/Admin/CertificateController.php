@@ -14,6 +14,7 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
+use App\Support\EvaluationPolicy;
 use App\Support\Grade;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -325,9 +326,10 @@ class CertificateController extends Controller
 
             $evaluation = $placement->evaluation ?? new Evaluation(['placement_id' => $placement->id]);
             $univ = $evaluation->getUniversity();
-            $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-            $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-            $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+            $policy = EvaluationPolicy::for($univ, $placement);
+            $scheme = $policy->scheme;
+            $weightMentor = $policy->weightMentor;
+            $weightLecturer = $policy->weightLecturer;
 
             if ($scheme === 'mentor_only' || $weightLecturer === 0) {
                 $finalScore = $dinasAvg;
@@ -519,6 +521,25 @@ class CertificateController extends Controller
     }
 
     /**
+     * Peserta lulus yang dijadikan contoh pratinjau: pilihan ($id) bila ada dan boleh diakses, selain itu yang terbaru.
+     */
+    public function samplePlacement(?int $id): ?Placement
+    {
+        $user = Auth::user();
+
+        $samples = Placement::whereHas('application', function ($aq) use ($user) {
+            $aq->where('status', 'completed');
+            if ($user && $user->agency_profile_id !== null) {
+                $aq->whereHas('unit', fn ($uq) => $uq->where('agency_profile_id', $user->agency_profile_id));
+            }
+        });
+
+        $placement = $id ? (clone $samples)->whereKey($id)->first() : null;
+
+        return $placement ?? $samples->latest('id')->first();
+    }
+
+    /**
      * Pratinjau ukuran penuh hasil generate sertifikat dengan nilai form tema yang BELUM disimpan.
      * Memakai data mahasiswa nyata sebagai contoh; tidak ada data yang disimpan (transaksi di-rollback).
      */
@@ -553,17 +574,7 @@ class CertificateController extends Controller
             'signee_name', 'signee_position', 'signee_rank', 'signee_nip', 'mandate_text', 'city',
         ]), array_filter(collect($v)->except('sample_placement_id')->all(), fn ($x) => $x !== null && $x !== '')));
 
-        $samples = Placement::whereHas('application', function ($aq) use ($user) {
-            $aq->where('status', 'completed');
-            if ($user && $user->agency_profile_id !== null) {
-                $aq->whereHas('unit', fn ($uq) => $uq->where('agency_profile_id', $user->agency_profile_id));
-            }
-        });
-
-        $placement = ! empty($v['sample_placement_id'])
-            ? (clone $samples)->whereKey($v['sample_placement_id'])->first()
-            : null;
-        $placement ??= $samples->latest('id')->first();
+        $placement = $this->samplePlacement($v['sample_placement_id'] ?? null);
 
         if (! $placement) {
             return redirect()->route('admin.certificates.index', ['tab' => 'settings'])

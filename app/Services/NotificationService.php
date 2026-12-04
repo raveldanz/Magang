@@ -14,6 +14,7 @@ use App\Models\SystemFeedback;
 use App\Models\SystemNotification;
 use App\Models\University;
 use App\Models\User;
+use App\Support\EvaluationPolicy;
 use Illuminate\Support\Str;
 
 class NotificationService
@@ -153,7 +154,8 @@ class NotificationService
                         });
                 })
                 ->count();
-            if ($unassignedDpl > 0) {
+            // Sakelar DPL global mati: pengingat penetapan DPL tidak relevan.
+            if ($unassignedDpl > 0 && EvaluationPolicy::dplEnabled()) {
                 $actionable[] = [
                     'id' => 'unassigned_dpl',
                     'type' => 'info',

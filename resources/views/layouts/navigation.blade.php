@@ -119,6 +119,11 @@
                             Proyek Dinas
                         </a>
 
+                        <a href="{{ route('admin.system_settings.index') }}" 
+                           class="transition py-1 {{ request()->routeIs('admin.system_settings.*') ? 'text-blue-600 font-bold border-b-2 border-blue-600' : 'text-slate-600 hover:text-blue-600' }}">
+                            Pengaturan Sistem
+                        </a>
+
                         <div x-data="{ open: false }" class="relative" @click.outside="open = false">
                             <button @click="open = !open" 
                                     type="button" 
@@ -734,6 +739,9 @@
                         </a>
                         <a href="{{ route('admin.mentors.index') }}" class="{{ $mLinkBase }} {{ request()->routeIs('admin.mentors.*') ? $mLinkActive : $mLinkIdle }}">
                             <span>Mentor Lapangan</span>
+                        </a>
+                        <a href="{{ route('admin.system_settings.index') }}" class="{{ $mLinkBase }} {{ request()->routeIs('admin.system_settings.*') ? $mLinkActive : $mLinkIdle }}">
+                            <span>Pengaturan Sistem</span>
                         </a>
                         <a href="{{ route('profile.edit') }}" class="{{ $mLinkBase }} {{ request()->routeIs('profile.edit') ? $mLinkActive : $mLinkIdle }}">
                             <span>Pengaturan Akun</span>

@@ -4,8 +4,10 @@ namespace App\Models;
 
 use App\Enums\ApplicationStatus;
 use App\Services\UniversityResolver;
+use App\Support\EvaluationPolicy;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class Application extends Model
@@ -149,9 +151,10 @@ class Application extends Model
         if (! $univ && $this->user) {
             $univ = app(UniversityResolver::class)->forUser($this->user);
         }
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $policy = EvaluationPolicy::for($univ, $this->placement);
+        $scheme = $policy->scheme;
+        $weightMentor = $policy->weightMentor;
+        $weightLecturer = $policy->weightLecturer;
 
         if ($scheme === 'mentor_only' || $weightLecturer === 0) {
             return $hasMentor;
@@ -215,9 +218,10 @@ class Application extends Model
         if (! $univ && $this->user) {
             $univ = app(UniversityResolver::class)->forUser($this->user);
         }
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightMentor = $univ ? (int) $univ->weight_mentor : 100;
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $policy = EvaluationPolicy::for($univ, $placement);
+        $scheme = $policy->scheme;
+        $weightMentor = $policy->weightMentor;
+        $weightLecturer = $policy->weightLecturer;
 
         $mentorRequired = ($scheme !== 'mentor_only' ? ($weightMentor > 0) : true);
         $lecturerRequired = ($scheme !== 'mentor_only' && $weightLecturer > 0);
@@ -563,9 +567,9 @@ class Application extends Model
      */
     public function requiresAdvisor(): bool
     {
-        $univ = $this->user?->universityRelation;
+        $placement = $this->relationLoaded('placement') ? $this->placement : null;
 
-        return $univ ? $univ->requiresAdvisor() : true;
+        return EvaluationPolicy::for($this->user?->universityRelation, $placement)->requiresAdvisor;
     }
 
     /**
@@ -579,7 +583,7 @@ class Application extends Model
             return 'mentor';
         }
 
-        if ($requireAdvisor && ! $placement->academic_advisor_id) {
+        if ($requireAdvisor && ! $placement->academic_advisor_id && ! $placement->advisor_waived_at) {
             return 'dosen';
         }
 
@@ -597,6 +601,17 @@ class Application extends Model
         $lecturerOnly = "(COALESCE({$univField('weight_mentor')}, 100) = 0 AND COALESCE({$univField('weight_lecturer')}, 0) > 0)";
         $requireDpl = "(COALESCE({$univField('require_dpl')}, FALSE) = TRUE AND NOT ({$mentorOnly}))";
 
+        // Sakelar global DPL mati: semua peserta dinilai mentor saja, padanan EvaluationPolicy::for().
+        if (! EvaluationPolicy::dplEnabled()) {
+            $mentorOnly = '(1 = 1)';
+            $lecturerOnly = '(1 = 0)';
+            $requireDpl = '(1 = 0)';
+        }
+
+        // Penempatan tanpa DPL (advisor_waived_at) dinilai mentor saja, padanan EvaluationPolicy::for().
+        // Dijaga keberadaan kolomnya agar daftar tetap jalan sebelum migrasi dijalankan.
+        $waived = self::hasAdvisorWaiverColumn() ? 'p.advisor_waived_at IS NOT NULL' : '(1 = 0)';
+
         $mentorSum = 'COALESCE(ev.nilai_disiplin, 0) + COALESCE(ev.nilai_kinerja, 0) + COALESCE(ev.nilai_laporan, 0)';
         $mentorAll = 'COALESCE(ev.nilai_disiplin, 0) > 0 AND COALESCE(ev.nilai_kinerja, 0) > 0 AND COALESCE(ev.nilai_laporan, 0) > 0';
         $dosenAny = '(COALESCE(ev.nilai_dosen, 0) > 0 OR COALESCE(ev.nilai_akademik, 0) > 0'
@@ -606,6 +621,7 @@ class Application extends Model
             WHERE p.application_id = applications.id AND (
                 COALESCE(ev.final_score, 0) > 0
                 OR ({$mentorOnly} AND {$mentorAll})
+                OR ({$waived} AND {$mentorAll})
                 OR ({$lecturerOnly} AND {$dosenAny})
                 OR (NOT ({$mentorOnly}) AND NOT ({$lecturerOnly}) AND {$mentorSum} > 0 AND {$dosenAny})
             ))";
@@ -615,7 +631,7 @@ class Application extends Model
             WHERE p.application_id = applications.id)';
         $mentorMissing = 'NOT EXISTS (SELECT 1 FROM placements p WHERE p.application_id = applications.id
             AND (p.mentor_id IS NOT NULL OR p.pembimbing_id IS NOT NULL))';
-        $dosenMissing = 'EXISTS (SELECT 1 FROM placements p WHERE p.application_id = applications.id AND p.academic_advisor_id IS NULL)';
+        $dosenMissing = "EXISTS (SELECT 1 FROM placements p WHERE p.application_id = applications.id AND p.academic_advisor_id IS NULL AND NOT ({$waived}))";
 
         return "(CASE
             WHEN applications.status IN ('pending', 'waiting_approval') THEN 1
@@ -627,6 +643,21 @@ class Application extends Model
             WHEN applications.status IN ('rejected', 'resigned') THEN 8
             ELSE 7
         END)";
+    }
+
+    private static ?bool $advisorWaiverColumn = null;
+
+    private static function hasAdvisorWaiverColumn(): bool
+    {
+        if (self::$advisorWaiverColumn === null) {
+            try {
+                self::$advisorWaiverColumn = Schema::hasColumn('placements', 'advisor_waived_at');
+            } catch (\Throwable) {
+                return false;
+            }
+        }
+
+        return self::$advisorWaiverColumn;
     }
 
     /**

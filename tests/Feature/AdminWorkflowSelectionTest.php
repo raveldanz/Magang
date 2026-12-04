@@ -73,7 +73,7 @@ class AdminWorkflowSelectionTest extends TestCase
 
         $response = $this->actingAs($adminQa)->put(route('admin.applications.updateStatus', $appPending->id), [
             'status' => 'accepted',
-            'letter_number' => '500.12.1/TEST-APP/2026',
+            'letter_sequence' => '0841',
             'letter_date' => now()->toDateString(),
         ]);
 
@@ -88,13 +88,11 @@ class AdminWorkflowSelectionTest extends TestCase
         $supervisor = User::where('role', 'supervisor')->first()
             ?? User::factory()->create(['role' => 'supervisor']);
 
-        $this->actingAs($supervisor)->post(route('supervisor.applications.approve', $appPending->id), [
-            'letter_number' => '500.12.1/TEST-APP/2026',
-        ])->assertSessionHas('success');
+        $this->actingAs($supervisor)->post(route('supervisor.applications.approve', $appPending->id))->assertSessionHas('success');
 
         $appPending->refresh();
         $this->assertEquals(ApplicationStatus::ACCEPTED, $appPending->status);
-        $this->assertEquals('500.12.1/TEST-APP/2026', $appPending->letter_number);
+        $this->assertEquals('400.14.5.4/0841/436.7.17/'.now()->year, $appPending->letter_number);
 
         // Pastikan placement terbentuk otomatis saat disetujui
         $placement = Placement::where('application_id', $appPending->id)->first();
@@ -113,7 +111,6 @@ class AdminWorkflowSelectionTest extends TestCase
         $app->update(['status' => 'pending']);
         $this->actingAs($adminQa)->put(route('admin.applications.updateStatus', $app->id), [
             'status' => 'accepted',
-            'letter_number' => '500.12.1/TEST-VER/2026',
             'letter_date' => now()->toDateString(),
         ])->assertSessionHas('success');
 
@@ -125,7 +122,7 @@ class AdminWorkflowSelectionTest extends TestCase
             ?? User::factory()->create(['role' => 'supervisor']);
 
         $this->actingAs($supervisor)->post(route('supervisor.applications.approve', $app->id), [
-            'letter_number' => '500.12.1/TEST-VER/2026',
+            'letter_sequence' => '0842',
         ])->assertSessionHas('success');
 
         $this->assertEquals(ApplicationStatus::ACCEPTED, $app->fresh()->status);

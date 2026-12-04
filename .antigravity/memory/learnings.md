@@ -4670,3 +4670,38 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
   1. Saat menghapus/menggabung entitas yang kodenya dipakai sumber luar, pindahkan kodenya dulu bila tujuan belum punya; daftar blokir harus bisa dilihat dan dipulihkan.
   2. Setiap daftar usul/antrean yang bisa berisi ribuan baris butuh saringan + aksi massal berbatas.
   3. Di atribut Alpine (`x-on`, `@`), tulis konfirmasi sebagai ekspresi `confirm('…') || $event.preventDefault()`, jangan `if` multi-baris; periksa konsol browser setelah menambah handler.
+
+### [LRN-169] Pengaturan Dokumen Mengubah Surat/Sertifikat yang Sudah Terbit
+- **Date:** 2026-12-02
+- **Problem / Symptom:** Saat merancang Pengaturan Sistem (pejabat penanda tangan, mode pengesahan, logo, redaksi, kertas), setiap perubahan berisiko langsung mengubah surat dan sertifikat lama yang sudah disahkan pimpinan dan beredar dengan QR verifikasi.
+- **Root Cause:** Tampilan dokumen membaca konfigurasi saat dirender (tema, nama pejabat), bukan saat dokumen diterbitkan. Dokumen lama tidak punya catatan isi saat terbit.
+- **Fix Applied:** Tabel `document_snapshots` diisi pengamat saat dokumen terbit (`DocumentSettingsResolver::captureSafely`); tampilan membaca `DocumentSettings` dari salinan bila ada. Dokumen lama diisi salinan `legacy` dari tema/profil instansi saat migrasi, sehingga tetap TTE dengan nama lama. Logo disimpan sebagai sumber + jalur (URL dihitung saat render). Golden test `DocumentGoldenOutputTest` mengunci HTML bawaan dan tidak pernah direkam ulang.
+- **Prevention Rule:**
+  1. Data yang tercetak di dokumen resmi dibekukan saat terbit; pengaturan baru hanya berlaku untuk dokumen yang belum terbit.
+  2. Saat menambah sumber data baru ke dokumen, tambahkan ke salinan dan isi `legacy` untuk dokumen lama.
+  3. Jangan merekam ulang berkas `tests/Fixtures/golden`; bila golden gagal, perbaiki kodenya.
+  4. Tes yang menulis `system_settings` langsung ke tabel wajib memanggil `app(SystemSettings::class)->flush()` (layanan menyalin isi cache per permintaan).
+
+### [LRN-170] Kebijakan Nilai Dibaca di Banyak Tempat dengan Aturan Berbeda
+- **Date:** 2026-12-02
+- **Problem / Symptom:** Sakelar global "DPL menilai" dan "nilai tanpa DPL setelah tenggat" harus berlaku sama di dasbor dosen, kelulusan otomatis, sertifikat, hub kampus, ekspor, dan urutan prioritas SQL. Kolom `universities.evaluation_scheme/weight_*/require_dpl` dibaca langsung di belasan tempat dengan bawaan null berbeda.
+- **Root Cause:** Tidak ada satu pembaca kebijakan nilai. Jalur yang menetapkan universitas langsung (`Evaluation::useUniversity`) tidak memuat penempatan, sehingga penanda `advisor_waived_at` terlewat; padanan SQL `Application::actionPrioritySql()` juga terpisah dari logika PHP.
+- **Fix Applied:** `App\Support\EvaluationPolicy::for($university, $placement)` menjadi satu-satunya pembaca di jalur runtime (sumber `kampus`/`global`/`tanpa_dpl`); `useUniversity($university, $placement)` meneruskan penempatan; `actionPrioritySql()` mengikuti sakelar dan `advisor_waived_at`. Pembacaan `Setting::get` disalin per permintaan (`SystemSettings` scoped) agar pemeriksaan per baris tidak menanyai cache berulang.
+- **Prevention Rule:**
+  1. Jangan membaca `evaluation_scheme`, `weight_mentor`, `weight_lecturer`, atau `require_dpl` langsung di luar formulir kebijakan kampus dan `DplImpact`; pakai `EvaluationPolicy`.
+  2. Setiap perubahan aturan nilai di PHP harus diikuti padanannya di `actionPrioritySql()`, dengan tes yang membandingkan tingkatnya.
+  3. Pemanggil yang menetapkan universitas langsung wajib meneruskan penempatan ke `useUniversity`.
+
+### [LRN-171] Ukuran Kertas Campuran dan Penomoran Surat Saat Pengesahan
+- **Date:** 2026-12-04
+- **Problem / Symptom:** Cetak kolektif mengikuti ukuran sertifikat pertama. Pengesahan lewat jalur berbeda dapat mengambil tahun nomor surat dari waktu eksekusi walaupun tanggal surat berbeda.
+- **Root Cause:** Cetak kolektif memakai satu aturan `@page` global. Jalur ACC sebelumnya memanggil penghitung tanpa meneruskan tanggal surat yang disimpan.
+- **Fix Applied:** Dokumen campuran memakai halaman cetak bernama untuk F4. Penomoran memakai tanggal surat yang disimpan. Mode urutan manual Dispusip meminta urutan saat ACC akhir dan memakai kembali nomor surat kelompok yang sudah terbit.
+- **Prevention Rule:** Periksa dimensi PDF setiap halaman saat beberapa ukuran dicetak bersama. Tulis kelas ukuran logo bawaan sebagai literal agar Tailwind memasukkannya saat build. Gunakan satu tanggal sumber untuk nomor dan isi surat serta uji penerbitan satuan, kelompok, massal, dan Atasan.
+
+### [LRN-172] Sakelar DPL Harus Berlaku pada Aksi dan Antarmuka
+- **Date:** 2026-12-04
+- **Problem / Symptom:** Saat DPL dimatikan, antarmuka masih menawarkan penilaian dan penugasan. Dasbor mahasiswa juga masih menunggu pembimbing sebelum menampilkan langkah logbook.
+- **Root Cause:** Pemeriksaan sakelar ada pada kebijakan dan formulir nilai, tetapi alur penugasan dan indikator dasbor belum membaca pemeriksaan yang sama.
+- **Fix Applied:** Antarmuka dan pengendali penugasan memakai `EvaluationPolicy::dplEnabled()`. Riwayat dan penugasan yang sudah tersimpan tetap tersedia.
+- **Prevention Rule:** Untuk sakelar global, uji tampilan dan rute mutasi langsung serta pastikan alur yang tidak bergantung pada sakelar masih bisa dipakai.

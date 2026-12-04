@@ -48,6 +48,8 @@
                 @php
                     $fmtDate = fn ($d) => $d ? \Carbon\Carbon::parse($d)->locale('id')->translatedFormat('d F Y') : '-';
                     $sp = $application->user?->studentProfile;
+                    $doc = $doc ?? \App\Services\Documents\DocumentSettings::legacy('surat');
+                    $ringkas = $doc->verifyDetail === 'ringkas';
                 @endphp
                 <dl class="vlist">
                     <div class="vrow">
@@ -82,7 +84,9 @@
                                         <li class="flex items-start justify-between gap-2 py-1.5">
                                             <div class="min-w-0">
                                                 <span class="font-bold text-slate-800 break-words">{{ $gApp->user?->name }}</span>
+                                                @unless ($ringkas)
                                                 <span class="text-slate-500 font-mono">({{ $gApp->user?->studentProfile?->nim ?? 'NIM' }})</span>
+                                                @endunless
                                                 <div class="text-[11px] text-slate-500">{{ $gApp->user?->studentProfile?->jurusan ?? '-' }}</div>
                                             </div>
                                             <span class="text-[11px] font-bold px-2 py-0.5 rounded shrink-0 {{ $gApp->role_in_group === 'leader' ? 'bg-blue-100 text-blue-700' : 'bg-slate-200 text-slate-700' }}">
@@ -98,10 +102,12 @@
                             <dt class="vlabel">Nama Peserta Magang</dt>
                             <dd class="vvalue">{{ $application->user->name }}</dd>
                         </div>
+                        @unless ($ringkas)
                         <div class="vrow">
                             <dt class="vlabel">{{ $sp?->identityNumberLabel() ?? 'NIM/NIS' }}</dt>
                             <dd class="vvalue is-mono">{{ $sp?->nim ?? '-' }}</dd>
                         </div>
+                        @endunless
                         <div class="vrow">
                             <dt class="vlabel">{{ $sp?->isSchoolStudent() ? 'Sekolah / Jurusan' : 'Universitas / Jurusan' }}</dt>
                             <dd class="vvalue">{{ $sp?->universitas ?? '-' }}<span class="vsub">{{ $sp?->jurusan ?? '-' }}</span></dd>
