@@ -4712,3 +4712,10 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Atribut tanggal pada Application dikembalikan sebagai string. Model InternshipGroup mengubah atribut sejenis menjadi objek tanggal.
 - **Fix Applied:** Pengendali menyalin tanggal asli langsung dari Application dan memvalidasi periode seperti saat pengajuan pertama.
 - **Prevention Rule:** Uji pengiriman perbaikan lewat rute peserta dengan tanggal pengganti dan pastikan pengajuan yang tersimpan memakai tanggal asal.
+
+### [LRN-174] Berkas kelompok mengikuti kebijakan per jenis dokumen
+- **Date:** 2026-12-05
+- **Problem / Symptom:** Menggabungkan CV atau identitas dapat gagal bila satu anggota tidak mengunggah berkas opsional atau mengunggah CV dalam format gambar.
+- **Root Cause:** Penyusun daftar berkas mengharuskan setiap anggota memiliki dokumen dan hanya menerima PDF untuk CV.
+- **Fix Applied:** Daftar melewati anggota tanpa dokumen opsional, mendukung PDF/JPEG/PNG yang tersedia, dan mengembalikan pesan bila semua berkas kosong.
+- **Prevention Rule:** Uji jalur baca dan unduh ketika mengubah aturan unggah. Bedakan dokumen opsional yang belum pernah diunggah dari dokumen tercatat yang hilang di penyimpanan.

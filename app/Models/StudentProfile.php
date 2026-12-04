@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ParticipantDocumentPolicy;
 use Illuminate\Database\Eloquent\Model;
 
 class StudentProfile extends Model
@@ -38,7 +39,10 @@ class StudentProfile extends Model
 
     public function hasCompletePersonalDocuments(): bool
     {
-        return ! empty($this->cv_path) && ! empty($this->id_card_path);
+        $policy = new ParticipantDocumentPolicy($this->isSchoolStudent());
+
+        return (! $policy->required('cv') || ! empty($this->cv_path))
+            && (! $policy->required('id_card') || ! empty($this->id_card_path));
     }
 
     public function university()

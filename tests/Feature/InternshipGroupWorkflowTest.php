@@ -1427,5 +1427,14 @@ class InternshipGroupWorkflowTest extends TestCase
         $this->getJson($identity)->assertOk()
             ->assertJsonPath('files.0.type', 'image/png')
             ->assertJsonPath('files.1.type', 'application/pdf');
+
+        app(SystemSettings::class)->save(['pendaftaran.berkas.mahasiswa.cv.wajib' => false], $this->admin);
+        $this->leader->studentProfile->update(['cv_path' => 'documents/ktp.png']);
+        $this->member->studentProfile->update(['cv_path' => null]);
+        $manifest = $this->getJson($cv)->assertOk()->assertJsonCount(1, 'files')
+            ->assertJsonPath('files.0.type', 'image/png');
+        $this->get($manifest->json('files.0.url'))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->leader->studentProfile->update(['cv_path' => null]);
+        $this->getJson($cv)->assertStatus(422)->assertJsonPath('message', 'Belum ada berkas CV yang dapat digabungkan.');
     }
 }
