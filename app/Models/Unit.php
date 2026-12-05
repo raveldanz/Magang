@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ApplicationAdmission;
 use Illuminate\Database\Eloquent\Model;
 
 class Unit extends Model
@@ -74,10 +75,10 @@ class Unit extends Model
 
     /**
      * Menghitung batas maksimal anggota kelompok yang efektif berlaku untuk bidang ini.
-     * Menggunakan standar aman 100 orang dan dibatasi oleh sisa kuota yang masih tersedia.
+     * Jumlah anggota termasuk ketua dan dibatasi oleh sisa kuota bidang.
      */
     public function getEffectiveMaxGroupMembersAttribute(): int
     {
-        return min(self::MAX_GROUP_MEMBERS, $this->remaining_quota);
+        return min(ApplicationAdmission::maxGroupMembers(), $this->remaining_quota);
     }
 }

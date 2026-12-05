@@ -4719,3 +4719,10 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Penyusun daftar berkas mengharuskan setiap anggota memiliki dokumen dan hanya menerima PDF untuk CV.
 - **Fix Applied:** Daftar melewati anggota tanpa dokumen opsional, mendukung PDF/JPEG/PNG yang tersedia, dan mengembalikan pesan bila semua berkas kosong.
 - **Prevention Rule:** Uji jalur baca dan unduh ketika mengubah aturan unggah. Bedakan dokumen opsional yang belum pernah diunggah dari dokumen tercatat yang hilang di penyimpanan.
+
+### [LRN-175] Kurangi anggota draf sebelum pengajuan kelompok
+- **Date:** 2026-12-05
+- **Problem / Symptom:** Ketua yang perlu mengurangi jumlah anggota setelah batas diturunkan gagal mengeluarkan anggota draf.
+- **Root Cause:** Status pengajuan berupa enum dibandingkan langsung dengan string draft.
+- **Fix Applied:** Keanggotaan dan status draf diperiksa kembali di basis data dengan kunci kelompok yang juga dipakai saat mengirim pengajuan.
+- **Prevention Rule:** Uji penurunan batas setelah anggota bergabung, pengeluaran anggota oleh ketua, dan pengiriman ulang kelompok yang telah sesuai.
