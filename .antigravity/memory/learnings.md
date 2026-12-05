@@ -4705,3 +4705,30 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Pemeriksaan sakelar ada pada kebijakan dan formulir nilai, tetapi alur penugasan dan indikator dasbor belum membaca pemeriksaan yang sama.
 - **Fix Applied:** Antarmuka dan pengendali penugasan memakai `EvaluationPolicy::dplEnabled()`. Riwayat dan penugasan yang sudah tersimpan tetap tersedia.
 - **Prevention Rule:** Untuk sakelar global, uji tampilan dan rute mutasi langsung serta pastikan alur yang tidak bergantung pada sakelar masih bisa dipakai.
+
+### [LRN-173] Tanggal revisi pengajuan individu mengikuti data pengajuan asal
+- **Date:** 2026-12-04
+- **Problem / Symptom:** Pengiriman perbaikan berkas individu saat periode ditutup gagal karena pemanggilan metode tanggal pada string.
+- **Root Cause:** Atribut tanggal pada Application dikembalikan sebagai string. Model InternshipGroup mengubah atribut sejenis menjadi objek tanggal.
+- **Fix Applied:** Pengendali menyalin tanggal asli langsung dari Application dan memvalidasi periode seperti saat pengajuan pertama.
+- **Prevention Rule:** Uji pengiriman perbaikan lewat rute peserta dengan tanggal pengganti dan pastikan pengajuan yang tersimpan memakai tanggal asal.
+
+### [LRN-174] Berkas kelompok mengikuti kebijakan per jenis dokumen
+- **Date:** 2026-12-05
+- **Problem / Symptom:** Menggabungkan CV atau identitas dapat gagal bila satu anggota tidak mengunggah berkas opsional atau mengunggah CV dalam format gambar.
+- **Root Cause:** Penyusun daftar berkas mengharuskan setiap anggota memiliki dokumen dan hanya menerima PDF untuk CV.
+- **Fix Applied:** Daftar melewati anggota tanpa dokumen opsional, mendukung PDF/JPEG/PNG yang tersedia, dan mengembalikan pesan bila semua berkas kosong.
+- **Prevention Rule:** Uji jalur baca dan unduh ketika mengubah aturan unggah. Bedakan dokumen opsional yang belum pernah diunggah dari dokumen tercatat yang hilang di penyimpanan.
+
+### [LRN-175] Kurangi anggota draf sebelum pengajuan kelompok
+- **Date:** 2026-12-05
+- **Problem / Symptom:** Ketua yang perlu mengurangi jumlah anggota setelah batas diturunkan gagal mengeluarkan anggota draf.
+- **Root Cause:** Status pengajuan berupa enum dibandingkan langsung dengan string draft.
+- **Fix Applied:** Keanggotaan dan status draf diperiksa kembali di basis data dengan kunci kelompok yang juga dipakai saat mengirim pengajuan.
+- **Prevention Rule:** Uji penurunan batas setelah anggota bergabung, pengeluaran anggota oleh ketua, dan pengiriman ulang kelompok yang telah sesuai.
+
+### [LRN-176] Penyesuaian cepat kuota bidang
+- **Problem:** Tombol tambah dapat melampaui kuota maksimum 500 dan teks yang salah dapat terbaca sebagai angka nol.
+- **Root Cause:** Batas formulir tidak diterapkan pada operasi increment dan input langsung dikonversi menjadi integer.
+- **Fix Applied:** Perubahan inkremental memeriksa batas dalam query pembaruan. Nilai manual diperiksa sebagai bilangan bulat.
+- **Prevention Rule:** Uji perubahan kuota melalui tombol, isian manual, dan formulir bidang.

@@ -10,6 +10,7 @@ use App\Models\StudentProfile;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -891,6 +892,43 @@ class InternshipGroupWorkflowTest extends TestCase
         $this->assertEquals(100, Unit::MAX_GROUP_MEMBERS);
     }
 
+    public function test_reduced_group_limit_blocks_draft_until_leader_removes_excess_member(): void
+    {
+        $this->actingAs($this->leader)->post(route('student.group.create'), [
+            'unit_id' => $this->unit->id, 'start_date' => '2027-01-01', 'end_date' => '2027-03-01',
+        ])->assertSessionHas('success');
+        $group = InternshipGroup::sole();
+        $extra = User::factory()->create(['role' => 'mahasiswa', 'university_id' => $this->university->id]);
+        $extra->studentProfile()->create([
+            'nim' => '11003', 'universitas' => $this->university->name, 'jurusan' => 'Informatika',
+            'phone' => '08123456789', 'cv_path' => 'cv.pdf', 'id_card_path' => 'ktm.pdf',
+        ]);
+        foreach ([$this->member, $extra] as $student) {
+            $this->actingAs($student)->post(route('student.group.join'), ['group_code' => $group->code])->assertSessionHas('success');
+        }
+
+        app(SystemSettings::class)->save(['pendaftaran.kelompok.maks_anggota' => 2], $this->admin);
+        $this->assertSame(2, $this->unit->effective_max_group_members);
+        $this->actingAs($this->leader)->get(route('student.application.create'))->assertOk()
+            ->assertSee('Kurangi anggota sebelum mengirim pengajuan.')->assertDontSee('Kirim Pengajuan Kelompok Sekarang');
+        $this->post(route('student.group.submit'))->assertSessionHasErrors('anggota');
+        $this->assertSame('draft', $group->fresh()->status);
+        $this->assertSame(3, $group->applications()->where('status', 'draft')->count());
+
+        $this->post(route('student.group.remove_member'), [
+            'application_id' => $group->applications()->where('user_id', $extra->id)->firstOrFail()->id,
+        ])->assertSessionHas('success');
+        $this->actingAs($extra)->post(route('student.group.join'), ['group_code' => $group->code])
+            ->assertSessionHas('error', 'Kelompok ini sudah penuh sehingga anggota baru tidak bisa ditambahkan.');
+        $this->actingAs($this->leader)->post(route('student.group.submit'), [
+            'surat_pengantar' => UploadedFile::fake()->create('surat.pdf', 5, 'application/pdf'),
+            'proposal_kampus' => UploadedFile::fake()->create('proposal.pdf', 5, 'application/pdf'),
+        ])->assertSessionHas('success');
+        $this->assertSame(2, $group->applications()->where('status', 'pending')->count());
+        $this->unit->update(['quota' => 1]);
+        $this->assertLessThanOrEqual(1, $this->unit->effective_max_group_members);
+    }
+
     public function test_pesan_kelompok_penuh_tidak_menyebut_angka(): void
     {
         $this->actingAs($this->leader)->post(route('student.group.create'), [
@@ -978,6 +1016,23 @@ class InternshipGroupWorkflowTest extends TestCase
         $dashboardResponse->assertSee('Sertifikat');
         $dashboardResponse->assertDontSee('Persetujuan Pengajuan');
         $dashboardResponse->assertDontSee('Pengesahan Sertifikat');
+    }
+
+    public function test_closing_the_period_prevents_a_new_member_from_joining_a_draft(): void
+    {
+        $group = InternshipGroup::create([
+            'code' => InternshipGroup::generateUniqueCode(),
+            'name' => 'Tim Uji',
+            'leader_user_id' => $this->leader->id,
+            'unit_id' => $this->unit->id,
+            'start_date' => '2027-02-01',
+            'end_date' => '2027-04-01',
+            'status' => 'draft',
+        ]);
+        app(SystemSettings::class)->save(['pendaftaran.pengajuan.mode' => 'tutup'], $this->admin);
+        $this->actingAs($this->member)->post(route('student.group.join'), ['group_code' => $group->code])
+            ->assertSessionHas('error', 'Periode pengajuan magang baru sedang ditutup.');
+        $this->assertDatabaseMissing('applications', ['user_id' => $this->member->id]);
     }
 
     public function test_rejected_members_are_not_overwritten_when_other_group_members_are_approved_and_can_resubmit_back_to_group(): void
@@ -1106,6 +1161,7 @@ class InternshipGroupWorkflowTest extends TestCase
         $this->assertDatabaseMissing('placements', ['application_id' => $member1App->id]);
 
         // 4. Member 1 memperbaiki proposal dan mengirim ulang ke kelompoknya via student.group.resubmit
+        app(SystemSettings::class)->save(['pendaftaran.pengajuan.mode' => 'tutup'], $this->admin);
         $newProposal = UploadedFile::fake()->create('proposal_perbaikan.pdf', 200, 'application/pdf');
         $resubmitResp = $this->actingAs($this->member)->post(route('student.group.resubmit'), [
             'proposal_kampus' => $newProposal,
@@ -1408,5 +1464,14 @@ class InternshipGroupWorkflowTest extends TestCase
         $this->getJson($identity)->assertOk()
             ->assertJsonPath('files.0.type', 'image/png')
             ->assertJsonPath('files.1.type', 'application/pdf');
+
+        app(SystemSettings::class)->save(['pendaftaran.berkas.mahasiswa.cv.wajib' => false], $this->admin);
+        $this->leader->studentProfile->update(['cv_path' => 'documents/ktp.png']);
+        $this->member->studentProfile->update(['cv_path' => null]);
+        $manifest = $this->getJson($cv)->assertOk()->assertJsonCount(1, 'files')
+            ->assertJsonPath('files.0.type', 'image/png');
+        $this->get($manifest->json('files.0.url'))->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->leader->studentProfile->update(['cv_path' => null]);
+        $this->getJson($cv)->assertStatus(422)->assertJsonPath('message', 'Belum ada berkas CV yang dapat digabungkan.');
     }
 }

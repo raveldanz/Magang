@@ -59,6 +59,9 @@
             <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6">
                 @foreach ($category['tabs'] as $tab)
                     <section data-tab="{{ $tab['slug'] }}" id="{{ $tab['slug'] }}" x-show="tab === @js($tab['slug'])" @if (! $loop->first && $category['active'] !== $tab['slug']) x-cloak @endif>
+                        @if ($category['slug'] === 'pendaftaran' && $tab['slug'] === 'bidang-durasi')
+                            <a href="{{ route('admin.units.index') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-blue-700 underline">Kelola kuota dan penerimaan per bidang</a>
+                        @endif
                         @forelse ($tab['items'] as $item)
                             @include('admin.system-settings.partials.field', ['item' => $item])
                         @empty

@@ -39,7 +39,7 @@
                         <option value="{{ $value }}" @selected((string) $value === $initial)>{{ $label }}</option>
                     @endforeach
                 </select>
-            @elseif ($item['type'] === 'template')
+            @elseif (in_array($item['type'], ['textarea', 'template'], true))
                 <div x-data="{
                         insert(placeholder) {
                             const el = document.getElementById('{{ $id }}');
@@ -68,7 +68,7 @@
             @elseif ($item['type'] === 'int')
                 <input id="{{ $id }}" type="number" inputmode="numeric" name="settings[{{ $key }}]" value="{{ $initial }}" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
             @else
-                <input id="{{ $id }}" type="text" name="settings[{{ $key }}]" value="{{ $initial }}" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
+                <input id="{{ $id }}" type="{{ $item['type'] === 'date' ? 'date' : 'text' }}" name="settings[{{ $key }}]" value="{{ $initial }}" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">
             @endif
         </div>
 

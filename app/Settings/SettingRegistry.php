@@ -2,6 +2,8 @@
 
 namespace App\Settings;
 
+use App\Models\Unit;
+use App\Support\ParticipantDocumentPolicy;
 use Illuminate\Validation\Rule;
 
 final class SettingRegistry
@@ -30,7 +32,16 @@ final class SettingRegistry
                 'peran' => 'Peran',
                 'tenggat' => 'Tenggat',
             ]],
-            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => ['email' => 'Email pendidikan']],
+            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => [
+                'email' => 'Email pendidikan',
+                'periode' => 'Periode pendaftaran',
+                'jalur-kelompok' => 'Jalur dan kelompok',
+                'bidang-durasi' => 'Bidang dan durasi',
+                'profil' => 'Profil peserta',
+                'petunjuk' => 'Petunjuk pengajuan',
+                'berkas-mahasiswa' => 'Berkas mahasiswa',
+                'berkas-siswa' => 'Berkas siswa',
+            ]],
             ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => []],
             ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => []],
             ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
@@ -275,6 +286,36 @@ final class SettingRegistry
             keywords: ['cek keaslian', 'verifikasi', 'rincian'],
         );
 
+        $windowModes = ['buka' => 'Selalu dibuka', 'tutup' => 'Ditutup', 'terjadwal' => 'Sesuai tanggal'];
+        foreach (['pengajuan' => 'pengajuan magang', 'akun' => 'pendaftaran akun'] as $scope => $label) {
+            $list[] = new SettingDefinition(
+                key: "pendaftaran.{$scope}.mode",
+                category: 'pendaftaran',
+                section: 'periode',
+                label: 'Periode '.$label,
+                help: 'Pilih kapan '.$label.' dibuka. Untuk jadwal, isi tanggal mulai dan selesai dalam WIB.',
+                type: 'select',
+                default: 'buka',
+                rules: ['required', 'string', Rule::in(array_keys($windowModes))],
+                options: $windowModes,
+                usedIn: ucfirst($label),
+            );
+
+            foreach (['mulai', 'selesai'] as $bound) {
+                $list[] = new SettingDefinition(
+                    key: "pendaftaran.{$scope}.{$bound}",
+                    category: 'pendaftaran',
+                    section: 'periode',
+                    label: 'Tanggal '.$bound.' '.$label,
+                    help: 'Tanggal ini termasuk dalam periode yang dibuka.',
+                    type: 'date',
+                    default: '',
+                    rules: ['nullable', 'string', 'date_format:Y-m-d'],
+                    usedIn: ucfirst($label),
+                );
+            }
+        }
+
         foreach (['mahasiswa' => false, 'dosen' => true] as $role => $default) {
             $list[] = new SettingDefinition(
                 key: 'pendaftaran.email_pendidikan.'.$role,
@@ -331,6 +372,79 @@ final class SettingRegistry
             usedIn: 'Penempatan magang',
             keywords: ['tenggat', 'dpl', 'hari'],
         );
+
+        foreach (['mahasiswa' => 'mahasiswa', 'siswa' => 'siswa sekolah'] as $track => $label) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.jalur.'.$track, category: 'pendaftaran', section: 'jalur-kelompok',
+                label: 'Terima pengajuan '.$label,
+                help: 'Buka jalur ini untuk pengajuan magang baru, baik sendiri maupun bersama kelompok.',
+                type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: 'Pengajuan magang',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: 'pendaftaran.kelompok.maks_anggota', category: 'pendaftaran', section: 'jalur-kelompok',
+            label: 'Jumlah maksimum anggota kelompok',
+            help: 'Hitung ketua sebagai satu anggota. Kelompok juga harus memenuhi sisa kuota bidang saat mengirim pengajuan.',
+            type: 'int', default: Unit::MAX_GROUP_MEMBERS, rules: ['required', 'integer', 'min:2', 'max:2147483647'],
+            usedIn: 'Pengajuan kelompok',
+        );
+
+        foreach (['min_bulan' => ['minimal', 1], 'maks_bulan' => ['maksimal', 12]] as $key => [$label, $default]) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.durasi.'.$key, category: 'pendaftaran', section: 'bidang-durasi',
+                label: 'Durasi magang '.$label.' (bulan)', help: 'Dihitung dari tanggal mulai magang dalam bulan kalender.',
+                type: 'int', default: $default, rules: ['required', 'integer', 'between:1,120'], usedIn: 'Pengajuan magang',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: 'pendaftaran.durasi.boleh_mulai_lampau', category: 'pendaftaran', section: 'bidang-durasi',
+            label: 'Izinkan tanggal mulai yang sudah lewat', help: 'Jika dimatikan, tanggal mulai paling awal adalah hari ini (WIB).',
+            type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: 'Pengajuan magang',
+        );
+
+        foreach (['foto' => 'Foto profil', 'telepon' => 'Nomor HP', 'jurusan' => 'Jurusan', 'semester' => 'Semester atau kelas'] as $field => $label) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.profil.'.$field, category: 'pendaftaran', section: 'profil',
+                label: $label.' wajib diisi', help: 'Berlaku saat peserta menyimpan profil.',
+                type: 'bool', default: in_array($field, ['telepon', 'jurusan'], true),
+                rules: ['required', 'boolean'], usedIn: 'Profil peserta',
+            );
+        }
+
+        $list[] = new SettingDefinition(
+            key: 'pendaftaran.petunjuk.teks', category: 'pendaftaran', section: 'petunjuk',
+            label: 'Petunjuk pengajuan magang', help: 'Ditampilkan saat peserta memilih jalur pengajuan.',
+            type: 'textarea', default: 'Tentukan metode pendaftaran magang yang akan diajukan. Silakan pelajari ketentuan masing-masing jalur di bawah ini sebelum melanjutkan ke pengisian formulir.',
+            rules: ['required', 'string', 'max:3000'], usedIn: 'Formulir pengajuan',
+        );
+
+        $maxMb = max(1, intdiv(ParticipantDocumentPolicy::serverLimitKb(), 1024));
+        foreach (['mahasiswa', 'siswa'] as $track) {
+            foreach (ParticipantDocumentPolicy::DOCUMENTS as $field => $label) {
+                $prefix = "pendaftaran.berkas.{$track}.{$field}";
+                $section = 'berkas-'.$track;
+                $usage = in_array($field, ['cv', 'id_card'], true) ? 'Profil dan pengajuan '.$track : 'Pengajuan '.$track;
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.wajib', category: 'pendaftaran', section: $section,
+                    label: $label.' wajib untuk '.$track,
+                    help: 'Aktifkan untuk mewajibkan berkas ini saat pengajuan.',
+                    type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: $usage,
+                );
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.format', category: 'pendaftaran', section: $section,
+                    label: 'Format '.$label.' untuk '.$track, help: 'Jenis berkas yang dapat diunggah.',
+                    type: 'select', default: ParticipantDocumentPolicy::defaultFormat($field),
+                    rules: ['required', 'string', Rule::in(array_keys(ParticipantDocumentPolicy::FORMATS))],
+                    options: ParticipantDocumentPolicy::FORMATS, usedIn: $usage,
+                );
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.maks_mb', category: 'pendaftaran', section: $section,
+                    label: 'Ukuran maksimum '.$label.' untuk '.$track.' (MB)',
+                    help: 'Isi ukuran maksimum per berkas dalam MB. Batas unggah PHP juga berlaku.',
+                    type: 'int', default: 2, rules: ['required', 'integer', 'min:1', 'max:'.$maxMb], usedIn: $usage,
+                );
+            }
+        }
 
         $definitions = [];
         foreach ($list as $definition) {

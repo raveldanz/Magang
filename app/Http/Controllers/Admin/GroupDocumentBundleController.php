@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Models\InternshipGroup;
 use App\Services\PrivateDocumentStorage;
+use App\Support\ParticipantDocumentPolicy;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,8 +23,8 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 class GroupDocumentBundleController extends Controller
 {
     private const TYPES = [
-        'cv' => ['column' => 'cv_path', 'label' => 'CV', 'mimes' => ['application/pdf']],
-        'identitas' => ['column' => 'id_card_path', 'label' => 'KTP-KTM', 'mimes' => ['application/pdf', 'image/jpeg', 'image/png']],
+        'cv' => ['column' => 'cv_path', 'label' => 'CV', 'field' => 'cv'],
+        'identitas' => ['column' => 'id_card_path', 'label' => 'KTP-KTM', 'field' => 'id_card'],
     ];
 
     public function __invoke(Request $request, InternshipGroup $group, string $type): JsonResponse|RedirectResponse
@@ -37,6 +38,12 @@ class GroupDocumentBundleController extends Controller
         $files = [];
         foreach ($members as $member) {
             abort_if($member->unit_id !== $group->unit_id, 403);
+            $profile = $member->user?->studentProfile;
+            $column = $config['column'];
+            if (! $member->$column && ! $profile?->$column
+                && ! (new ParticipantDocumentPolicy($profile?->isSchoolStudent() ?? false))->required($config['field'])) {
+                continue;
+            }
             $resolved = $this->resolveMemberFile($member, $config);
             if (is_string($resolved)) {
                 return $this->fail($request, $resolved);
@@ -47,6 +54,10 @@ class GroupDocumentBundleController extends Controller
                 'type' => $resolved['mime'],
                 'url' => route('admin.groups.documents.file', [$group, $type, $member]),
             ];
+        }
+
+        if ($files === []) {
+            return $this->fail($request, "Belum ada berkas {$config['label']} yang dapat digabungkan.");
         }
 
         if (! $request->expectsJson()) {
@@ -91,7 +102,7 @@ class GroupDocumentBundleController extends Controller
     }
 
     /**
-     * @param  array{column: string, label: string, mimes: list<string>}  $config
+     * @param  array{column: string, label: string, field: string}  $config
      * @return array{path: string, mime: string}|string Pesan kesalahan bila berkas tidak tersedia/tidak didukung.
      */
     private function resolveMemberFile(Application $member, array $config): array|string
@@ -105,7 +116,7 @@ class GroupDocumentBundleController extends Controller
 
         $path = Storage::disk($location['disk'])->path($location['path']);
         $mime = is_file($path) ? mime_content_type($path) : false;
-        if (! in_array($mime, $config['mimes'], true)) {
+        if (! in_array($mime, ['application/pdf', 'image/jpeg', 'image/png'], true)) {
             return "Format berkas {$config['label']} milik {$name} tidak didukung.";
         }
 

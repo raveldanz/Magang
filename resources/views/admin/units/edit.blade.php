@@ -73,7 +73,7 @@
                             id="quota" 
                             name="quota" 
                             min="0" 
-                            max="100" 
+                            max="500"
                             value="{{ old('quota', $unit->quota) }}" 
                             class="mt-1 block w-full border-gray-300 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm"
                             required
@@ -83,6 +83,8 @@
                             <span class="text-rose-600 text-xs font-medium block mt-1">{{ $message }}</span>
                         @enderror
                     </div>
+
+                    @include('admin.units.admission-field', ['accepting' => $unit->accepting_applications])
 
                     <!-- Kepala / Koordinator Unit (verifikator logbook sementara) -->
                     <div>

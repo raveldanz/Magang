@@ -10,6 +10,8 @@ use App\Models\StudentProfile;
 use App\Models\University;
 use App\Services\PrivateDocumentStorage;
 use App\Services\UniversityResolver;
+use App\Support\ParticipantDocumentPolicy;
+use App\Support\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -32,7 +34,22 @@ class ProfileController extends Controller
             // Keterangan kecil di daftar pilihan agar sekolah dan kampus mudah dibedakan
             ->each(fn (University $u) => $u->setAttribute('meta', $u->institutionTypeLabel()));
 
-        return view('student.profile.edit', compact('user', 'profile', 'universities', 'currentUniversityId'));
+        $documentOptions = [];
+        foreach ([University::TYPE_COLLEGE, University::TYPE_SCHOOL] as $level) {
+            $policy = new ParticipantDocumentPolicy($level === University::TYPE_SCHOOL);
+            foreach (['cv', 'id_card'] as $field) {
+                $documentOptions[$level][$field] = [
+                    'required' => $policy->required($field),
+                    'accept' => $policy->accept($field),
+                    'maxKb' => $policy->maxKb($field),
+                    'hint' => sprintf('%s, maksimal %s MB', $policy->formatLabel($field), $policy->maxKb($field) / 1024),
+                ];
+            }
+        }
+
+        $requiredProfile = $this->requiredProfileFields();
+
+        return view('student.profile.edit', compact('user', 'profile', 'universities', 'currentUniversityId', 'documentOptions', 'requiredProfile'));
     }
 
     /**
@@ -102,18 +119,7 @@ class ProfileController extends Controller
             return $university;
         }
 
-        $university = University::findOrFail((int) $request->input('university_id'));
-
-        // Jenjang yang dipilih harus cocok dengan jenis institusi (sekolah vs perguruan tinggi)
-        if ($university->isSchool() !== ($this->educationLevel($request) === University::TYPE_SCHOOL)) {
-            throw ValidationException::withMessages([
-                'university_id' => $university->isSchool()
-                    ? "\"{$university->name}\" terdaftar sebagai sekolah. Ubah jenjang menjadi Sekolah, atau pilih kampus/sekolah Anda."
-                    : "\"{$university->name}\" terdaftar sebagai perguruan tinggi. Ubah jenjang menjadi Perguruan Tinggi, atau pilih sekolah Anda.",
-            ]);
-        }
-
-        return $university;
+        return University::findOrFail((int) $request->input('university_id'));
     }
 
     private function recordSelfRegistration(Request $request, University $university): void
@@ -132,10 +138,22 @@ class ProfileController extends Controller
             : University::TYPE_COLLEGE;
     }
 
+    private function requiredProfileFields(): array
+    {
+        $required = [];
+        foreach (['foto', 'telepon', 'jurusan', 'semester'] as $field) {
+            $required[$field] = (bool) Setting::get('pendaftaran.profil.'.$field);
+        }
+
+        return $required;
+    }
+
     public function update(Request $request)
     {
         $user = Auth::user();
         $isSchool = $this->educationLevel($request) === University::TYPE_SCHOOL;
+        $documents = new ParticipantDocumentPolicy($isSchool);
+        $required = $this->requiredProfileFields();
 
         // Normalisasi hanya teks yang diketik peserta. Nilai pilihan dan pengenal dipertahankan.
         foreach (['name', 'faculty', 'fakultas', 'jurusan', 'major', 'alamat', 'address', 'emergency_contact_name'] as $field) {
@@ -162,16 +180,16 @@ class ProfileController extends Controller
             ],
             'custom_university_name' => 'nullable|required_if:university_id,other|string|min:3|max:255',
             'faculty' => 'nullable|string|max:255',
-            'jurusan' => 'required|string|max:255',
+            'jurusan' => [$required['jurusan'] ? 'required' : 'nullable', 'string', 'max:255'],
             // Mahasiswa: semester 1-16; siswa SMK/SMA: kelas 10-13 (disimpan di kolom yang sama)
-            'semester' => $isSchool ? 'nullable|integer|between:10,13' : 'nullable|integer|between:1,16',
-            'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 \-]{7,18}$/'],
+            'semester' => [$required['semester'] ? 'required' : 'nullable', 'integer', $isSchool ? 'between:10,13' : 'between:1,16'],
+            'phone' => [$required['telepon'] ? 'required' : 'nullable', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 \-]{7,18}$/'],
             'alamat' => 'nullable|string',
             'emergency_contact_name' => 'nullable|string|max:255',
             'emergency_contact_phone' => 'nullable|string|max:30',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-            'cv' => 'nullable|mimes:pdf|max:2048',
-            'id_card' => 'nullable|mimes:pdf,jpg,jpeg,png|max:2048',
+            'photo' => [$required['foto'] && ! $user->studentProfile?->photo ? 'required' : 'nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
+            'cv' => $documents->rule('cv', false),
+            'id_card' => $documents->rule('id_card', false),
         ], [
             'university_id.required' => $isSchool ? 'Silakan pilih sekolah Anda.' : 'Silakan pilih kampus/sekolah Anda.',
             'nim.required' => $isSchool ? 'NIS wajib diisi.' : 'NIM wajib diisi.',
@@ -180,13 +198,24 @@ class ProfileController extends Controller
             'semester.integer' => $isSchool ? 'Kelas harus berupa angka (10, 11, 12, atau 13).' : 'Semester harus berupa angka.',
             'semester.between' => $isSchool ? 'Kelas harus antara 10 sampai 13.' : 'Semester harus antara 1 sampai 16.',
             'custom_university_name.required_if' => 'Nama kampus/sekolah wajib diisi jika memilih "Lainnya".',
-            'cv.mimes' => 'File CV harus berformat PDF.',
-            'cv.max' => 'Ukuran file CV maksimal 2MB.',
-            'id_card.mimes' => 'File KTP / KTM / Kartu Pelajar harus berformat PDF, JPG, JPEG, atau PNG.',
-            'id_card.max' => 'Ukuran file KTP / KTM / Kartu Pelajar maksimal 2MB.',
+            'cv.mimes' => 'Format CV yang diizinkan adalah '.$documents->formatLabel('cv').'.',
+            'cv.max' => 'Ukuran CV maksimal '.($documents->maxKb('cv') / 1024).' MB.',
+            'id_card.mimes' => 'Format kartu identitas yang diizinkan adalah '.$documents->formatLabel('id_card').'.',
+            'id_card.max' => 'Ukuran kartu identitas maksimal '.($documents->maxKb('id_card') / 1024).' MB.',
         ]);
 
-        $university = DB::transaction(fn () => $this->resolveUniversity($request));
+        $university = DB::transaction(function () use ($request, $isSchool) {
+            $university = $this->resolveUniversity($request);
+            if ($university->isSchool() !== $isSchool) {
+                throw ValidationException::withMessages([
+                    'university_id' => $university->isSchool()
+                        ? "\"{$university->name}\" terdaftar sebagai sekolah. Ubah jenjang menjadi Sekolah, atau pilih kampus/sekolah Anda."
+                        : "\"{$university->name}\" terdaftar sebagai perguruan tinggi. Ubah jenjang menjadi Perguruan Tinggi, atau pilih sekolah Anda.",
+                ]);
+            }
+
+            return $university;
+        });
         $universityName = $university->name;
         $targetUnivId = $university->id;
 
