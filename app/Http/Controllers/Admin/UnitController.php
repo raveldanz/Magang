@@ -106,6 +106,7 @@ class UnitController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'quota' => 'required|integer|min:0|max:500',
+            'accepting_applications' => 'sometimes|required|boolean',
             'agency_profile_id' => 'nullable|exists:agency_profiles,id',
             'return_to' => 'nullable|string',
         ], [
@@ -127,6 +128,7 @@ class UnitController extends Controller
             'description' => $request->description,
             'quota' => $request->quota,
             'agency_profile_id' => $agencyId,
+            'accepting_applications' => $request->boolean('accepting_applications', true),
         ]);
 
         $successMsg = "Divisi '{$unit->name}' berhasil ditambahkan!";
@@ -281,6 +283,7 @@ class UnitController extends Controller
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
             'quota' => 'required|integer|min:'.$occupied.'|max:500',
+            'accepting_applications' => 'sometimes|required|boolean',
             'agency_profile_id' => 'nullable|exists:agency_profiles,id',
             'head_user_id' => [
                 'nullable',
@@ -304,6 +307,10 @@ class UnitController extends Controller
             'description' => $request->description,
             'quota' => $request->quota,
         ];
+
+        if ($request->has('accepting_applications')) {
+            $updateData['accepting_applications'] = $request->boolean('accepting_applications');
+        }
 
         if ($request->has('head_user_id')) {
             $updateData['head_user_id'] = $request->filled('head_user_id') ? (int) $request->head_user_id : null;
@@ -370,11 +377,19 @@ class UnitController extends Controller
         }
 
         if ($action === 'increment') {
-            $unit->increment('quota', 1);
+            if (! Unit::whereKey($unit->id)->where('quota', '<', 500)->increment('quota')) {
+                $error = 'Jumlah kuota maksimal 500.';
+
+                return $request->expectsJson() ? response()->json(['success' => false, 'message' => $error], 422) : back()->with('error', $error);
+            }
+            $unit->refresh();
             $msg = "Kuota divisi '{$unit->name}' berhasil ditambah (+1)! Total kuota sekarang: {$unit->quota}";
         } elseif ($action === 'decrement') {
             if ($unit->quota > 0) {
-                $unit->decrement('quota', 1);
+                if (! Unit::whereKey($unit->id)->where('quota', '>', $occupied)->decrement('quota')) {
+                    return $request->expectsJson() ? response()->json(['success' => false, 'message' => $belowOccupied], 422) : back()->with('error', $belowOccupied);
+                }
+                $unit->refresh();
                 $msg = "Kuota divisi '{$unit->name}' berhasil dikurangi (-1)! Total kuota sekarang: {$unit->quota}";
             } else {
                 if ($request->wantsJson() || $request->ajax()) {
@@ -384,8 +399,8 @@ class UnitController extends Controller
                 return redirect()->back()->with('error', 'Kuota sudah 0, tidak dapat dikurangi lagi.');
             }
         } elseif ($request->filled('quota') || $request->filled('custom_quota')) {
-            $newQuota = (int) ($request->input('quota') ?? $request->input('custom_quota'));
-            if ($newQuota < 0 || $newQuota > 500) {
+            $newQuota = filter_var($request->input('quota') ?? $request->input('custom_quota'), FILTER_VALIDATE_INT);
+            if ($newQuota === false || $newQuota < 0 || $newQuota > 500) {
                 if ($request->wantsJson() || $request->ajax()) {
                     return response()->json(['success' => false, 'message' => 'Jumlah kuota harus antara 0 dan 500.'], 422);
                 }
@@ -444,7 +459,7 @@ class UnitController extends Controller
         }
 
         if ($unit->applications_count > 0) {
-            return redirect()->back()->with('error', "Divisi '{$unit->name}' tidak dapat dihapus karena menyimpan {$unit->applications_count} riwayat pengajuan magang (termasuk arsip alumni & sertifikat). Untuk menutup pendaftaran, atur kuota divisi menjadi 0.");
+            return redirect()->back()->with('error', "Divisi '{$unit->name}' tidak dapat dihapus karena menyimpan {$unit->applications_count} riwayat pengajuan magang (termasuk arsip alumni & sertifikat). Untuk menutup pengajuan baru, ubah penerimaan pengajuan di formulir edit bidang.");
         }
 
         $unit->delete();

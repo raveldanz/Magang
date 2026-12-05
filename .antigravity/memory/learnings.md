@@ -4726,3 +4726,9 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Status pengajuan berupa enum dibandingkan langsung dengan string draft.
 - **Fix Applied:** Keanggotaan dan status draf diperiksa kembali di basis data dengan kunci kelompok yang juga dipakai saat mengirim pengajuan.
 - **Prevention Rule:** Uji penurunan batas setelah anggota bergabung, pengeluaran anggota oleh ketua, dan pengiriman ulang kelompok yang telah sesuai.
+
+### [LRN-176] Penyesuaian cepat kuota bidang
+- **Problem:** Tombol tambah dapat melampaui kuota maksimum 500 dan teks yang salah dapat terbaca sebagai angka nol.
+- **Root Cause:** Batas formulir tidak diterapkan pada operasi increment dan input langsung dikonversi menjadi integer.
+- **Fix Applied:** Perubahan inkremental memeriksa batas dalam query pembaruan. Nilai manual diperiksa sebagai bilangan bulat.
+- **Prevention Rule:** Uji perubahan kuota melalui tombol, isian manual, dan formulir bidang.

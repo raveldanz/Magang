@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Unit extends Model
 {
-    protected $guarded = ['id'];
+    protected $fillable = [
+        'name', 'description', 'quota', 'agency_profile_id', 'head_user_id', 'accepting_applications',
+    ];
+
+    protected $attributes = ['accepting_applications' => true];
 
     // Relasi: Unit milik satu AgencyProfile
     public function agencyProfile()
@@ -65,6 +69,7 @@ class Unit extends Model
 
     protected $casts = [
         'quota' => 'integer',
+        'accepting_applications' => 'boolean',
     ];
 
     // Accessor untuk menghitung sisa kuota dinamis: $unit->remaining_quota
