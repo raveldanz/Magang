@@ -892,6 +892,43 @@ class InternshipGroupWorkflowTest extends TestCase
         $this->assertEquals(100, Unit::MAX_GROUP_MEMBERS);
     }
 
+    public function test_reduced_group_limit_blocks_draft_until_leader_removes_excess_member(): void
+    {
+        $this->actingAs($this->leader)->post(route('student.group.create'), [
+            'unit_id' => $this->unit->id, 'start_date' => '2027-01-01', 'end_date' => '2027-03-01',
+        ])->assertSessionHas('success');
+        $group = InternshipGroup::sole();
+        $extra = User::factory()->create(['role' => 'mahasiswa', 'university_id' => $this->university->id]);
+        $extra->studentProfile()->create([
+            'nim' => '11003', 'universitas' => $this->university->name, 'jurusan' => 'Informatika',
+            'phone' => '08123456789', 'cv_path' => 'cv.pdf', 'id_card_path' => 'ktm.pdf',
+        ]);
+        foreach ([$this->member, $extra] as $student) {
+            $this->actingAs($student)->post(route('student.group.join'), ['group_code' => $group->code])->assertSessionHas('success');
+        }
+
+        app(SystemSettings::class)->save(['pendaftaran.kelompok.maks_anggota' => 2], $this->admin);
+        $this->assertSame(2, $this->unit->effective_max_group_members);
+        $this->actingAs($this->leader)->get(route('student.application.create'))->assertOk()
+            ->assertSee('Kurangi anggota sebelum mengirim pengajuan.')->assertDontSee('Kirim Pengajuan Kelompok Sekarang');
+        $this->post(route('student.group.submit'))->assertSessionHasErrors('anggota');
+        $this->assertSame('draft', $group->fresh()->status);
+        $this->assertSame(3, $group->applications()->where('status', 'draft')->count());
+
+        $this->post(route('student.group.remove_member'), [
+            'application_id' => $group->applications()->where('user_id', $extra->id)->firstOrFail()->id,
+        ])->assertSessionHas('success');
+        $this->actingAs($extra)->post(route('student.group.join'), ['group_code' => $group->code])
+            ->assertSessionHas('error', 'Kelompok ini sudah penuh sehingga anggota baru tidak bisa ditambahkan.');
+        $this->actingAs($this->leader)->post(route('student.group.submit'), [
+            'surat_pengantar' => UploadedFile::fake()->create('surat.pdf', 5, 'application/pdf'),
+            'proposal_kampus' => UploadedFile::fake()->create('proposal.pdf', 5, 'application/pdf'),
+        ])->assertSessionHas('success');
+        $this->assertSame(2, $group->applications()->where('status', 'pending')->count());
+        $this->unit->update(['quota' => 1]);
+        $this->assertLessThanOrEqual(1, $this->unit->effective_max_group_members);
+    }
+
     public function test_pesan_kelompok_penuh_tidak_menyebut_angka(): void
     {
         $this->actingAs($this->leader)->post(route('student.group.create'), [

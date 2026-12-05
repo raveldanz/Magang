@@ -2,6 +2,7 @@
 
 namespace App\Settings;
 
+use App\Models\Unit;
 use App\Support\ParticipantDocumentPolicy;
 use Illuminate\Validation\Rule;
 
@@ -34,6 +35,7 @@ final class SettingRegistry
             ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => [
                 'email' => 'Email pendidikan',
                 'periode' => 'Periode pendaftaran',
+                'jalur-kelompok' => 'Jalur dan kelompok',
                 'berkas-mahasiswa' => 'Berkas mahasiswa',
                 'berkas-siswa' => 'Berkas siswa',
             ]],
@@ -366,6 +368,22 @@ final class SettingRegistry
             rules: ['required', 'integer', 'min:1', 'max:180'],
             usedIn: 'Penempatan magang',
             keywords: ['tenggat', 'dpl', 'hari'],
+        );
+
+        foreach (['mahasiswa' => 'mahasiswa', 'siswa' => 'siswa sekolah'] as $track => $label) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.jalur.'.$track, category: 'pendaftaran', section: 'jalur-kelompok',
+                label: 'Terima pengajuan '.$label,
+                help: 'Buka jalur ini untuk pengajuan magang baru, baik sendiri maupun bersama kelompok.',
+                type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: 'Pengajuan magang',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: 'pendaftaran.kelompok.maks_anggota', category: 'pendaftaran', section: 'jalur-kelompok',
+            label: 'Jumlah maksimum anggota kelompok',
+            help: 'Hitung ketua sebagai satu anggota. Kelompok juga harus memenuhi sisa kuota bidang saat mengirim pengajuan.',
+            type: 'int', default: Unit::MAX_GROUP_MEMBERS, rules: ['required', 'integer', 'min:2', 'max:2147483647'],
+            usedIn: 'Pengajuan kelompok',
         );
 
         $maxMb = max(1, intdiv(ParticipantDocumentPolicy::serverLimitKb(), 1024));

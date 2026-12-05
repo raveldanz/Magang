@@ -38,7 +38,7 @@
 
             @unless($applicationsOpen)
                 <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">
-                    Periode pengajuan magang baru sedang ditutup. Anda tetap dapat melihat status dan riwayat pengajuan serta mengirim perbaikan berkas yang ditolak.
+                    {{ $applicationClosure }} Anda tetap dapat melihat status dan riwayat pengajuan serta mengirim perbaikan berkas yang ditolak.
                 </p>
             @endunless
 
@@ -222,7 +222,7 @@
                         </h3>
                     </div>
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        {{ $applicationsOpen ? 'Anda dapat mendaftar kembali dengan memilih bidang dan mengirim pengajuan baru.' : 'Anda dapat mendaftar kembali saat periode pengajuan dibuka.' }}
+                        {{ $applicationsOpen ? 'Anda dapat mendaftar kembali dengan memilih bidang dan mengirim pengajuan baru.' : 'Anda dapat mendaftar kembali saat pengajuan untuk jalur Anda dibuka.' }}
                     </p>
                 </div>
             @endif
@@ -471,7 +471,7 @@
                                         <span>Kirim Berkas Pengajuan Kelompok ke Admin Dinas</span>
                                     </h4>
 
-                                    @if($applicationsOpen && $memberCount >= 2)
+                                    @if($applicationsOpen && ! $groupSubmissionIssue && $memberCount >= 2)
                                         <form action="{{ route('student.group.submit') }}"
                                             data-autosave="kirim-kelompok-{{ auth()->id() }}" method="POST"
                                             enctype="multipart/form-data" class="space-y-4"
@@ -503,7 +503,9 @@
                                             @csrf
                                         </form>
                                     @else
-                                        @if($applicationsOpen)
+                                        @if($applicationsOpen && $groupSubmissionIssue)
+                                            <p class="text-sm text-amber-900">{{ $groupSubmissionIssue }}</p>
+                                        @elseif($applicationsOpen)
                                         <div
                                             class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-1">
                                             <p class="font-bold">Menunggu Anggota Tambahan:</p>

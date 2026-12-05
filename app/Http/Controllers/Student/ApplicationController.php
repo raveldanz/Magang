@@ -11,6 +11,7 @@ use App\Models\Unit;
 use App\Models\User;
 use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\PrivateDocumentStorage;
+use App\Support\ApplicationAdmission;
 use App\Support\ParticipantDocumentPolicy;
 use App\Support\RegistrationWindow;
 use Carbon\Exceptions\InvalidFormatException;
@@ -77,14 +78,14 @@ class ApplicationController extends Controller
 
         $agencies = AgencyProfile::orderBy('agency_name')->get();
         $defaultAgency = $agencies->first();
-        $maxGroupMembers = Unit::MAX_GROUP_MEMBERS;
-
-        $applicationsOpen = RegistrationWindow::isOpen('pengajuan');
+        $applicationClosure = $this->newApplicationClosure($user);
+        $applicationsOpen = $applicationClosure === null;
+        $groupSubmissionIssue = $draftGroup ? $this->groupSubmissionIssue($draftGroup) : null;
 
         $documentProfile = $draftGroup?->leader?->studentProfile ?? $rejectedGroupApplication?->group?->leader?->studentProfile ?? $user->studentProfile;
         $documentPolicy = new ParticipantDocumentPolicy($documentProfile->isSchoolStudent());
 
-        return view('student.application.create', compact('units', 'groupedUnits', 'agencies', 'activeApplication', 'draftGroup', 'applicationHistory', 'maxGroupMembers', 'rejectedGroupApplication', 'applicationsOpen', 'documentPolicy'));
+        return view('student.application.create', compact('units', 'groupedUnits', 'agencies', 'activeApplication', 'draftGroup', 'applicationHistory', 'rejectedGroupApplication', 'applicationsOpen', 'applicationClosure', 'groupSubmissionIssue', 'documentPolicy'));
     }
 
     // Menyimpan data pengajuan magang & upload dokumen
@@ -92,11 +93,12 @@ class ApplicationController extends Controller
     {
         $user = Auth::user();
 
-        if ($request->has('revision_id') || ! RegistrationWindow::isOpen('pengajuan')) {
+        $closure = $this->newApplicationClosure($user);
+        if ($request->has('revision_id') || $closure !== null) {
             $revision = Application::where('user_id', $user->id)->latest()->orderByDesc('id')->first();
             if (! $revision || $revision->statusValue() !== 'rejected' || $revision->group_id
                 || $request->integer('revision_id') !== $revision->id) {
-                return $this->closedWindowResponse();
+                return redirect()->route('student.application.create')->with('error', $closure ?? 'Pengajuan yang akan diperbaiki tidak ditemukan.');
             }
 
             $request->merge([
@@ -177,10 +179,36 @@ class ApplicationController extends Controller
         return redirect()->back()->with('success', 'Pengajuan magang dan dokumen persyaratan berhasil dikirim!');
     }
 
-    private function closedWindowResponse(): RedirectResponse
+    private function newApplicationClosure(User $user): ?string
     {
-        return redirect()->route('student.application.create')
-            ->with('error', 'Periode pengajuan magang baru sedang ditutup.');
+        if (! RegistrationWindow::isOpen('pengajuan')) {
+            return 'Periode pengajuan magang baru sedang ditutup.';
+        }
+
+        $profile = $user->studentProfile;
+        if ($profile && ! ApplicationAdmission::allowsTrack($profile->isSchoolStudent())) {
+            $track = $profile->isSchoolStudent() ? 'siswa' : 'mahasiswa';
+
+            return "Pengajuan baru untuk jalur {$track} sedang ditutup.";
+        }
+
+        return null;
+    }
+
+    private function groupSubmissionIssue(InternshipGroup $group): ?string
+    {
+        if ($group->applications->count() > ApplicationAdmission::maxGroupMembers()) {
+            return 'Jumlah anggota melebihi batas kelompok saat ini. Kurangi anggota sebelum mengirim pengajuan.';
+        }
+
+        foreach ($group->applications as $application) {
+            $profile = $application->user?->studentProfile;
+            if ($profile && ! ApplicationAdmission::allowsTrack($profile->isSchoolStudent())) {
+                return "Jalur peserta untuk {$application->user->name} sedang ditutup. Kelompok belum dapat diajukan.";
+            }
+        }
+
+        return null;
     }
 
     private function internshipDurationRule(Request $request): \Closure
@@ -242,11 +270,10 @@ class ApplicationController extends Controller
     // Membuat kelompok baru (Ketua)
     public function createGroup(Request $request)
     {
-        if (! RegistrationWindow::isOpen('pengajuan')) {
-            return $this->closedWindowResponse();
-        }
-
         $user = Auth::user();
+        if (($closure = $this->newApplicationClosure($user)) !== null) {
+            return redirect()->route('student.application.create')->with('error', $closure);
+        }
 
         if (! $user->studentProfile) {
             return redirect()->route('student.profile.edit')
@@ -352,8 +379,8 @@ class ApplicationController extends Controller
             return redirect()->back()->with('error', 'Kode kelompok tidak valid atau pendaftaran kelompok tersebut sudah dikirim/ditutup.');
         }
 
-        if (! RegistrationWindow::isOpen('pengajuan')) {
-            return $this->closedWindowResponse();
+        if (($closure = $this->newApplicationClosure($user)) !== null) {
+            return redirect()->route('student.application.create')->with('error', $closure);
         }
 
         // Validasi kesamaan kampus
@@ -363,9 +390,22 @@ class ApplicationController extends Controller
             return redirect()->back()->with('error', 'Anda tidak dapat bergabung karena kelompok ini dikhususkan untuk peserta magang dari '.($group->leader->university ?? 'kampus lain').'.');
         }
 
-        // Batas aman jumlah anggota kelompok; angkanya sengaja tidak ditampilkan ke peserta.
+        return DB::transaction(fn () => $this->addGroupMember($group, $user));
+    }
+
+    private function addGroupMember(InternshipGroup $group, User $user): RedirectResponse
+    {
+        $group = InternshipGroup::with('unit')->whereKey($group->id)->lockForUpdate()->first();
+        if (! $group || $group->status !== 'draft') {
+            return back()->with('error', 'Kode kelompok tidak valid atau pendaftaran kelompok tersebut sudah dikirim/ditutup.');
+        }
+        User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+        if (Application::where('user_id', $user->id)->whereIn('status', ['draft', 'pending', 'waiting_approval', 'accepted', 'active', 'completed'])->exists()) {
+            return back()->with('error', 'Anda sudah memiliki pengajuan magang aktif atau sedang berada dalam kelompok.');
+        }
+
         $currentCount = $group->applications()->count();
-        if ($currentCount >= Unit::MAX_GROUP_MEMBERS) {
+        if ($currentCount >= ApplicationAdmission::maxGroupMembers()) {
             return redirect()->back()->with('error', 'Kelompok ini sudah penuh sehingga anggota baru tidak bisa ditambahkan.');
         }
 
@@ -401,7 +441,9 @@ class ApplicationController extends Controller
             ->first();
 
         if ($application) {
-            $application->delete();
+            if (! $this->removeDraftMember($application, $user)) {
+                return back()->with('error', 'Kelompok sudah berubah. Muat ulang pengajuan Anda.');
+            }
 
             return redirect()->route('student.application.create')
                 ->with('success', 'Anda telah keluar dari kelompok magang.');
@@ -448,33 +490,48 @@ class ApplicationController extends Controller
         $user = Auth::user();
         $request->validate(['application_id' => 'required|exists:applications,id']);
 
-        $memberApp = Application::with('group')->findOrFail($request->application_id);
-        if ($memberApp->group?->leader_user_id !== $user->id || $memberApp->role_in_group !== 'member' || $memberApp->status !== 'draft') {
+        $memberApp = Application::findOrFail($request->application_id);
+        if (! $this->removeDraftMember($memberApp, $user, asLeader: true)) {
             return redirect()->back()->with('error', 'Anda tidak memiliki hak untuk mengeluarkan anggota ini.');
         }
 
-        $memberApp->delete();
-
         return redirect()->route('student.application.create')
             ->with('success', 'Anggota berhasil dikeluarkan dari kelompok.');
+    }
+
+    private function removeDraftMember(Application $application, User $actor, bool $asLeader = false): bool
+    {
+        return DB::transaction(function () use ($application, $actor, $asLeader) {
+            $group = InternshipGroup::whereKey($application->group_id)->where('status', 'draft')->lockForUpdate()->first();
+            if (! $group || ($asLeader && (int) $group->leader_user_id !== (int) $actor->id)) {
+                return false;
+            }
+
+            $member = $group->applications()->whereKey($application->id)->where('status', 'draft')->where('role_in_group', 'member')->first();
+            if (! $member || (! $asLeader && (int) $member->user_id !== (int) $actor->id)) {
+                return false;
+            }
+
+            return (bool) $member->delete();
+        });
     }
 
     // Ketua membatalkan kelompok draft
     public function cancelGroup(Request $request)
     {
         $user = Auth::user();
-        $group = InternshipGroup::where('leader_user_id', $user->id)
-            ->where('status', 'draft')
-            ->first();
+        $cancelled = DB::transaction(function () use ($user) {
+            $group = InternshipGroup::where('leader_user_id', $user->id)->where('status', 'draft')->lockForUpdate()->first();
+            if (! $group) {
+                return false;
+            }
+            Application::where('group_id', $group->id)->delete();
 
-        if (! $group) {
+            return $group->delete();
+        });
+        if (! $cancelled) {
             return redirect()->back()->with('error', 'Kelompok tidak ditemukan.');
         }
-
-        DB::transaction(function () use ($group) {
-            Application::where('group_id', $group->id)->delete();
-            $group->delete();
-        });
 
         return redirect()->route('student.application.create')
             ->with('success', 'Kelompok magang telah dibatalkan.');
@@ -483,12 +540,12 @@ class ApplicationController extends Controller
     // Ketua mengirim pengajuan kelompok ke Admin
     public function submitGroup(Request $request)
     {
-        if (! RegistrationWindow::isOpen('pengajuan')) {
-            return $this->closedWindowResponse();
+        $user = Auth::user();
+        if (($closure = $this->newApplicationClosure($user)) !== null) {
+            return redirect()->route('student.application.create')->with('error', $closure);
         }
 
-        $user = Auth::user();
-        $group = InternshipGroup::with(['applications.user', 'unit'])->where('leader_user_id', $user->id)
+        $group = InternshipGroup::with(['applications.user.studentProfile', 'unit'])->where('leader_user_id', $user->id)
             ->where('status', 'draft')
             ->first();
 
@@ -498,6 +555,9 @@ class ApplicationController extends Controller
 
         if ($group->applications->count() < 2) {
             return redirect()->back()->with('error', 'Kelompok magang minimal memiliki 2 anggota (Ketua + 1 Anggota). Jika mendaftar sendiri, gunakan formulir Pendaftaran Individu.');
+        }
+        if (($issue = $this->groupSubmissionIssue($group)) !== null) {
+            throw ValidationException::withMessages(['anggota' => $issue]);
         }
 
         $policy = new ParticipantDocumentPolicy($user->studentProfile?->isSchoolStudent() ?? false);
@@ -516,7 +576,10 @@ class ApplicationController extends Controller
                 throw ValidationException::withMessages(['surat_pengantar' => 'Kelompok sudah diajukan.']);
             }
             $group = $lockedGroup->load(['applications.user.studentProfile', 'unit']);
-            if ($group->applications->count() < 2 || $group->unit->remaining_quota < $group->applications->count()) {
+            if (($closure = $this->groupSubmissionIssue($group)) !== null) {
+                throw ValidationException::withMessages(['anggota' => $closure]);
+            }
+            if ($group->applications->count() < 2 || $group->unit->effective_max_group_members < $group->applications->count()) {
                 throw ValidationException::withMessages(['surat_pengantar' => 'Keanggotaan kelompok atau kuota bidang telah berubah. Periksa kembali sebelum mengirim.']);
             }
             $group->update([
