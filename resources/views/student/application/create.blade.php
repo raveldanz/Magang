@@ -569,10 +569,7 @@
                                     <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                                         Pilih Jalur Pendaftaran Magang
                                     </h3>
-                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                        Tentukan metode pendaftaran magang yang akan diajukan. Silakan pelajari ketentuan
-                                        masing-masing jalur di bawah ini sebelum melanjutkan ke pengisian formulir.
-                                    </p>
+                                    <p class="whitespace-pre-line text-xs sm:text-sm text-slate-600 leading-relaxed">{{ \App\Support\Setting::get('pendaftaran.petunjuk.teks') }}</p>
                                 </div>
 
                                 <!-- Grid 2 Card Besar -->

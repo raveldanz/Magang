@@ -11,6 +11,7 @@ use App\Models\University;
 use App\Services\PrivateDocumentStorage;
 use App\Services\UniversityResolver;
 use App\Support\ParticipantDocumentPolicy;
+use App\Support\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -46,7 +47,9 @@ class ProfileController extends Controller
             }
         }
 
-        return view('student.profile.edit', compact('user', 'profile', 'universities', 'currentUniversityId', 'documentOptions'));
+        $requiredProfile = $this->requiredProfileFields();
+
+        return view('student.profile.edit', compact('user', 'profile', 'universities', 'currentUniversityId', 'documentOptions', 'requiredProfile'));
     }
 
     /**
@@ -135,11 +138,22 @@ class ProfileController extends Controller
             : University::TYPE_COLLEGE;
     }
 
+    private function requiredProfileFields(): array
+    {
+        $required = [];
+        foreach (['foto', 'telepon', 'jurusan', 'semester'] as $field) {
+            $required[$field] = (bool) Setting::get('pendaftaran.profil.'.$field);
+        }
+
+        return $required;
+    }
+
     public function update(Request $request)
     {
         $user = Auth::user();
         $isSchool = $this->educationLevel($request) === University::TYPE_SCHOOL;
         $documents = new ParticipantDocumentPolicy($isSchool);
+        $required = $this->requiredProfileFields();
 
         // Normalisasi hanya teks yang diketik peserta. Nilai pilihan dan pengenal dipertahankan.
         foreach (['name', 'faculty', 'fakultas', 'jurusan', 'major', 'alamat', 'address', 'emergency_contact_name'] as $field) {
@@ -166,14 +180,14 @@ class ProfileController extends Controller
             ],
             'custom_university_name' => 'nullable|required_if:university_id,other|string|min:3|max:255',
             'faculty' => 'nullable|string|max:255',
-            'jurusan' => 'required|string|max:255',
+            'jurusan' => [$required['jurusan'] ? 'required' : 'nullable', 'string', 'max:255'],
             // Mahasiswa: semester 1-16; siswa SMK/SMA: kelas 10-13 (disimpan di kolom yang sama)
-            'semester' => $isSchool ? 'nullable|integer|between:10,13' : 'nullable|integer|between:1,16',
-            'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 \-]{7,18}$/'],
+            'semester' => [$required['semester'] ? 'required' : 'nullable', 'integer', $isSchool ? 'between:10,13' : 'between:1,16'],
+            'phone' => [$required['telepon'] ? 'required' : 'nullable', 'string', 'max:20', 'regex:/^\+?[0-9][0-9 \-]{7,18}$/'],
             'alamat' => 'nullable|string',
             'emergency_contact_name' => 'nullable|string|max:255',
             'emergency_contact_phone' => 'nullable|string|max:30',
-            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'photo' => [$required['foto'] && ! $user->studentProfile?->photo ? 'required' : 'nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
             'cv' => $documents->rule('cv', false),
             'id_card' => $documents->rule('id_card', false),
         ], [

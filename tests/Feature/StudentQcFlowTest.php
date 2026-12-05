@@ -121,6 +121,15 @@ class StudentQcFlowTest extends TestCase
         $this->assertSame($this->unit->quota, $this->unit->fresh()->remaining_quota);
     }
 
+    public function test_custom_application_instructions_are_shown_as_plain_text(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $this->actingAs($admin)->get('/admin/pengaturan-sistem/pendaftaran/petunjuk')->assertOk()->assertSee('settings[pendaftaran.petunjuk.teks]', false);
+        $instructions = "Siapkan berkas.\n<b>Periksa kembali.</b>";
+        $this->post(route('admin.system_settings.store'), ['settings' => ['pendaftaran.petunjuk.teks' => $instructions], 'berlaku' => 'sekarang'])->assertSessionHasNoErrors();
+        $this->actingAs($this->student)->get(route('student.application.create'))->assertOk()->assertSee($instructions)->assertDontSee('<b>Periksa kembali.</b>', false);
+    }
+
     public function test_both_campus_documents_are_required_separately(): void
     {
         foreach (['surat_pengantar', 'proposal_kampus'] as $missing) {

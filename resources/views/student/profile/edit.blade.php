@@ -222,7 +222,7 @@
 @endphp
 
 <div class="space-y-2">
-    <x-input-label for="photo" value="Foto Profil Peserta (Opsional)" class="text-xs font-bold uppercase tracking-wider" />
+    <x-input-label for="photo" :value="$requiredProfile['foto'] ? 'Foto Profil Peserta (Wajib)' : 'Foto Profil Peserta (Opsional)'" class="text-xs font-bold uppercase tracking-wider" />
 
     <div class="flex items-center gap-2 w-full">
         <!-- Hidden Native Input -->
@@ -230,7 +230,8 @@
                name="photo"
                type="file" data-max-kb="2048"
                accept="image/jpeg,image/png,image/jpg"
-               class="hidden"
+               @required($requiredProfile['foto'] && ! $hasPhoto)
+               class="sr-only"
                @change="handlePhotoChange($event)" />
 
         <!-- Tombol Pilih Berkas Mandiri -->
@@ -379,14 +380,14 @@
                                     <div>
                                         <label for="jurusan" class="block font-medium text-xs font-bold uppercase tracking-wider text-gray-700"
                                                x-text="educationLevel === 'sekolah' ? 'Jurusan / Kompetensi Keahlian' : 'Program Studi / Jurusan'">{{ $isSchoolProfile ? 'Jurusan / Kompetensi Keahlian' : 'Program Studi / Jurusan' }}</label>
-                                        <x-text-input id="jurusan" name="jurusan" type="text" class="mt-1 block w-full text-xs sm:text-sm" :value="old('jurusan', $profile?->jurusan ?? $profile?->major ?? '')" x-bind:placeholder="educationLevel === 'sekolah' ? 'Contoh: Otomatisasi Tata Kelola Perkantoran' : 'Contoh: Teknik Informatika'" placeholder="Contoh: Teknik Informatika" required />
+                                        <x-text-input id="jurusan" name="jurusan" type="text" class="mt-1 block w-full text-xs sm:text-sm" :value="old('jurusan', $profile?->jurusan ?? $profile?->major ?? '')" x-bind:placeholder="educationLevel === 'sekolah' ? 'Contoh: Otomatisasi Tata Kelola Perkantoran' : 'Contoh: Teknik Informatika'" placeholder="Contoh: Teknik Informatika" :required="$requiredProfile['jurusan']" />
                                         <x-input-error data-inline-for="jurusan" :messages="$errors->get('jurusan')" class="mt-1" />
                                     </div>
 
                                     <div>
                                         <label for="semester" class="block font-medium text-xs font-bold uppercase tracking-wider text-gray-700"
                                                x-text="educationLevel === 'sekolah' ? 'Kelas Saat Ini (10-13)' : 'Semester Saat Ini'">{{ $isSchoolProfile ? 'Kelas Saat Ini (10-13)' : 'Semester Saat Ini' }}</label>
-                                        <x-text-input id="semester" name="semester" type="text" inputmode="numeric" class="mt-1 block w-full text-xs sm:text-sm" :value="old('semester', $profile?->semester ?? '')" x-bind:placeholder="educationLevel === 'sekolah' ? 'Contoh: 11' : 'Contoh: 5 / 6 / 7'" placeholder="Contoh: 5 / 6 / 7" required />
+                                        <x-text-input id="semester" name="semester" type="text" inputmode="numeric" class="mt-1 block w-full text-xs sm:text-sm" :value="old('semester', $profile?->semester ?? '')" x-bind:placeholder="educationLevel === 'sekolah' ? 'Contoh: 11' : 'Contoh: 5 / 6 / 7'" placeholder="Contoh: 5 / 6 / 7" :required="$requiredProfile['semester']" />
                                         <x-input-error data-inline-for="semester" :messages="$errors->get('semester')" class="mt-1" />
                                     </div>
                                 </div>
@@ -401,7 +402,7 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <x-input-label for="phone" value="No. WhatsApp / HP Aktif" class="text-xs font-bold uppercase tracking-wider" />
-                                        <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full text-xs sm:text-sm" :value="old('phone', $profile?->phone ?? '')" placeholder="Contoh: 081234567890" required />
+                                        <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full text-xs sm:text-sm" :value="old('phone', $profile?->phone ?? '')" placeholder="Contoh: 081234567890" :required="$requiredProfile['telepon']" />
                                         <x-input-error data-inline-for="phone" :messages="$errors->get('phone')" class="mt-1" />
                                     </div>
 
