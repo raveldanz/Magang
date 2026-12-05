@@ -32,7 +32,7 @@
                 $query->occupyingQuota();
             }])->where('agency_profile_id', $dispusip?->id)->get();
             $totalQuota = $units->sum('quota');
-            $totalRemaining = $units->sum(fn($u) => $u->remaining_quota);
+            $totalRemaining = $units->where('accepting_applications', true)->sum(fn($u) => $u->remaining_quota);
 
             $uSekretariat = $units->first(fn($u) => str_contains(strtolower($u->name), 'sekretariat'));
             $uPerpus = $units->first(fn($u) => str_contains(strtolower($u->name), 'pengelolaan perpustakaan') || str_contains(strtolower($u->name), 'otomasi perpustakaan'));
@@ -296,7 +296,7 @@
                                     <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Bidang Sekretariat</h3>
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                        Sisa: {{ $uSekretariat?->remaining_quota ?? 8 }} Kuota
+                                        {{ $uSekretariat?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uSekretariat?->remaining_quota ?? 8).' Kuota' }}
                                     </span>
                                 </div>
                                 <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Administrasi umum, kepegawaian, tata persuratan, perencanaan & keuangan.</p>
@@ -308,7 +308,7 @@
                                     <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Pembinaan & Pengelolaan Perpustakaan</h3>
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                        Sisa: {{ $uPerpus?->remaining_quota ?? 9 }} Kuota
+                                        {{ $uPerpus?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uPerpus?->remaining_quota ?? 9).' Kuota' }}
                                     </span>
                                 </div>
                                 <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Pengembangan perpustakaan, otomasi katalog OPAC & layanan pemustaka.</p>
@@ -320,7 +320,7 @@
                                     <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Pembinaan & Layanan Kearsipan</h3>
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                        Sisa: {{ $uLayananArsip?->remaining_quota ?? 8 }} Kuota
+                                        {{ $uLayananArsip?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uLayananArsip?->remaining_quota ?? 8).' Kuota' }}
                                     </span>
                                 </div>
                                 <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Pembinaan kearsipan instansi, pemanfaatan arsip dinamis & statis.</p>
@@ -332,7 +332,7 @@
                                     <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Pengelolaan, Perlindungan & Penyelamatan Kearsipan</h3>
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                        Sisa: {{ $uPenyelamatanArsip?->remaining_quota ?? 8 }} Kuota
+                                        {{ $uPenyelamatanArsip?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uPenyelamatanArsip?->remaining_quota ?? 8).' Kuota' }}
                                     </span>
                                 </div>
                                 <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Restorasi naskah kuno bersejarah, alih media digital & preservasi arsip.</p>
@@ -409,7 +409,7 @@
                                 <h4 class="text-xs font-bold text-slate-900">Bidang Sekretariat</h4>
                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                    Sisa: {{ $uSekretariat?->remaining_quota ?? 8 }} Kuota
+                                    {{ $uSekretariat?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uSekretariat?->remaining_quota ?? 8).' Kuota' }}
                                 </span>
                             </div>
                             <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Administrasi umum, kepegawaian, tata persuratan, perencanaan & keuangan.</p>
@@ -421,7 +421,7 @@
                                 <h4 class="text-xs font-bold text-slate-900">Pembinaan & Pengelolaan Perpustakaan</h4>
                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                    Sisa: {{ $uPerpus?->remaining_quota ?? 9 }} Kuota
+                                    {{ $uPerpus?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uPerpus?->remaining_quota ?? 9).' Kuota' }}
                                 </span>
                             </div>
                             <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Pengembangan perpustakaan, otomasi katalog OPAC & layanan pemustaka.</p>
@@ -433,7 +433,7 @@
                                 <h4 class="text-xs font-bold text-slate-900">Pembinaan & Layanan Kearsipan</h4>
                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                    Sisa: {{ $uLayananArsip?->remaining_quota ?? 8 }} Kuota
+                                    {{ $uLayananArsip?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uLayananArsip?->remaining_quota ?? 8).' Kuota' }}
                                 </span>
                             </div>
                             <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Pembinaan kearsipan instansi, pemanfaatan arsip dinamis & statis.</p>
@@ -445,7 +445,7 @@
                                 <h4 class="text-xs font-bold text-slate-900">Pengelolaan, Perlindungan & Penyelamatan Kearsipan</h4>
                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
-                                    Sisa: {{ $uPenyelamatanArsip?->remaining_quota ?? 8 }} Kuota
+                                    {{ $uPenyelamatanArsip?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uPenyelamatanArsip?->remaining_quota ?? 8).' Kuota' }}
                                 </span>
                             </div>
                             <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Restorasi naskah kuno bersejarah, alih media digital & preservasi arsip.</p>

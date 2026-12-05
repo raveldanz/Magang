@@ -13,7 +13,7 @@ final class RegistrationPeriodGuard
     public static function scopes(array $keys): array
     {
         $scopes = [];
-        foreach (['akun', 'pengajuan'] as $scope) {
+        foreach (['akun', 'durasi', 'pengajuan'] as $scope) {
             foreach ($keys as $key) {
                 if (str_starts_with($key, "pendaftaran.{$scope}.")) {
                     $scopes[] = $scope;
@@ -39,24 +39,34 @@ final class RegistrationPeriodGuard
     {
         foreach ($scopes as $scope) {
             $prefix = "pendaftaran.{$scope}.";
-            $keys = [$prefix.'mode', $prefix.'mulai', $prefix.'selesai'];
+            $keys = $scope === 'durasi'
+                ? [$prefix.'min_bulan', $prefix.'maks_bulan']
+                : [$prefix.'mode', $prefix.'mulai', $prefix.'selesai'];
             $pending = SystemSettingRevision::pending()->whereIn('key', $keys)
                 ->orderBy('effective_at')->orderBy('id')->lockForUpdate()->get();
             $values = SystemSetting::whereIn('key', $keys)->pluck('value', 'key')->all();
-            self::validateDates($prefix, $values);
+            self::validateRange($scope, $prefix, $values);
 
             // Semua revisi dengan waktu berlaku yang sama diterapkan dalam satu transaksi.
             foreach ($pending->groupBy(fn ($revision) => $revision->effective_at->getTimestamp()) as $batch) {
                 foreach ($batch as $revision) {
                     $values[$revision->key] = $revision->new_value;
                 }
-                self::validateDates($prefix, $values);
+                self::validateRange($scope, $prefix, $values);
             }
         }
     }
 
-    private static function validateDates(string $prefix, array $values): void
+    private static function validateRange(string $scope, string $prefix, array $values): void
     {
+        if ($scope === 'durasi') {
+            if (($values[$prefix.'min_bulan'] ?? 1) > ($values[$prefix.'maks_bulan'] ?? 12)) {
+                throw ValidationException::withMessages(['settings.'.$prefix.'maks_bulan' => 'Durasi maksimal harus sama dengan atau lebih panjang dari durasi minimal.']);
+            }
+
+            return;
+        }
+
         $scheduled = ($values[$prefix.'mode'] ?? 'buka') === 'terjadwal';
         $start = $values[$prefix.'mulai'] ?? '';
         $end = $values[$prefix.'selesai'] ?? '';

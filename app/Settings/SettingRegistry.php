@@ -36,6 +36,7 @@ final class SettingRegistry
                 'email' => 'Email pendidikan',
                 'periode' => 'Periode pendaftaran',
                 'jalur-kelompok' => 'Jalur dan kelompok',
+                'bidang-durasi' => 'Bidang dan durasi',
                 'berkas-mahasiswa' => 'Berkas mahasiswa',
                 'berkas-siswa' => 'Berkas siswa',
             ]],
@@ -384,6 +385,19 @@ final class SettingRegistry
             help: 'Hitung ketua sebagai satu anggota. Kelompok juga harus memenuhi sisa kuota bidang saat mengirim pengajuan.',
             type: 'int', default: Unit::MAX_GROUP_MEMBERS, rules: ['required', 'integer', 'min:2', 'max:2147483647'],
             usedIn: 'Pengajuan kelompok',
+        );
+
+        foreach (['min_bulan' => ['minimal', 1], 'maks_bulan' => ['maksimal', 12]] as $key => [$label, $default]) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.durasi.'.$key, category: 'pendaftaran', section: 'bidang-durasi',
+                label: 'Durasi magang '.$label.' (bulan)', help: 'Dihitung dari tanggal mulai magang dalam bulan kalender.',
+                type: 'int', default: $default, rules: ['required', 'integer', 'between:1,120'], usedIn: 'Pengajuan magang',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: 'pendaftaran.durasi.boleh_mulai_lampau', category: 'pendaftaran', section: 'bidang-durasi',
+            label: 'Izinkan tanggal mulai yang sudah lewat', help: 'Jika dimatikan, tanggal mulai paling awal adalah hari ini (WIB).',
+            type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: 'Pengajuan magang',
         );
 
         $maxMb = max(1, intdiv(ParticipantDocumentPolicy::serverLimitKb(), 1024));

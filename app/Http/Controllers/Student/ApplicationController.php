@@ -12,12 +12,11 @@ use App\Models\User;
 use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\PrivateDocumentStorage;
 use App\Support\ApplicationAdmission;
+use App\Support\InternshipPeriod;
 use App\Support\ParticipantDocumentPolicy;
 use App\Support\RegistrationWindow;
-use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -25,10 +24,12 @@ use Illuminate\Validation\ValidationException;
 
 class ApplicationController extends Controller
 {
+    private const UNIT_CLOSED = 'Bidang ini sedang ditutup untuk pengajuan baru.';
+
     // Menampilkan halaman form pengajuan magang
     public function create()
     {
-        $units = Unit::with('agencyProfile')
+        $units = Unit::with('agencyProfile')->where('accepting_applications', true)
             ->withCount([
                 'applications as occupied_count_db' => function ($query) {
                     $query->occupyingQuota();
@@ -85,7 +86,9 @@ class ApplicationController extends Controller
         $documentProfile = $draftGroup?->leader?->studentProfile ?? $rejectedGroupApplication?->group?->leader?->studentProfile ?? $user->studentProfile;
         $documentPolicy = new ParticipantDocumentPolicy($documentProfile->isSchoolStudent());
 
-        return view('student.application.create', compact('units', 'groupedUnits', 'agencies', 'activeApplication', 'draftGroup', 'applicationHistory', 'rejectedGroupApplication', 'applicationsOpen', 'applicationClosure', 'groupSubmissionIssue', 'documentPolicy'));
+        $period = new InternshipPeriod;
+
+        return view('student.application.create', compact('units', 'groupedUnits', 'agencies', 'activeApplication', 'draftGroup', 'applicationHistory', 'rejectedGroupApplication', 'applicationsOpen', 'applicationClosure', 'groupSubmissionIssue', 'documentPolicy', 'period'));
     }
 
     // Menyimpan data pengajuan magang & upload dokumen
@@ -139,12 +142,12 @@ class ApplicationController extends Controller
         $policy = new ParticipantDocumentPolicy($user->studentProfile->isSchoolStudent());
         $request->validate([
             'unit_id' => 'required|exists:units,id',
-            'start_date' => 'required|date',
-            'end_date' => ['bail', 'required', 'date', $this->internshipDurationRule($request)],
+            ...(new InternshipPeriod)->rules($request->input('start_date'), revision: isset($revision)),
             ...$this->campusDocumentRules($policy),
         ], [
             'start_date.required' => 'Tanggal mulai magang wajib diisi.',
             'start_date.date' => 'Tanggal mulai magang tidak valid.',
+            'start_date.after_or_equal' => 'Tanggal mulai magang tidak boleh sebelum hari ini.',
             'end_date.required' => 'Tanggal selesai magang wajib diisi.',
             'proposal_kampus.required' => 'Proposal Kampus wajib diunggah.',
             'surat_pengantar.required' => 'Surat Pengantar dari kampus/sekolah wajib diunggah.',
@@ -160,6 +163,9 @@ class ApplicationController extends Controller
 
         $application = $this->withCampusUploads($request, function (array $paths) use ($request, $user) {
             User::whereKey($user->id)->lockForUpdate()->first();
+            if (! $request->has('revision_id')) {
+                $this->ensureUnitAcceptsApplications((int) $request->unit_id);
+            }
 
             $alreadyActive = Application::where('user_id', $user->id)
                 ->whereIn('status', ['pending', 'waiting_approval', 'accepted', 'active', 'completed'])
@@ -197,6 +203,10 @@ class ApplicationController extends Controller
 
     private function groupSubmissionIssue(InternshipGroup $group): ?string
     {
+        if (! $group->unit->accepting_applications) {
+            return self::UNIT_CLOSED;
+        }
+
         if ($group->applications->count() > ApplicationAdmission::maxGroupMembers()) {
             return 'Jumlah anggota melebihi batas kelompok saat ini. Kurangi anggota sebelum mengirim pengajuan.';
         }
@@ -208,29 +218,7 @@ class ApplicationController extends Controller
             }
         }
 
-        return null;
-    }
-
-    private function internshipDurationRule(Request $request): \Closure
-    {
-        return function (string $attribute, mixed $value, \Closure $fail) use ($request) {
-            if (! is_string($request->input('start_date')) || ! $request->filled('start_date')) {
-                return;
-            }
-
-            try {
-                $start = Carbon::parse($request->input('start_date'));
-                $end = Carbon::parse((string) $value);
-            } catch (InvalidFormatException) {
-                return;
-            }
-
-            if ($end->lt($start->copy()->addMonthNoOverflow())) {
-                $fail('Periode magang minimal 1 bulan sejak tanggal mulai.');
-            } elseif ($end->gt($start->copy()->addYear())) {
-                $fail('Periode magang paling lama 1 tahun sejak tanggal mulai.');
-            }
-        };
+        return (new InternshipPeriod)->draftIssue($group->start_date, $group->end_date);
     }
 
     private function createApplicationRecords(Request $request, array $paths, User $user): Application
@@ -294,10 +282,9 @@ class ApplicationController extends Controller
 
         $request->validate([
             'unit_id' => 'required|exists:units,id',
-            'start_date' => 'required|date',
-            'end_date' => ['bail', 'required', 'date', $this->internshipDurationRule($request)],
+            ...(new InternshipPeriod)->rules($request->input('start_date')),
             'name' => 'nullable|string|max:100',
-        ]);
+        ], ['start_date.after_or_equal' => 'Tanggal mulai magang tidak boleh sebelum hari ini.']);
 
         $unit = Unit::findOrFail($request->unit_id);
         if ($unit->remaining_quota <= 0) {
@@ -305,6 +292,7 @@ class ApplicationController extends Controller
         }
 
         DB::transaction(function () use ($user, $request) {
+            $this->ensureUnitAcceptsApplications((int) $request->unit_id);
             $group = InternshipGroup::create([
                 'code' => InternshipGroup::generateUniqueCode(),
                 'name' => $request->name ?: ('Kelompok '.$user->name),
@@ -404,6 +392,7 @@ class ApplicationController extends Controller
             return back()->with('error', 'Anda sudah memiliki pengajuan magang aktif atau sedang berada dalam kelompok.');
         }
 
+        $this->ensureUnitAcceptsApplications($group->unit_id);
         $currentCount = $group->applications()->count();
         if ($currentCount >= ApplicationAdmission::maxGroupMembers()) {
             return redirect()->back()->with('error', 'Kelompok ini sudah penuh sehingga anggota baru tidak bisa ditambahkan.');
@@ -575,6 +564,7 @@ class ApplicationController extends Controller
             if ($lockedGroup->status !== 'draft') {
                 throw ValidationException::withMessages(['surat_pengantar' => 'Kelompok sudah diajukan.']);
             }
+            $this->ensureUnitAcceptsApplications($lockedGroup->unit_id);
             $group = $lockedGroup->load(['applications.user.studentProfile', 'unit']);
             if (($closure = $this->groupSubmissionIssue($group)) !== null) {
                 throw ValidationException::withMessages(['anggota' => $closure]);
@@ -726,6 +716,14 @@ class ApplicationController extends Controller
 
         return redirect()->route('student.application.create')
             ->with('success', "Perbaikan berkas berhasil dikirim! Anda telah kembali terdaftar aktif pada kelompok '{$group->name}' dan sedang menunggu verifikasi Admin Dinas.");
+    }
+
+    private function ensureUnitAcceptsApplications(int $unitId): void
+    {
+        $unit = Unit::whereKey($unitId)->lockForUpdate()->firstOrFail();
+        if (! $unit->accepting_applications) {
+            throw ValidationException::withMessages(['unit_id' => self::UNIT_CLOSED]);
+        }
     }
 
     private function campusDocumentRules(ParticipantDocumentPolicy $policy, bool $replacement = false): array

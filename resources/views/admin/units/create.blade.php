@@ -66,7 +66,7 @@
                     <!-- Kuota Penerimaan -->
                     <div>
                         <x-input-label for="quota" value="Kapasitas Kuota Peserta Magang" />
-                        <input type="number" id="quota" name="quota" min="0" max="100" value="{{ old('quota', 5) }}"
+                        <input type="number" id="quota" name="quota" min="0" max="500" value="{{ old('quota', 5) }}"
                             class="mt-1 block w-full border-gray-300 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm"
                             required>
                         <p class="text-xs text-gray-500 mt-1">Jumlah maksimal peserta magang yang dapat diterima di divisi
@@ -75,6 +75,8 @@
                             <span class="text-rose-600 text-xs font-medium block mt-1">{{ $message }}</span>
                         @enderror
                     </div>
+
+                    @include('admin.units.admission-field', ['accepting' => true])
 
                     <!-- Deskripsi & Kualifikasi Tugas -->
                     <div>

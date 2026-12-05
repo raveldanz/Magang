@@ -151,6 +151,7 @@
                             <div class="mcard-head">
                                 <div class="mcard-main">
                                     <div class="mcard-title">{{ $unit->name }}</div>
+                                    @unless($unit->accepting_applications)<span class="text-xs text-amber-800">Penerimaan ditutup</span>@endunless
                                     <div class="mcard-sub">{{ \Illuminate\Support\Str::limit($unit->description ?? 'Tidak ada deskripsi', 110) }}</div>
                                 </div>
                                 <span data-quota-remaining="{{ $unit->id }}" data-compact="1">
@@ -232,6 +233,7 @@
                                     <td class="py-4 px-4 max-w-xs">
                                         <div class="font-bold text-gray-900 leading-snug">
                                             <a href="{{ route('admin.units.show', $unit->id) }}" class="hover:text-blue-600 transition">{{ $unit->name }}</a>
+                                            @unless($unit->accepting_applications)<span class="block text-xs text-amber-800">Penerimaan ditutup</span>@endunless
                                         </div>
                                         <div class="text-xs text-gray-500 mt-0.5 line-clamp-2">{{ $unit->description ?? 'Tidak ada deskripsi' }}</div>
                                     </td>
