@@ -39,7 +39,7 @@
                         <option value="{{ $value }}" @selected((string) $value === $initial)>{{ $label }}</option>
                     @endforeach
                 </select>
-            @elseif ($item['type'] === 'template')
+            @elseif (in_array($item['type'], ['textarea', 'template'], true))
                 <div x-data="{
                         insert(placeholder) {
                             const el = document.getElementById('{{ $id }}');

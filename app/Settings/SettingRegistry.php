@@ -37,6 +37,8 @@ final class SettingRegistry
                 'periode' => 'Periode pendaftaran',
                 'jalur-kelompok' => 'Jalur dan kelompok',
                 'bidang-durasi' => 'Bidang dan durasi',
+                'profil' => 'Profil peserta',
+                'petunjuk' => 'Petunjuk pengajuan',
                 'berkas-mahasiswa' => 'Berkas mahasiswa',
                 'berkas-siswa' => 'Berkas siswa',
             ]],
@@ -398,6 +400,22 @@ final class SettingRegistry
             key: 'pendaftaran.durasi.boleh_mulai_lampau', category: 'pendaftaran', section: 'bidang-durasi',
             label: 'Izinkan tanggal mulai yang sudah lewat', help: 'Jika dimatikan, tanggal mulai paling awal adalah hari ini (WIB).',
             type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: 'Pengajuan magang',
+        );
+
+        foreach (['foto' => 'Foto profil', 'telepon' => 'Nomor HP', 'jurusan' => 'Jurusan', 'semester' => 'Semester atau kelas'] as $field => $label) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.profil.'.$field, category: 'pendaftaran', section: 'profil',
+                label: $label.' wajib diisi', help: 'Berlaku saat peserta menyimpan profil.',
+                type: 'bool', default: in_array($field, ['telepon', 'jurusan'], true),
+                rules: ['required', 'boolean'], usedIn: 'Profil peserta',
+            );
+        }
+
+        $list[] = new SettingDefinition(
+            key: 'pendaftaran.petunjuk.teks', category: 'pendaftaran', section: 'petunjuk',
+            label: 'Petunjuk pengajuan magang', help: 'Ditampilkan saat peserta memilih jalur pengajuan.',
+            type: 'textarea', default: 'Tentukan metode pendaftaran magang yang akan diajukan. Silakan pelajari ketentuan masing-masing jalur di bawah ini sebelum melanjutkan ke pengisian formulir.',
+            rules: ['required', 'string', 'max:3000'], usedIn: 'Formulir pengajuan',
         );
 
         $maxMb = max(1, intdiv(ParticipantDocumentPolicy::serverLimitKb(), 1024));
