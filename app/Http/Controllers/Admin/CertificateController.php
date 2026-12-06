@@ -12,10 +12,10 @@ use App\Models\Evaluation;
 use App\Models\Placement;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
 use App\Support\EvaluationPolicy;
-use App\Support\Grade;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -229,6 +229,7 @@ class CertificateController extends Controller
 
         $logbookCount = $placement->logbooks()->count();
         $verifiedLogbookCount = $placement->logbooks()->where('status', 'approved')->count();
+        $gradeThresholds = app(DocumentSettingsResolver::class)->forCertificate($placement)->gradeThresholds();
 
         return view('admin.certificates.revision', compact(
             'placement',
@@ -240,7 +241,8 @@ class CertificateController extends Controller
             'mentors',
             'units',
             'logbookCount',
-            'verifiedLogbookCount'
+            'verifiedLogbookCount',
+            'gradeThresholds'
         ));
     }
 
@@ -339,8 +341,6 @@ class CertificateController extends Controller
                 $finalScore = round(($dinasAvg * ($weightMentor / 100)) + ($akademik * ($weightLecturer / 100)), 2);
             }
 
-            $grade = Grade::letter($finalScore);
-
             $evaluation->fill([
                 'placement_id' => $placement->id,
                 'nilai_disiplin' => (int) round($disiplin),
@@ -351,11 +351,12 @@ class CertificateController extends Controller
                 'score_attitude' => $disiplin,
                 'score_mastery' => $kinerja,
                 'score_report' => $laporan,
-                'final_score' => $finalScore,
-                'grade' => $grade,
                 'catatan' => $request->catatan_evaluasi ?: $evaluation->catatan,
             ]);
+            $thresholds = app(DocumentSettingsResolver::class)->forCertificate($placement)->gradeThresholds();
+            $evaluation->recordFinalScore($finalScore, $thresholds);
             $evaluation->save();
+            $grade = $evaluation->grade;
 
             // 3. Update Status Sertifikat
             $certificate = $placement->certificate ?? Certificate::firstOrCreate(

@@ -27,31 +27,15 @@
     $weightLecturer = $evalPolicy->weightLecturer;
     $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
     $dinasScore = (float) ($evaluation?->nilai_pembimbing ?? 0);
+    $gradeThresholds = $lockReason && $evaluation
+        ? $evaluation->appliedGradeThresholds()
+        : \App\Support\Grade::thresholds();
+    $gradeRanges = \App\Support\Grade::rangeLabels($gradeThresholds);
 
-    // Persiapkan daftar aspek awal (dari old input, dari DB JSON, atau fallback ke 3 aspek standar)
     $oldAspects = old('aspects');
-    if (is_array($oldAspects) && count($oldAspects) > 0) {
-        $initialAspects = array_values($oldAspects);
-    } else {
-        $savedList = $role === 'mentor' ? $evaluation?->mentor_aspects_list : $evaluation?->dosen_aspects_list;
-        if (! empty($savedList) && is_array($savedList) && count($savedList) > 0) {
-            $initialAspects = array_values($savedList);
-        } else {
-            if ($role === 'mentor') {
-                $initialAspects = [
-                    ['name' => $univ ? $univ->getDinasComponent(1) : 'Kedisiplinan & Tata Tertib Kerja', 'score' => ($evaluation?->nilai_disiplin > 0 ? (string)$evaluation->nilai_disiplin : '')],
-                    ['name' => $univ ? $univ->getDinasComponent(2) : 'Kinerja Teknis & Kerjasama Tim', 'score' => ($evaluation?->nilai_kinerja > 0 ? (string)$evaluation->nilai_kinerja : '')],
-                    ['name' => $univ ? $univ->getDinasComponent(3) : 'Inisiatif & Laporan Kedinasan', 'score' => ($evaluation?->nilai_laporan > 0 ? (string)$evaluation->nilai_laporan : '')],
-                ];
-            } else {
-                $initialAspects = [
-                    ['name' => $univ ? $univ->getDplComponent(1) : 'Penguasaan Materi & Relevansi CPL', 'score' => ($evaluation?->score_mastery > 0 ? (string)$evaluation->score_mastery : '')],
-                    ['name' => $univ ? $univ->getDplComponent(2) : 'Kualitas Laporan Akhir Magang', 'score' => ($evaluation?->score_report > 0 ? (string)$evaluation->score_report : '')],
-                    ['name' => $univ ? $univ->getDplComponent(3) : 'Sikap, Komunikasi & Etika Bimbingan', 'score' => ($evaluation?->score_attitude > 0 ? (string)$evaluation->score_attitude : '')],
-                ];
-            }
-        }
-    }
+    $initialAspects = is_array($oldAspects) && $oldAspects !== []
+        ? array_values($oldAspects)
+        : \App\Support\EvaluationAspects::forForm($role === 'mentor', $univ, $evaluation);
 
     $oldFeedback = $role === 'mentor'
         ? old('catatan', $evaluation?->catatan ?? '')
@@ -70,6 +54,9 @@
     dinasScore: {{ $dinasScore }},
     weightMentor: {{ $weightMentor }},
     weightLecturer: {{ $weightLecturer }},
+    gradeThresholds: @js($gradeThresholds),
+    savedFinalScore: @js($evaluation?->final_score !== null ? (float) $evaluation->final_score : null),
+    savedGrade: @js($evaluation?->grade),
     openSaveConfirm(buttonEl) {
         const form = buttonEl.closest('form');
         if (form && !form.reportValidity()) {
@@ -112,6 +99,9 @@
             this.aspects.splice(index, 1);
         }
     },
+    roundScore(value) {
+        return Math.round((value + Number.EPSILON * value) * 100) / 100;
+    },
     get avg() {
         if (this.isMentorOnly) {
             return this.dinasScore > 0 ? this.dinasScore : null;
@@ -125,7 +115,7 @@
         }
         if (validScores.length === 0) return null;
         let sum = validScores.reduce((acc, curr) => acc + curr, 0);
-        return Math.round((sum / validScores.length) * 100) / 100;
+        return this.roundScore(sum / validScores.length);
     },
     get finalScore() {
         if (this.role === 'mentor') {
@@ -138,19 +128,16 @@
         let l = this.avg;
         if (l === null) return null;
         if (d > 0) {
-            return Math.round((((this.weightMentor / 100) * d) + ((this.weightLecturer / 100) * l)) * 100) / 100;
+            return this.roundScore(((this.weightMentor / 100) * d) + ((this.weightLecturer / 100) * l));
         }
         return l;
     },
     get letterGrade() {
         let f = this.finalScore ?? this.avg;
         if (f === null) return '-';
-        if (f >= 85) return 'A';
-        if (f >= 75) return 'AB';
-        if (f >= 65) return 'B';
-        if (f >= 55) return 'BC';
-        if (f >= 40) return 'C';
-        return 'E';
+        if (this.savedGrade && f === this.savedFinalScore) return this.savedGrade;
+        const match = Object.entries(this.gradeThresholds).find(([, minimum]) => f >= minimum);
+        return match ? match[0] : 'E';
     }
 }">
 
@@ -391,12 +378,9 @@
                 <div class="mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-800">
                     <span class="font-bold text-slate-800">Panduan Nilai &amp; Predikat:</span>
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-medium">
-                        <span><strong>A</strong> (&ge; 85)</span>
-                        <span><strong>AB</strong> (75&ndash;84,99)</span>
-                        <span><strong>B</strong> (65&ndash;74,99)</span>
-                        <span><strong>BC</strong> (55&ndash;64,99)</span>
-                        <span><strong>C</strong> (40&ndash;54,99)</span>
-                        <span><strong>E</strong> (&lt; 40)</span>
+                        @foreach ($gradeRanges as $letter => $range)
+                            <span><strong>{{ $letter }}</strong> ({{ $range }})</span>
+                        @endforeach
                     </div>
                 </div>
                 @if ($role === 'mentor')

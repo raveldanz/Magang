@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Services\UniversityResolver;
 use App\Support\EvaluationPolicy;
+use App\Support\Grade;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -17,6 +18,7 @@ class Evaluation extends Model
         'custom_components' => 'array',
         'dosen_aspects' => 'array',
         'mentor_aspects' => 'array',
+        'grade_predicates' => 'array',
     ];
 
     public function placement()
@@ -31,18 +33,9 @@ class Evaluation extends Model
      */
     public function getMentorComponents(): array
     {
-        if (! empty($this->mentor_aspects) && is_array($this->mentor_aspects)) {
-            return $this->mentor_aspects;
-        }
-
-        $custom = $this->custom_components;
-        if (is_array($custom)) {
-            if (isset($custom['mentor']) && is_array($custom['mentor']) && ! empty($custom['mentor'])) {
-                return $custom['mentor'];
-            }
-            if (array_is_list($custom) && ! empty($custom) && ! isset($custom['lecturer'])) {
-                return $custom;
-            }
+        $saved = $this->savedMentorComponents();
+        if ($saved !== []) {
+            return $saved;
         }
 
         $univ = $this->getUniversity();
@@ -70,13 +63,9 @@ class Evaluation extends Model
      */
     public function getLecturerComponents(): array
     {
-        if (! empty($this->dosen_aspects) && is_array($this->dosen_aspects)) {
-            return $this->dosen_aspects;
-        }
-
-        $custom = $this->custom_components;
-        if (is_array($custom) && isset($custom['lecturer']) && is_array($custom['lecturer']) && ! empty($custom['lecturer'])) {
-            return $custom['lecturer'];
+        $saved = $this->savedLecturerComponents();
+        if ($saved !== []) {
+            return $saved;
         }
 
         $univ = $this->getUniversity();
@@ -95,6 +84,33 @@ class Evaluation extends Model
                 'score' => $this->dosenAspectScore('score_attitude'),
             ],
         ];
+    }
+
+    /** @return array<int, array{name: string, score: float|int|null}> */
+    public function savedMentorComponents(): array
+    {
+        if (! empty($this->mentor_aspects) && is_array($this->mentor_aspects)) {
+            return $this->mentor_aspects;
+        }
+
+        $custom = $this->custom_components;
+        if (is_array($custom['mentor'] ?? null) && $custom['mentor'] !== []) {
+            return $custom['mentor'];
+        }
+
+        return is_array($custom) && array_is_list($custom) ? $custom : [];
+    }
+
+    /** @return array<int, array{name: string, score: float|int|null}> */
+    public function savedLecturerComponents(): array
+    {
+        if (! empty($this->dosen_aspects) && is_array($this->dosen_aspects)) {
+            return $this->dosen_aspects;
+        }
+
+        $custom = $this->custom_components;
+
+        return is_array($custom['lecturer'] ?? null) ? $custom['lecturer'] : [];
     }
 
     /**
@@ -357,6 +373,61 @@ class Evaluation extends Model
      */
     public function getGradeCalculatedAttribute()
     {
+        return $this->gradeUsing($this->appliedGradeThresholds());
+    }
+
+    /** @return array<string, int> */
+    public function appliedGradeThresholds(): array
+    {
+        $saved = $this->recordedGradeThresholds();
+        if ($saved !== null) {
+            return $saved;
+        }
+
+        if (! empty($this->attributes['grade']) || (float) ($this->attributes['final_score'] ?? 0) > 0) {
+            return Grade::DEFAULT_THRESHOLDS;
+        }
+
+        return Grade::thresholds();
+    }
+
+    /** @return array<string, int>|null */
+    public function recordedGradeThresholds(): ?array
+    {
+        return Grade::parseThresholds($this->attributes['grade_scale'] ?? null);
+    }
+
+    /** @param array<string, int>|null $thresholds */
+    public function recordFinalScore(float $score, ?array $thresholds = null): void
+    {
+        $sameScore = isset($this->attributes['final_score']) && (float) $this->attributes['final_score'] === $score;
+        if ($sameScore && ! empty($this->attributes['grade'])) {
+            return;
+        }
+
+        $columns = $this->getConnection()->getSchemaBuilder()->getColumnListing($this->getTable());
+        $canSaveScale = in_array('grade_scale', $columns, true);
+        if (in_array('grade_predicates', $columns, true)) {
+            $this->grade_predicates = $this->appliedGradePredicates();
+        }
+
+        $thresholds = match (true) {
+            ! $canSaveScale => Grade::DEFAULT_THRESHOLDS,
+            $thresholds !== null => $thresholds,
+            $sameScore && $score > 0 => $this->appliedGradeThresholds(),
+            default => Grade::thresholds(),
+        };
+        $this->final_score = $score;
+        $this->grade = Grade::letter($score, $thresholds);
+
+        if ($canSaveScale) {
+            $this->grade_scale = Grade::formatThresholds($thresholds);
+        }
+    }
+
+    /** @param array<string, int> $thresholds */
+    public function gradeUsing(array $thresholds): string
+    {
         if (! empty($this->attributes['grade'])) {
             return $this->attributes['grade'];
         }
@@ -366,38 +437,29 @@ class Evaluation extends Model
         }
 
         $score = $this->nilai_akhir;
-        if ($score >= 85) {
-            return 'A';
-        }
-        if ($score >= 75) {
-            return 'AB';
-        }
-        if ($score >= 65) {
-            return 'B';
-        }
-        if ($score >= 55) {
-            return 'BC';
-        }
-        if ($score >= 40) {
-            return 'C';
-        }
 
-        return $score > 0 ? 'E' : '-';
+        return $score > 0 ? Grade::letter((float) $score, $thresholds) : '-';
     }
 
     /**
      * Predikat Kelulusan
      */
-    public function getPredikatAttribute()
+    public function getPredikatAttribute(): string
     {
-        $grade = $this->grade_calculated;
+        return $this->appliedGradePredicates()[$this->grade_calculated] ?? 'Belum Lulus';
+    }
 
-        return match ($grade) {
-            'A' => 'Dengan Pujian (Sangat Memuaskan)',
-            'AB', 'B' => 'Sangat Baik',
-            'BC', 'C' => 'Baik',
-            'E' => 'Kurang / Mengulang',
-            default => 'Belum Lulus',
-        };
+    /** @return array<string, string> */
+    private function appliedGradePredicates(): array
+    {
+        if (is_array($this->grade_predicates)) {
+            return $this->grade_predicates + Grade::DEFAULT_PREDICATES;
+        }
+
+        if (! empty($this->attributes['grade']) || (float) ($this->attributes['final_score'] ?? 0) > 0) {
+            return Grade::DEFAULT_PREDICATES;
+        }
+
+        return Grade::predicates();
     }
 }

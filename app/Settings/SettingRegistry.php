@@ -3,6 +3,10 @@
 namespace App\Settings;
 
 use App\Models\Unit;
+use App\Models\University;
+use App\Support\EvaluationAspects;
+use App\Support\EvaluationPolicy;
+use App\Support\Grade;
 use App\Support\ParticipantDocumentPolicy;
 use Illuminate\Validation\Rule;
 
@@ -42,7 +46,12 @@ final class SettingRegistry
                 'berkas-mahasiswa' => 'Berkas mahasiswa',
                 'berkas-siswa' => 'Berkas siswa',
             ]],
-            ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => []],
+            ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => [
+                'aspek' => 'Aspek penilaian',
+                'bobot' => 'Bobot bawaan',
+                'huruf-mutu' => 'Huruf mutu',
+                'predikat' => 'Predikat',
+            ]],
             ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => []],
             ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
             ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => []],
@@ -444,6 +453,78 @@ final class SettingRegistry
                     type: 'int', default: 2, rules: ['required', 'integer', 'min:1', 'max:'.$maxMb], usedIn: $usage,
                 );
             }
+        }
+
+        foreach ([
+            EvaluationAspects::MENTOR_KEY => ['Mentor Lapangan', University::DEFAULT_DINAS_COMPONENTS],
+            EvaluationAspects::LECTURER_KEY => ['Pembimbing', University::DEFAULT_DPL_COMPONENTS],
+        ] as $key => [$assessor, $defaults]) {
+            $list[] = new SettingDefinition(
+                key: $key,
+                category: 'penilaian',
+                section: 'aspek',
+                label: 'Aspek bawaan '.$assessor,
+                help: 'Tulis satu nama aspek per baris, maksimal 150 karakter per nama. Berlaku pada formulir yang belum dinilai dan memakai aspek bawaan.',
+                type: 'textarea',
+                default: implode("\n", $defaults),
+                rules: ['bail', 'required', 'string', 'max:3000',
+                    static function (string $attribute, mixed $value, \Closure $fail): void {
+                        if (EvaluationAspects::parse($value) === null) {
+                            $fail('Isi setidaknya satu nama aspek dengan maksimal 150 karakter per baris.');
+                        }
+                    },
+                ],
+                usedIn: 'Formulir penilaian '.$assessor,
+                keywords: ['kriteria', 'komponen', 'rubrik'],
+            );
+        }
+
+        $list[] = new SettingDefinition(
+            key: EvaluationPolicy::DEFAULT_MENTOR_WEIGHT_KEY,
+            category: 'penilaian',
+            section: 'bobot',
+            label: 'Bobot bawaan Mentor Lapangan (%)',
+            help: 'Bobot Pembimbing otomatis melengkapi total hingga 100%. Bawaan ini dipakai saat perguruan tinggi baru ditambahkan dari direktori atau dipilih di kebijakan institusi.',
+            type: 'int',
+            default: EvaluationPolicy::DEFAULT_MENTOR_WEIGHT,
+            rules: ['required', 'integer', 'between:0,100'],
+            usedIn: 'Kebijakan penilaian institusi',
+            keywords: ['persentase', 'pembimbing', 'skema gabungan'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: Grade::SETTING_KEY,
+            category: 'penilaian',
+            section: 'huruf-mutu',
+            label: 'Batas minimum huruf mutu',
+            help: 'Isi lima bilangan bulat berurutan untuk A, AB, B, BC, dan C, dipisahkan koma. Nilai di bawah batas C mendapat E.',
+            type: 'text',
+            default: Grade::formatThresholds(Grade::DEFAULT_THRESHOLDS),
+            rules: ['bail', 'required', 'string', 'max:32',
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (Grade::parseThresholds($value) === null) {
+                        $fail('Isi lima batas nilai dari 1 sampai 100 dengan urutan menurun. Contoh 85, 75, 65, 55, 40.');
+                    }
+                },
+            ],
+            usedIn: 'Formulir dan perhitungan penilaian, transkrip, serta cek sertifikat',
+            keywords: ['predikat', 'rentang', 'skala', 'nilai'],
+            risky: true,
+            impact: 'grade-scale',
+        );
+
+        foreach (Grade::DEFAULT_PREDICATES as $letter => $default) {
+            $list[] = new SettingDefinition(
+                key: 'penilaian.predikat.'.strtolower($letter),
+                category: 'penilaian',
+                section: 'predikat',
+                label: 'Predikat '.$letter,
+                help: 'Teks pada lembar penilaian akademik. Teks dibekukan ketika nilai akhir disimpan.',
+                type: 'text',
+                default: $default,
+                rules: ['required', 'string', 'max:120'],
+                usedIn: 'Lembar nilai pembimbing',
+            );
         }
 
         $definitions = [];

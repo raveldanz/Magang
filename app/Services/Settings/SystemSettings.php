@@ -319,6 +319,7 @@ class SystemSettings
         return match ($definition->type) {
             'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
             'int' => (int) $value,
+            'textarea' => str_replace(["\r\n", "\r"], "\n", (string) $value),
             default => (string) $value,
         };
     }

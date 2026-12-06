@@ -94,7 +94,12 @@
                 </tr>
             </tbody>
         </table>
-        <p class="legend">Panduan predikat: A (&ge; 85), AB (75–84,99), B (65–74,99), BC (55–64,99), C (40–54,99), E (&lt; 40).</p>
+        <p class="legend">
+            Panduan predikat:
+            @foreach ($gradeRanges as $letter => $range)
+                {{ $letter }} ({{ $range }}){{ $loop->last ? '.' : ',' }}
+            @endforeach
+        </p>
 
         <p style="margin: 14px 0 4px;"><strong>Catatan Mentor Lapangan:</strong></p>
         <div class="catatan">{{ $evaluation->catatan ?: '-' }}</div>

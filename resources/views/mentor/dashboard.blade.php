@@ -335,7 +335,7 @@
                             'status' => $p->application?->status,
                             'nilai' => $nilaiMentor,
                             'hasEval' => $eval && $nilaiMentor > 0,
-                            'grade' => \App\Support\Grade::fromScore($nilaiMentor),
+                            'grade' => \App\Support\Grade::letter($nilaiMentor, $eval?->appliedGradeThresholds()),
                             'report' => $p->finalreport,
                             'logTotal' => (int) ($p->logbooks_count ?? 0),
                             'logPending' => (int) ($p->pending_logbooks_count ?? 0),
