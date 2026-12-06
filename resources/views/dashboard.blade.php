@@ -74,13 +74,16 @@
                     ? (\App\Enums\ApplicationStatus::resolve($rawSt)?->label() ?? strtoupper($rawSt))
                     : 'Registrasi Akun';
 
+                $logbookBlocker = $application?->completionLogbookBlocker();
+                $reportRequired = $application?->completionReportRequired() ?? true;
+                $reportReady = $rawFinalSt === 'approved' || (!$reportRequired && in_array($rawSt, ['accepted', 'active', 'completed'], true));
                 $stepCount = 0;
                 if (!empty($profile?->nim)) $stepCount++;
                 if (!empty($application) && !in_array($rawSt, ['resigned', 'rejected'])) $stepCount++;
                 if ($application && in_array($rawSt, ['accepted', 'active', 'completed'])) $stepCount++;
                 if ($dplEnabled && !empty($academicAdvisor) && !in_array($rawSt, ['resigned', 'rejected'])) $stepCount++;
-                if ($logbooksCount > 0) $stepCount++;
-                if ($finalReport && $rawFinalSt === 'approved') $stepCount++;
+                if ($application && $logbookBlocker === null) $stepCount++;
+                if ($reportReady) $stepCount++;
                 if ($isPassed) $stepCount++;
                 $totalSteps = $dplEnabled ? 7 : 6;
                 $progressPercent = round(($stepCount / $totalSteps) * 100);
@@ -247,12 +250,12 @@
                                                     {{ implode(' ', $certificateBlockers) }}
                                                 @elseif($dplEnabled && !$academicAdvisor)
                                                     Pengajuan diterima! Silakan <strong>pilih Pembimbing</strong> dari perguruan tinggi Anda.
-                                                @elseif($logbooksCount < 30)
-                                                    Terus catat aktivitas kerja harian Anda (sudah terisi <strong>{{ $logbooksCount }} hari</strong>, tersisa <strong>{{ max(0, 30 - $logbooksCount) }} hari kerja</strong>).
-                                                @elseif(!$finalReport || $rawFinalSt !== 'approved')
-                                                    Program magang Anda sedang berlangsung. Anda dapat mencatat aktivitas harian (terisi <strong>{{ $logbooksCount }} hari</strong>) serta mengunggah/mencicil draf Laporan Akhir kapan saja.
+                                                @elseif($logbookBlocker)
+                                                    {{ $logbookBlocker }}
+                                                @elseif(!$reportReady)
+                                                    Laporan akhir perlu diunggah dan disetujui sebelum magang selesai.
                                                 @else
-                                                    Laporan akhir Anda sudah disetujui. E-Sertifikat akan terbit setelah syarat berikut terpenuhi:
+                                                    E-Sertifikat akan terbit setelah syarat berikut terpenuhi:
                                                     {{ implode(' ', $certificateBlockers) }}
                                                 @endif
                                             </p>
@@ -291,12 +294,12 @@
                                                     class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition inline-block">
                                                     Pilih Pembimbing
                                                 </a>
-                                            @elseif($logbooksCount < 30)
+                                            @elseif($logbookBlocker)
                                                 <a href="{{ route('student.logbook.create') }}"
                                                     class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition inline-block">
                                                     + Isi Logbook
                                                 </a>
-                                            @elseif(!$finalReport || $rawFinalSt !== 'approved')
+                                            @elseif(!$reportReady)
                                                 <a href="{{ route('student.final_report.index') }}"
                                                     class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition inline-block">
                                                     Unggah Laporan
@@ -430,8 +433,7 @@
                                 <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
                                         <div class="font-bold text-slate-800">{{ $dplEnabled ? 5 : 4 }}. Laporan Akhir Ilmiah Magang</div>
-                                        <div class="text-slate-500 mt-0.5">Dokumen pertanggungjawaban kegiatan magang
-                                            yang disahkan Pembimbing dan Mentor</div>
+                                        <div class="text-slate-500 mt-0.5">{{ $reportRequired ? 'Dokumen pertanggungjawaban kegiatan magang' : 'Opsional untuk kelulusan' }}</div>
                                     </div>
                                     <div class="shrink-0">
                                         @if (!$canProceed)

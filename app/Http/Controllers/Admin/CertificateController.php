@@ -16,6 +16,7 @@ use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
 use App\Support\EvaluationPolicy;
+use App\Support\FinalReportPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -33,11 +34,12 @@ class CertificateController extends Controller
         $user = Auth::user();
 
         // 1. Sinkronisasi otomatis mahasiswa yang sudah ACC laporan, tuntas evaluasi, dan terisi logbook agar statusnya lulus (completed)
+        $reportRequiredForEveryone = FinalReportPolicy::requiredForSchool(false) && FinalReportPolicy::requiredForSchool(true);
         $candidates = Placement::whereHas('application', function ($q) {
             $q->whereIn('status', ['accepted', 'active']);
-        })->whereHas('finalreport', function ($subQuery) {
-            $subQuery->where('status', 'approved');
-        })->whereHas('evaluation')
+        })->when($reportRequiredForEveryone, fn ($query) => $query->whereHas('finalreport', fn ($report) => $report->where('status', 'approved')))
+            ->with(['application.user.studentProfile', 'evaluation', 'finalreport'])
+            ->whereHas('evaluation')
             ->whereHas('logbooks')
             ->get();
 
@@ -54,13 +56,8 @@ class CertificateController extends Controller
             'placement.pembimbing',
         ])
             ->where('status', 'completed')
-            ->whereHas('placement', function ($query) {
-                $query->whereHas('evaluation')
-                    ->whereHas('finalreport', function ($subQuery) {
-                        $subQuery->where('status', 'approved');
-                    })
-                    ->whereHas('logbooks');
-            });
+            ->whereHas('placement', fn ($query) => $query->whereHas('evaluation')->whereHas('logbooks'))
+            ->with('placement', fn ($query) => $query->withCount('logbooks'));
 
         // Multi-Tenant & Isolasi Bidang:
         if ($user && ! $user->isSuperAdmin() && $user->unit_id) {

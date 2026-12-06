@@ -4738,3 +4738,9 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Formulir mengirim CRLF, sementara nilai bawaan dan nilai pembanding di server menggunakan LF.
 - **Fix Applied:** Nilai textarea dinormalisasi saat data formulir diproses dan saat pengaturan dibaca atau disimpan.
 - **Prevention Rule:** Uji tinjau dan simpan dengan nilai pembanding multibaris yang memakai CRLF.
+
+### [LRN-178] Syarat logbook mengikuti periode yang akan disimpan
+- **Problem:** Perubahan periode dan status lulus dalam satu permintaan dapat memakai jumlah hari logbook dari periode sebelumnya.
+- **Root Cause:** Pemeriksaan kelulusan membaca tanggal pada rekaman lama, sedangkan aksi admin bisa sekaligus mengubah tanggal.
+- **Fix Applied:** Cek syarat pada calon pengajuan dengan tanggal yang diajukan sebelum menyimpan perubahan.
+- **Prevention Rule:** Uji perubahan periode dan kelulusan sekaligus dalam mode jumlah hari atau persentase. Cocokkan keputusan dengan prioritas antrean admin di SQLite dan PostgreSQL.

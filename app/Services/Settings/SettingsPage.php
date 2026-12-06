@@ -2,6 +2,7 @@
 
 namespace App\Services\Settings;
 
+use App\Models\Application;
 use App\Models\AuditLog;
 use App\Models\DocumentLogo;
 use App\Models\Evaluation;
@@ -261,6 +262,12 @@ class SettingsPage
                 number_format($pending, 0, ',', '.').' lembar penilaian belum memiliki nilai akhir tersimpan.',
                 'Nilai akhir yang sudah tersimpan dan dokumen yang sudah terbit tetap memakai skala sebelumnya.',
             ];
+        }
+
+        if ($definition->impact === 'completion-policy') {
+            $pending = Application::query()->whereIn('status', ['accepted', 'active'])->count();
+
+            return [number_format($pending, 0, ',', '.').' peserta diterima atau aktif dapat terdampak. Status peserta yang sudah lulus tetap berlaku.'];
         }
 
         return [];

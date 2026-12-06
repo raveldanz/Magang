@@ -6,7 +6,9 @@ use App\Models\Unit;
 use App\Models\University;
 use App\Support\EvaluationAspects;
 use App\Support\EvaluationPolicy;
+use App\Support\FinalReportPolicy;
 use App\Support\Grade;
+use App\Support\LogbookCompletionPolicy;
 use App\Support\ParticipantDocumentPolicy;
 use Illuminate\Validation\Rule;
 
@@ -52,7 +54,12 @@ final class SettingRegistry
                 'huruf-mutu' => 'Huruf mutu',
                 'predikat' => 'Predikat',
             ]],
-            ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => []],
+            ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => [
+                'kelulusan' => 'Syarat kelulusan',
+                'logbook' => 'Pengisian logbook',
+                'akhir' => 'Laporan akhir',
+                'kalender' => 'Kalender hari kerja',
+            ]],
             ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
             ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => []],
             ['slug' => 'keamanan', 'label' => 'Keamanan', 'group' => 'Sistem', 'sections' => []],
@@ -526,6 +533,84 @@ final class SettingRegistry
                 usedIn: 'Lembar nilai pembimbing',
             );
         }
+
+        $logbookModes = [
+            'entry' => 'Minimal satu entri',
+            'days' => 'Minimal jumlah hari',
+            'percent' => 'Minimal persentase hari kerja',
+        ];
+        $list[] = new SettingDefinition(
+            key: LogbookCompletionPolicy::MODE, category: 'laporan', section: 'kelulusan',
+            label: 'Syarat logbook untuk lulus', help: 'Pada mode jumlah hari atau persentase, entri dengan tanggal sama dihitung satu kali dalam periode magang.',
+            type: 'select', default: 'entry', rules: ['required', Rule::in(array_keys($logbookModes))], options: $logbookModes,
+            risky: true, impact: 'completion-policy',
+        );
+
+        foreach ([
+            LogbookCompletionPolicy::DAYS => ['Minimal hari tercatat', 'Dipakai pada mode jumlah hari.', 1, 3650],
+            LogbookCompletionPolicy::PERCENT => ['Minimal hari kerja (%)', 'Dipakai pada mode persentase. Target dibulatkan ke atas.', 100, 100],
+        ] as $key => [$label, $help, $default, $max]) {
+            $list[] = new SettingDefinition(
+                key: $key, category: 'laporan', section: 'kelulusan', label: $label, help: $help,
+                type: 'int', default: $default, rules: ['required', 'integer', 'between:1,'.$max],
+                risky: true, impact: 'completion-policy',
+            );
+        }
+
+        foreach ([
+            FinalReportPolicy::REQUIRED_COLLEGE_KEY => 'mahasiswa',
+            FinalReportPolicy::REQUIRED_SCHOOL_KEY => 'siswa',
+        ] as $key => $track) {
+            $list[] = new SettingDefinition(
+                key: $key, category: 'laporan', section: 'kelulusan', label: 'Laporan akhir wajib untuk '.$track,
+                help: 'Jika aktif, laporan harus disetujui sebelum peserta dapat lulus.',
+                type: 'bool', default: true, rules: ['required', 'boolean'],
+                risky: true, impact: 'completion-policy',
+            );
+        }
+
+        $list[] = new SettingDefinition(
+            key: 'laporan.logbook.maks_mundur_hari', category: 'laporan', section: 'logbook',
+            label: 'Batas pengisian mundur (hari)', help: 'Isi -1 untuk mengikuti batas periode yang berlaku, atau 0 untuk mengizinkan hanya hari ini. Berlaku pada entri baru dan perubahan tanggal.',
+            type: 'int', default: -1, rules: ['required', 'integer', 'between:-1,3650'],
+        );
+        $list[] = new SettingDefinition(
+            key: 'laporan.logbook.lampiran_wajib', category: 'laporan', section: 'logbook',
+            label: 'Lampiran logbook wajib', help: 'Berlaku pada entri baru dan entri tanpa lampiran yang diperbaiki.',
+            type: 'bool', default: false, rules: ['required', 'boolean'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: FinalReportPolicy::FORMAT_KEY, category: 'laporan', section: 'akhir',
+            label: 'Format laporan akhir', help: 'Format yang dapat diunggah untuk laporan baru atau pengganti.',
+            type: 'select', default: 'pdf', rules: ['required', Rule::in(array_keys(FinalReportPolicy::FORMATS))], options: FinalReportPolicy::FORMATS,
+        );
+        $list[] = new SettingDefinition(
+            key: FinalReportPolicy::MAX_MB_KEY, category: 'laporan', section: 'akhir',
+            label: 'Ukuran maksimum laporan akhir (MB)', help: 'Batas unggah server tetap berlaku.',
+            type: 'int', default: FinalReportPolicy::DEFAULT_MAX_MB, rules: ['required', 'integer', 'between:1,'.FinalReportPolicy::MAX_CONFIGURABLE_MB],
+        );
+
+        foreach ([LogbookCompletionPolicy::SATURDAY => 'Sabtu', LogbookCompletionPolicy::SUNDAY => 'Minggu'] as $key => $day) {
+            $list[] = new SettingDefinition(
+                key: $key, category: 'laporan', section: 'kalender', label: $day.' termasuk hari kerja',
+                help: 'Dipakai untuk menghitung target persentase hari kerja.',
+                type: 'bool', default: false, rules: ['required', 'boolean'],
+                risky: true, impact: 'completion-policy',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: LogbookCompletionPolicy::HOLIDAYS, category: 'laporan', section: 'kalender',
+            label: 'Kalender libur', help: 'Isi satu libur per baris, misalnya 2026-12-25 | Hari Natal. Kosongkan untuk menghapus semua tanggal libur.',
+            type: 'textarea', default: '', rules: ['nullable', 'string', 'max:12000',
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! is_string($value) || LogbookCompletionPolicy::parseHolidays($value) === null) {
+                        $fail('Gunakan tanggal yang valid dan unik serta nama libur maksimal 100 karakter per baris.');
+                    }
+                },
+            ],
+            risky: true, impact: 'completion-policy',
+        );
 
         $definitions = [];
         foreach ($list as $definition) {

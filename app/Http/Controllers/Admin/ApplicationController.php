@@ -366,15 +366,17 @@ class ApplicationController extends Controller
 
         // Strict Validation for COMPLETED status
         if ($newStatus === 'completed' && $oldStatus !== 'completed') {
-            if (! $application->can_complete) {
+            $completionCandidate = clone $application;
+            $completionCandidate->fill(array_filter($request->only(['start_date', 'end_date'])));
+            if (! $completionCandidate->can_complete) {
                 $missing = [];
-                if (! $application->has_filled_logbook) {
-                    $missing[] = 'Logbook aktivitas magang belum pernah diisi';
+                if ($logbookBlocker = $completionCandidate->completionLogbookBlocker()) {
+                    $missing[] = rtrim($logbookBlocker, '.');
                 }
-                if (! $application->has_approved_report) {
+                if ($completionCandidate->completionReportRequired() && ! $completionCandidate->has_approved_report) {
                     $missing[] = 'Laporan Akhir belum disetujui';
                 }
-                if (! $application->has_complete_evaluation) {
+                if (! $completionCandidate->has_complete_evaluation) {
                     $missing[] = 'Penilaian (Mentor & Pembimbing) belum tuntas diisi';
                 }
                 $missingStr = implode(' dan ', $missing);
@@ -728,7 +730,7 @@ class ApplicationController extends Controller
                 ->reject(fn ($a) => in_array($a->statusValue(), ['rejected', 'resigned', 'completed'], true))
                 ->reject(fn ($a) => $a->can_complete);
             if ($notReady->isNotEmpty()) {
-                return redirect()->back()->with('error', 'Kelompok belum dapat diselesaikan: '.$notReady->count().' anggota belum memenuhi syarat (logbook, laporan akhir disetujui, dan penilaian lengkap).');
+                return redirect()->back()->with('error', 'Kelompok belum dapat diselesaikan: '.$notReady->count().' anggota belum memenuhi syarat kelulusan.');
             }
         }
 

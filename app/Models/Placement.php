@@ -356,12 +356,11 @@ class Placement extends Model
             $eval->setRelation('placement', $this);
         }
 
-        if (! $app || ! $finalReport || strtolower($finalReport->status ?? '') !== 'approved') {
+        if (! $app || ($app->completionReportRequired() && (! $finalReport || strtolower($finalReport->status ?? '') !== 'approved'))) {
             return false;
         }
 
-        // Mahasiswa yang tidak mengisi logbook tidak bisa lulus magang
-        if (! $this->has_filled_logbook) {
+        if ($app->completionLogbookBlocker($this) !== null) {
             return false;
         }
 
@@ -377,7 +376,7 @@ class Placement extends Model
 
                 AuditLog::record('AUTO_COMPLETE_INTERNSHIP', 'Application', $app->id, [
                     'student_name' => $app->user?->name,
-                    'reason' => 'Laporan akhir disetujui, nilai evaluasi lengkap, logbook terisi, dan masa magang selesai.',
+                    'reason' => 'Syarat laporan akhir, evaluasi, logbook, dan periode magang telah terpenuhi.',
                 ]);
             }
 
