@@ -27,11 +27,10 @@
         // final_score bernilai 0 (bukan null) bila belum dihitung, jadi pakai accessor nilai_akhir
         // yang otomatis menghitung dari nilai dinas + DPL sesuai bobot kampus
         $rataRata = $eval ? (float) $eval->nilai_akhir : 0;
-        $grade = $eval ? $eval->grade_calculated : '-';
+        $gradeThresholds = $doc->gradeThresholds();
+        $grade = $eval?->gradeUsing($gradeThresholds) ?? '-';
         if ($grade === '-' && $rataRata > 0) {
-            if ($rataRata >= 85) $grade = 'A (Sangat Memuaskan)';
-            elseif ($rataRata >= 70) $grade = 'B (Memuaskan)';
-            else $grade = 'C (Cukup)';
+            $grade = \App\Support\Grade::letter($rataRata, $gradeThresholds);
         }
     @endphp
 

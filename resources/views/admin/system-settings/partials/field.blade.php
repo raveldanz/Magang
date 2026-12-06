@@ -63,7 +63,9 @@
                             @endforeach
                         </div>
                     @endif
-                    <p class="mt-1 text-xs text-slate-500">Ketuk isian di atas untuk menyisipkannya. Tulis **teks** untuk membuat teks tebal.</p>
+                    @if ($item['type'] === 'template')
+                        <p class="mt-1 text-xs text-slate-500">Ketuk isian di atas untuk menyisipkannya. Tulis **teks** untuk membuat teks tebal.</p>
+                    @endif
                 </div>
             @elseif ($item['type'] === 'int')
                 <input id="{{ $id }}" type="number" inputmode="numeric" name="settings[{{ $key }}]" value="{{ $initial }}" data-setting data-initial="{{ $initial }}" data-default="{{ $default }}" class="{{ $inputClass }}">

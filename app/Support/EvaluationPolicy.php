@@ -14,6 +14,10 @@ use App\Models\University;
  */
 final class EvaluationPolicy
 {
+    public const DEFAULT_MENTOR_WEIGHT_KEY = 'penilaian.bobot.mentor';
+
+    public const DEFAULT_MENTOR_WEIGHT = 40;
+
     public function __construct(
         public readonly string $scheme,
         public readonly int $weightMentor,
@@ -21,6 +25,17 @@ final class EvaluationPolicy
         public readonly bool $requiresAdvisor,
         public readonly string $source,
     ) {}
+
+    /** @return array{weight_mentor: int, weight_lecturer: int} */
+    public static function defaultCombinedWeights(): array
+    {
+        $mentor = filter_var(Setting::get(self::DEFAULT_MENTOR_WEIGHT_KEY), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 0, 'max_range' => 100],
+        ]);
+        $mentor = $mentor === false ? self::DEFAULT_MENTOR_WEIGHT : $mentor;
+
+        return ['weight_mentor' => $mentor, 'weight_lecturer' => 100 - $mentor];
+    }
 
     public static function for(?University $university, ?Placement $placement = null): self
     {

@@ -11,7 +11,6 @@ use App\Models\University;
 use App\Services\StudentNotifier;
 use App\Services\UniversityResolver;
 use App\Support\EvaluationPolicy;
-use App\Support\Grade;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -244,22 +243,19 @@ class EvaluationController extends Controller
         if ($isMentorOnly) {
             if ($nilaiDinas > 0) {
                 $final = $nilaiDinas;
-                $evaluation->final_score = $final;
-                $evaluation->grade = Grade::letter($final);
+                $evaluation->recordFinalScore($final);
             }
         } elseif ($weightMentor === 0) {
             // 100% Kampus / DPL
             if ($nilaiDosen !== null) {
                 $final = $nilaiDosen;
-                $evaluation->final_score = $final;
-                $evaluation->grade = Grade::letter($final);
+                $evaluation->recordFinalScore($final);
             }
         } else {
             // Dual evaluation: kedua nilai wajib ada
             if ($nilaiDinas > 0 && $nilaiDosen !== null) {
                 $final = round((($weightMentor / 100) * $nilaiDinas) + (($weightLecturer / 100) * $nilaiDosen), 2);
-                $evaluation->final_score = $final;
-                $evaluation->grade = Grade::letter($final);
+                $evaluation->recordFinalScore($final);
             }
         }
 

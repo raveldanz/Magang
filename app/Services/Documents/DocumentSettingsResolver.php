@@ -7,6 +7,7 @@ use App\Models\DocumentLogo;
 use App\Models\DocumentSnapshot;
 use App\Models\Placement;
 use App\Models\Signatory;
+use App\Support\Grade;
 use App\Support\Setting;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Model;
@@ -43,7 +44,7 @@ class DocumentSettingsResolver
             return $this->captureSafely($placement, 'sertifikat', $date);
         }
 
-        return $this->current('sertifikat', $date);
+        return $this->current('sertifikat', $date, placement: $placement);
     }
 
     public function forLetter(Application $application): DocumentSettings
@@ -95,14 +96,14 @@ class DocumentSettingsResolver
         } catch (\Throwable $e) {
             report($e);
 
-            return $this->current($kind, $date);
+            return $this->current($kind, $date, placement: $documentable instanceof Placement ? $documentable : null);
         }
     }
 
     /**
      * @param  array<string, mixed>  $overrides
      */
-    public function current(string $kind, CarbonInterface $date, array $overrides = []): DocumentSettings
+    public function current(string $kind, CarbonInterface $date, array $overrides = [], ?Placement $placement = null): DocumentSettings
     {
         $modeKey = $kind === 'sertifikat' ? 'dokumen.pengesahan.sertifikat' : 'dokumen.pengesahan.surat';
         $mode = $overrides[$modeKey] ?? Setting::get($modeKey);
@@ -149,6 +150,16 @@ class DocumentSettingsResolver
             $texts[$key] = $overrides[$key] ?? Setting::get($key);
         }
 
+        $gradeScale = null;
+        if ($kind === 'sertifikat') {
+            $evaluation = $placement?->evaluation;
+            $recorded = $evaluation?->recordedGradeThresholds();
+            $thresholds = $recorded ?? $evaluation?->appliedGradeThresholds() ?? Grade::thresholds();
+            if ($recorded !== null || $thresholds !== Grade::DEFAULT_THRESHOLDS) {
+                $gradeScale = Grade::formatThresholds($thresholds);
+            }
+        }
+
         return new DocumentSettings(
             mode: $mode,
             signatory: $signatory,
@@ -160,6 +171,7 @@ class DocumentSettingsResolver
             paper: $overrides['dokumen.kertas'] ?? Setting::get('dokumen.kertas'),
             verifyDetail: $overrides['dokumen.cek_keaslian.rincian'] ?? Setting::get('dokumen.cek_keaslian.rincian'),
             legacy: false,
+            gradeScale: $gradeScale,
         );
     }
 
@@ -172,7 +184,7 @@ class DocumentSettingsResolver
                 'kind' => $kind,
             ],
             [
-                'data' => $this->current($kind, $date)->toArray(),
+                'data' => $this->current($kind, $date, placement: $documentable instanceof Placement ? $documentable : null)->toArray(),
             ]
         );
     }

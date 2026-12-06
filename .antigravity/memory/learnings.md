@@ -4732,3 +4732,9 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Batas formulir tidak diterapkan pada operasi increment dan input langsung dikonversi menjadi integer.
 - **Fix Applied:** Perubahan inkremental memeriksa batas dalam query pembaruan. Nilai manual diperiksa sebagai bilangan bulat.
 - **Prevention Rule:** Uji perubahan kuota melalui tombol, isian manual, dan formulir bidang.
+
+### [LRN-177] Nilai pembanding pengaturan multibaris di Windows
+- **Problem:** Simpan aspek penilaian dari Chrome ditolak dengan pesan bahwa pengaturan sudah diubah orang lain.
+- **Root Cause:** Formulir mengirim CRLF, sementara nilai bawaan dan nilai pembanding di server menggunakan LF.
+- **Fix Applied:** Nilai textarea dinormalisasi saat data formulir diproses dan saat pengaturan dibaca atau disimpan.
+- **Prevention Rule:** Uji tinjau dan simpan dengan nilai pembanding multibaris yang memakai CRLF.

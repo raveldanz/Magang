@@ -4,6 +4,7 @@ namespace App\Services\Settings;
 
 use App\Models\AuditLog;
 use App\Models\DocumentLogo;
+use App\Models\Evaluation;
 use App\Models\Signatory;
 use App\Models\SystemSettingRevision;
 use App\Models\User;
@@ -192,8 +193,8 @@ class SettingsPage
             $definition = $this->registry->get($key);
             $result[$key] = match ($definition->type) {
                 'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
-                'int' => is_numeric($value) ? (int) $value : $value,
-                'template' => is_scalar($value) ? str_replace(["\r\n", "\r"], "\n", (string) $value) : '',
+                'int' => filter_var($value, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? $value,
+                'template', 'textarea' => is_scalar($value) ? str_replace(["\r\n", "\r"], "\n", (string) $value) : '',
                 default => is_scalar($value) ? (string) $value : '',
             };
         }
@@ -248,6 +249,18 @@ class SettingsPage
     {
         if ($definition->impact === 'dpl' && $new === false) {
             return app(DplImpact::class)->summarize(false);
+        }
+
+        if ($definition->impact === 'grade-scale') {
+            $pending = Evaluation::query()
+                ->where(fn ($query) => $query->whereNull('grade')->orWhere('grade', ''))
+                ->where(fn ($query) => $query->whereNull('final_score')->orWhere('final_score', 0))
+                ->count();
+
+            return [
+                number_format($pending, 0, ',', '.').' lembar penilaian belum memiliki nilai akhir tersimpan.',
+                'Nilai akhir yang sudah tersimpan dan dokumen yang sudah terbit tetap memakai skala sebelumnya.',
+            ];
         }
 
         return [];

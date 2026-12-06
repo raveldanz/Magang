@@ -11,6 +11,7 @@ use App\Models\Placement;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Support\EvaluationAspects;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -68,6 +69,90 @@ class DynamicEvaluationAspectsTest extends TestCase
         ]);
 
         return compact('univ', 'agency', 'unit', 'mentor', 'lecturer', 'student', 'application', 'placement');
+    }
+
+    public function test_global_templates_prefill_each_assessor_without_replacing_saved_aspects(): void
+    {
+        $data = $this->createPlacementScenario();
+        $placement = $data['placement'];
+        $mentorForm = route('mentor.evaluations.create', $placement->id);
+        $lecturerForm = route('lecturer.evaluations.create', $placement->id);
+
+        $this->actingAs($data['mentor'])->get($mentorForm)
+            ->assertOk()->assertSee('Kinerja Teknis, Kualitas Output Proyek');
+
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']))
+            ->post(route('admin.system_settings.store'), [
+                'kategori' => 'penilaian',
+                'bagian' => 'aspek',
+                'berlaku' => 'sekarang',
+                'expected' => [EvaluationAspects::MENTOR_KEY => implode("\r\n", University::DEFAULT_DINAS_COMPONENTS)],
+                'settings' => [
+                    EvaluationAspects::MENTOR_KEY => "Presensi Lapangan\r\n\r\nKerja Tim\r\nKualitas Proyek\r\n Catatan Teknis ",
+                    EvaluationAspects::LECTURER_KEY => 'Pertanggungjawaban Akademik',
+                ],
+            ])->assertRedirect()->assertSessionHasNoErrors()->assertSessionHas('success');
+
+        $this->actingAs($data['mentor'])->get($mentorForm)->assertOk()
+            ->assertSeeInOrder(['Presensi Lapangan', 'Kerja Tim', 'Kualitas Proyek', 'Catatan Teknis'])
+            ->assertDontSee('Kinerja Teknis, Kualitas Output Proyek');
+
+        Evaluation::create([
+            'placement_id' => $placement->id,
+            'mentor_aspects' => [['name' => 'Aspek Tersimpan Mentor', 'score' => 0]],
+        ]);
+
+        $this->get($mentorForm)->assertOk()->assertSee('Aspek Tersimpan Mentor')->assertDontSee('Presensi Lapangan');
+        $this->actingAs($data['lecturer'])->get($lecturerForm)->assertOk()
+            ->assertSee('Pertanggungjawaban Akademik')->assertDontSee('Penguasaan Materi, Teori Ilmiah');
+    }
+
+    public function test_institution_components_override_global_template_and_legacy_scores_keep_their_names(): void
+    {
+        $data = $this->createPlacementScenario();
+        $placement = $data['placement'];
+        $mentorForm = route('mentor.evaluations.create', $placement->id);
+
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']))
+            ->post(route('admin.system_settings.store'), [
+                'kategori' => 'penilaian',
+                'bagian' => 'aspek',
+                'berlaku' => 'sekarang',
+                'settings' => [EvaluationAspects::MENTOR_KEY => "Aspek Global Kesatu\nAspek Global Kedua"],
+            ])->assertSessionHasNoErrors();
+
+        $data['univ']->update(['dinas_components' => ['Aspek Institusi Kesatu', 'Aspek Institusi Kedua', 'Aspek Institusi Ketiga', 'Aspek Institusi Keempat']]);
+        $this->actingAs($data['mentor'])->get($mentorForm)->assertOk()
+            ->assertSeeInOrder(['Aspek Institusi Kesatu', 'Aspek Institusi Kedua', 'Aspek Institusi Ketiga', 'Aspek Institusi Keempat'])
+            ->assertDontSee('Aspek Global Kesatu');
+
+        $data['univ']->update(['dinas_components' => null]);
+        Evaluation::create([
+            'placement_id' => $placement->id,
+            'nilai_disiplin' => 78,
+            'nilai_kinerja' => 84,
+            'nilai_laporan' => 90,
+        ]);
+
+        $this->get($mentorForm)->assertOk()->assertSee('Kinerja Teknis, Kualitas Output Proyek')
+            ->assertDontSee('Aspek Global Kesatu');
+    }
+
+    public function test_global_aspect_settings_reject_blank_list_and_overlong_names(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'super_admin']))
+            ->post(route('admin.system_settings.store'), [
+                'kategori' => 'penilaian',
+                'bagian' => 'aspek',
+                'berlaku' => 'sekarang',
+                'settings' => [
+                    EvaluationAspects::MENTOR_KEY => " \r\n ",
+                    EvaluationAspects::LECTURER_KEY => str_repeat('é', 151),
+                ],
+            ])->assertSessionHasErrors([
+                'settings.'.EvaluationAspects::MENTOR_KEY,
+                'settings.'.EvaluationAspects::LECTURER_KEY,
+            ]);
     }
 
     public function test_lecturer_can_submit_custom_manual_aspects(): void
