@@ -5,11 +5,14 @@ namespace Tests\Feature;
 use App\Enums\ApplicationStatus;
 use App\Models\AgencyProfile;
 use App\Models\Application;
+use App\Models\FinalReport;
 use App\Models\Placement;
 use App\Models\StudentProfile;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
+use App\Support\FinalReportPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -113,5 +116,68 @@ class StudentFinalReportTest extends TestCase
             'title' => 'Laporan Akhir Bagas Saputra - PKL Kominfo',
             'repository_url' => 'https://github.com/bagas/magang-kominfo',
         ]);
+    }
+
+    public function test_configured_docx_format_and_size_apply_to_upload_and_revision(): void
+    {
+        Storage::fake('local');
+        Storage::fake('public');
+        [$student, , $placement] = $this->createStudentWithPlacement();
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        app(SystemSettings::class)->save([
+            FinalReportPolicy::FORMAT_KEY => 'docx',
+            FinalReportPolicy::MAX_MB_KEY => 1,
+        ], $admin);
+
+        $this->actingAs($student)->get(route('student.final_report.index'))
+            ->assertOk()->assertSee('accept=".docx"', false)->assertSeeText('Maksimal 1 MB');
+
+        $route = route('student.final_report.store');
+        $mime = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        $this->post($route, ['file_laporan' => UploadedFile::fake()->create('laporan.pdf', 100, 'application/pdf')])
+            ->assertSessionHasErrors('file_laporan');
+        $this->post($route, ['file_laporan' => UploadedFile::fake()->create('laporan.docx', 1025, $mime)])
+            ->assertSessionHasErrors('file_laporan');
+        $this->post($route, ['file_laporan' => UploadedFile::fake()->createWithContent('laporan.docx', 'Naskah DOCX')])
+            ->assertSessionHasNoErrors();
+
+        $report = FinalReport::where('placement_id', $placement->id)->firstOrFail();
+        $original = $report->file_path;
+        $this->assertStringEndsWith('.docx', $original);
+        Storage::disk('local')->assertExists($original);
+        $this->get(route('final_reports.show', $report->id))->assertOk()
+            ->assertHeader('Content-Type', $mime)
+            ->assertHeader('Content-Disposition', 'attachment; filename="Laporan_Akhir_2201001_bagas_saputra.docx"');
+
+        app(SystemSettings::class)->save([FinalReportPolicy::FORMAT_KEY => 'pdf'], $admin);
+        $report->update(['status' => 'revision']);
+        $this->post($route, ['file_laporan' => UploadedFile::fake()->create('pengganti.docx', 100, $mime)])
+            ->assertSessionHasErrors('file_laporan');
+        Storage::disk('local')->assertExists($original);
+
+        $this->post($route, ['file_laporan' => UploadedFile::fake()->create('pengganti.pdf', 100, 'application/pdf')])
+            ->assertSessionHasNoErrors();
+        $report->refresh();
+        $this->assertStringEndsWith('.pdf', $report->file_path);
+        $this->assertSame('pending', $report->status);
+        Storage::disk('local')->assertMissing($original);
+    }
+
+    public function test_school_report_can_be_optional_without_changing_the_college_requirement(): void
+    {
+        [$student, , $placement] = $this->createStudentWithPlacement();
+        $student->studentProfile()->update(['education_level' => University::TYPE_SCHOOL]);
+
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        app(SystemSettings::class)->save([FinalReportPolicy::REQUIRED_SCHOOL_KEY => false], $admin);
+
+        $this->actingAs($student)->get(route('student.final_report.index'))->assertOk()
+            ->assertSeeText('Laporan akhir bersifat opsional untuk kelulusan magang Anda.')
+            ->assertSeeText('Formulir Pengunggahan Laporan Akhir')
+            ->assertDontSeeText('Laporan Akhir Anda Telah Disetujui');
+        $this->assertFalse($placement->application->completionReportRequired());
+
+        $student->studentProfile()->update(['education_level' => University::TYPE_COLLEGE]);
+        $this->assertTrue($placement->application->fresh()->completionReportRequired());
     }
 }

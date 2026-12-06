@@ -175,7 +175,7 @@
                                 <span class="text-[10px] font-bold px-2.5 py-0.5 bg-blue-100 text-blue-800 rounded-full border border-blue-200">Tahap Akhir Magang</span>
                             </div>
                             <p class="text-xs text-blue-800 mt-0.5 leading-relaxed">
-                                Halaman ini digunakan untuk mengunggah naskah laporan ilmiah dan portofolio proyek inovasi sebagai syarat kelulusan magang.
+                                {{ $reportRequired ? 'Unggah naskah laporan akhir sebagai syarat kelulusan magang.' : 'Laporan akhir bersifat opsional untuk kelulusan magang Anda.' }}
                             </p>
                         </div>
                     </div>
@@ -432,7 +432,12 @@
                 @endif
 
                 <!-- 2. FORM UNGGAH / PERBAHARUI LAPORAN -->
-                @if (!$finalReport || $finalReport->status !== 'approved')
+                @php
+                    $hasReportFile = filled($finalReport?->file_path ?? $finalReport?->final_report_path);
+                    $requiresNewFile = ! $hasReportFile || $finalReport?->status === 'revision';
+                    $reportApproved = $finalReport?->status === 'approved';
+                @endphp
+                @if (! $reportApproved && ($reportRequired || $lifecycle !== 'COMPLETED'))
                     <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-slate-200/80 shadow-xs space-y-5 sm:space-y-6">
                         <div class="border-b border-slate-100 pb-3">
                             <h3 class="font-black text-sm sm:text-base text-slate-900">
@@ -492,7 +497,7 @@
                                             <span class="min-w-0 break-words sm:truncate">Format: Laporan_Akhir_[NIM/NIS]_[Nama].[ext]</span>
                                         </div>
                                         <div class="text-[10px] sm:text-[11px] text-slate-500 break-all leading-normal">
-                                            Contoh: <strong class="text-slate-800 font-mono">Laporan_Akhir_{{ preg_replace('/[^A-Za-z0-9]/', '', Auth::user()->studentProfile->nim ?? '22051204001') }}_{{ \Illuminate\Support\Str::slug(Auth::user()->name, '_') }}.pdf</strong>
+                                            Contoh: <strong class="text-slate-800 font-mono">Laporan_Akhir_{{ preg_replace('/[^A-Za-z0-9]/', '', Auth::user()->studentProfile->nim ?? '22051204001') }}_{{ \Illuminate\Support\Str::slug(Auth::user()->name, '_') }}.{{ $policy->extensions()[0] }}</strong>
                                         </div>
                                     </div>
                                 </div>
@@ -501,13 +506,13 @@
                             <!-- Interactive Drag & Drop Dropzone -->
                             <div>
                                 <div class="flex items-center justify-between mb-1.5 gap-2">
-                                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider break-words sm:truncate">
-                                        Unggah File Naskah Laporan (PDF) 
-                                        @if(!$finalReport || !$finalReport->file_path)
+                                    <label for="file_laporan" class="block text-xs font-bold text-slate-700 uppercase tracking-wider break-words sm:truncate">
+                                        Unggah Naskah Laporan
+                                        @if ($requiresNewFile)
                                             <span class="text-rose-500">*</span>
                                         @endif
                                     </label>
-                                    @if($finalReport && $finalReport->file_path)
+                                    @if ($hasReportFile)
                                         <span class="text-[10px] sm:text-[11px] text-blue-600 font-medium shrink-0">
                                             Berkas tersimpan tersedia
                                         </span>
@@ -520,8 +525,9 @@
                                      ondragleave="handleDragLeave(event)" 
                                      ondrop="handleFileDrop(event)"
                                      class="relative border-2 border-dashed border-slate-300 hover:border-blue-600 rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 bg-slate-50/50 hover:bg-blue-50/40 transition cursor-pointer text-center group space-y-2 sm:space-y-3">
-                                    <input type="file" data-max-kb="{{ \App\Support\UploadRules::MAX_FINAL_REPORT_KB }}" name="file_laporan" id="file_laporan" accept=".pdf,application/pdf" 
-                                           {{ $finalReport && $finalReport->file_path ? '' : 'required' }}
+                                    <input type="file" data-max-kb="{{ $policy->maxKb() }}" data-max-mb="{{ $policy->maxMb() }}"
+                                           data-format-label="{{ $policy->formatLabel() }}" name="file_laporan" id="file_laporan"
+                                           accept="{{ $policy->accept() }}" @required($requiresNewFile)
                                            onchange="handleFinalReportPreview(this)"
                                            class="hidden">
                                     
@@ -535,7 +541,7 @@
                                             <span class="text-blue-600 underline">Pilih berkas</span> atau tarik & lepas di sini
                                         </p>
                                         <p class="text-[10px] sm:text-[11px] text-slate-400">
-                                            Format: <strong>PDF</strong> (Maksimal 5 MB)
+                                            Format: <strong>{{ $policy->formatLabel() }}</strong> (Maksimal {{ $policy->maxMb() }} MB)
                                         </p>
                                     </div>
                                 </div>
@@ -551,9 +557,9 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0">
-                                        <a id="reportViewFileBtn" href="#" target="_blank" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 rounded-xl text-xs font-bold transition shadow-2xs inline-flex items-center gap-1.5">
+                                        <a id="reportViewFileBtn" href="#" target="_blank" rel="noopener noreferrer" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 rounded-xl text-xs font-bold transition shadow-2xs inline-flex items-center gap-1.5">
                                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                            <span>Lihat Berkas</span>
+                                            <span id="reportViewFileLabel">Lihat Berkas</span>
                                         </a>
                                         <button type="button" onclick="document.getElementById('file_laporan').click()" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold transition shadow-2xs">
                                             Ganti Berkas
@@ -572,9 +578,11 @@
                             </div>
                         </form>
                     </div>
-                @else
-                    <!-- TAMPILAN JIKA SUDAH ACC LAPORAN (LULUS & TAMPIL NILAI) -->
+                @endif
+
+                @if ($reportApproved || ! $reportRequired)
                     <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 border border-emerald-200 shadow-xs space-y-5 sm:space-y-6">
+                        @if ($reportApproved)
                         <div class="p-5 sm:p-6 bg-gradient-to-r from-emerald-50 via-teal-50 to-emerald-50 border border-emerald-200/80 rounded-2xl text-center space-y-2.5 shadow-2xs">
                             <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md shadow-emerald-600/30">
                                 <svg class="w-6 h-6 sm:w-7 sm:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
@@ -584,6 +592,8 @@
                                 Selamat! Naskah laporan ilmiah dan luaran magang Anda telah diverifikasi dan disetujui oleh Pembimbing dan Mentor Instansi Pemerintah Kota Surabaya.
                             </p>
                         </div>
+
+                        @endif
 
                         @php
                             $univ = $evaluation?->getUniversity();
@@ -595,8 +605,10 @@
                             $hasDosenScore = $evaluation && (($evaluation->nilai_dosen_calculated ?? 0) > 0 || ($evaluation->nilai_dosen ?? 0) > 0 || ($evaluation->nilai_akademik ?? 0) > 0);
 
                             $isEvalComplete = $evaluation && $evaluation->is_complete;
-                            $hasFilledLogbook = (bool) ($application->has_filled_logbook ?? false);
-                            $canGraduate = $isEvalComplete && $hasFilledLogbook && ($finalReport && $finalReport->status === 'approved');
+                            $logbookBlocker = $application->completionLogbookBlocker($placement);
+                            $hasFilledLogbook = $logbookBlocker === null;
+                            $meetsReportRequirement = $reportApproved || ! $reportRequired;
+                            $canGraduate = $isEvalComplete && $hasFilledLogbook && $meetsReportRequirement;
                         @endphp
 
                         @if ($canGraduate)
@@ -675,7 +687,7 @@
                                 @else
                                     <div class="pt-3 border-t border-gray-100">
                                         <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
-                                            <p class="font-bold">Sertifikat belum dapat diunduh karena nilai evaluasi dinas atau laporan akhir belum disetujui.</p>
+                                            <p class="font-bold">Sertifikat belum dapat diunduh.</p>
                                             <ul class="list-disc list-inside">
                                                 @foreach ($certBlockers as $blocker)
                                                     <li>{{ $blocker }}</li>
@@ -695,7 +707,7 @@
                                 <div>
                                     <span class="text-xs sm:text-sm font-bold text-amber-950 block">Menunggu Kelengkapan Syarat Kelulusan & Lembar Penilaian</span>
                                     <p class="text-xs text-amber-800 leading-relaxed">
-                                        E-Sertifikat resmi akan otomatis terbit begitu seluruh 4 indikator kelayakan kelulusan di bawah terpenuhi.
+                                        Sertifikat dapat diproses setelah syarat kelulusan di bawah terpenuhi.
                                     </p>
                                 </div>
                             </div>
@@ -705,8 +717,8 @@
                                     <div class="flex items-start gap-2">
                                         <svg class="w-4 h-4 text-rose-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                         <div>
-                                            <strong class="font-bold">Perhatian: Logbook Belum Diisi</strong>
-                                            <p class="text-[11px] text-rose-800 mt-0.5">Penilaian dan laporan akhir Anda telah selesai, namun Anda belum pernah mengisi logbook kegiatan harian. Anda wajib mengisi logbook untuk dapat lulus magang.</p>
+                                            <strong class="font-bold">Syarat Logbook Belum Terpenuhi</strong>
+                                            <p class="text-[11px] text-rose-800 mt-0.5">{{ $logbookBlocker }}</p>
                                         </div>
                                     </div>
                                     <a href="{{ route('student.logbook.index') }}" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-bold shrink-0 transition shadow-2xs">
@@ -729,7 +741,7 @@
                                         @endif
                                     </div>
                                     <p class="text-[11px] {{ $hasFilledLogbook ? 'text-emerald-700' : 'text-rose-700' }}">
-                                        {{ $hasFilledLogbook ? 'Logbook Terisi' : 'Belum Diisi (Wajib)' }}
+                                        {{ $hasFilledLogbook ? 'Syarat terpenuhi' : $logbookBlocker }}
                                     </p>
                                 </div>
 
@@ -766,9 +778,9 @@
                                 </div>
 
                                 <!-- 4. Naskah Laporan Akhir -->
-                                <div class="p-3 rounded-xl border {{ ($finalReport && $finalReport->status === 'approved') ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-white border-amber-200 text-slate-700' }} space-y-1">
+                                <div class="p-3 rounded-xl border {{ $meetsReportRequirement ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-white border-amber-200 text-slate-700' }} space-y-1">
                                     <div class="flex items-center gap-1.5 font-bold">
-                                        @if($finalReport && $finalReport->status === 'approved')
+                                        @if ($meetsReportRequirement)
                                             <span class="text-emerald-600 font-bold">✓</span>
                                             <span>4. Laporan Akhir</span>
                                         @else
@@ -776,8 +788,8 @@
                                             <span>4. Laporan Akhir</span>
                                         @endif
                                     </div>
-                                    <p class="text-[11px] {{ ($finalReport && $finalReport->status === 'approved') ? 'text-emerald-700' : 'text-slate-500' }}">
-                                        {{ ($finalReport && $finalReport->status === 'approved') ? 'Disetujui (ACC)' : 'Menunggu Persetujuan Naskah' }}
+                                    <p class="text-[11px] {{ $meetsReportRequirement ? 'text-emerald-700' : 'text-slate-500' }}">
+                                        {{ $reportApproved ? 'Disetujui (ACC)' : ($reportRequired ? 'Menunggu Persetujuan Naskah' : 'Opsional') }}
                                     </p>
                                 </div>
                             </div>
@@ -853,23 +865,30 @@
 
             if (input.files && input.files[0]) {
                 const file = input.files[0];
-                if (file.size > 5 * 1024 * 1024) {
-                    notify('Ukuran berkas naskah laporan melebihi batas maksimal 5MB.');
+                const ext = file.name.split('.').pop().toLowerCase();
+                const accepted = input.accept.split(',');
+                if (!accepted.includes('.' + ext) || file.size > Number(input.dataset.maxKb) * 1024) {
+                    notify(!accepted.includes('.' + ext)
+                        ? 'Format berkas laporan harus berupa ' + input.dataset.formatLabel + '.'
+                        : 'Ukuran berkas laporan melebihi ' + input.dataset.maxMb + ' MB.');
                     input.value = '';
                     box.classList.add('hidden');
                     box.classList.remove('flex');
                     return;
                 }
 
-                const ext = file.name.split('.').pop().toLowerCase();
                 nameEl.textContent = file.name;
                 sizeEl.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
                 iconEl.textContent = ext.toUpperCase();
 
-                currentObjectUrl = URL.createObjectURL(file);
-                if (viewFileBtn) {
-                    viewFileBtn.href = currentObjectUrl;
-                }
+                const isPdf = ext === 'pdf';
+                const mimeType = isPdf ? 'application/pdf' : 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+                currentObjectUrl = URL.createObjectURL(new Blob([file], { type: mimeType }));
+                viewFileBtn.href = currentObjectUrl;
+                viewFileBtn.toggleAttribute('download', !isPdf);
+                if (!isPdf) viewFileBtn.download = file.name;
+                document.getElementById('reportViewFileLabel').textContent = isPdf ? 'Lihat Berkas' : 'Unduh Berkas';
+
 
                 box.classList.remove('hidden');
                 box.classList.add('flex');

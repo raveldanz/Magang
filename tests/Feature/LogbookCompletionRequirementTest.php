@@ -13,6 +13,9 @@ use App\Models\Placement;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
+use App\Support\FinalReportPolicy;
+use App\Support\LogbookCompletionPolicy;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -127,6 +130,119 @@ class LogbookCompletionRequirementTest extends TestCase
     /**
      * 1. Mahasiswa yang belum mengisi logbook: can_complete bernilai FALSE
      */
+    public function test_workday_percentage_excludes_holidays_and_counts_unique_dates_in_the_internship(): void
+    {
+        $this->application->update(['start_date' => '2026-11-16', 'end_date' => '2026-11-22']);
+        app(SystemSettings::class)->save([
+            LogbookCompletionPolicy::MODE => 'percent',
+            LogbookCompletionPolicy::PERCENT => 60,
+            LogbookCompletionPolicy::SATURDAY => true,
+            LogbookCompletionPolicy::HOLIDAYS => '2026-11-18 | Libur uji',
+        ], $this->superAdmin);
+
+        foreach (['2026-11-13', '2026-11-16', '2026-11-16', '2026-11-18', '2026-11-22'] as $date) {
+            $this->placement->logbooks()->create(['date' => $date, 'activity' => 'Kegiatan uji']);
+        }
+
+        $app = $this->application->fresh();
+        $this->assertSame('Logbook baru terisi 1 dari minimal 3 hari kerja (60%).', $app->completionLogbookBlocker());
+        $this->assertFalse($app->canBeCompleted());
+        $this->assertSame(4, $this->sqlPriority($app));
+        $this->assertFalse($this->placement->fresh()->syncCompletionStatus());
+
+        foreach (['2026-11-17', '2026-11-21'] as $date) {
+            $this->placement->logbooks()->create(['date' => $date, 'activity' => 'Kegiatan memenuhi target']);
+        }
+
+        $app = $this->application->fresh();
+        $this->assertTrue($app->canBeCompleted());
+        $this->assertSame(2, $this->sqlPriority($app));
+        $this->assertTrue($this->placement->fresh()->syncCompletionStatus());
+        $this->assertSame(ApplicationStatus::COMPLETED, $app->fresh()->status);
+
+        app(SystemSettings::class)->save([
+            LogbookCompletionPolicy::MODE => 'days',
+            LogbookCompletionPolicy::DAYS => 300,
+        ], $this->superAdmin);
+        $this->assertSame([], $app->fresh()->certificateBlockers());
+    }
+
+    public function test_school_report_waiver_is_preserved_after_graduation(): void
+    {
+        $this->student->studentProfile()->update(['education_level' => University::TYPE_SCHOOL]);
+        $this->placement->finalreport()->delete();
+        $this->placement->logbooks()->create(['date' => $this->application->end_date, 'activity' => 'Kegiatan uji']);
+        $settings = app(SystemSettings::class);
+        $settings->save([
+            FinalReportPolicy::REQUIRED_SCHOOL_KEY => false,
+            LogbookCompletionPolicy::MODE => 'days',
+            LogbookCompletionPolicy::DAYS => 2,
+        ], $this->superAdmin);
+
+        $this->assertSame(4, $this->sqlPriority($this->application->fresh()));
+        $this->assertFalse($this->application->fresh()->canBeCompleted());
+        $settings->save([LogbookCompletionPolicy::DAYS => 1], $this->superAdmin);
+        $this->assertSame(2, $this->sqlPriority($this->application->fresh()));
+        $this->assertTrue($this->placement->fresh()->syncCompletionStatus());
+        $this->assertTrue($this->application->fresh()->completion_report_waived);
+
+        $settings->save([FinalReportPolicy::REQUIRED_SCHOOL_KEY => true], $this->superAdmin);
+        $finished = $this->application->fresh();
+        $this->assertSame([], $finished->certificateBlockers());
+        $this->actingAs($this->superAdmin)->get(route('admin.certificates.index'))
+            ->assertOk()->assertSeeText($this->student->name);
+    }
+
+    public function test_changing_the_period_and_graduating_uses_the_new_dates(): void
+    {
+        $this->application->update(['start_date' => '2026-11-16', 'end_date' => '2026-11-22']);
+        app(SystemSettings::class)->save([
+            LogbookCompletionPolicy::MODE => 'days',
+            LogbookCompletionPolicy::DAYS => 2,
+        ], $this->superAdmin);
+        foreach (['2026-11-16', '2026-11-17'] as $date) {
+            $this->placement->logbooks()->create(['date' => $date, 'activity' => 'Kegiatan uji']);
+        }
+        $this->assertTrue($this->application->fresh()->can_complete);
+
+        $this->actingAs($this->superAdmin)
+            ->put(route('admin.applications.updateStatus', $this->application->id), [
+                'status' => 'completed',
+                'start_date' => '2026-11-17',
+            ])
+            ->assertSessionHas('error', fn (string $message) => str_contains($message, '1 dari minimal 2 hari'));
+        $this->assertSame(ApplicationStatus::ACTIVE, $this->application->fresh()->status);
+    }
+
+    public function test_calendar_rejects_invalid_and_duplicate_dates_and_can_be_cleared(): void
+    {
+        $payload = [
+            'kategori' => 'laporan', 'bagian' => 'kalender', 'berlaku' => 'sekarang',
+        ];
+        $this->actingAs($this->superAdmin);
+
+        foreach (['2026-02-30 | Tidak valid', "2026-12-25 | Hari Natal\n2026-12-25 | Duplikat"] as $invalid) {
+            $this->post(route('admin.system_settings.store'), $payload + [
+                'settings' => [LogbookCompletionPolicy::HOLIDAYS => $invalid],
+            ])->assertSessionHasErrors('settings.'.LogbookCompletionPolicy::HOLIDAYS);
+        }
+
+        foreach (['2026-12-25 | Hari Natal', ''] as $calendar) {
+            $this->post(route('admin.system_settings.store'), $payload + [
+                'settings' => [LogbookCompletionPolicy::HOLIDAYS => $calendar],
+            ])->assertSessionHasNoErrors()->assertSessionHas('success');
+            $this->assertSame($calendar, app(SystemSettings::class)->get(LogbookCompletionPolicy::HOLIDAYS));
+        }
+    }
+
+    private function sqlPriority(Application $application): int
+    {
+        $bindings = [];
+        $sql = Application::actionPrioritySql($bindings);
+
+        return (int) Application::query()->whereKey($application->id)->selectRaw($sql.' AS tier', $bindings)->firstOrFail()->tier;
+    }
+
     public function test_csv_export_respects_the_student_scope_and_admin_filters(): void
     {
         $this->placement->logbooks()->create([

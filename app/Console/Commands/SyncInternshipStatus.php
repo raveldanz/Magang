@@ -79,7 +79,7 @@ class SyncInternshipStatus extends Command
     private function handleEndedInternships(): void
     {
         $today = Carbon::today()->toDateString();
-        $applications = Application::with(['user', 'placement.finalreport', 'placement.evaluation', 'placement.mentor', 'placement.pembimbing'])
+        $applications = Application::with(['user.studentProfile', 'placement.finalreport', 'placement.evaluation', 'placement.mentor', 'placement.pembimbing'])
             ->where('status', ApplicationStatus::ACTIVE)
             ->whereNotNull('end_date')
             ->whereDate('end_date', '<', $today)
@@ -115,14 +115,14 @@ class SyncInternshipStatus extends Command
             }
 
             $missing = [];
-            if (! $app->has_approved_report) {
+            if ($app->completionReportRequired() && ! $app->has_approved_report) {
                 $missing[] = 'laporan akhir belum disetujui';
             }
             if (! $app->has_complete_evaluation) {
                 $missing[] = 'nilai evaluasi mentor lapangan belum lengkap';
             }
-            if (! $app->has_filled_logbook) {
-                $missing[] = 'logbook aktivitas belum diisi';
+            if ($logbookBlocker = $app->completionLogbookBlocker()) {
+                $missing[] = lcfirst(rtrim($logbookBlocker, '.'));
             }
             $missingText = $missing ? implode(' dan ', $missing) : 'kelengkapan kelulusan belum terpenuhi';
 

@@ -456,19 +456,19 @@
                         </div>
                     </div>
                 </div>
-            @elseif($application->placement && in_array($application->statusValue(), ['accepted', 'active'], true) && !$application->has_filled_logbook)
+            @elseif($application->placement && in_array($application->statusValue(), ['accepted', 'active'], true) && ($logbookBlocker = $application->completionLogbookBlocker()))
                 <div class="bg-rose-50/80 p-5 sm:p-6 rounded-2xl border border-rose-200/90 flex items-start gap-3.5">
                     <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 mt-0.5">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                     </div>
                     <div>
-                        <h4 class="text-sm font-bold text-rose-900">Peserta Magang Belum Mengisi Logbook Aktivitas</h4>
+                        <h4 class="text-sm font-bold text-rose-900">Syarat Logbook Belum Terpenuhi</h4>
                         <p class="text-xs text-rose-800/90 mt-1 leading-relaxed">
-                            Peserta Magang belum pernah mengisi catatan logbook kegiatan harian selama magang. Sesuai kebijakan program, <strong>peserta magang yang tidak mengisi logbook tidak dapat dinyatakan lulus magang (COMPLETED)</strong>.
+                            {{ $logbookBlocker }}
                         </p>
                     </div>
                 </div>
-            @elseif($application->placement && in_array($application->statusValue(), ['accepted', 'active'], true) && $application->has_approved_report)
+            @elseif($application->placement && in_array($application->statusValue(), ['accepted', 'active'], true) && (!$application->completionReportRequired() || $application->has_approved_report))
                 <div class="bg-amber-50/80 p-5 sm:p-6 rounded-2xl border border-amber-200/90 flex items-start gap-3.5">
                     <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
@@ -476,7 +476,7 @@
                     <div>
                         <h4 class="text-sm font-bold text-amber-900">Menunggu Input Nilai Evaluasi Magang</h4>
                         <p class="text-xs text-amber-800/90 mt-1 leading-relaxed">
-                            Naskah laporan akhir peserta magang telah <strong>disetujui</strong>, namun penilaian magang dari <strong>Pembimbing Lapangan / Pembimbing</strong> belum diisi secara lengkap. Tombol status keputusan <strong>{{ \App\Enums\ApplicationStatus::COMPLETED->label() }}</strong> di bawah akan otomatis aktif setelah seluruh komponen penilaian diisi.
+                            Penilaian dari Mentor Lapangan atau Pembimbing belum lengkap. Pilihan untuk menyelesaikan magang tersedia setelah semua syarat terpenuhi.
                         </p>
                     </div>
                 </div>
@@ -733,10 +733,10 @@
                                     $completedSubtitle = \App\Enums\ApplicationStatus::COMPLETED->description();
                                     if ($isCompleteDisabled) {
                                         $missingItems = [];
-                                        if (!$application->has_filled_logbook) {
+                                        if ($application->completionLogbookBlocker() !== null) {
                                             $missingItems[] = 'Logbook';
                                         }
-                                        if (!$application->has_approved_report) {
+                                        if ($application->completionReportRequired() && !$application->has_approved_report) {
                                             $missingItems[] = 'Laporan';
                                         }
                                         if (!$application->has_complete_evaluation) {

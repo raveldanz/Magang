@@ -35,7 +35,7 @@
                     @if ($isStudent)
                         Status sertifikat diperbarui otomatis setelah semua syarat di atas lengkap. Bila menurut Anda ada syarat yang sudah terpenuhi, hubungi Mentor Lapangan atau Admin Dinas.
                     @else
-                        Lengkapi penilaian mentor dan persetujuan laporan akhir, lalu tetapkan status kelulusan peserta magang sebelum mencetak sertifikat.
+                        Periksa syarat di atas dan status kelulusan peserta sebelum mencetak sertifikat.
                     @endif
                 </div>
 

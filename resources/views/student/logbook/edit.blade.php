@@ -72,8 +72,12 @@
                         <label for="date" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                             Tanggal Kegiatan <span class="text-rose-500">*</span>
                         </label>
-                        <input type="date" id="date" name="date" value="{{ old('date', $logbook->date) }}" max="{{ date('Y-m-d') }}" 
+                        <input type="date" id="date" name="date" value="{{ old('date', $logbook->date) }}" max="{{ today()->toDateString() }}"
+                               @if ($earliestAllowedDate) min="{{ min($earliestAllowedDate, $logbook->date) }}" @endif
                                class="w-full text-xs sm:text-sm border-slate-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs" required>
+                        @if ($earliestAllowedDate && $logbook->date < $earliestAllowedDate)
+                            <p class="mt-1 text-xs text-slate-600">Anda dapat mempertahankan tanggal ini atau mengubahnya ke {{ \Carbon\Carbon::parse($earliestAllowedDate)->translatedFormat('d M Y') }} atau sesudahnya.</p>
+                        @endif
                         <x-input-error :messages="$errors->get('date')" class="mt-1" />
                     </div>
 
@@ -93,12 +97,8 @@
 
                     {{-- Lampiran Bukti Kegiatan (Nama Berkas Rapi & Bersih ala Profil) --}}
                     @php
-                        $hasAttachment = !empty($logbook?->attachment_path ?? $logbook?->attachment);
-                        $attachmentPath = $logbook?->attachment_path ?? $logbook?->attachment;
-                        $savedExt = $hasAttachment ? pathinfo($attachmentPath, PATHINFO_EXTENSION) : 'jpg';
                         $logbookDateFormatted = !empty($logbook?->date) ? \Carbon\Carbon::parse($logbook->date)->format('d-m-Y') : 'Kegiatan';
-                        $savedName = $hasAttachment ? ('Lampiran_Logbook_' . $logbookDateFormatted . '.' . $savedExt) : '';
-                        $savedUrl = $hasAttachment ? ($logbook->attachment_url ?? asset('storage/' . $attachmentPath)) : null;
+                        $savedName = $hasSavedAttachment ? 'Lampiran_Logbook_' . $logbookDateFormatted . '.' . pathinfo($logbook->attachment, PATHINFO_EXTENSION) : '';
                     @endphp
 
                     <div class="space-y-2" 
@@ -106,15 +106,16 @@
                             selectedName: '', 
                             previewUrl: null 
                          }">
-                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-                            Lampiran Bukti Kegiatan (Opsional)
+                        <label for="attachment" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                            Lampiran Bukti Kegiatan @unless ($hasSavedAttachment) ({{ $attachmentRequired ? 'Wajib' : 'Opsional' }}) @endunless
                         </label>
 
                         <div class="flex items-center gap-2 w-full">
                             <input type="file" data-max-kb="2048" 
                                    id="attachment" 
                                    name="attachment" 
-                                   accept=".pdf,.jpg,.jpeg,.png" 
+                                   accept=".pdf,.jpg,.jpeg,.png"
+                                   aria-required="{{ $attachmentRequired ? 'true' : 'false' }}"
                                    class="hidden"
                                    @change="if($event.target.files.length) { 
                                        const file = $event.target.files[0];
@@ -148,9 +149,9 @@
                                 </template>
 
                                 {{-- Jika belum pilih file baru tetapi ada file lama tersimpan --}}
-                                @if($hasAttachment)
+                                @if($hasSavedAttachment)
                                     <template x-if="!selectedName">
-                                        <a href="{{ $savedUrl }}" 
+                                        <a href="{{ $logbook->attachment_url }}"
                                            target="_blank" 
                                            class="text-blue-600 hover:text-blue-800 hover:underline font-semibold truncate block cursor-pointer" 
                                            title="Buka berkas lampiran saat ini">
