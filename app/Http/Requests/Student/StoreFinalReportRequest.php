@@ -4,6 +4,7 @@ namespace App\Http\Requests\Student;
 
 use App\Enums\ApplicationStatus;
 use App\Models\Application;
+use App\Support\EvaluationPolicy;
 use App\Support\FinalReportPolicy;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -33,7 +34,7 @@ class StoreFinalReportRequest extends FormRequest
         $placement = $this->application()?->placement;
         $report = $placement?->finalreport;
         if (! $placement
-            || (empty($placement->academic_advisor_id) && empty($placement->pembimbing_id))
+            || (EvaluationPolicy::dplEnabled() && empty($placement->academic_advisor_id) && empty($placement->pembimbing_id))
             || $this->isCompletedWithoutReportRequirement()
             || $report?->status === 'approved') {
             return [];

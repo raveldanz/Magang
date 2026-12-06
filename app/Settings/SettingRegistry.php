@@ -4,12 +4,15 @@ namespace App\Settings;
 
 use App\Models\Unit;
 use App\Models\University;
+use App\Models\User;
+use App\Support\ApplicationApprovalPolicy;
 use App\Support\EvaluationAspects;
 use App\Support\EvaluationPolicy;
 use App\Support\FinalReportPolicy;
 use App\Support\Grade;
 use App\Support\LogbookCompletionPolicy;
 use App\Support\ParticipantDocumentPolicy;
+use App\Support\RoleWorkflow;
 use Illuminate\Validation\Rule;
 
 final class SettingRegistry
@@ -37,6 +40,8 @@ final class SettingRegistry
             ['slug' => 'alur-peran', 'label' => 'Alur Peran', 'group' => 'Alur', 'sections' => [
                 'peran' => 'Peran',
                 'tenggat' => 'Tenggat',
+                'persetujuan' => 'Persetujuan pengajuan',
+                'sertifikat' => 'Sertifikat',
             ]],
             ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => [
                 'email' => 'Email pendidikan',
@@ -387,6 +392,50 @@ final class SettingRegistry
             rules: ['required', 'integer', 'min:1', 'max:180'],
             usedIn: 'Penempatan magang',
             keywords: ['tenggat', 'dpl', 'hari'],
+        );
+
+        foreach ([
+            RoleWorkflow::INSTITUTION_ADMIN => ['peran', 'Portal Admin Kampus/Sekolah aktif', 'Saat dimatikan, Super Admin menangani persetujuan akun Pembimbing yang masih menunggu.', true],
+            RoleWorkflow::ADVISOR_APPROVAL => ['peran', 'Akun Pembimbing baru perlu persetujuan', 'Jika dimatikan, akun baru dari kampus atau sekolah aktif yang sudah terverifikasi langsung aktif.', true],
+            RoleWorkflow::LOGBOOK_AUTO_APPROVE => ['tenggat', 'Setujui logbook otomatis setelah tenggat', 'Hanya pemeriksaan lapangan yang masih tertunda dan tidak sedang memerlukan perbaikan.', false],
+            RoleWorkflow::CERTIFICATE_AUTO_ISSUE => ['sertifikat', 'Terbitkan sertifikat otomatis', 'Proses terjadwal membuat sertifikat untuk peserta lulus yang memenuhi semua syarat.', false],
+            RoleWorkflow::CERTIFICATE_APPROVAL => ['sertifikat', 'Sertifikat baru perlu pengesahan Atasan', 'Jika dimatikan, sertifikat baru langsung terbit. Sertifikat yang sedang diproses tetap mengikuti alur asalnya.', true],
+        ] as $key => [$section, $label, $help, $default]) {
+            $list[] = new SettingDefinition(
+                key: $key, category: 'alur-peran', section: $section,
+                label: $label, help: $help, type: 'bool', default: $default, rules: ['required', 'boolean'],
+                risky: true, impact: 'role-workflow',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: RoleWorkflow::LOGBOOK_REVIEW_DAYS, category: 'alur-peran', section: 'tenggat',
+            label: 'Tenggat pemeriksaan lapangan (hari)', help: 'Dihitung sejak logbook terakhir diperbarui.',
+            type: 'int', default: 7, rules: ['required', 'integer', 'between:1,180'],
+            risky: true, impact: 'role-workflow',
+        );
+
+        $approvalModes = ['ganda' => 'Ganda (Admin Dinas dan Atasan)', 'tunggal' => 'Tunggal (Admin Dinas)', 'delegasi' => 'Ganda dengan delegasi kepada Plt'];
+        $list[] = new SettingDefinition(
+            key: ApplicationApprovalPolicy::MODE, category: 'alur-peran', section: 'persetujuan',
+            label: 'Cara menyetujui pengajuan', help: 'Persetujuan tunggal berlaku pada tahap verifikasi awal. Permohonan yang sudah menunggu Atasan tetap memerlukan persetujuan akhir.',
+            type: 'select', default: 'ganda', rules: ['required', Rule::in(array_keys($approvalModes))], options: $approvalModes,
+            risky: true, impact: 'role-workflow',
+        );
+        $list[] = new SettingDefinition(
+            key: ApplicationApprovalPolicy::DELEGATE, category: 'alur-peran', section: 'persetujuan',
+            label: 'ID akun Plt', help: 'Pilih Admin Dinas aktif sesuai instansi dan bidang. Plt hanya dapat mengesahkan pengajuan yang diteruskan oleh akun lain. Isi 0 untuk menghapus delegasi.',
+            type: 'int', default: 0, rules: ['bail', 'required', 'integer', 'min:0',
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ((int) $value === 0) {
+                        return;
+                    }
+                    $candidate = User::find((int) $value);
+                    if (! $candidate || ! ApplicationApprovalPolicy::isEligibleDelegate($candidate)) {
+                        $fail('Pilih ID akun Admin Dinas aktif yang terhubung dengan instansi.');
+                    }
+                },
+            ],
+            risky: true, impact: 'role-workflow',
         );
 
         foreach (['mahasiswa' => 'mahasiswa', 'siswa' => 'siswa sekolah'] as $track => $label) {

@@ -7,6 +7,7 @@ use App\Models\AuditLog;
 use App\Models\SystemNotification;
 use App\Models\University;
 use App\Models\User;
+use App\Support\RoleWorkflow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -43,6 +44,10 @@ class AdvisorApprovalService
      */
     public function pendingWithoutInstitutionAdmin(): Builder
     {
+        if (! RoleWorkflow::institutionAdminEnabled()) {
+            return $this->pendingQuery();
+        }
+
         return $this->pendingQuery()->whereNotExists(function ($q) {
             $q->selectRaw('1')
                 ->from('users as institution_admins')
@@ -63,7 +68,7 @@ class AdvisorApprovalService
             return true;
         }
 
-        if ($actor->role !== 'universitas' || ! $actor->university_id) {
+        if (! RoleWorkflow::institutionAdminEnabled() || $actor->role !== 'universitas' || ! $actor->university_id) {
             return false;
         }
 

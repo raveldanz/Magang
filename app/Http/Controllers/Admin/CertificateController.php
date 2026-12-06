@@ -12,6 +12,7 @@ use App\Models\Evaluation;
 use App\Models\Placement;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\CertificateIssuance;
 use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
@@ -21,7 +22,6 @@ use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class CertificateController extends Controller
 {
@@ -117,13 +117,9 @@ class CertificateController extends Controller
     }
 
     // Generate & Cetak E-Sertifikat
-    public function generate($placementId)
+    public function generate($placementId, CertificateIssuance $issuance)
     {
         $placement = Placement::with(['application.user'])->findOrFail($placementId);
-
-        if (! $placement->application || ! $placement->application->isCertificateEligible()) {
-            abort(403, 'Sertifikat belum dapat diterbitkan karena syarat kelulusan belum terpenuhi.');
-        }
 
         $user = Auth::user();
         if ($user && ! $user->isSuperAdmin() && $user->unit_id && optional($placement->application)->unit_id !== $user->unit_id) {
@@ -131,41 +127,17 @@ class CertificateController extends Controller
         }
         $this->ensureSameAgency($placement->application);
 
-        $year = date('Y');
-        if ($placement->application && $placement->application->end_date) {
-            $year = date('Y', strtotime($placement->application->end_date));
-        }
-        $theme = CertificateTheme::getActive((int) $year);
-        $paddedId = str_pad($placement->id, 4, '0', STR_PAD_LEFT);
-        $certNumber = $placement->certificate_number ?: $theme->formatNumber($paddedId, (int) $year);
-
-        if (empty($placement->certificate_number) || empty($placement->certificate_hash)) {
-            $placement->certificate_number = $certNumber;
-            $placement->certificate_hash = $placement->certificate_hash ?: Str::random(32);
-            $placement->save();
-        }
-
-        $certificate = Certificate::firstOrCreate(
-            ['placement_id' => $placement->id],
-            [
-                'certificate_number' => $certNumber,
-                'file_path' => 'certificates/'.str_replace('/', '_', $certNumber).'.pdf',
-                'approval_status' => 'waiting_approval',
-                'issued_at' => now()->toDateString(),
-            ]
-        );
-
-        // Hanya saat pertama terbit: halaman ini dibuka lewat tautan (GET), jadi membuka ulang atau menyegarkannya
-        // tidak boleh mengirim notifikasi kembar ke Atasan. Pengajuan ulang setelah revisi punya notifikasinya sendiri.
-        if ($certificate->wasRecentlyCreated) {
-            NotificationService::notifySupervisorForCertificate($certificate);
-        }
+        $certificate = $issuance->issue((int) $placementId);
+        abort_unless($certificate, 403, 'Sertifikat belum dapat diterbitkan karena syarat kelulusan belum terpenuhi.');
 
         $data = \App\Http\Controllers\Student\CertificateController::getCertificateData($placementId, $user);
         $data['certificateRecord'] = $certificate;
 
-        return view('certificates.internship_certificate', $data)
-            ->with('success', 'Sertifikat magang berhasil diterbitkan dan diteruskan ke Atasan (Tim Kerja Umum & Kepegawaian) untuk disahkan (ACC).');
+        $message = $certificate->isApproved()
+            ? 'Sertifikat magang sudah terbit dan dapat diunduh peserta.'
+            : 'Sertifikat magang menunggu pengesahan Atasan.';
+
+        return view('certificates.internship_certificate', $data)->with('success', $message);
     }
 
     /**

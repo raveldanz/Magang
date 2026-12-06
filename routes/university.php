@@ -4,6 +4,7 @@ use App\Http\Controllers\University\DashboardController as UniversityDashboardCo
 use App\Http\Controllers\University\LecturerController as UniversityLecturerController;
 use App\Http\Controllers\University\LetterController as UniversityLetterController;
 use App\Http\Controllers\University\ProfileController as UniversityProfileController;
+use App\Http\Middleware\EnsureInstitutionWorkflowEnabled;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -12,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:universitas'])->group(function () {
+Route::middleware(['auth', 'role:universitas', EnsureInstitutionWorkflowEnabled::class])->group(function () {
     Route::get('/university/dashboard', [UniversityDashboardController::class, 'index'])->name('university.dashboard');
     Route::get('/university/export-students', [UniversityDashboardController::class, 'export'])->name('university.students.export');
     Route::get('/university/students/{placementId}', [UniversityDashboardController::class, 'showStudent'])->name('university.students.show');

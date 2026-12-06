@@ -47,13 +47,14 @@ class DashboardController extends Controller
         }
 
         // Metrik Agregat Mahasiswa (Direct Database Query Aggregation)
-        $totalStudents = (clone $appQuery)->count();
-        $totalPending = (clone $appQuery)->whereIn('status', ['pending', 'waiting_approval'])->count();
-        $totalAccepted = (clone $appQuery)->where('status', 'accepted')->count();
-        $totalActive = (clone $appQuery)->where('status', 'active')->count();
-        $totalCompleted = (clone $appQuery)->where('status', 'completed')->count();
-        $totalRejected = (clone $appQuery)->where('status', 'rejected')->count();
-        $totalResigned = (clone $appQuery)->where('status', 'resigned')->count();
+        $statusCounts = (clone $appQuery)->toBase()->selectRaw('status, COUNT(*) as total')->groupBy('status')->pluck('total', 'status');
+        $totalStudents = (int) $statusCounts->sum();
+        $totalPending = (int) $statusCounts->get('pending', 0) + (int) $statusCounts->get('waiting_approval', 0);
+        $totalAccepted = (int) $statusCounts->get('accepted', 0);
+        $totalActive = (int) $statusCounts->get('active', 0);
+        $totalCompleted = (int) $statusCounts->get('completed', 0);
+        $totalRejected = (int) $statusCounts->get('rejected', 0);
+        $totalResigned = (int) $statusCounts->get('resigned', 0);
 
         // Kuota Unit Magang
         $unitsQuery = Unit::with('agencyProfile');
