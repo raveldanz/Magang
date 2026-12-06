@@ -5,10 +5,12 @@ namespace App\Http\Controllers\Auth;
 use App\Enums\AccountStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterRequest;
+use App\Models\AuditLog;
 use App\Models\University;
 use App\Models\User;
 use App\Services\UniversityResolver;
 use App\Support\RegistrationWindow;
+use App\Support\RoleWorkflow;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -60,10 +62,16 @@ class RegisteredUserController extends Controller
                 $institution ??= $this->advisorInstitution($name);
                 $data['university_id'] = $institution->id;
                 $data['university'] = $institution->name;
-                $data['status'] = AccountStatus::PENDING->value;
+                $mayActivate = ! RoleWorkflow::advisorApprovalRequired() && $institution->is_verified && $institution->status === 'active';
+                $data['status'] = $mayActivate ? AccountStatus::ACTIVE->value : AccountStatus::PENDING->value;
             }
 
-            return User::create($data);
+            $user = User::create($data);
+            if ($isAdvisor && $data['status'] === AccountStatus::ACTIVE->value) {
+                AuditLog::record('ADVISOR_ACCOUNT_AUTO_ACTIVATE', 'User', $user->id, ['university_id' => $user->university_id]);
+            }
+
+            return $user;
         });
 
         event(new Registered($user));
@@ -72,7 +80,12 @@ class RegisteredUserController extends Controller
         $request->session()->regenerate();
 
         if ($isAdvisor) {
-            return redirect()->route('dashboard')->with('success', 'Akun Pembimbing berhasil dibuat. Akun Anda sedang menunggu persetujuan Admin Kampus/Sekolah. Setelah disetujui, peserta magang dapat memilih Anda sebagai pembimbing.');
+            $approvalBy = RoleWorkflow::institutionAdminEnabled() ? 'Admin Kampus/Sekolah' : 'Super Admin';
+            $message = $user->isPendingApproval()
+                ? "Akun Pembimbing berhasil dibuat. Akun Anda menunggu persetujuan {$approvalBy} sebelum dapat dipilih peserta magang."
+                : 'Akun Pembimbing aktif dan dapat dipilih oleh peserta magang dari institusi Anda.';
+
+            return redirect()->route('dashboard')->with('success', $message);
         }
 
         return redirect()->route('student.profile.edit')->with('success', 'Akun berhasil dibuat! Silakan lengkapi profil Anda.');

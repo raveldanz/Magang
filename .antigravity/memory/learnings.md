@@ -4744,3 +4744,15 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Pemeriksaan kelulusan membaca tanggal pada rekaman lama, sedangkan aksi admin bisa sekaligus mengubah tanggal.
 - **Fix Applied:** Cek syarat pada calon pengajuan dengan tanggal yang diajukan sebelum menyimpan perubahan.
 - **Prevention Rule:** Uji perubahan periode dan kelulusan sekaligus dalam mode jumlah hari atau persentase. Cocokkan keputusan dengan prioritas antrean admin di SQLite dan PostgreSQL.
+
+### [LRN-179] Pemisahan verifikasi dan persetujuan Plt
+- **Problem:** Akun Admin Dinas yang menjadi Plt dapat memiliki akses pada dua tahap persetujuan.
+- **Root Cause:** Status menunggu persetujuan tidak menyimpan akun yang meneruskan pengajuan.
+- **Fix Applied:** Simpan akun penerus saat status berubah, batasi Plt pada instansi dan bidangnya, dan periksa tahap setelah rekaman dikunci.
+- **Prevention Rule:** Uji pengajuan yang diteruskan oleh akun Plt sendiri, antrean lama tanpa identitas penerus, serta pengajuan perorangan, kelompok, dan massal.
+
+### [LRN-180] Salinan sertifikat saat penerbitan langsung
+- **Problem:** Menangkap semua rekaman sertifikat yang baru dibuat dengan status approved membekukan data impor dan fixture terlalu dini.
+- **Root Cause:** Pembuatan rekaman dapat berasal dari impor, pengujian, atau aksi penerbitan resmi.
+- **Fix Applied:** Salinan sertifikat yang langsung terbit dibuat di dalam transaksi layanan penerbitan. Pengesahan Atasan tetap memakai observer transisi status.
+- **Prevention Rule:** Uji penerbitan langsung dan alur persetujuan, serta pastikan migrasi salinan legacy dan pengaturan dokumen lama tetap berlaku.

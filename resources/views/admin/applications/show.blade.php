@@ -81,6 +81,7 @@
                         @php
                             $groupPendingOrWaitingCount = $application->group->applications->filter(fn ($m) => in_array($m->statusValue(), ['pending', 'waiting_approval'], true))->count();
                             $groupRejectedCount = $application->group->applications->filter(fn ($m) => $m->statusValue() === 'rejected')->count();
+                            $canApproveGroup = \App\Support\ApplicationApprovalPolicy::canApproveSelection(auth()->user(), $application->group->applications);
                         @endphp
                         <div class="flex items-center gap-2 flex-wrap">
                             @if($groupPendingOrWaitingCount > 0)
@@ -175,7 +176,7 @@
                                             class="p-3 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 cursor-pointer"
                                             :class="groupAction === 'accepted' ? 'bg-emerald-50 border-emerald-500 text-emerald-700 ring-2 ring-emerald-500/20' : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'">
                                         <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                        <span>{{ (auth()->user()?->isSuperAdmin() || auth()->user()?->role === 'supervisor') ? 'Terima Kelompok' : 'Setujui & Ajukan ke Atasan' }}</span>
+                                        <span>{{ $canApproveGroup ? 'Terima Kelompok' : 'Setujui dan Ajukan ke Atasan' }}</span>
                                     </button>
                                     <button type="button" 
                                             @click="groupAction = 'rejected'"
@@ -185,7 +186,7 @@
                                         <span>Tolak Kelompok</span>
                                     </button>
                                 </div>
-                                @if(!auth()->user()?->isSuperAdmin() && auth()->user()?->role !== 'supervisor')
+                                @if(!$canApproveGroup)
                                     <p class="text-[11px] text-slate-500">Persetujuan tim ini akan diteruskan ke Atasan (Tim Kerja Umum &amp; Kepegawaian) untuk pengesahan akhir.</p>
                                 @endif
 
@@ -530,7 +531,8 @@
 
                     @php
                         $userAuth = auth()->user();
-                        $isSupervisorOrSuperAdmin = ($userAuth && ($userAuth->role === 'supervisor' || $userAuth->isSuperAdmin()));
+                        $isSupervisorOrSuperAdmin = ($userAuth && \App\Support\ApplicationApprovalPolicy::canApprove($userAuth, $application)
+                            && (!$application->group || $canApproveGroup));
                         $canComplete = $application->can_complete;
                         $isAlreadyRejected = ($currentStatusVal === 'rejected');
                         

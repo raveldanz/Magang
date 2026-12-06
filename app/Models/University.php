@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\UniversityResolver;
+use App\Support\RoleWorkflow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -269,6 +270,10 @@ class University extends Model
      */
     public function scopeNeedingAdminAccount(Builder $query): Builder
     {
+        if (! RoleWorkflow::institutionAdminEnabled()) {
+            return $query->whereKey([]);
+        }
+
         return $query->whereDoesntHave('users', fn ($q) => $q->where('role', 'universitas'))
             ->whereHas('students');
     }

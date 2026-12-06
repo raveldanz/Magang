@@ -9,6 +9,7 @@ use App\Support\FinalReportPolicy;
 use App\Support\LogbookCompletionPolicy;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -44,6 +45,11 @@ class Application extends Model
     protected static function booted(): void
     {
         static::updating(function (self $application): void {
+            if ($application->isDirty('status') && $application->status === ApplicationStatus::WAITING_APPROVAL
+                && Auth::id() && $application->getConnection()->getSchemaBuilder()->hasColumn($application->getTable(), 'approval_referred_by')) {
+                $application->approval_referred_by = Auth::id();
+            }
+
             if (! $application->isDirty('status') || $application->status !== ApplicationStatus::COMPLETED) {
                 return;
             }

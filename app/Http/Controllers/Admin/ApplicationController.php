@@ -18,6 +18,7 @@ use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\Documents\LetterNumberAllocator;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
+use App\Support\ApplicationApprovalPolicy;
 use App\Support\EvaluationPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -265,7 +266,6 @@ class ApplicationController extends Controller
     {
         $user = Auth::user();
         $isSuperAdmin = $user->isSuperAdmin();
-        $isSupervisor = $user->role === 'supervisor';
 
         $statusInput = strtolower($request->status);
         $request->merge(['status' => $statusInput]);
@@ -314,7 +314,7 @@ class ApplicationController extends Controller
 
         // Penguncian Otorisasi: Saat status berada di WAITING_APPROVAL, status ACCEPTED dan ACTIVE
         // HANYA dapat disahkan oleh Atasan (supervisor) atau super_admin
-        if ($oldStatus === 'waiting_approval' && in_array($newStatus, ['accepted', 'active'], true) && ! $isSuperAdmin && ! $isSupervisor) {
+        if ($oldStatus === 'waiting_approval' && in_array($newStatus, ['accepted', 'active'], true) && ! ApplicationApprovalPolicy::canApprove($user, $application)) {
             return redirect()->back()
                 ->with('error', 'Status pengajuan saat ini sedang menunggu persetujuan Atasan. Persetujuan akhir (ACC) hanya dapat dilakukan oleh Atasan (Tim Kerja Umum dan Kepegawaian) atau Super Admin.')
                 ->withInput();
@@ -323,7 +323,9 @@ class ApplicationController extends Controller
         // Alur Double ACC: Jika Admin Dinas staf biasa menyetujui pengajuan awal (dari pending),
         // otomatis arahkan status ke waiting_approval (Menunggu ACC Atasan). Berlaku juga untuk 'active',
         // supaya Admin Dinas tidak bisa melompati persetujuan Atasan dengan langsung mengaktifkan magang.
-        if (! $isSuperAdmin && ! $isSupervisor && in_array($newStatus, ['accepted', 'active'], true) && in_array($oldStatus, ['pending', 'waiting_approval'], true)) {
+        if (in_array($newStatus, ['accepted', 'active'], true) && in_array($oldStatus, ['pending', 'waiting_approval'], true)
+            && (! ApplicationApprovalPolicy::canApprove($user, $application)
+                || ($application->group && ! ApplicationApprovalPolicy::canApproveSelection($user, $application->group->applications)))) {
             $newStatus = ApplicationStatus::WAITING_APPROVAL->value;
         }
 
@@ -440,6 +442,11 @@ class ApplicationController extends Controller
                 $group = $application->group()->lockForUpdate()->first();
                 $application = Application::query()->lockForUpdate()->findOrFail($application->id);
                 $application->setRelation('group', $group);
+                if (in_array($oldStatus, ['pending', 'waiting_approval'], true)
+                    && in_array($newStatus, ['accepted', 'active'], true)
+                    && ! $this->canFinalizeLocked($user, $application, $group)) {
+                    throw ValidationException::withMessages(['status' => 'Tahap persetujuan berubah. Muat ulang pengajuan sebelum mencoba lagi.']);
+                }
                 $letterToken = $application->letter_token ?: $letterToken;
                 if ($structured) {
                     [$number, $date] = $allocator->dispusipDetails($application, $request->validated('letter_sequence'), $request->validated('letter_date'), in_array($newStatus, ['accepted', 'active'], true));
@@ -713,7 +720,9 @@ class ApplicationController extends Controller
         }
 
         $newStatus = $request->status;
-        $isApprover = $isSuperAdmin || $user->role === 'supervisor';
+        $inReview = $group->applications->contains(fn ($application) => in_array($application->statusValue(), ['pending', 'waiting_approval'], true));
+        $isApprover = $isSuperAdmin || $user->role === 'supervisor'
+            || ($inReview && ApplicationApprovalPolicy::canApproveSelection($user, $group->applications));
 
         // Double ACC: Admin Dinas tidak boleh langsung menerima ATAU mengaktifkan kelompok yang
         // masih dalam tahap seleksi; keduanya diarahkan ke "Menunggu ACC Atasan".
@@ -774,7 +783,7 @@ class ApplicationController extends Controller
         $year = date('Y');
         $letterToken = $group->letter_token ?: Str::random(32);
 
-        DB::transaction(function () use ($group, $targetApplications, $newStatus, $request, $year, $letterToken) {
+        DB::transaction(function () use ($group, $targetApplications, $newStatus, $request, $year, $letterToken, $user) {
             $agencyId = $group->unit?->agency_profile_id;
             $group = InternshipGroup::query()->lockForUpdate()->findOrFail($group->id);
             $letterToken = $group->letter_token ?: $letterToken;
@@ -786,7 +795,11 @@ class ApplicationController extends Controller
                 ->when($hasLetter, fn ($query) => $query->whereIn('status', $newStatus === 'waiting_approval'
                     ? ['pending', 'waiting_approval']
                     : ['pending', 'waiting_approval', 'accepted']))
+                ->lockForUpdate()
                 ->get();
+            if (in_array($newStatus, ['accepted', 'active'], true) && ! ApplicationApprovalPolicy::canApproveSelection($user, $targetApplications)) {
+                throw ValidationException::withMessages(['status' => 'Tahap persetujuan anggota berubah. Muat ulang pengajuan kelompok.']);
+            }
             $structured = $allocator->usesDispusipFormat($agencyId);
             $letterDate = $group->letter_date?->toDateString() ?: now()->toDateString();
             $groupAutoNumber = null;
@@ -980,7 +993,8 @@ class ApplicationController extends Controller
             // Alur Double ACC Massal: Admin Dinas staf biasa → waiting_approval → Atasan ACC akhir
             // Selaraskan dengan logika single-update di updateStatus()
             $effectiveAction = $action;
-            if ($action === 'accepted' && ! $isSuperAdmin && ! ($user->role === 'supervisor')) {
+            if ($action === 'accepted' && (! ApplicationApprovalPolicy::canApprove($user, $application)
+                || ($application->group && ! ApplicationApprovalPolicy::canApproveSelection($user, $application->group->applications)))) {
                 $effectiveAction = ApplicationStatus::WAITING_APPROVAL->value;
             }
 
@@ -1003,13 +1017,16 @@ class ApplicationController extends Controller
                 continue;
             }
 
-            DB::transaction(function () use ($application, $effectiveAction, $oldStatus, $request, $autoLetterNumber, $letterToken, $paddedId, $year, $assignedMentorId, $isSuperAdmin, $allocator, $structured, $hasLetter) {
+            $updated = DB::transaction(function () use ($application, $effectiveAction, $oldStatus, $request, $autoLetterNumber, $letterToken, $paddedId, $year, $assignedMentorId, $isSuperAdmin, $allocator, $structured, $hasLetter, $user): bool {
                 $number = null;
                 $letterDate = null;
                 if ($hasLetter) {
                     $bulkGroup = $application->group()->lockForUpdate()->first();
                     $application = Application::query()->lockForUpdate()->findOrFail($application->id);
                     $application->setRelation('group', $bulkGroup);
+                    if (in_array($effectiveAction, ['accepted', 'active'], true) && ! $this->canFinalizeLocked($user, $application, $bulkGroup)) {
+                        return false;
+                    }
                     $letterToken = $application->letter_token ?: $letterToken;
                     if ($structured) {
                         [$number, $letterDate] = $allocator->dispusipDetails($application, null, null, $effectiveAction !== 'waiting_approval');
@@ -1117,7 +1134,15 @@ class ApplicationController extends Controller
                 if ($effectiveAction === ApplicationStatus::WAITING_APPROVAL->value) {
                     NotificationService::notifySupervisorForApplication($application);
                 }
+
+                return true;
             });
+
+            if (! $updated) {
+                $failCount++;
+
+                continue;
+            }
 
             if ($application->group_id) {
                 $processedGroupIds[] = $application->group_id;
@@ -1139,6 +1164,17 @@ class ApplicationController extends Controller
         } else {
             return redirect()->route('admin.applications.index')->with('error', 'Gagal memperbarui status secara massal. Pastikan kuota tersedia dan pengajuan berstatus pending.');
         }
+    }
+
+    private function canFinalizeLocked(User $actor, Application $application, ?InternshipGroup $group): bool
+    {
+        if (! in_array($application->statusValue(), ['pending', 'waiting_approval'], true)
+            || ! ApplicationApprovalPolicy::canApprove($actor, $application)) {
+            return false;
+        }
+
+        return $group === null || $actor->isSuperAdmin() || $actor->role === 'supervisor'
+            || ApplicationApprovalPolicy::canApproveSelection($actor, $group->applications()->with('unit')->lockForUpdate()->get());
     }
 
     /**

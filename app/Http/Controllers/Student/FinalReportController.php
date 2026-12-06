@@ -10,6 +10,7 @@ use App\Models\AuditLog;
 use App\Models\FinalReport;
 use App\Models\InternshipProject;
 use App\Services\FinalReportUpload;
+use App\Support\EvaluationPolicy;
 use App\Support\FinalReportPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -52,7 +53,7 @@ class FinalReportController extends Controller
         // 3. Jika sudah diterima dan memiliki placement, baru cek DPL & ambil data laporan
         if ($placement) {
             // Syarat Wajib: DPL Harus Sudah Dipilih sebelum mengisi/mengakses Laporan Akhir
-            if (empty($placement->academic_advisor_id) && empty($placement->pembimbing_id)
+            if (EvaluationPolicy::dplEnabled() && empty($placement->academic_advisor_id) && empty($placement->pembimbing_id)
                 && ($reportRequired || $application->status !== ApplicationStatus::COMPLETED)) {
                 return redirect()->route('dashboard')->with('error', 'Silakan pilih Pembimbing terlebih dahulu sebelum mengakses pengunggahan Laporan Akhir.');
             }
@@ -85,7 +86,7 @@ class FinalReportController extends Controller
             return redirect()->route('student.final_report.index')->with('error', 'Pengunggahan laporan akhir telah ditutup karena magang Anda sudah selesai.');
         }
 
-        if (empty($placement->academic_advisor_id) && empty($placement->pembimbing_id)) {
+        if (EvaluationPolicy::dplEnabled() && empty($placement->academic_advisor_id) && empty($placement->pembimbing_id)) {
             return redirect()->route('dashboard')->with('error', 'Akses ditolak: Silakan pilih Pembimbing terlebih dahulu.');
         }
 
