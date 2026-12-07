@@ -29,7 +29,7 @@ final class CommunicationChatDefinitions
             $switches['lampiran_'.$key] = 'Izinkan lampiran '.$label;
         }
         foreach (array_keys(self::CONTACT_ROLES) as $key) {
-            $switches['kontak_'.$key] = 'Peserta boleh memulai chat dengan '.(['dinas' => 'admin dinas dan supervisor', 'kampus' => 'admin kampus atau sekolah', 'dosen' => 'dosen atau guru pembimbing'][$key] ?? $key);
+            $switches['kontak_'.$key] = 'Peserta boleh memulai chat dengan '.(['dinas' => 'admin dinas dan supervisor', 'kampus' => 'admin kampus atau sekolah', 'dosen' => 'pembimbing kampus atau sekolah'][$key] ?? $key);
         }
         foreach ($switches as $key => $label) {
             $help = str_starts_with($key, 'kontak_') ? 'Hanya kontak yang memiliki hubungan sesuai aturan direktori chat.' : 'Berlaku untuk pesan baru.';

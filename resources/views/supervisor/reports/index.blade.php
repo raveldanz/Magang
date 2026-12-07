@@ -129,7 +129,7 @@
                                                 <div class="font-bold text-slate-900 text-sm leading-tight truncate" title="{{ $student?->name ?? '-' }}">
                                                     {{ $student?->name ?? '-' }}
                                                 </div>
-                                                <div class="text-xs text-slate-600 font-mono mt-0.5 truncate" title="NIM: {{ $profile?->nim ?? '-' }} &bull; {{ $profile?->universitas ?? '-' }}">
+                                                <div class="text-xs text-slate-600 font-mono mt-0.5 truncate" title="NIM/NIS: {{ $profile?->nim ?? '-' }} &bull; {{ $profile?->universitas ?? '-' }}">
                                                     NIM/NIS: {{ $profile?->nim ?? '-' }} &bull; {{ $profile?->universitas ?? '-' }}
                                                 </div>
                                             </div>

@@ -242,6 +242,10 @@
         $fmtScore = function ($v) {
             return isset($v) && is_numeric($v) ? ((float) $v == (int) $v ? (int) $v : number_format((float) $v, 1)) : ($v ?? '-');
         };
+
+        // B15 (Pengaturan Sistem > Dokumen): foto dan judul proyek, bawaan mati.
+        $trPhoto = $doc->showPhoto ? \App\Support\CertificateExtras::photoDataUri($profile ?? null) : null;
+        $trProjects = $doc->showProject ? \App\Support\CertificateExtras::projectTitles($placement ?? null) : [];
     @endphp
 
     @if ($doc->showTranscript)
@@ -281,7 +285,12 @@
         <div class="tr-body relative z-10 flex-1 flex flex-col justify-center px-8" data-tr-part="body">
 
             <!-- Biodata -->
+            @if ($trPhoto)
+            <div class="tr-bio shrink-0 grid gap-x-8 rounded-2xl px-6" data-tr-bio style="grid-template-columns: auto 1fr 1fr; background-color: {{ $tBand }}; border: 1px solid {{ $tLine }};">
+                <img src="{{ $trPhoto }}" alt="Foto {{ $student->name }}" class="self-center rounded-lg object-cover" style="width: 72px; height: 96px; border: 1px solid {{ $tLine }};">
+            @else
             <div class="tr-bio shrink-0 grid grid-cols-2 gap-x-10 rounded-2xl px-6" data-tr-bio style="background-color: {{ $tBand }}; border: 1px solid {{ $tLine }};">
+            @endif
                 <table class="w-full">
                     <tr>
                         <td class="w-36 text-slate-500">Nama Peserta Magang</td>
@@ -315,6 +324,13 @@
                         <td class="text-slate-400">:</td>
                         <td class="text-slate-800">{{ \Carbon\Carbon::parse($application->start_date)->translatedFormat('d/m/Y') }} s.d. {{ \Carbon\Carbon::parse($application->end_date)->translatedFormat('d/m/Y') }}</td>
                     </tr>
+                    @if ($trProjects !== [])
+                    <tr>
+                        <td class="text-slate-500 align-top">Judul Proyek</td>
+                        <td class="text-slate-400 align-top">:</td>
+                        <td class="text-slate-800">{{ implode('; ', $trProjects) }}</td>
+                    </tr>
+                    @endif
                 </table>
             </div>
 

@@ -94,7 +94,7 @@
             <!-- Name -->
             <div>
                 <label for="name" class="block font-bold text-slate-700 text-xs uppercase tracking-wider leading-snug"
-                    x-text="roleType === 'advisor' ? 'NAMA LENGKAP & GELAR (DOSEN / GURU)' : 'NAMA LENGKAP PESERTA (SESUAI KTP/KTM/KARTU PELAJAR)'">
+                    x-text="roleType === 'advisor' ? 'NAMA LENGKAP DAN GELAR (DOSEN / GURU)' : 'NAMA LENGKAP PESERTA (SESUAI KTP/KTM/KARTU PELAJAR)'">
                 </label>
                 <input id="name"
                     class="block mt-1.5 w-full min-h-[44px] rounded-xl bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 text-sm shadow-2xs py-2.5 px-3.5 transition"

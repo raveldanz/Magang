@@ -7,6 +7,7 @@ use App\Services\UniversityResolver;
 use App\Support\EvaluationPolicy;
 use App\Support\FinalReportPolicy;
 use App\Support\LogbookCompletionPolicy;
+use App\Support\Setting;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -258,11 +259,39 @@ class Application extends Model
             $blockers[] = $blocker;
         }
 
+        if ($blocker = $this->minimumScoreBlocker()) {
+            $blockers[] = $blocker;
+        }
+
         if ($this->statusValue() !== ApplicationStatus::COMPLETED->value) {
             $blockers[] = 'Status magang belum dinyatakan lulus / selesai.';
         }
 
         return $blockers;
+    }
+
+    /**
+     * Nilai minimum kelulusan (Pengaturan Sistem > Penilaian, E6). Hanya diperiksa setelah
+     * penilaian lengkap dan tidak berlaku surut bagi sertifikat yang sudah terbit.
+     */
+    public function minimumScoreBlocker(): ?string
+    {
+        $minimum = (int) Setting::get('penilaian.nilai_minimum');
+        $placement = $this->placement;
+        $evaluation = $placement?->evaluation;
+
+        if ($minimum <= 0 || ! $evaluation || $this->evaluationBlockers() !== [] || $placement->certificate()->exists()) {
+            return null;
+        }
+
+        $score = round((float) $evaluation->nilai_akhir, 2);
+        if ($score >= $minimum) {
+            return null;
+        }
+
+        $shown = rtrim(rtrim(number_format($score, 2, ',', ''), '0'), ',');
+
+        return "Nilai akhir {$shown} di bawah nilai minimum kelulusan {$minimum}. Sertifikat tidak diterbitkan; hubungi Admin Dinas untuk surat keterangan.";
     }
 
     /** @return array<string, string> Bidang penilaian yang belum lengkap, menurut peran penilai. */
