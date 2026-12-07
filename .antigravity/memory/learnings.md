@@ -4768,3 +4768,9 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Kampus pada data uji memiliki bobot dosen bawaan 0%.
 - **Fix Applied:** Skenario dua penilai menetapkan bobot mentor 40% dan dosen 60%.
 - **Prevention Rule:** Nyatakan bobot setiap peran dalam data uji yang mengharapkan pengingat penilaian.
+
+### [LRN-183] Istilah DPL muncul lagi pada fitur baru
+- **Problem:** Label Pengaturan Sistem, kartu alur tanpa penilai kampus, pesan sukses/gagal, dan pratinjau dampak kembali menampilkan "DPL" dan "mahasiswa" setelah revisi istilah LRN-141/LRN-157.
+- **Root Cause:** Teks baru ditulis dari nama kode (`dpl_menilai`, `tanpa_dpl`, `DplImpact`) tanpa dicek terhadap aturan istilah, dan tes hanya mencocokkan teks lama.
+- **Fix Applied:** Teks tampil diganti menjadi "Pembimbing Kampus/Sekolah", "Mentor Lapangan", dan "Peserta Magang"; komentar HTML yang menyebut DPL dijadikan komentar Blade; nama berkas rekap memakai "Pembimbing". Nama kode dan kolom tidak diubah.
+- **Prevention Rule:** Saat menambah teks tampil, jangan menurunkannya dari nama kunci atau kelas. Tes halaman baru menyertakan `assertDontSee('DPL')`; komentar di view memakai `{{-- --}}` agar tidak ikut terkirim ke browser.

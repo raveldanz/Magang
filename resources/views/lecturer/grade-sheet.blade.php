@@ -254,7 +254,7 @@
                     </td>
                 </tr>
 
-                <!-- 2. Nilai Akademik (DPL) Dinamis Sesuai Aspek Kampus -->
+                {{-- 2. Nilai Akademik (DPL) Dinamis Sesuai Aspek Kampus --}}
                 @foreach ($dosenAspects as $idx => $aspect)
                     @php
                         $letterIndex = chr(97 + $idx); // a, b, c, d...
@@ -297,7 +297,7 @@
             </tbody>
         </table>
 
-        <!-- 3. KETERANGAN & CATATAN EVALUASI AKADEMIK DPL -->
+        {{-- 3. KETERANGAN & CATATAN EVALUASI AKADEMIK DPL --}}
         <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-sans">
             <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
                 <span class="font-bold text-slate-800 block uppercase tracking-wider text-[11px]">Status Dokumen & Verifikasi:</span>

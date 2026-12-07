@@ -84,7 +84,7 @@
                             {{ $pendingLecturers->count() }} Pembimbing Menunggu Persetujuan Anda
                         </h3>
                         <p class="text-sm text-amber-900 mt-0.5">
-                            Akun ini didaftarkan sendiri oleh dosen/guru. Pastikan orangnya benar pembimbing dari institusi Anda, lalu tekan Setujui. Sebelum disetujui, peserta magang belum bisa memilihnya.
+                            Akun ini didaftarkan sendiri oleh pemiliknya. Pastikan orangnya benar pembimbing dari institusi Anda, lalu tekan Setujui. Sebelum disetujui, peserta magang belum bisa memilihnya.
                         </p>
                     </div>
                     <ul class="divide-y divide-amber-200/70 bg-white rounded-2xl border border-amber-200">

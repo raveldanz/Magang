@@ -293,7 +293,7 @@
                                 <p class="text-[11px] text-gray-400">Atur 0% jika evaluasi murni diserahkan 100% ke Pembimbing Kampus/Sekolah.</p>
                             </div>
 
-                            <!-- Bobot DPL Kampus -->
+                            {{-- Bobot DPL Kampus --}}
                             <div class="space-y-1.5">
                                 <div class="flex justify-between items-center text-xs">
                                     <label class="font-bold text-slate-700">Bobot Pembimbing</label>
@@ -306,7 +306,7 @@
 
                         </div>
 
-                        <!-- Checkbox Wajib DPL -->
+                        {{-- Checkbox Wajib DPL --}}
                         <div class="pt-2 border-t border-slate-200 flex items-center gap-2">
                             <input type="checkbox" name="require_dpl" value="1" id="require_dpl" {{ old('require_dpl', $university->require_dpl ?? false) ? 'checked' : '' }} class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
                             <label for="require_dpl" class="text-xs text-gray-700 font-medium">
@@ -375,7 +375,7 @@
                                 </div>
                             </div>
 
-                            <!-- Kolom 2: Komponen DPL Kampus -->
+                            {{-- Kolom 2: Komponen DPL Kampus --}}
                             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
                                 <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                                     <div class="flex items-center gap-1.5">

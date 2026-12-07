@@ -120,7 +120,7 @@
                     </div>
                 </div>
 
-                <!-- Card Pembimbing & Plotting DPL -->
+                {{-- Card Pembimbing & Plotting DPL --}}
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs space-y-3">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div>

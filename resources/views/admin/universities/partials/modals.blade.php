@@ -1,6 +1,6 @@
 {{-- Halaman detail kampus (admin): Modal tambah DPL & penugasan DPL. Di-include dari admin/universities/show.blade.php. --}}
         <!-- ============================================================== -->
-        <!-- MODAL 1: TAMBAH DOSEN DPL BARU                                -->
+        {{-- MODAL 1: TAMBAH DOSEN DPL BARU                                --}}
         <!-- ============================================================== -->
         <div x-show="showAddDosenModal" 
              class="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
@@ -57,7 +57,7 @@
         </div>
 
         <!-- ============================================================== -->
-        <!-- MODAL 2: PENUGASAN / PLOTTING DPL UNTUK MAHASISWA              -->
+        {{-- MODAL 2: PENUGASAN / PLOTTING DPL UNTUK MAHASISWA              --}}
         <!-- ============================================================== -->
         @if (\App\Support\EvaluationPolicy::dplEnabled())
         <div x-show="showAssignAdvisorModal" 

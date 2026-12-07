@@ -122,7 +122,7 @@
                     </div>
                 </div>
 
-                <!-- Versi HP: kartu dosen DPL -->
+                {{-- Versi HP: kartu dosen DPL --}}
                 <div class="m-only mlist">
                     @forelse($dosens as $dosen)
                         <div class="mcard">
