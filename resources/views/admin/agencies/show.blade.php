@@ -127,6 +127,7 @@
                                     </div>
                                     <div class="mt-2.5">
                                         @if($isSuperAdmin && $firstAdmin)
+                                            @loginAs
                                             <form action="{{ route('admin.impersonate', $firstAdmin->id) }}" method="POST" class="m-0">
                                                 @csrf
                                                 <input type="hidden" name="return_to" value="{{ url()->current() }}">
@@ -137,6 +138,7 @@
                                                     <span>Masuk Sebagai Admin</span>
                                                 </button>
                                             </form>
+                                            @endloginAs
                                         @else
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/70">
                                                 Belum Dibuat
@@ -206,6 +208,7 @@
                         @endphp
                         <div class="pt-2 border-t border-slate-200/80">
                             @if($supervisorUser)
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $supervisorUser->id) }}" method="POST" class="m-0">
                                     @csrf
                                     <input type="hidden" name="return_to" value="{{ url()->current() }}">
@@ -216,6 +219,7 @@
                                         <span>Masuk Sebagai Supervisor</span>
                                     </button>
                                 </form>
+                                @endloginAs
                             @else
                                 <div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-center font-medium">
                                     Akun Supervisor belum terdaftar
@@ -390,6 +394,7 @@
                                         <td class="rt-actions py-3.5 px-4 text-right" data-label="Aksi Manajemen">
                                             <div class="inline-flex items-center justify-end gap-1.5 align-middle">
                                                 @if($isSuperAdmin)
+                                                    @loginAs
                                                     <form action="{{ route('admin.impersonate', $u->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle">
                                                         @csrf
                                                         <input type="hidden" name="return_to" value="{{ url()->current() }}">
@@ -397,6 +402,7 @@
                                                             Login As
                                                         </button>
                                                     </form>
+                                                    @endloginAs
                                                 @endif
                                                 <a href="{{ route('admin.users.edit', ['user' => $u->id, 'return_to' => url()->current()]) }}" class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-blue-50 border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white hover:border-blue-600 cursor-pointer" title="Edit Akun">
                                                     Edit
@@ -467,11 +473,13 @@
                                 <div class="mcard-foot">
                                     <div class="cc-actions">
                                         @if($isSuperAdmin)
+                                            @loginAs
                                             <form action="{{ route('admin.impersonate', $u->id) }}" method="POST">
                                                 @csrf
                                                 <input type="hidden" name="return_to" value="{{ url()->current() }}">
                                                 <button type="submit" class="mbtn mbtn-login">Login As</button>
                                             </form>
+                                            @endloginAs
                                         @endif
                                         <a href="{{ route('admin.users.edit', ['user' => $u->id, 'return_to' => url()->current()]) }}" class="mbtn mbtn-soft">Edit</a>
                                         @if($isSuperAdmin)

@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Middleware\ApplySecuritySettings;
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\EnsureNotUnderMaintenance;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureSuperAdmin;
 use App\Support\UploadLimits;
@@ -27,11 +29,17 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => EnsureAccountIsActive::class,
         ]);
 
+        // Lama sesi dan masa token dari Pengaturan Sistem harus berlaku sebelum sesi dimulai
+        $middleware->web(prepend: [ApplySecuritySettings::class]);
+        $middleware->api(prepend: [ApplySecuritySettings::class]);
+
         // Akun berstatus Nonaktif diputus sesinya di seluruh halaman web (termasuk sesi "Ingat saya")
         $middleware->web(append: [
             EnsureAccountIsActive::class,
             EnsurePasswordChanged::class,
+            EnsureNotUnderMaintenance::class,
         ]);
+        $middleware->api(append: [EnsureNotUnderMaintenance::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // PostgreSQL menolak nilai bukan angka (atau terlalu besar) pada kolom ID dengan SQLSTATE 22P02/22003,

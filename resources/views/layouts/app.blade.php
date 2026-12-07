@@ -47,6 +47,14 @@
         <div class="min-h-screen bg-[#F5F8FC] w-full overflow-x-clip flex flex-col">
             
             <header class="sticky top-0 z-50 bg-white w-full border-b border-slate-200/80">
+                @if(auth()->user()?->isSuperAdmin() && \App\Support\SecurityPolicy::maintenanceEnabled())
+                    <aside aria-label="Mode pemeliharaan" class="bg-amber-100 text-amber-900 border-b border-amber-300 w-full">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 min-h-[44px] text-xs sm:text-sm font-semibold">
+                            <span>Mode pemeliharaan menyala. Hanya Super Admin yang bisa memakai aplikasi.</span>
+                            <a href="{{ route('admin.system_settings.show', ['category' => 'keamanan', 'section' => 'pemeliharaan']) }}" class="underline font-bold min-h-[44px] sm:min-h-0 inline-flex items-center">Matikan di Pengaturan Sistem</a>
+                        </div>
+                    </aside>
+                @endif
                 @if(session()->has('impersonator_id'))
                     <aside aria-label="Impersonation Alert" class="bg-gradient-to-r from-amber-600 via-rose-600 to-red-600 text-white shadow-md border-b border-rose-700/60 w-full overflow-hidden">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 min-h-[44px]">

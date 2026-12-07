@@ -47,6 +47,7 @@
                         @if($isSuperAdmin)
                         <div class="flex flex-wrap items-center gap-3 pt-4 border-t border-slate-100">
                             @if($isSuperAdmin)
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $adminAccount->id) }}" method="POST" class="m-0">
                                     @csrf
                                     <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer">
@@ -54,6 +55,7 @@
                                         <span>Masuk Sebagai Admin Kampus/Sekolah (Login As)</span>
                                     </button>
                                 </form>
+                                @endloginAs
                             @endif
 
                             @if($isSuperAdmin)

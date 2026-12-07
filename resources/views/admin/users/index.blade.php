@@ -341,6 +341,7 @@
 
                                             <!-- Tombol Impersonate / Login As -->
                                             @if($isSuperAdmin && $u->id !== $currentUser->id && !$isSuperAdminUser)
+                                                @loginAs
                                                 <form action="{{ route('admin.impersonate', $u->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle">
                                                     @csrf
                                                     <button type="submit" title="Masuk sebagai {{ $u->name }} (Login As)"
@@ -348,6 +349,7 @@
                                                         Login As
                                                     </button>
                                                 </form>
+                                                @endloginAs
                                             @endif
 
                                             @if($isSuperAdmin && $u->isAdvisor() && $u->isPendingApproval())
@@ -548,6 +550,7 @@
                                         <!-- Format 4 Tombol: 2x2 Grid Simetris Sempurna -->
                                         <div class="grid grid-cols-2 gap-2">
                                             <!-- Login As -->
+                                            @loginAs
                                             <form action="{{ route('admin.impersonate', $u->id) }}" method="POST" class="m-0">
                                                 @csrf
                                                 <button type="submit" 
@@ -557,6 +560,7 @@
                                                     <span>Login As</span>
                                                 </button>
                                             </form>
+                                            @endloginAs
 
                                             <!-- Edit -->
                                             <a href="{{ route('admin.users.edit', $u->id) }}" 

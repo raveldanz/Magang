@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Models\User;
+use App\Support\SecurityPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -35,7 +36,7 @@ class AuthController extends Controller
             ], 403);
         }
 
-        if (config('auth.force_password_change') && $user->must_change_password) {
+        if ($user->must_change_password && SecurityPolicy::forcePasswordChange()) {
             return response()->json([
                 'status' => 'error',
                 'message' => EnsurePasswordChanged::MESSAGE,

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\SecurityPolicy;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,7 +31,7 @@ class EnsurePasswordChanged
     {
         $user = $request->user();
 
-        if (! config('auth.force_password_change') || ! $user || ! $user->must_change_password) {
+        if (! $user || ! SecurityPolicy::forcePasswordChange() || ! $user->must_change_password) {
             return $next($request);
         }
 

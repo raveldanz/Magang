@@ -68,12 +68,14 @@
                                         <td class="rt-actions p-3.5 pr-4 text-right" data-label="Aksi">
                                             <div class="inline-flex items-center justify-end gap-1.5 align-middle">
                                                 @if($isSuperAdmin)
+                                                    @loginAs
                                                     <form action="{{ route('admin.impersonate', $dosen->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle">
                                                         @csrf
                                                         <button type="submit" class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-800 hover:text-white hover:border-slate-800 cursor-pointer" title="Login As sebagai Pembimbing ini">
                                                             Login As
                                                         </button>
                                                     </form>
+                                                    @endloginAs
 
                                                     <a href="{{ route('admin.users.edit', ['user' => $dosen->id, 'return_to' => url()->current() . '?tab=dosen']) }}" class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-blue-50 border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white hover:border-blue-600 cursor-pointer" title="Edit Akun Pembimbing">
                                                         Edit
@@ -143,10 +145,12 @@
                             @if($isSuperAdmin)
                                 <div class="mcard-foot">
                                     <div class="cc-actions">
+                                        @loginAs
                                         <form action="{{ route('admin.impersonate', $dosen->id) }}" method="POST">
                                             @csrf
                                             <button type="submit" class="mbtn mbtn-login">Login As</button>
                                         </form>
+                                        @endloginAs
                                         <a href="{{ route('admin.users.edit', ['user' => $dosen->id, 'return_to' => url()->current() . '?tab=dosen']) }}" class="mbtn mbtn-soft">Edit</a>
                                         <button type="button" class="mbtn mbtn-amber"
                                                 @click="$dispatch('open-reset-modal', {

@@ -96,6 +96,7 @@
                             </button>
 
                             @if($isSuperAdmin && !empty($cred['user_id']))
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $cred['user_id']) }}" method="POST"
                                     class="inline-block m-0">
                                     @csrf
@@ -109,6 +110,7 @@
                                         <span>Login As Admin Kampus</span>
                                     </button>
                                 </form>
+                                @endloginAs
                             @endif
                         </div>
                     </div>
@@ -470,6 +472,7 @@
                                     </button>
                                 </form>
                             @elseif($isSuperAdmin && $univ->universityAdmin)
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $univ->universityAdmin->id) }}" method="POST"
                                     class="shrink-0 m-0">
                                     @csrf
@@ -479,6 +482,7 @@
                                         Login As
                                     </button>
                                 </form>
+                                @endloginAs
                             @endif
 
                             <a href="{{ route('admin.universities.show', $univ->id) }}"
