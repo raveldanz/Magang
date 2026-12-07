@@ -196,7 +196,7 @@ class LecturerInnovationsTest extends TestCase
 
         $response->assertStatus(200);
         $this->assertTrue(str_contains($response->headers->get('content-type'), 'text/csv'));
-        $this->assertTrue(str_contains($response->headers->get('content-disposition'), 'Rekap_Bimbingan_DPL_'));
+        $this->assertTrue(str_contains($response->headers->get('content-disposition'), 'Rekap_Bimbingan_Pembimbing_'));
 
         // Check content
         ob_start();

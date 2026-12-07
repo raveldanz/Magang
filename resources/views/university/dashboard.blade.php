@@ -37,7 +37,7 @@
                         <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <div>
                             <p class="text-sm font-bold text-amber-900">{{ $pendingAdvisorsCount }} pembimbing menunggu persetujuan Anda</p>
-                            <p class="text-xs text-amber-800 mt-0.5">Akun ini didaftarkan sendiri oleh dosen/guru. Peserta magang baru bisa memilihnya setelah Anda setujui.</p>
+                            <p class="text-xs text-amber-800 mt-0.5">Akun ini didaftarkan sendiri oleh pemiliknya. Peserta magang baru bisa memilihnya setelah Anda setujui.</p>
                         </div>
                     </div>
                     <a href="{{ route('university.lecturers.index') }}" class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition shrink-0">

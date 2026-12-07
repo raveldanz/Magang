@@ -20,7 +20,7 @@
 
                     @unless (\App\Support\EvaluationPolicy::dplEnabled())
                         <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm font-semibold text-amber-900">
-                            Penilaian DPL sedang dimatikan di Pengaturan Sistem; kebijakan di bawah berlaku lagi saat dinyalakan.
+                            Penilaian Pembimbing Kampus/Sekolah sedang dimatikan di Pengaturan Sistem; kebijakan di bawah berlaku lagi saat dinyalakan.
                         </div>
                     @endunless
 

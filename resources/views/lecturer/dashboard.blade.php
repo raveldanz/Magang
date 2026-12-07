@@ -37,7 +37,7 @@
                 </div>
             @endif
 
-            <!-- PUSAT TINDAKAN DPL (Clean & Simple Alert Center) -->
+            {{-- PUSAT TINDAKAN DPL (Clean & Simple Alert Center) --}}
             @php
                 $hasUrgent = ($actionAlerts['pending_reports']->count() > 0) || 
                              ($actionAlerts['urgent_ending']->count() > 0) || 
@@ -115,7 +115,7 @@
                             @endif
                         </div>
 
-                        <!-- Alert 3: Logbook Perlu Review DPL -->
+                        {{-- Alert 3: Logbook Perlu Review DPL --}}
                         <div class="p-4 rounded-xl bg-slate-50 {{ $actionAlerts['pending_logbooks_count'] > 0 ? 'flex' : 'hidden sm:flex' }} flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between gap-2 text-base sm:text-xs font-bold sm:font-semibold text-slate-800 sm:text-slate-700">
@@ -240,7 +240,7 @@
                 </form>
             </div>
 
-            <!-- 3. DAFTAR MAHASISWA BIMBINGAN DPL (Clean Surface, No Heavy Outer Border) -->
+            {{-- 3. DAFTAR MAHASISWA BIMBINGAN DPL (Clean Surface, No Heavy Outer Border) --}}
             <div class="bg-white rounded-2xl shadow-xs overflow-hidden">
                 <div class="p-4 sm:p-5 flex items-center justify-between border-b border-slate-100">
                     <div>
@@ -431,7 +431,7 @@
                                         @endif
                                     </td>
 
-                                    <!-- Dual-Status Nilai (Dinas & DPL) & Kumulatif -->
+                                    {{-- Dual-Status Nilai (Dinas & DPL) & Kumulatif --}}
                                     <td class="py-3 px-3 text-center">
                                         <div class="flex flex-col items-center gap-1">
                                             @if($isMentorOnly)
@@ -446,7 +446,7 @@
                                                 @endif
                                                 <span class="text-[10px] text-slate-400">100% Nilai Dinas</span>
                                             @else
-                                                <!-- Dual Indicator: Mentor + DPL -->
+                                                {{-- Dual Indicator: Mentor + DPL --}}
                                                 <div class="flex items-center gap-1.5">
                                                     @if($nilaiDinas > 0)
                                                         <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700" title="Nilai Pembimbing Lapangan Dinas">
