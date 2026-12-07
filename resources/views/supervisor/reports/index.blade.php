@@ -96,7 +96,7 @@
                 </div>
             </form>
 
-            <!-- 3. Tabel Data Mahasiswa (Desktop Table) -->
+            {{-- 3. Tabel Data Mahasiswa (Desktop Table) --}}
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs overflow-hidden">
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">

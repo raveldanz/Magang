@@ -141,7 +141,7 @@
     }
 }">
 
-    <!-- 1. Info Singkat Mahasiswa (Grid 2x2 Lapang & Terstruktur) -->
+    {{-- 1. Info Singkat Mahasiswa (Grid 2x2 Lapang & Terstruktur) --}}
     <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <h3 class="font-bold text-base text-slate-900">Data Peserta Magang &amp; Penempatan</h3>
@@ -179,7 +179,7 @@
         </div>
     </div>
 
-    <!-- Notifikasi Khusus jika Kampus Memberlakukan Mentor Only bagi Dosen -->
+    {{-- Notifikasi Khusus jika Kampus Memberlakukan Mentor Only bagi Dosen --}}
     @if ($role === 'lecturer' && $isMentorOnly)
         <div class="bg-blue-50/60 rounded-2xl p-4 sm:p-5 border border-blue-200 text-sm text-blue-900 shadow-2xs">
             <div class="font-bold mb-1">Kebijakan Evaluasi Kampus: 100% Mentor Lapangan</div>
@@ -211,7 +211,7 @@
             <fieldset @disabled($lockReason) class="space-y-6">
 
             @if ($role === 'lecturer' && $isMentorOnly)
-                <!-- Tampilan Read-Only Nilai Mentor untuk Dosen Pembimbing di Kampus Mentor Only -->
+                {{-- Tampilan Read-Only Nilai Mentor untuk Dosen Pembimbing di Kampus Mentor Only --}}
                 <div>
                     <h3 class="text-sm sm:text-base font-bold text-slate-900">
                         Nilai Evaluasi Mentor Lapangan

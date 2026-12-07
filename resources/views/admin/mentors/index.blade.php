@@ -61,7 +61,7 @@
                         </div>
                     @elseif(isset($units) && $units->count() > 0)
                         <select name="unit_id" onchange="this.form.submit()" class="w-full sm:w-auto min-h-[44px] sm:min-h-0 text-xs py-2.5 rounded-xl border-gray-200 shadow-2xs font-semibold focus:ring-blue-500 focus:border-blue-500">
-                            <option value="">-- Semua Bidang / Divisi Dispusip --</option>
+                            <option value="">-- Semua Unit Bidang Dispusip --</option>
                             @foreach($units as $u)
                                 <option value="{{ $u->id }}" {{ request('unit_id') == $u->id ? 'selected' : '' }}>
                                     {{ $u->name }}

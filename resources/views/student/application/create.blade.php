@@ -227,7 +227,7 @@
                 </div>
             @endif
 
-            <!-- 1. FORM PENGAJUAN BARU / STATUS BANNER (Disembunyikan jika mahasiswa masih berada dalam mode perbaikan berkas kelompok) -->
+            {{-- 1. FORM PENGAJUAN BARU / STATUS BANNER (Disembunyikan jika mahasiswa masih berada dalam mode perbaikan berkas kelompok) --}}
             @php
                 $individualRevision = $applicationHistory->first()?->statusValue() === 'rejected' && ! $applicationHistory->first()->group_id;
             @endphp
@@ -276,13 +276,13 @@
                                 @if(in_array($actSt, ['pending', 'waiting_approval']))
                                     Berkas pengajuan magang Anda di
                                     <strong>{{ $activeApplication->unit->agencyProfile->agency_name ?? 'Pemerintah Kota Surabaya' }}</strong>
-                                    (Divisi: {{ $activeApplication->unit->name ?? '-' }}) saat ini sedang dalam tahap seleksi &
+                                    (Unit Bidang: {{ $activeApplication->unit->name ?? '-' }}) saat ini sedang dalam tahap seleksi &
                                     verifikasi oleh Tim Admin Dinas. Anda belum dapat mengajukan magang baru sampai proses ini
                                     selesai.
                                 @elseif(in_array($actSt, ['accepted', 'active']))
                                     Selamat! Anda telah resmi diterima magang di
                                     <strong>{{ $activeApplication->unit->agencyProfile->agency_name ?? 'Pemerintah Kota Surabaya' }}</strong>
-                                    (Divisi: {{ $activeApplication->unit->name ?? '-' }}). Silakan fokus pada pelaksanaan kegiatan
+                                    (Unit Bidang: {{ $activeApplication->unit->name ?? '-' }}). Silakan fokus pada pelaksanaan kegiatan
                                     magang harian Anda.
                                 @elseif($actSt === 'completed')
                                     Anda telah menyelesaikan seluruh rangkaian kegiatan magang serta menerima penilaian akhir resmi.
@@ -769,7 +769,7 @@
                                     @csrf
                                     <input type="hidden" name="_application_mode" value="individual">
 
-                                    <!-- Bagian A: Pilihan Instansi & Unit Kerja / Divisi Magang Dispusip -->
+                                    {{-- Bagian A: Pilihan Instansi & Unit Kerja / Divisi Magang Dispusip --}}
                                     @php
                                         $selectedUnitId = old('unit_id', '');
                                         $selectedUnit = $units->firstWhere('id', (int) $selectedUnitId);
@@ -843,7 +843,7 @@
                                     <!-- 2. Pemilihan Bidang Resmi Dispusip -->
                                     <div>
                                         <x-searchable-select name="unit_id" :items="$unitItems" :selected="$selectedUnitId"
-                                            label="Pilihan Bidang / Divisi Resmi Dispusip Surabaya"
+                                            label="Pilihan Unit Bidang Dispusip Surabaya"
                                             placeholder="-- Cari atau Pilih Bidang Resmi Dispusip Surabaya --" :required="true"
                                             :show-asterisk="true" />
                                         @error('unit_id')
@@ -900,7 +900,7 @@
 
                                             $cvDisplayName = $hasCv ? ('CV_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . pathinfo($studentProfile->cv_path, PATHINFO_EXTENSION)) : '';
                                             $idCardExt = $hasIdCard ? pathinfo($studentProfile->id_card_path, PATHINFO_EXTENSION) : 'pdf';
-                                            $idCardDisplayName = $hasIdCard ? ('KTM_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . $idCardExt) : '';
+                                            $idCardDisplayName = $hasIdCard ? ('Identitas_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . $idCardExt) : '';
                                         @endphp
 
                                         <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
@@ -968,7 +968,7 @@
                                                             <a href="{{ route('student.document', ['userId' => Auth::id(), 'type' => 'id_card']) }}"
                                                                 target="_blank"
                                                                 class="text-blue-600 hover:text-blue-800 hover:underline font-semibold text-xs truncate block cursor-pointer"
-                                                                title="Buka KTM">
+                                                                title="Buka kartu identitas">
                                                                 {{ $idCardDisplayName }}
                                                             </a>
                                                         @else

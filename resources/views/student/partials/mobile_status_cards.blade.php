@@ -45,7 +45,7 @@
                         </div>
                     </div>
 
-                    <!-- Card 2: Dosen Pembimbing (Mobile) -->
+                    {{-- Card 2: Dosen Pembimbing (Mobile) --}}
                     <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
                         <div class="flex items-center justify-between">
                             <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Pembimbing</p>

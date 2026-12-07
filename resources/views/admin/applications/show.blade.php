@@ -122,7 +122,7 @@
                                     <a href="{{ route('admin.groups.documents', [$application->group_id, 'identitas']) }}" data-group-bundle
                                        class="w-full sm:w-auto min-h-[48px] sm:min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-indigo-50 border-2 border-indigo-600 text-indigo-800 text-base sm:text-sm font-bold rounded-xl transition">
                                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                        <span>Unduh KTP/KTM seluruh anggota (PDF)</span>
+                                        <span>Unduh kartu identitas seluruh anggota (PDF)</span>
                                     </a>
                                 </div>
                             </div>
@@ -277,7 +277,7 @@
                 </div>
             @endif
 
-            <!-- 1. Data Profil & Pengajuan Mahasiswa -->
+            {{-- 1. Data Profil & Pengajuan Mahasiswa --}}
             <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/80 shadow-xs">
                 <div class="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
                     <div class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
@@ -364,7 +364,7 @@
                 </div>
             </div>
 
-            <!-- 3. Laporan Akhir Mahasiswa (Jika Ada) -->
+            {{-- 3. Laporan Akhir Mahasiswa (Jika Ada) --}}
             @if ($application->placement && $application->placement->finalreport)
                 <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/80 shadow-xs">
                     <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
@@ -641,7 +641,7 @@
                                     $acceptButtonTooltip = $isAlreadyRejected 
                                         ? 'Pengajuan telah ditolak' 
                                         : ($isAcceptLockedForStaff 
-                                            ? 'Persetujuan akhir (ACC) hanya dapat disahkan oleh Atasan (Supervisor) atau Super Admin.' 
+                                            ? 'Persetujuan akhir (ACC) hanya dapat disahkan oleh Atasan atau Super Admin.' 
                                             : '');
                                 @endphp
                                 <button type="button" 
@@ -664,7 +664,7 @@
                                         </div>
                                         <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">
                                             @if($isAcceptLockedForStaff)
-                                                {{ $currentStatusVal === 'waiting_approval' ? 'Menunggu ACC Atasan Tim Kerja Umum' : 'Persetujuan akhir disahkan oleh Atasan (Supervisor)' }}
+                                                {{ $currentStatusVal === 'waiting_approval' ? 'Menunggu ACC Atasan Tim Kerja Umum' : 'Persetujuan akhir disahkan oleh Atasan' }}
                                             @else
                                                 {{ \App\Enums\ApplicationStatus::ACCEPTED->description() }}
                                             @endif
@@ -953,7 +953,7 @@
                             <p class="text-[11px] text-slate-500 mt-1 font-medium">Hanya menampilkan akun mentor resmi pada {{ $application->unit->name ?? 'bidang terkait' }}.</p>
                         </div>
 
-                        <!-- Dropdown Dosen Pembimbing (Searchable Combobox) -->
+                        {{-- Dropdown Dosen Pembimbing (Searchable Combobox) --}}
                         @if (\App\Support\EvaluationPolicy::dplEnabled())
                         <div>
                             <x-searchable-select

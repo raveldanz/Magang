@@ -249,7 +249,7 @@
             <!-- Tab Navigasi Manajemen Terpadu -->
             <div class="cc-tabs-bare border-b border-slate-200">
                 <nav class="cc-tabs flex flex-nowrap space-x-2 sm:space-x-4 overflow-x-auto pb-px scrollbar-none" aria-label="Tabs">
-                    <!-- Tab 1: Dosen Pembimbing -->
+                    {{-- Tab 1: Dosen Pembimbing --}}
                     <button type="button" 
                             @click="activeTab = 'dosen'" 
                             :class="activeTab === 'dosen' ? 'cc-active border-blue-600 text-blue-600 font-black' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'"
@@ -258,7 +258,7 @@
                         <span>Pembimbing</span>
                     </button>
 
-                    <!-- Tab 2: Mahasiswa Terdaftar & Status Magang -->
+                    {{-- Tab 2: Mahasiswa Terdaftar & Status Magang --}}
                     <button type="button" 
                             @click="activeTab = 'mahasiswa'" 
                             :class="activeTab === 'mahasiswa' ? 'cc-active border-blue-600 text-blue-600 font-black' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'"

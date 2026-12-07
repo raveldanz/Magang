@@ -41,7 +41,7 @@
                     </div>
                 </div>
 
-                <!-- Card 3: Mahasiswa Aktif -->
+                {{-- Card 3: Mahasiswa Aktif --}}
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Peserta Aktif</span>
@@ -53,7 +53,7 @@
                     </div>
                 </div>
 
-                <!-- Card 4: Mahasiswa Lulus -->
+                {{-- Card 4: Mahasiswa Lulus --}}
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col justify-between">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Alumni Selesai Magang</span>

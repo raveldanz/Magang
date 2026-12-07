@@ -84,7 +84,7 @@
                             @endif
                         </div>
 
-                        <!-- Alert 2: Mahasiswa Mendekati Akhir Magang & Belum Dinilai -->
+                        {{-- Alert 2: Mahasiswa Mendekati Akhir Magang & Belum Dinilai --}}
                         <div class="p-4 rounded-xl bg-slate-50 {{ $actionAlerts['urgent_ending']->count() > 0 ? 'flex' : 'hidden sm:flex' }} flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between gap-2 text-base sm:text-xs font-bold sm:font-semibold text-slate-800 sm:text-slate-700">
@@ -150,7 +150,7 @@
             <!-- 1. STATS METRICS (Clean Minimalist Cards - No Heavy Borders) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 
-                <!-- Total Mahasiswa Bimbingan -->
+                {{-- Total Mahasiswa Bimbingan --}}
                 <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-xs flex flex-col justify-between">
                     <div>
                         <span class="text-sm sm:text-xs font-semibold sm:font-medium text-slate-700 sm:text-slate-500 sm:uppercase sm:tracking-wider block">Total Bimbingan</span>
@@ -217,7 +217,7 @@
                         </select>
 
                         <select name="unit_id" class="min-h-[44px] sm:min-h-0 py-2.5 px-3.5 text-xs sm:text-sm bg-white border border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-xl font-medium w-full sm:w-48 sm:max-w-xs truncate transition shadow-2xs">
-                            <option value="">Semua Bidang / Divisi</option>
+                            <option value="">Semua Unit Bidang</option>
                             @foreach($units ?? [] as $u)
                                 <option value="{{ $u->id }}" {{ request('unit_id') == $u->id ? 'selected' : '' }}>
                                     {{ $u->name }}

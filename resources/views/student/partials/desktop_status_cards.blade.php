@@ -48,7 +48,7 @@
                             </div>
                         </div>
 
-                        <!-- Card 2: Dosen Pembimbing (Desktop) -->
+                        {{-- Card 2: Dosen Pembimbing (Desktop) --}}
                         <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 flex flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between">

@@ -4,7 +4,7 @@
             <!-- TAB 2: MAHASISWA KAMPUS TERDAFTAR & STATUS MAGANG              -->
             <!-- ============================================================== -->
             <div x-show="activeTab === 'mahasiswa'" class="cc-card bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden" style="display: none;">
-                <!-- Filter Status Mahasiswa & Bilah Pencarian -->
+                {{-- Filter Status Mahasiswa & Bilah Pencarian --}}
                 <div class="cc-panel-head p-4 space-y-3 border-b border-slate-100">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
@@ -54,7 +54,7 @@
                     </form>
                 </div>
 
-                <!-- Table Mahasiswa (layar lebar >= 1200px) -->
+                {{-- Table Mahasiswa (layar lebar >= 1200px) --}}
                 <div class="stt-wide">
                     <div class="overflow-x-auto">
                         <table class="stt w-full text-left border-collapse text-[13px]">
@@ -258,7 +258,7 @@
                                     @endif
                                     @if($latestApp)
                                         <div class="mfield-value" style="margin-top:6px">{{ $latestApp->unit?->agencyProfile?->agency_name ?? 'Pemerintah Kota Surabaya' }}</div>
-                                        <div class="text-xs text-slate-400">Divisi: {{ $latestApp->unit?->name ?? '-' }}</div>
+                                        <div class="text-xs text-slate-400">Unit Bidang: {{ $latestApp->unit?->name ?? '-' }}</div>
                                     @endif
                                 </div>
                                 <div>

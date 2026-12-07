@@ -387,7 +387,7 @@ class NotificationService
                         'type' => 'warning',
                         'category' => 'application',
                         'title' => 'Pengajuan Magang Menunggu ACC Atasan Dispusip',
-                        'message' => 'Berkas dan pembimbing lapangan Anda telah diverifikasi oleh Admin Dinas dan saat ini sedang menunggu pengesahan akhir oleh Atasan (Tim Kerja Umum & Kepegawaian).',
+                        'message' => 'Berkas dan pembimbing lapangan Anda telah diverifikasi oleh Admin Dinas dan saat ini sedang menunggu pengesahan akhir oleh Atasan (Tim Kerja Umum dan Kepegawaian).',
                         'time' => 'Menunggu ACC',
                         'action_url' => route('dashboard'),
                         'action_label' => 'Lihat Status',

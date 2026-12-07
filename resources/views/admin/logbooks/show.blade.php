@@ -130,7 +130,7 @@
                 </div>
             </div>
 
-            <!-- 3. Status Verifikasi Mentor & Dosen -->
+            {{-- 3. Status Verifikasi Mentor & Dosen --}}
             <div class="bg-white rounded-2xl p-6 border border-slate-200 space-y-4">
                 <h3 class="font-bold text-base text-slate-900 pb-3 border-b border-slate-100">Status Verifikasi</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

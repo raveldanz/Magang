@@ -133,7 +133,7 @@
                                 </div>
                             </div>
 
-                            <!-- Identitas Mahasiswa -->
+                            {{-- Identitas Mahasiswa --}}
                             <div class="min-w-0 flex-1">
                                 <h3 class="font-bold text-base text-slate-900 truncate">{{ $user->name }}</h3>
                                 <p class="text-xs text-slate-500 truncate">{{ $user->email }}</p>
@@ -213,7 +213,7 @@
                                     <span>Identitas Akun & Peserta Magang</span>
                                 </h4>
 
-                                <!-- Input Berkas Foto Profil Mahasiswa (Konsisten dengan Dokumen Lain) -->
+                                {{-- Input Berkas Foto Profil Mahasiswa (Konsisten dengan Dokumen Lain) --}}
 @php
     $hasPhoto = !empty($profile?->photo ?? $user?->studentProfile?->photo);
     $photoRawPath = $profile?->photo ?? $user?->studentProfile?->photo;
@@ -436,7 +436,7 @@
                                 <p class="text-xs text-slate-400 italic">Kolom kontak darurat bersifat opsional.</p>
                             </div>
 
-                            <!-- Section 5: Dokumen Berkas Personal Mahasiswa -->
+                            {{-- Section 5: Dokumen Berkas Personal Mahasiswa --}}
 <div class="space-y-4 pt-2 border-t border-slate-100">
     <div class="flex items-center justify-between">
         <h4 class="text-xs font-black uppercase text-blue-700 tracking-wider flex items-center gap-2">
@@ -511,11 +511,11 @@
             </div>
         </div>
 
-        <!-- 2. Kartu Tanda Mahasiswa (KTM) -->
+        {{-- 2. Kartu Tanda Mahasiswa (KTM) --}}
         @php
             $hasIdCard = !empty($profile?->id_card_path);
             $idCardExt = $hasIdCard ? pathinfo($profile->id_card_path, PATHINFO_EXTENSION) : 'pdf';
-            $idCardDisplayName = $hasIdCard ? ('KTM_' . ($profile?->nim ?? 'Peserta') . '.' . $idCardExt) : '';
+            $idCardDisplayName = $hasIdCard ? ('Identitas_' . ($profile?->nim ?? 'Peserta') . '.' . $idCardExt) : '';
         @endphp
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5 flex flex-col justify-between"
              x-data="{ selectedName: '' }">

@@ -279,7 +279,7 @@
                     </tr>
                 @endforeach
 
-                <!-- Rata-rata Dosen Pembimbing -->
+                {{-- Rata-rata Dosen Pembimbing --}}
                 <tr class="bg-slate-50/75 font-semibold text-slate-800">
                     <td colspan="4" class="border border-slate-300 py-1.5 px-3 text-right">Rata-Rata Penilaian Akademik Pembimbing:</td>
                     <td class="border border-slate-300 py-1.5 text-center font-bold text-blue-900">{{ number_format($nilaiDosen, 2) }}</td>

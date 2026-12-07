@@ -190,7 +190,7 @@
                 </form>
             </div>
 
-            <!-- Panel Riwayat Logbook Spesifik Mahasiswa (Jika Dipilih) -->
+            {{-- Panel Riwayat Logbook Spesifik Mahasiswa (Jika Dipilih) --}}
             @if ($selectedPlacement)
                 @php
                     $selStudent = $selectedPlacement->application->user;
@@ -228,7 +228,7 @@
                         </a>
                     </div>
 
-                    <!-- List Logbook Entries Mahasiswa -->
+                    {{-- List Logbook Entries Mahasiswa --}}
                     <div class="space-y-3">
                         @forelse ($selectedPlacement->logbooks as $log)
                             <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-xs flex flex-col md:flex-row justify-between items-start md:items-center gap-3 hover:border-blue-300 transition">
@@ -269,7 +269,7 @@
                 </div>
             @endif
 
-            <!-- Tabel Rekapitulasi Agregat per Mahasiswa -->
+            {{-- Tabel Rekapitulasi Agregat per Mahasiswa --}}
             <div class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="rtable w-full text-left border-collapse">

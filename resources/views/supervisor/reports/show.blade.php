@@ -52,7 +52,7 @@
                 </div>
             </div>
 
-            <!-- 2. Proyek Inovasi Mahasiswa (Card Ringkas Menuju Halaman Detail Penuh) -->
+            {{-- 2. Proyek Inovasi Mahasiswa (Card Ringkas Menuju Halaman Detail Penuh) --}}
             <div class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/90 shadow-2xs space-y-4">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100">
                     <div>

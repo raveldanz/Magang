@@ -61,7 +61,7 @@
                 $certificateBlockers = $application ? $application->certificateBlockers() : ['Belum ada pengajuan magang.'];
                 $certRecord = $placement?->certificate;
                 if ($certRecord && $certRecord->approval_status !== 'approved') {
-                    $certificateBlockers[] = 'Sertifikat magang telah diajukan dan sedang dalam proses pengesahan (ACC) oleh Atasan (Tim Kerja Umum & Kepegawaian Dispusip).';
+                    $certificateBlockers[] = 'Sertifikat magang telah diajukan dan sedang dalam proses pengesahan (ACC) oleh Atasan (Tim Kerja Umum dan Kepegawaian Dispusip).';
                 }
                 // Sertifikat baru bisa dibuka setelah diterbitkan Admin Dinas (aturan yang sama dengan Student\CertificateController).
                 if ($application && $certificateBlockers === [] && ! $certRecord) {

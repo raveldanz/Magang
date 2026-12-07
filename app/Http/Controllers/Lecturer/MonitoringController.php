@@ -173,7 +173,7 @@ class MonitoringController extends Controller
                 'Tipe Pendaftaran',
                 'Kelompok Magang',
                 'Instansi Mitra',
-                'Unit Kerja / Divisi',
+                'Unit Bidang',
                 'Mentor Lapangan',
                 'Status Magang',
                 'Periode Mulai',
