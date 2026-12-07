@@ -13,10 +13,12 @@ use App\Observers\ApplicationLetterSnapshotObserver;
 use App\Observers\CertificateSnapshotObserver;
 use App\Services\Settings\SystemSettings;
 use App\Settings\SettingRegistry;
+use App\Support\SecurityPolicy;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -39,18 +41,21 @@ class AppServiceProvider extends ServiceProvider
     {
         Paginator::useTailwind();
 
+        // Tombol Login As hanya tampil bila fiturnya diizinkan di Pengaturan Sistem (Keamanan).
+        Blade::if('loginAs', fn (): bool => SecurityPolicy::loginAsEnabled());
+
         // Salinan pengaturan dokumen dibuat saat sertifikat disahkan / pengajuan diterima,
         // agar perubahan pengaturan setelah terbit tidak mengubah dokumen yang sudah jadi.
         Certificate::observe(CertificateSnapshotObserver::class);
         Application::observe(ApplicationLetterSnapshotObserver::class);
-        // Login API: 5 percobaan/menit per (email + IP) agar brute force satu akun tertahan,
+        // Login API: batas percobaan per menit per (email + IP) mengikuti Pengaturan Sistem (bawaan 5) agar brute force satu akun tertahan,
         // tapi ratusan mahasiswa di satu jaringan kampus (IP sama) tetap bisa login bersamaan.
         // Batas longgar per IP (300/menit) hanya untuk menahan serangan massal.
         RateLimiter::for('api-login', function (Request $request) {
             $email = strtolower((string) $request->input('email'));
 
             return [
-                Limit::perMinute(5)->by('email:'.$email.'|'.$request->ip()),
+                Limit::perMinute(SecurityPolicy::loginMaxAttempts())->by('email:'.$email.'|'.$request->ip()),
                 Limit::perMinute(300)->by('ip:'.$request->ip()),
             ];
         });

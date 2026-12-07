@@ -141,6 +141,7 @@
                                             
                                             <!-- Login As -->
                                             @if($isSuperAdmin && $m->id !== auth()->id())
+                                                @loginAs
                                                 <form action="{{ route('admin.impersonate', $m->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle">
                                                     @csrf
                                                     <button type="submit" title="Masuk sebagai {{ $m->name }} (Login As)"
@@ -148,6 +149,7 @@
                                                         Login As
                                                     </button>
                                                 </form>
+                                                @endloginAs
                                             @endif
 
                                             <!-- Edit -->
@@ -247,6 +249,7 @@
                             <div class="pt-2 border-t border-gray-100 flex flex-wrap items-center gap-2 justify-end">
                                 <!-- Login As -->
                                 @if($isSuperAdmin && $m->id !== auth()->id())
+                                    @loginAs
                                     <form action="{{ route('admin.impersonate', $m->id) }}" method="POST" class="inline-block m-0">
                                         @csrf
                                         <button type="submit" title="Masuk sebagai {{ $m->name }} (Login As)"
@@ -255,6 +258,7 @@
                                             <span>Login As</span>
                                         </button>
                                     </form>
+                                    @endloginAs
                                 @endif
 
                                 <!-- Edit -->

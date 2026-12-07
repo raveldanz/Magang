@@ -173,6 +173,7 @@
                         @if($isSuperAdmin)
                         <div class="pt-3 border-t border-slate-200/80">
                             @if($university->universityAdmin)
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $university->universityAdmin->id) }}" method="POST" class="w-full m-0">
                                     @csrf
                                     <button type="submit" class="w-full inline-flex items-center justify-center gap-1.5 min-h-[44px] sm:min-h-0 bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-xs px-4 py-2.5 rounded-lg shadow-xs transition-colors cursor-pointer">
@@ -180,6 +181,7 @@
                                         <span>Masuk Sebagai Admin Kampus</span>
                                     </button>
                                 </form>
+                                @endloginAs
                             @else
                                 <form action="{{ route('admin.universities.create_account', $university->id) }}" method="POST" class="w-full m-0">
                                     @csrf

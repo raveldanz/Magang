@@ -5,11 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\SecurityPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class ImpersonationController extends Controller
 {
+    public const DISABLED_MESSAGE = 'Fitur Login As sedang dimatikan di Pengaturan Sistem.';
+
     /**
      * Memulai Sesi Impersonasi ("Login As User")
      */
@@ -38,6 +41,10 @@ class ImpersonationController extends Controller
         // Jika menargetkan akun Super Admin asli sendiri, kembalikan ke akun Super Admin
         if ($targetUser->id === $impersonatorId) {
             return $this->leave($request);
+        }
+
+        if (! SecurityPolicy::loginAsEnabled()) {
+            return redirect()->back()->with('error', self::DISABLED_MESSAGE);
         }
 
         // Larang impersonate sesama Super Admin
