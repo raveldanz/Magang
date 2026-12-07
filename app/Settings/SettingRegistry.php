@@ -13,6 +13,8 @@ use App\Support\Grade;
 use App\Support\LogbookCompletionPolicy;
 use App\Support\ParticipantDocumentPolicy;
 use App\Support\RoleWorkflow;
+use App\Support\SiteHome;
+use App\Support\SiteIdentity;
 use Illuminate\Validation\Rule;
 
 final class SettingRegistry
@@ -26,7 +28,15 @@ final class SettingRegistry
     public function categories(): array
     {
         return [
-            ['slug' => 'identitas', 'label' => 'Identitas', 'group' => 'Tampilan', 'sections' => []],
+            ['slug' => 'identitas', 'label' => 'Identitas', 'group' => 'Tampilan', 'sections' => [
+                'aplikasi' => 'Nama dan warna',
+                'media' => 'Logo dan favicon',
+                'instansi' => 'Kontak dan profil instansi',
+                'beranda' => 'Beranda',
+                'pengumuman' => 'Pengumuman',
+                'kaki-halaman' => 'Kaki halaman',
+                'panduan' => 'Panduan',
+            ]],
             ['slug' => 'dokumen', 'label' => 'Dokumen', 'group' => 'Tampilan', 'sections' => [
                 'pengesahan' => 'Pengesahan',
                 'pejabat' => 'Pejabat',
@@ -660,6 +670,32 @@ final class SettingRegistry
             ],
             risky: true, impact: 'completion-policy',
         );
+
+        $list[] = new SettingDefinition(
+            key: SiteIdentity::NAME, category: 'identitas', section: 'aplikasi',
+            label: 'Nama aplikasi', help: 'Dipakai pada judul tab, header dan email portal. Kosongkan untuk memakai nama bawaan.',
+            type: 'text', default: '', rules: ['nullable', 'string', 'max:100'],
+        );
+        $list[] = new SettingDefinition(
+            key: SiteIdentity::COLOR, category: 'identitas', section: 'aplikasi',
+            label: 'Palet warna utama', help: 'Mengubah warna aksen di portal.',
+            type: 'select', default: 'bawaan', rules: ['required', Rule::in(array_keys(SiteIdentity::PALETTES))],
+            options: SiteIdentity::PALETTES,
+        );
+        foreach ([
+            'alamat' => ['Alamat layanan magang', ['required', 'string', 'max:250']],
+            'telepon' => ['Telepon layanan magang', ['required', 'string', 'max:45']],
+            'email' => ['Email layanan magang', ['nullable', 'email', 'max:255']],
+            'situs' => ['Situs layanan magang', ['nullable', 'url:http,https', 'max:255']],
+        ] as $field => [$label, $rules]) {
+            $list[] = new SettingDefinition(
+                key: 'identitas.kontak.'.$field, category: 'identitas', section: 'instansi',
+                label: $label, help: 'Ditampilkan di beranda publik.',
+                type: 'text', default: SiteIdentity::CONTACT[$field], rules: $rules,
+            );
+        }
+
+        array_push($list, ...SiteHome::definitions());
 
         $definitions = [];
         foreach ($list as $definition) {

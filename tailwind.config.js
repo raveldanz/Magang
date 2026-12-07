@@ -1,5 +1,11 @@
 import defaultTheme from 'tailwindcss/defaultTheme';
+import colors from 'tailwindcss/colors';
 import forms from '@tailwindcss/forms';
+
+const portalBlue = Object.fromEntries(Object.entries(colors.blue).map(([shade, hex]) => {
+    const channels = hex.slice(1).match(/../g).map(channel => Number.parseInt(channel, 16));
+    return [shade, `rgb(var(--color-blue-${shade}, ${channels.join(' ')}) / <alpha-value>)`];
+}));
 
 /** @type {import('tailwindcss').Config} */
 export default {
@@ -16,6 +22,9 @@ export default {
 
     theme: {
         extend: {
+            colors: {
+                blue: portalBlue,
+            },
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
             },
