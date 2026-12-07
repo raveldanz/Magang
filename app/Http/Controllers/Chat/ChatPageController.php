@@ -12,6 +12,7 @@ use App\Services\Chat\ChatContactDirectory;
 use App\Services\Chat\ChatGroupService;
 use App\Services\Chat\ChatPresenter;
 use App\Services\Chat\ChatService;
+use App\Support\Setting;
 use Illuminate\Http\Request;
 
 class ChatPageController extends Controller
@@ -112,11 +113,12 @@ class ChatPageController extends Controller
             'isSuperAdmin' => $request->user()->isSuperAdmin(),
             'maxUploadKb' => ChatAttachmentStorage::maxUploadKb(),
             'maxTotalKb' => ChatAttachmentStorage::maxTotalKb(),
-            'maxFiles' => (int) config('chat.max_files_per_message', 5),
+            'maxFiles' => (int) Setting::get('komunikasi.chat.max_files_per_message'),
             'allowedExtensions' => ChatAttachmentStorage::allowedExtensions(),
             'maxBodyLength' => (int) config('chat.max_body_length', 5000),
+            'voiceEnabled' => (bool) Setting::get('komunikasi.chat.voice') && (bool) array_intersect(ChatAttachmentStorage::allowedExtensions(), ['webm', 'mp4', 'ogg', 'm4a']),
             'voiceMaxSeconds' => (int) config('chat.voice_note_max_seconds', 300),
-            'groupMaxMembers' => (int) config('chat.group_max_members', 100),
+            'groupMaxMembers' => (int) Setting::get('komunikasi.chat.group_max_members'),
             'reportReasons' => config('chat.report_reasons'),
             'poll' => config('chat.poll'),
             // URL relatif; "__ID__" diganti di browser

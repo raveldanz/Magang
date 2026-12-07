@@ -4,6 +4,7 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Enums\AccountStatus;
+use App\Support\Setting;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -23,6 +24,20 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     // HasApiTokens wajib untuk API login Sanctum (createToken / tokens) di Api\AuthController
     use HasApiTokens, HasFactory, HasPushSubscriptions, Notifiable;
+
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        if (Setting::get('komunikasi.email.reset_password')) {
+            parent::sendPasswordResetNotification($token);
+        }
+    }
+
+    public function sendEmailVerificationNotification(): void
+    {
+        if (Setting::get('komunikasi.email.verifikasi')) {
+            parent::sendEmailVerificationNotification();
+        }
+    }
 
     /**
      * Get the attributes that should be cast.

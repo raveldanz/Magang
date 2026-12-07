@@ -8,6 +8,7 @@ use App\Models\ChatMessage;
 use App\Models\ChatParticipant;
 use App\Models\Placement;
 use App\Models\User;
+use App\Support\Setting;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -77,17 +78,17 @@ class ChatGroupService
 
     public function addMembers(ChatConversation $conversation, User $actor, array $userIds): Collection
     {
-        $this->assertManager($conversation, $actor);
+        return DB::transaction(function () use ($conversation, $actor, $userIds) {
+            $conversation = ChatConversation::whereKey($conversation->id)->lockForUpdate()->firstOrFail();
+            $this->assertManager($conversation, $actor);
 
-        $existing = ChatParticipant::where('conversation_id', $conversation->id)->pluck('user_id')->map(fn ($id) => (int) $id);
-        $newIds = collect($userIds)->map(fn ($id) => (int) $id)->diff($existing)->values()->all();
-        $members = $this->resolveContacts($actor, $newIds);
-        if ($members->isEmpty()) {
-            throw ValidationException::withMessages(['user_ids' => 'Pilih minimal satu anggota baru.']);
-        }
-        $this->assertCapacity($existing->count() + $members->count());
-
-        DB::transaction(function () use ($conversation, $actor, $members) {
+            $existing = ChatParticipant::where('conversation_id', $conversation->id)->pluck('user_id')->map(fn ($id) => (int) $id);
+            $newIds = collect($userIds)->map(fn ($id) => (int) $id)->diff($existing)->values()->all();
+            $members = $this->resolveContacts($actor, $newIds);
+            if ($members->isEmpty()) {
+                throw ValidationException::withMessages(['user_ids' => 'Pilih minimal satu anggota baru.']);
+            }
+            $this->assertCapacity($existing->count() + $members->count());
             foreach ($members as $member) {
                 // Riwayat tetap bisa dibaca anggota baru, tetapi tidak dihitung sebagai belum dibaca
                 $conversation->participants()->create([
@@ -98,9 +99,9 @@ class ChatGroupService
             }
             $conversation->increment('meta_version');
             $this->system($conversation, "{$actor->name} menambahkan {$this->names($members)}.", 'members_added', $actor);
-        });
 
-        return $members;
+            return $members;
+        });
     }
 
     public function removeMember(ChatConversation $conversation, User $actor, User $target): void
@@ -516,7 +517,7 @@ class ChatGroupService
 
     private function assertCapacity(int $total): void
     {
-        $max = (int) config('chat.group_max_members', 100);
+        $max = (int) Setting::get('komunikasi.chat.group_max_members');
         if ($total > $max) {
             throw ValidationException::withMessages(['member_ids' => "Satu grup maksimal berisi {$max} anggota."]);
         }

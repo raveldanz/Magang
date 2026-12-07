@@ -2,6 +2,8 @@
 
 namespace App\Services\ContentModeration;
 
+use App\Support\Setting;
+
 class ProfanityFilterService
 {
     /**
@@ -9,7 +11,7 @@ class ProfanityFilterService
      * Seluruh kata dicocokkan dengan batasan kata utuh (\b...\b) untuk mencegah
      * false positive (Scunthorpe problem).
      */
-    protected static array $badWords = [
+    public const BAD_WORDS = [
         // Kata Kasar Jawa (Surabaya / Jatim & Jateng)
         'jancok', 'jancuk', 'jancik', 'dancok', 'dancuk', 'damput', 'jancukan',
         'ancok', 'ancuk', 'cok', 'cuk', 'coeg',
@@ -39,7 +41,7 @@ class ProfanityFilterService
     /**
      * Whitelist kata-kata aman yang secara kebetulan memuat substring mirip kata kotor.
      */
-    protected static array $whitelist = [
+    public const EXCEPTIONS = [
         'pantai', 'partai', 'petai', 'rantai', 'intai', 'mengintai', 'terintai',
         'asuransi', 'asumsi', 'asuh', 'pengasuh', 'mengasuh', 'asuhan', 'masuk', 'termasuk',
         'pemerintah', 'memeriksa', 'analisis', 'analitika', 'analisa',
@@ -57,6 +59,8 @@ class ProfanityFilterService
     public static function check(string $text): array
     {
         $normalized = self::normalizeText($text);
+        $exceptions = self::words('pengecualian');
+        $badWords = array_diff(self::words('terlarang'), $exceptions);
 
         // 1. Pemindaian langsung kata per kata
         preg_match_all('/[a-z0-9]+/i', $normalized, $matches);
@@ -66,7 +70,7 @@ class ProfanityFilterService
             $word = strtolower($word);
 
             // Jika kata persis ada dalam whitelist aman, lewati
-            if (in_array($word, self::$whitelist, true)) {
+            if (in_array($word, $exceptions, true)) {
                 continue;
             }
 
@@ -74,7 +78,7 @@ class ProfanityFilterService
             $dedupWord = preg_replace('/(.)\\1{2,}/', '$1$1', $word);
             $singleDedup = preg_replace('/(.)\\1+/', '$1', $word);
 
-            foreach (self::$badWords as $badWord) {
+            foreach ($badWords as $badWord) {
                 if ($word === $badWord || $dedupWord === $badWord || $singleDedup === $badWord) {
                     return [
                         'is_clean' => false,
@@ -99,13 +103,13 @@ class ProfanityFilterService
         $stripped = preg_replace('/[^a-z0-9]/', '', $normalized);
         $strippedDedup = preg_replace('/(.)\\1+/', '$1', $stripped);
 
-        foreach (self::$badWords as $badWord) {
+        foreach ($badWords as $badWord) {
             // Hanya periksa kata buruk yang panjangnya minimal 3 karakter untuk stripped matching agar tidak false positive
             if (strlen($badWord) >= 3 && ! in_array($badWord, ['cok', 'cuk', 'tai', 'asu'])) {
                 if (str_contains($stripped, $badWord) || str_contains($strippedDedup, $badWord)) {
                     // Pastikan bukan bagian dari whitelist
                     $isWhitelisted = false;
-                    foreach (self::$whitelist as $wl) {
+                    foreach ($exceptions as $wl) {
                         if (str_contains($stripped, str_replace([' ', '-'], '', $wl))) {
                             $isWhitelisted = true;
                             break;
@@ -135,7 +139,8 @@ class ProfanityFilterService
     public static function mask(string $text): string
     {
         $result = $text;
-        foreach (self::$badWords as $badWord) {
+        $badWords = array_diff(self::words('terlarang'), self::words('pengecualian'));
+        foreach ($badWords as $badWord) {
             $pattern = '/\b'.preg_quote($badWord, '/').'\b/i';
             $result = preg_replace_callback($pattern, function ($matches) {
                 $len = strlen($matches[0]);
@@ -145,6 +150,11 @@ class ProfanityFilterService
         }
 
         return $result;
+    }
+
+    private static function words(string $key): array
+    {
+        return preg_split('/[\s,]+/', strtolower((string) Setting::get('komunikasi.saringan.'.$key)), -1, PREG_SPLIT_NO_EMPTY);
     }
 
     /**

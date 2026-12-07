@@ -35,7 +35,7 @@
                     <div class="space-y-1">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="px-3 py-1 rounded-full text-xs font-black bg-blue-50 text-blue-700 border border-blue-200">
-                                {{ $feedback->category === \App\Models\SystemFeedback::CATEGORY_CHAT_REPORT ? 'LAPORAN PESAN CHAT' : strtoupper(str_replace('_', ' ', $feedback->category)) }}
+                                {{ $feedback->category === \App\Models\SystemFeedback::CATEGORY_CHAT_REPORT ? 'LAPORAN PESAN CHAT' : (\App\Models\SystemFeedback::categories()[$feedback->category] ?? \Illuminate\Support\Str::headline($feedback->category)) }}
                             </span>
                             <x-status-badge type="feedback" :status="$feedback->status" />
                             <span class="text-xs text-slate-400">

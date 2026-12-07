@@ -2,9 +2,11 @@
 
 namespace App\Settings;
 
+use App\Models\SystemFeedback;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\ContentModeration\ProfanityFilterService;
 use App\Support\ApplicationApprovalPolicy;
 use App\Support\EvaluationAspects;
 use App\Support\EvaluationPolicy;
@@ -76,7 +78,7 @@ final class SettingRegistry
                 'kalender' => 'Kalender hari kerja',
             ]],
             ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
-            ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => []],
+            ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => ['email' => 'Email', 'chat' => 'Chat', 'pengingat' => 'Pengingat', 'tiket' => 'Tiket bantuan', 'saringan' => 'Saringan konten', 'push' => 'Push browser']],
             ['slug' => 'keamanan', 'label' => 'Keamanan', 'group' => 'Sistem', 'sections' => []],
         ];
     }
@@ -696,6 +698,35 @@ final class SettingRegistry
         }
 
         array_push($list, ...SiteHome::definitions());
+
+        $categories = SystemFeedback::DEFAULT_CATEGORIES;
+        $list[] = new SettingDefinition(
+            key: 'komunikasi.tiket.kategori', category: 'komunikasi', section: 'tiket', label: 'Kategori tiket bantuan',
+            help: 'Satu kategori per baris dengan format kode|Nama kategori. Pertahankan kode untuk mengganti nama.',
+            type: 'textarea', default: implode("\n", array_map(fn ($key, $label) => $key.'|'.$label, array_keys($categories), $categories)),
+            rules: ['required', 'string', 'max:4000', function ($attribute, $value, $fail) {
+                $seen = [];
+                foreach (preg_split('/\R/', (string) $value) as $line) {
+                    if (! preg_match('/^([a-z][a-z0-9_]{0,49})\|([^|\r\n]{1,100})$/u', trim($line), $match)
+                        || trim($match[2]) === '' || $match[1] === 'laporan_chat' || isset($seen[$match[1]])) {
+                        $fail('Periksa kode dan nama setiap kategori. Kode harus unik dan laporan_chat khusus untuk laporan pesan.');
+
+                        return;
+                    }
+                    $seen[$match[1]] = true;
+                }
+            }],
+        );
+        foreach (['terlarang' => ProfanityFilterService::BAD_WORDS, 'pengecualian' => ProfanityFilterService::EXCEPTIONS] as $key => $words) {
+            $list[] = new SettingDefinition(
+                key: 'komunikasi.saringan.'.$key, category: 'komunikasi', section: 'saringan',
+                label: $key === 'terlarang' ? 'Kata terlarang' : 'Pengecualian kata',
+                help: 'Pisahkan kata dengan spasi, koma, atau baris baru.', type: 'textarea', default: implode("\n", $words),
+                rules: ['nullable', 'string', 'max:12000', 'regex:/^[a-zA-Z0-9,\s-]*$/D'],
+            );
+        }
+
+        array_push($list, ...CommunicationDeliveryDefinitions::all(), ...CommunicationChatDefinitions::all(), ...CommunicationReminderDefinitions::all());
 
         $definitions = [];
         foreach ($list as $definition) {

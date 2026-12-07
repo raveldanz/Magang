@@ -6,6 +6,8 @@ use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\AuditLog;
 use App\Models\SystemNotification;
+use App\Services\InternshipReminders;
+use App\Support\Setting;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 
@@ -28,13 +30,14 @@ class SyncInternshipStatus extends Command
     /**
      * Execute the console command.
      */
-    public function handle(): int
+    public function handle(InternshipReminders $reminders): int
     {
         $today = Carbon::today()->toDateString();
         $this->info("Memulai sinkronisasi status magang untuk tanggal: {$today}");
 
         $this->activateStartedInternships($today);
-        $this->handleEndedInternships();
+        $this->handleEndedInternships($reminders);
+        $reminders->sendUpcoming(Carbon::parse($today));
 
         return Command::SUCCESS;
     }
@@ -76,7 +79,7 @@ class SyncInternshipStatus extends Command
      *  - bila syarat administratif (laporan ACC & nilai lengkap) SUDAH LENGKAP → transisi COMPLETED;
      *  - bila belum → tetap ACTIVE, beri status/flag peringatan "Menunggu Evaluasi Mentor/Kelulusan".
      */
-    private function handleEndedInternships(): void
+    private function handleEndedInternships(InternshipReminders $reminders): void
     {
         $today = Carbon::today()->toDateString();
         $applications = Application::with(['user.studentProfile', 'placement.finalreport', 'placement.evaluation', 'placement.mentor', 'placement.pembimbing'])
@@ -86,6 +89,7 @@ class SyncInternshipStatus extends Command
             ->get();
 
         $completed = 0;
+        $interval = (int) Setting::get('komunikasi.pengingat.lewat_hari');
         $reminded = 0;
 
         foreach ($applications as $app) {
@@ -110,7 +114,7 @@ class SyncInternshipStatus extends Command
             $daysPast = $app->daysPastEndDate();
             $this->line(" - Peserta Magang: {$app->user?->name} (ID: {$app->id}) -> Lewat {$daysPast} hari [Menunggu Evaluasi Mentor/Kelulusan]. Status tetap ACTIVE.");
 
-            if ($daysPast < 1 || ($daysPast - 1) % 7 !== 0) {
+            if ($interval < 1 || $daysPast < 1 || ($daysPast - 1) % $interval !== 0) {
                 continue;
             }
 
@@ -126,7 +130,7 @@ class SyncInternshipStatus extends Command
             }
             $missingText = $missing ? implode(' dan ', $missing) : 'kelengkapan kelulusan belum terpenuhi';
 
-            SystemNotification::send(
+            $sent = $reminders->once($app, $app->user_id, 'lewat_peserta', Carbon::parse($today), fn () => SystemNotification::send(
                 'Masa Magang Telah Berakhir',
                 "Masa magang Anda telah berakhir {$daysPast} hari lalu [Menunggu Evaluasi Mentor/Kelulusan], karena {$missingText}. Segera lengkapi agar status kelulusan & sertifikat dapat diterbitkan.",
                 $app->user_id,
@@ -136,11 +140,11 @@ class SyncInternshipStatus extends Command
                 'warning',
                 'application',
                 '⏰'
-            );
+            ));
 
             $mentor = $app->placement?->mentor ?? $app->placement?->pembimbing;
             if ($mentor) {
-                SystemNotification::send(
+                $mentorSent = $reminders->once($app, $mentor->id, 'lewat_mentor', Carbon::parse($today), fn () => SystemNotification::send(
                     'Peserta Magang Melewati Masa Magang',
                     "Masa magang {$app->user?->name} berakhir {$daysPast} hari lalu [Menunggu Evaluasi Mentor/Kelulusan], namun {$missingText}. Mohon tinjau laporan akhir & lengkapi evaluasi mentor lapangan.",
                     $mentor->id,
@@ -150,10 +154,13 @@ class SyncInternshipStatus extends Command
                     'warning',
                     'application',
                     '⏰'
-                );
+                ));
+                $sent = $sent || $mentorSent;
             }
 
-            $reminded++;
+            if ($sent) {
+                $reminded++;
+            }
         }
 
         $this->info("Masa magang berakhir: {$completed} diluluskan otomatis, {$reminded} pengingat dikirim.");

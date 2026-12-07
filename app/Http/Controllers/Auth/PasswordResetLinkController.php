@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\EnsureAccountIsActive;
 use App\Models\User;
+use App\Support\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -32,8 +33,11 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        // Akun Nonaktif tidak boleh memasang password lewat email (mis. akun DPL yang dibuat
-        // mahasiswa dan belum diverifikasi Admin Kampus). Password diatur setelah akun diaktifkan.
+        if (! Setting::get('komunikasi.email.reset_password')) {
+            return back()->withInput($request->only('email'))->withErrors(['email' => 'Pengiriman email pemulihan sedang dinonaktifkan. Hubungi admin untuk mengatur ulang kata sandi.']);
+        }
+
+        // Akun yang belum diaktifkan harus mengatur kata sandi melalui admin.
         if (User::where('email', strtolower(trim((string) $request->email)))->first()?->isInactive()) {
             return back()->withInput($request->only('email'))
                 ->withErrors(['email' => EnsureAccountIsActive::MESSAGE]);

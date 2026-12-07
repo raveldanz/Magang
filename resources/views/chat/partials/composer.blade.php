@@ -75,7 +75,7 @@
 
         <form x-show="!recording" @submit.prevent="send()" class="flex items-end gap-2">
             <input type="file" x-ref="fileInput" class="hidden" multiple :accept="acceptAttr" @change="onFilesChosen($event)">
-            <button type="button" @click="pickFiles()" :disabled="!canSend || files.length >= cfg.maxFiles"
+            <button type="button" @click="pickFiles()" :disabled="!canSend || !cfg.allowedExtensions.length || files.length >= cfg.maxFiles"
                     class="w-11 h-11 rounded-xl border border-slate-200 text-slate-600 hover:text-blue-600 hover:border-blue-200 hover:bg-blue-50 flex items-center justify-center shrink-0 transition disabled:opacity-40 disabled:cursor-not-allowed"
                     title="Lampirkan foto, video, audio, atau dokumen" aria-label="Lampirkan file">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"/></svg>

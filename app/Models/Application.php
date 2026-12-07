@@ -248,6 +248,26 @@ class Application extends Model
      */
     public function certificateBlockers(): array
     {
+        $blockers = array_values($this->evaluationBlockers());
+
+        if ($this->completionReportRequired() && ! $this->has_approved_report) {
+            $blockers[] = 'Laporan akhir magang belum disetujui (ACC).';
+        }
+
+        if ($blocker = $this->completionLogbookBlocker()) {
+            $blockers[] = $blocker;
+        }
+
+        if ($this->statusValue() !== ApplicationStatus::COMPLETED->value) {
+            $blockers[] = 'Status magang belum dinyatakan lulus / selesai.';
+        }
+
+        return $blockers;
+    }
+
+    /** @return array<string, string> Bidang penilaian yang belum lengkap, menurut peran penilai. */
+    public function evaluationBlockers(): array
+    {
         $placement = $this->placement;
         $eval = $placement?->evaluation;
         $blockers = [];
@@ -288,23 +308,11 @@ class Application extends Model
         }
 
         if ($mentorRequired && ! $mentorEvalComplete) {
-            $blockers[] = 'Nilai evaluasi kinerja dari Mentor Lapangan (dinas) belum lengkap.';
+            $blockers['mentor'] = 'Nilai evaluasi kinerja dari Mentor Lapangan (dinas) belum lengkap.';
         }
 
         if ($lecturerRequired && ! $lecturerEvalComplete) {
-            $blockers[] = 'Nilai evaluasi akademik dari Pembimbing (kampus) belum lengkap.';
-        }
-
-        if ($this->completionReportRequired() && ! $this->has_approved_report) {
-            $blockers[] = 'Laporan akhir magang belum disetujui (ACC).';
-        }
-
-        if ($blocker = $this->completionLogbookBlocker()) {
-            $blockers[] = $blocker;
-        }
-
-        if ($this->statusValue() !== ApplicationStatus::COMPLETED->value) {
-            $blockers[] = 'Status magang belum dinyatakan lulus / selesai.';
+            $blockers['lecturer'] = 'Nilai evaluasi akademik dari Pembimbing (kampus) belum lengkap.';
         }
 
         return $blockers;

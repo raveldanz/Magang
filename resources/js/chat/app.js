@@ -697,7 +697,7 @@ export function chatApp(config) {
         },
 
         get voiceSupported() {
-            return voiceRecordingSupported();
+            return this.cfg.voiceEnabled && voiceRecordingSupported(this.cfg.allowedExtensions);
         },
 
         onKeydown(event) {
@@ -772,7 +772,7 @@ export function chatApp(config) {
             try {
                 for (const original of list.slice(0, Math.max(0, room))) {
                     if (!this.cfg.allowedExtensions.includes(extensionOf(original.name))) {
-                        window.notify(`"${original.name}" tidak didukung. Gunakan foto, video, audio, PDF, dokumen Office, TXT/CSV, atau ZIP/RAR.`, 'error');
+                        window.notify(`"${original.name}" tidak didukung. Format yang diizinkan: ${this.cfg.allowedExtensions.join(', ') || 'tidak ada'}.`, 'error');
                         continue;
                     }
                     let file = original;
@@ -905,8 +905,8 @@ export function chatApp(config) {
 
         // ================= Voice note =================
         async startRecording() {
-            if (!this.canSend || this.recording || this.sending) return;
-            this._recorder = createVoiceRecorder();
+            if (!this.voiceSupported || !this.canSend || this.recording || this.sending) return;
+            this._recorder = createVoiceRecorder(this.cfg.allowedExtensions);
             try {
                 await this._recorder.start();
             } catch (error) {

@@ -53,10 +53,10 @@ export function registerChatNotifier(Alpine) {
         },
     });
 
-    const notificationSupported = 'Notification' in window;
+    const notificationSupported = body.dataset.browserPush !== 'off' && 'Notification' in window;
     Alpine.store('chatPrefs', {
         sound: storageGet(SOUND_KEY) !== 'off',
-        desktop: storageGet(DESKTOP_KEY) === 'on',
+        desktop: notificationSupported && storageGet(DESKTOP_KEY) === 'on',
         permission: notificationSupported ? Notification.permission : 'unsupported',
         testSound() {
             unlockAudio();

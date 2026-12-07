@@ -31,13 +31,7 @@
             <div class="space-y-4">
                 @forelse($feedbacks as $fb)
                     @php
-                        $catLabel = match($fb->category) {
-                            'error_bug' => 'Kendala Sistem / Bug',
-                            'saran_fitur' => 'Saran Fitur',
-                            'pertanyaan' => 'Pertanyaan Alur Magang',
-                            'laporan_chat' => 'Laporan Pesan Chat',
-                            default => 'Masukan',
-                        };
+                        $catLabel = ($categories ?? \App\Models\SystemFeedback::categories())[$fb->category] ?? \Illuminate\Support\Str::headline($fb->category);
 
                     @endphp
 

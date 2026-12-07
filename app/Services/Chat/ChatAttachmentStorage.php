@@ -3,6 +3,7 @@
 namespace App\Services\Chat;
 
 use App\Models\ChatAttachment;
+use App\Support\Setting;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -79,7 +80,9 @@ class ChatAttachmentStorage
 
     public static function allowedExtensions(): array
     {
-        return array_values(array_unique(array_merge(...array_values(config('chat.allowed_extensions', [])))));
+        $groups = array_filter(config('chat.allowed_extensions', []), fn ($type) => Setting::get('komunikasi.chat.lampiran_'.$type), ARRAY_FILTER_USE_KEY);
+
+        return array_values(array_unique(array_merge(...array_values($groups))));
     }
 
     /**
@@ -89,7 +92,7 @@ class ChatAttachmentStorage
     public static function maxUploadKb(): int
     {
         return max(1, min(array_filter([
-            (int) config('chat.max_upload_kb', 10240),
+            (int) Setting::get('komunikasi.chat.max_upload_kb'),
             self::iniToKb(ini_get('upload_max_filesize')),
             self::maxTotalKb(),
         ], fn ($v) => $v > 0)));
