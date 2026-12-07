@@ -98,7 +98,7 @@
                 </div>
             </div>
 
-            <!-- Card Sebaran Mahasiswa per Bidang Dispusip (Simpel, seperti dashboard admin) -->
+            {{-- Card Sebaran Mahasiswa per Bidang Dispusip (Simpel, seperti dashboard admin) --}}
             <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4"
                  style="background-color: #ffffff !important; border: 1px solid #f1f5f9 !important;"
                  x-data="{ showAll: {{ ($activeUnitsCount ?? 0) > 0 ? 'false' : 'true' }} }">
@@ -149,7 +149,7 @@
                     </div>
                     <div class="w-full sm:w-64">
                         <select name="unit_id" class="w-full min-h-[44px] sm:min-h-0 text-xs sm:text-sm border-slate-200 bg-slate-50 focus:bg-white rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-xs">
-                            <option value="">-- Semua Bidang / Divisi Dispusip --</option>
+                            <option value="">-- Semua Unit Bidang Dispusip --</option>
                             @foreach ($units ?? [] as $u)
                                 <option value="{{ $u->id }}" {{ request('unit_id') == $u->id ? 'selected' : '' }}>
                                     {{ $u->name }}
@@ -170,7 +170,7 @@
                 </form>
             </div>
 
-            <!-- Daftar Mahasiswa Magang -->
+            {{-- Daftar Mahasiswa Magang --}}
 <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
     <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>

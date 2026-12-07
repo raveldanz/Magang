@@ -60,7 +60,7 @@
                     <div class="w-full sm:w-64 sm:max-w-xs shrink-0">
                         <select name="unit_id" onchange="this.form.submit()"
                                 class="w-full min-h-[44px] text-xs sm:text-sm bg-white border border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-xl py-2.5 pl-3.5 pr-9 font-medium transition shadow-2xs truncate">
-                            <option value="">Semua Bidang / Divisi</option>
+                            <option value="">Semua Unit Bidang</option>
                             @foreach ($units ?? [] as $u)
                                 <option value="{{ $u->id }}" {{ request('unit_id') == $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
                             @endforeach
@@ -78,7 +78,7 @@
                 </form>
             </div>
 
-            <!-- Daftar Mahasiswa Monitoring (Clean Surface) -->
+            {{-- Daftar Mahasiswa Monitoring (Clean Surface) --}}
             <div class="bg-white rounded-2xl shadow-xs overflow-hidden">
                 
                 <!-- 1. TAMPILAN MOBILE & TABLET (< 1024px) -->

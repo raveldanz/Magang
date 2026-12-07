@@ -117,7 +117,7 @@
                            aria-label="Pilih minggu {{ $periodText }} untuk disetujui sekaligus">
                 @endif
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4 flex-1 items-center">
-                    <!-- Mahasiswa -->
+                    {{-- Mahasiswa --}}
                     <div>
                         <div class="font-bold text-slate-900 text-lg sm:text-base">
                             {{ $student->name ?? 'Peserta Magang' }}

@@ -301,7 +301,7 @@
                             <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 whitespace-nowrap shrink-0">Terbuka MBKM & SMK</span>
                         </div>
 
-                        <!-- 4 Unit Divisi Dispusip -->
+                        {{-- 4 Unit Divisi Dispusip --}}
                         <div class="space-y-2.5">
                             
                             <!-- Bidang 1: Bidang Sekretariat -->

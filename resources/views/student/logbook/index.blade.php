@@ -122,7 +122,7 @@
                         </div>
                     </div>
 
-                    <!-- Detail Pendaftaran Mahasiswa -->
+                    {{-- Detail Pendaftaran Mahasiswa --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs pt-2">
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                             <span class="text-slate-400 uppercase font-semibold text-[10px] block mb-1">Instansi Penempatan</span>

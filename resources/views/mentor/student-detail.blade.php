@@ -103,7 +103,7 @@
                 </div>
             @endunless
 
-            <!-- 1. Daftar Periksa: 3 langkah wajib mentor untuk mahasiswa ini -->
+            {{-- 1. Daftar Periksa: 3 langkah wajib mentor untuk mahasiswa ini --}}
             <section class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-xs space-y-5" aria-labelledby="judul-langkah">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>

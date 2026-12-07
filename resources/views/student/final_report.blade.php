@@ -120,7 +120,7 @@
                         </div>
                     </div>
 
-                    <!-- Detail Pendaftaran Mahasiswa -->
+                    {{-- Detail Pendaftaran Mahasiswa --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs pt-2">
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                             <span class="text-slate-400 uppercase font-semibold text-[10px] block mb-1">Instansi Penempatan</span>
@@ -761,7 +761,7 @@
                                     </p>
                                 </div>
 
-                                <!-- 3. Dosen Pembimbing Kampus -->
+                                {{-- 3. Dosen Pembimbing Kampus --}}
                                 <div class="p-3 rounded-xl border {{ ($hasDosenScore || $isMentorOnly) ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-white border-amber-200 text-slate-700' }} space-y-1">
                                     <div class="flex items-center gap-1.5 font-bold">
                                         @if($hasDosenScore || $isMentorOnly)

@@ -167,7 +167,7 @@ class CertificateController extends Controller
             if (! $certRecord) {
                 $blockers[] = 'Sertifikat magang belum diterbitkan oleh Admin Dinas. Setelah diterbitkan, sertifikat masih perlu disahkan (ACC) oleh Atasan sebelum dapat dibuka.';
             } elseif ($certRecord->approval_status !== 'approved') {
-                $blockers[] = 'Sertifikat magang telah diterbitkan oleh Admin dan saat ini sedang dalam proses pengesahan (ACC) oleh Atasan (Tim Kerja Umum & Kepegawaian Dispusip).';
+                $blockers[] = 'Sertifikat magang telah diterbitkan oleh Admin dan saat ini sedang dalam proses pengesahan (ACC) oleh Atasan (Tim Kerja Umum dan Kepegawaian Dispusip).';
             }
         }
 

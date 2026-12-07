@@ -58,7 +58,7 @@
                     </nav>
                 </div>
 
-                <!-- Filter Controls: Mahasiswa & Search -->
+                {{-- Filter Controls: Mahasiswa & Search --}}
                 @php $filterAktif = request()->filled('search') || request()->filled('placement_id'); @endphp
                 <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80" x-data="{ buka: {{ $filterAktif ? 'true' : 'false' }} }">
                     <button type="button" @click="buka = !buka" :aria-expanded="buka.toString()" class="sm:hidden w-full min-h-[48px] inline-flex items-center justify-between gap-2 text-base font-bold text-slate-900"><span>Cari peserta magang</span><svg class="w-5 h-5 transition" :class="buka && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg></button>

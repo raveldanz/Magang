@@ -132,7 +132,7 @@
                 </form>
             </div>
 
-            <!-- Table Divisi / Unit Kerja -->
+            {{-- Table Divisi / Unit Kerja --}}
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-200">
                 <div class="p-6 border-b border-gray-100">
                     <h3 class="text-lg font-bold text-gray-900">Daftar Unit Bidang & Penyesuaian Kuota</h3>
@@ -229,7 +229,7 @@
                                 @endphp
                                 <tr class="hover:bg-slate-50/75 transition-colors" id="unit-row-{{ $unit->id }}">
                                     
-                                    <!-- Nama Divisi & Deskripsi -->
+                                    {{-- Nama Divisi & Deskripsi --}}
                                     <td class="py-4 px-4 max-w-xs">
                                         <div class="font-bold text-gray-900 leading-snug">
                                             <a href="{{ route('admin.units.show', $unit->id) }}" class="hover:text-blue-600 transition">{{ $unit->name }}</a>

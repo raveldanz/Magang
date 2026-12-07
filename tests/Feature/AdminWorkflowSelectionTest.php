@@ -418,7 +418,7 @@ class AdminWorkflowSelectionTest extends TestCase
         $responsePending = $this->actingAs($adminQa)->get(route('admin.applications.show', $app->id));
         $responsePending->assertOk();
         $responsePending->assertSee('Kunci ACC');
-        $responsePending->assertSee('Persetujuan akhir disahkan oleh Atasan (Supervisor)');
+        $responsePending->assertSee('Persetujuan akhir disahkan oleh Atasan');
         $responsePending->assertDontSee('Usulkan pengesahan penerimaan ke Atasan');
 
         // 2. Saat status WAITING_APPROVAL: Admin staf juga melihat tombol ACCEPTED terkunci

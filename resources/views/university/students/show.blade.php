@@ -56,7 +56,7 @@
 
             <!-- 1. Header Ringkasan Profil & Penempatan -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-                <!-- Card Mahasiswa -->
+                {{-- Card Mahasiswa --}}
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs space-y-3">
                     <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
                         <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm border border-blue-100 shrink-0">
@@ -256,7 +256,7 @@
                 @endif
             </div>
 
-            <!-- 4. Riwayat Logbook Harian Mahasiswa -->
+            {{-- 4. Riwayat Logbook Harian Mahasiswa --}}
             <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
                 <div class="p-4 sm:p-6 border-b border-slate-100">
                     <h4 class="font-bold text-slate-900 text-sm sm:text-base">
@@ -306,7 +306,7 @@
                                 </div>
                             @endif
 
-                            <!-- Status Mentor & Dosen dalam 1 Baris Grid -->
+                            {{-- Status Mentor & Dosen dalam 1 Baris Grid --}}
                             <div class="grid grid-cols-2 gap-2 pt-1">
                                 <div class="p-2 rounded-lg bg-slate-50 border border-slate-100 text-center">
                                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Mentor Dinas</span>

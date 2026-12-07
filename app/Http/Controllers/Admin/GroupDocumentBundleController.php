@@ -24,7 +24,7 @@ class GroupDocumentBundleController extends Controller
 {
     private const TYPES = [
         'cv' => ['column' => 'cv_path', 'label' => 'CV', 'field' => 'cv'],
-        'identitas' => ['column' => 'id_card_path', 'label' => 'KTP-KTM', 'field' => 'id_card'],
+        'identitas' => ['column' => 'id_card_path', 'label' => 'Kartu identitas', 'field' => 'id_card'],
     ];
 
     public function __invoke(Request $request, InternshipGroup $group, string $type): JsonResponse|RedirectResponse

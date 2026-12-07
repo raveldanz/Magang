@@ -56,7 +56,7 @@
                 </nav>
             </div>
 
-            <!-- Cari mahasiswa (di HP dilipat agar halaman langsung menampilkan logbook) -->
+            {{-- Cari mahasiswa (di HP dilipat agar halaman langsung menampilkan logbook) --}}
             @php $hasLogbookFilter = request()->filled('search') || request()->filled('placement_id'); @endphp
             <div class="bg-white rounded-2xl p-4 border border-slate-200" x-data="{ cari: @js($hasLogbookFilter) }">
                 <button type="button" @click="cari = !cari" :aria-expanded="cari.toString()"

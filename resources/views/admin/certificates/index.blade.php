@@ -78,7 +78,7 @@
             <!-- ================================================================= -->
             <div x-show="activeTab === 'students'" x-cloak class="space-y-4">
                 
-                <!-- Filter & Pencarian Cepat Mahasiswa -->
+                {{-- Filter & Pencarian Cepat Mahasiswa --}}
                 <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
                     <form method="GET" action="{{ route('admin.certificates.index') }}" class="w-full sm:w-auto flex-1 flex items-center gap-2">
                         <input type="hidden" name="tab" value="students">
@@ -103,7 +103,7 @@
                     </div>
                 </div>
 
-                <!-- Kontainer Tabel Mahasiswa -->
+                {{-- Kontainer Tabel Mahasiswa --}}
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
                     <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
@@ -150,7 +150,7 @@
                                         <div class="mfield-value">{{ $app->unit->name ?? '-' }}</div>
                                     </div>
                                     <div>
-                                        <div class="mfield-label">Status ACC Atasan (Supervisor)</div>
+                                        <div class="mfield-label">Status ACC Atasan</div>
                                         <div class="mfield-value mt-1">
                                             @if(!$mCert)
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">

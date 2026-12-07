@@ -302,7 +302,7 @@
                         <span>Pengajuan Magang Masuk</span>
                     </button>
 
-                    <!-- Tab 4: Mahasiswa Aktif Magang -->
+                    {{-- Tab 4: Mahasiswa Aktif Magang --}}
                     <button type="button" 
                             @click="activeTab = 'students'" 
                             :class="activeTab === 'students' ? 'cc-active border-blue-600 text-blue-600 font-black' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'"
@@ -812,7 +812,7 @@
                         </table>
                     </div>
 
-                    <!-- Versi HP: kartu mahasiswa aktif -->
+                    {{-- Versi HP: kartu mahasiswa aktif --}}
                     <div class="m-only mlist rounded-2xl">
                         @forelse($activePlacements as $placement)
                             @php
@@ -949,7 +949,7 @@
                         </table>
                     </div>
 
-                    <!-- Versi HP: kartu mahasiswa lulus -->
+                    {{-- Versi HP: kartu mahasiswa lulus --}}
                     <div class="m-only mlist rounded-2xl">
                         @forelse($completedPlacements as $cp)
                             @php

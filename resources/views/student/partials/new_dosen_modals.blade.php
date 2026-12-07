@@ -1,4 +1,4 @@
-<!-- Modal Input Dosen Baru -->
+{{-- Modal Input Dosen Baru --}}
 <div x-show="openNewDosenModal" x-transition:enter="transition ease-out duration-300"
     x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100"
     x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100"
@@ -81,7 +81,7 @@
     </div>
 </div>
 
-<!-- Modal Popup Kredensial Akun Dosen Baru -->
+{{-- Modal Popup Kredensial Akun Dosen Baru --}}
 @if (session('new_advisor_credential'))
         @php
             $cred = session('new_advisor_credential');
@@ -148,7 +148,7 @@
                         </div>
                     </div>
 
-                    <!-- Instruksi Mahasiswa -->
+                    {{-- Instruksi Mahasiswa --}}
                     <div
                         class="p-4 bg-amber-50/80 rounded-2xl border border-amber-200/80 text-xs text-amber-900 flex items-start gap-3 leading-relaxed">
                         <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor"

@@ -115,7 +115,7 @@
                 </section>
             @endif
 
-            <!-- Kontainer Daftar Dosen -->
+            {{-- Kontainer Daftar Dosen --}}
             <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
                 <div class="p-3.5 sm:p-5 border-b border-slate-100 flex items-center justify-between">
                     <div>

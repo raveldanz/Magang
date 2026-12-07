@@ -56,7 +56,7 @@
                 
                 <!-- Form Filter & Search (Responsive 2-Row Grid Layout - No Squishing) -->
                 <form method="GET" action="{{ route('admin.applications.index') }}" class="mb-6 bg-slate-50/90 p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
-                    <!-- Baris 1: Search Mahasiswa & Action Buttons -->
+                    {{-- Baris 1: Search Mahasiswa & Action Buttons --}}
                     <div class="flex flex-col sm:flex-row items-center gap-3 mb-3">
                         <!-- Input Search Utama -->
                         <div class="relative flex-1 w-full">
@@ -104,7 +104,7 @@
                             </div>
                         @endif
 
-                        <!-- Filter Unit / Divisi -->
+                        {{-- Filter Unit / Divisi --}}
                         <div>
                             @if (auth()->user()->unit_id && ! auth()->user()->isSuperAdmin())
                                 <div class="w-full flex items-center px-3.5 h-10 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold rounded-xl shadow-2xs">
@@ -602,7 +602,7 @@
                                         </td>
                                     </tr>
 
-                                    <!-- Dropdown Sub-Table Daftar Mahasiswa Anggota -->
+                                    {{-- Dropdown Sub-Table Daftar Mahasiswa Anggota --}}
                                     <tr x-show="expanded" x-cloak class="bg-indigo-50/20 border-t border-indigo-100">
                                         <td colspan="6" class="p-3 sm:p-5">
                                             <div class="rounded-2xl bg-white border border-indigo-100 p-3 sm:p-4 shadow-xs space-y-3">
