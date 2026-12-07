@@ -42,7 +42,7 @@
                     <div class="flex items-start justify-between flex-wrap gap-4">
                         <div class="flex items-center gap-3">
                             <div>
-                                <h4 class="font-bold text-amber-900 text-sm">Belum Ada Pengajuan Magang Aktif</h4>
+                                <h4 class="font-bold text-amber-900 text-sm">Belum Ada Magang yang Berjalan</h4>
                                 <p class="text-xs text-amber-700 mt-0.5">Anda belum mengajukan permohonan magang. Silakan lakukan pendaftaran magang terlebih dahulu untuk membuka fitur laporan akhir.</p>
                             </div>
                         </div>

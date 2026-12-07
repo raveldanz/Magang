@@ -42,7 +42,7 @@
                     <div class="flex items-start justify-between flex-wrap gap-4">
                         <div class="flex items-center gap-3">
                             <div>
-                                <h4 class="font-bold text-amber-900 text-sm">Belum Ada Pengajuan Magang Aktif</h4>
+                                <h4 class="font-bold text-amber-900 text-sm">Belum Ada Magang yang Berjalan</h4>
                                 <p class="text-xs text-amber-700 mt-0.5">Anda belum mengajukan permohonan magang. Silakan lakukan pendaftaran magang terlebih dahulu untuk membuka fitur logbook.</p>
                             </div>
                         </div>
@@ -116,7 +116,7 @@
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 opacity-60 space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center">4</span>
-                                <h4 class="font-bold text-xs text-slate-700">Logbook & Magang Aktif</h4>
+                                <h4 class="font-bold text-xs text-slate-700">Logbook Harian</h4>
                             </div>
                             <p class="text-[11px] text-slate-500">Pengisian logbook harian dibuka saat masa magang aktif.</p>
                         </div>

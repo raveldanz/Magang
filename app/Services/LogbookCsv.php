@@ -15,7 +15,7 @@ final class LogbookCsv
         return response()->streamDownload(function () use ($logs) {
             $stream = fopen('php://output', 'wb');
             fwrite($stream, "\xEF\xBB\xBF");
-            fputcsv($stream, ['Nama', 'NIM/NIS', 'Unit', 'Tanggal', 'Aktivitas', 'Status instansi', 'Catatan instansi', 'Status dosen', 'Catatan dosen'], ',', '"', '');
+            fputcsv($stream, ['Nama', 'NIM/NIS', 'Unit', 'Tanggal', 'Aktivitas', 'Status instansi', 'Catatan instansi', 'Status pembimbing', 'Catatan pembimbing'], ',', '"', '');
             foreach ($logs->lazyById(300) as $log) {
                 $application = $log->placement->application;
                 fputcsv($stream, CsvSafe::row([

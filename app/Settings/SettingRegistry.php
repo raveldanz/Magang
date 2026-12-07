@@ -62,14 +62,15 @@ final class SettingRegistry
                 'bidang-durasi' => 'Bidang dan durasi',
                 'profil' => 'Profil peserta',
                 'petunjuk' => 'Petunjuk pengajuan',
-                'berkas-mahasiswa' => 'Berkas mahasiswa',
-                'berkas-siswa' => 'Berkas siswa',
+                'berkas-mahasiswa' => 'Berkas perguruan tinggi',
+                'berkas-siswa' => 'Berkas sekolah',
             ]],
             ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => [
                 'aspek' => 'Aspek penilaian',
                 'bobot' => 'Bobot bawaan',
                 'huruf-mutu' => 'Huruf mutu',
                 'predikat' => 'Predikat',
+                'kelulusan' => 'Nilai minimum',
             ]],
             ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => [
                 'kelulusan' => 'Syarat kelulusan',
@@ -282,6 +283,32 @@ final class SettingRegistry
             rules: ['required', 'boolean'],
             usedIn: 'Transkrip',
             keywords: ['nilai', 'angka', 'skor', 'transkrip'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.sertifikat.tampil_foto',
+            category: 'dokumen',
+            section: 'isi-kertas',
+            label: 'Tampilkan foto peserta',
+            help: 'Menampilkan foto profil peserta di samping biodata transkrip. Peserta tanpa foto tetap dicetak tanpa foto.',
+            type: 'bool',
+            default: false,
+            rules: ['required', 'boolean'],
+            usedIn: 'Transkrip',
+            keywords: ['foto', 'peserta', 'transkrip', 'sertifikat'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.sertifikat.tampil_proyek',
+            category: 'dokumen',
+            section: 'isi-kertas',
+            label: 'Tampilkan judul proyek',
+            help: 'Menambahkan baris Judul Proyek pada biodata transkrip (paling banyak tiga proyek, termasuk proyek kelompok).',
+            type: 'bool',
+            default: false,
+            rules: ['required', 'boolean'],
+            usedIn: 'Transkrip',
+            keywords: ['proyek', 'inovasi', 'judul', 'transkrip', 'sertifikat'],
         );
 
         $kertasOptions = ['A4' => 'A4', 'F4' => 'F4'];
@@ -558,6 +585,19 @@ final class SettingRegistry
             rules: ['required', 'integer', 'between:0,100'],
             usedIn: 'Kebijakan penilaian institusi',
             keywords: ['persentase', 'pembimbing', 'skema gabungan'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'penilaian.nilai_minimum',
+            category: 'penilaian',
+            section: 'kelulusan',
+            label: 'Nilai minimum untuk mendapat sertifikat',
+            help: 'Isi 0 untuk menonaktifkan. Peserta dengan nilai akhir di bawah angka ini tidak mendapat sertifikat; Admin Dinas menerbitkan surat keterangan di luar sistem. Sertifikat yang sudah terbit tidak terpengaruh.',
+            type: 'int',
+            default: 0,
+            rules: ['required', 'integer', 'between:0,100'],
+            usedIn: 'Syarat terbit sertifikat dan dasbor peserta',
+            keywords: ['nilai minimum', 'lulus', 'kelulusan', 'sertifikat', 'surat keterangan'],
         );
 
         $list[] = new SettingDefinition(
