@@ -42,6 +42,7 @@
         <div x-show="prefsOpen" x-cloak x-transition.origin.top @click.outside="prefsOpen = false"
              class="absolute left-3 right-3 top-[4.25rem] z-40 rounded-2xl p-2 bg-white border border-slate-200 shadow-2xl space-y-1" role="dialog" aria-label="Pengaturan notifikasi chat">
             <p class="px-2.5 pt-1.5 pb-1 text-xs font-bold uppercase tracking-wide text-slate-400">Notifikasi Chat</p>
+            @if (\App\Support\Setting::get('komunikasi.push.aktif'))
             <button type="button" @click="$store.chatPrefs.toggleDesktop()" class="w-full flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-slate-50 text-left">
                 <span class="min-w-0">
                     <span class="block text-sm font-semibold text-slate-800">Notifikasi desktop</span>
@@ -56,6 +57,7 @@
                     <span class="block w-5 h-5 rounded-full bg-white shadow transition" :class="$store.chatPrefs.desktop ? 'translate-x-4' : ''"></span>
                 </span>
             </button>
+            @endif
             <button type="button" @click="$store.chatPrefs.toggleSound()" class="w-full flex items-center justify-between gap-3 p-2.5 rounded-xl hover:bg-slate-50 text-left">
                 <span class="min-w-0">
                     <span class="block text-sm font-semibold text-slate-800">Suara pesan masuk</span>

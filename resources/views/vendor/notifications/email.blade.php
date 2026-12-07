@@ -1,6 +1,8 @@
 <x-mail::message>
 {{-- Greeting --}}
-@if (! empty($greeting))
+@if (filled($customGreeting = \App\Support\Setting::get('komunikasi.email.salam')))
+# {{ $customGreeting }}
+@elseif (! empty($greeting))
 # {{ $greeting }}
 @else
 @if ($level === 'error')
@@ -36,11 +38,15 @@
 @endforeach
 
 {{-- Salutation --}}
-@if (! empty($salutation))
+@php
+    $closing = \App\Support\Setting::get('komunikasi.email.penutup');
+    $signature = \App\Support\Setting::get('komunikasi.email.tanda_tangan');
+@endphp
+@if (! empty($salutation) && blank($closing) && blank($signature))
 {{ $salutation }}
 @else
-@lang('Regards,')<br>
-{{ \App\Support\SiteIdentity::name((string) config('app.name')) }}
+{{ filled($closing) ? $closing : __('Regards,') }}<br>
+{{ filled($signature) ? $signature : \App\Support\SiteIdentity::name((string) config('app.name')) }}
 @endif
 
 {{-- Subcopy --}}

@@ -47,6 +47,11 @@ class FeedbackController extends Controller
             $query->where('user_id', $user->id);
         }
 
+        $categories = SystemFeedback::categories() + [SystemFeedback::CATEGORY_CHAT_REPORT => 'Laporan Pesan Chat'];
+        foreach ((clone $query)->reorder()->distinct()->pluck('category') as $key) {
+            $categories[$key] ??= Str::headline($key);
+        }
+
         // Filters
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -74,7 +79,7 @@ class FeedbackController extends Controller
             'resolved' => SystemFeedback::where('status', 'resolved')->count(),
         ];
 
-        return view('feedbacks.index', compact('feedbacks', 'stats', 'isSuperAdmin', 'isAdminDinas', 'isUniversitas'));
+        return view('feedbacks.index', compact('categories', 'feedbacks', 'stats', 'isSuperAdmin', 'isAdminDinas', 'isUniversitas'));
     }
 
     /**
@@ -95,7 +100,7 @@ class FeedbackController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'category' => 'required|in:error_bug,saran_fitur,pertanyaan,koordinasi,lainnya',
+            'category' => ['required', Rule::in(array_keys(SystemFeedback::categories()))],
             'subject' => 'required|string|min:5|max:255',
             'message' => 'required|string|min:10|max:5000',
             'target_role' => 'nullable|string|in:super_admin,admin_dinas,universitas',
@@ -143,12 +148,7 @@ class FeedbackController extends Controller
         ]);
 
         // Send Notification to Super Admin
-        $catLabel = match ($feedback->category) {
-            'error_bug' => 'Kendala / Bug Sistem',
-            'saran_fitur' => 'Saran Fitur',
-            'pertanyaan' => 'Pertanyaan Alur Magang',
-            default => 'Masukan Pengguna',
-        };
+        $catLabel = SystemFeedback::categories()[$feedback->category] ?? Str::headline($feedback->category);
 
         SystemNotification::send(
             title: "Masukan Baru: [{$catLabel}] {$feedback->subject}",

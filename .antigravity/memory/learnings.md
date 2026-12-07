@@ -4762,3 +4762,9 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Tailwind mengompilasi warna biru ke nilai RGB tetap sehingga variabel CSS dari Blade tidak dipakai.
 - **Fix Applied:** Warna biru portal memakai variabel RGB dengan nilai bawaan Tailwind sebagai fallback.
 - **Prevention Rule:** Verifikasi computed style dari tombol pada Chrome sesudah build dan pertahankan fallback untuk palet bawaan.
+
+### [LRN-182] Pengingat penilaian untuk dosen
+- **Problem:** Tes pengingat dua penilai hanya menghasilkan pengingat penilaian mentor.
+- **Root Cause:** Kampus pada data uji memiliki bobot dosen bawaan 0%.
+- **Fix Applied:** Skenario dua penilai menetapkan bobot mentor 40% dan dosen 60%.
+- **Prevention Rule:** Nyatakan bobot setiap peran dalam data uji yang mengharapkan pengingat penilaian.

@@ -7,6 +7,8 @@ use App\Models\Application;
 use App\Models\Placement;
 use App\Models\Unit;
 use App\Models\User;
+use App\Settings\CommunicationChatDefinitions;
+use App\Support\Setting;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -66,6 +68,24 @@ class ChatContactDirectory
 
         if ($user->isSuperAdmin()) {
             return $query;
+        }
+
+        if (! $strict && in_array($user->role, ['mahasiswa', 'student'], true)) {
+            $query->where(function (Builder $roles) {
+                $roles->whereRaw('1 = 0');
+                foreach (CommunicationChatDefinitions::CONTACT_ROLES as $category => $allowed) {
+                    if (! Setting::get('komunikasi.chat.kontak_'.$category)) {
+                        continue;
+                    }
+                    if ($category === 'helpdesk') {
+                        $roles->orWhere(fn (Builder $helpdesk) => $this->whereSuperAdmin($helpdesk));
+                    } elseif ($category === 'dinas') {
+                        $roles->orWhere(fn (Builder $staff) => $staff->where('role', 'supervisor')->orWhere(fn (Builder $admin) => $admin->where('role', 'admin')->whereNotNull('agency_profile_id')));
+                    } else {
+                        $roles->orWhereIn('role', $allowed);
+                    }
+                }
+            });
         }
 
         return $query->where(function (Builder $q) use ($user, $strict) {

@@ -39,6 +39,7 @@
           @auth
           data-chat-summary-url="{{ route('chat.api.summary', [], false) }}"
           data-chat-user="{{ auth()->id() }}"
+          data-browser-push="{{ \App\Support\Setting::get('komunikasi.push.aktif') ? 'on' : 'off' }}"
           data-chat-unread="{{ $chatUnread }}"
           data-chat-poll-visible="{{ config('chat.poll.summary_visible') }}"
           data-chat-poll-hidden="{{ config('chat.poll.summary_hidden') }}"
@@ -249,7 +250,7 @@
                     });
                 }
 
-                if ('serviceWorker' in navigator && 'PushManager' in window) {
+                if (document.body.dataset.browserPush === 'on' && 'serviceWorker' in navigator && 'PushManager' in window) {
                     navigator.serviceWorker.register('/sw.js').then(function(registration) {
                         console.log('Service Worker registered with scope:', registration.scope);
 

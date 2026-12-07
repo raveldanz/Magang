@@ -41,11 +41,9 @@
                                     Kategori Laporan <span class="text-rose-500">*</span>
                                 </label>
                                 <select name="category" required class="w-full min-h-[44px] sm:min-h-0 text-xs sm:text-sm border-slate-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs">
-                                    <option value="error_bug" {{ old('category') == 'error_bug' ? 'selected' : '' }}>Kendala / Error / Bug Sistem</option>
-                                    <option value="saran_fitur" {{ old('category') == 'saran_fitur' ? 'selected' : '' }}>Usulan / Saran Perbaikan Fitur</option>
-                                    <option value="pertanyaan" {{ old('category') == 'pertanyaan' ? 'selected' : '' }}>Pertanyaan Seputar Alur Magang</option>
-                                    <option value="koordinasi" {{ old('category') == 'koordinasi' ? 'selected' : '' }}>Koordinasi Kampus / Instansi</option>
-                                    <option value="lainnya" {{ old('category') == 'lainnya' ? 'selected' : '' }}>Lain-lain</option>
+                                    @foreach (\App\Models\SystemFeedback::categories() as $key => $label)
+                            <option value="{{ $key }}" @selected(old('category') === $key)>{{ $label }}</option>
+                        @endforeach
                                 </select>
                             </div>
 

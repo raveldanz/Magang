@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Setting;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -31,6 +32,25 @@ class SystemFeedback extends Model
         // Tiket kategori 'laporan_chat': pesan chat yang dilaporkan pengguna
         'chat_message_id',
     ];
+
+    public const DEFAULT_CATEGORIES = [
+        'error_bug' => 'Kendala / Error / Bug Sistem',
+        'saran_fitur' => 'Usulan / Saran Perbaikan Fitur',
+        'pertanyaan' => 'Pertanyaan Seputar Alur Magang',
+        'koordinasi' => 'Koordinasi Kampus / Instansi',
+        'lainnya' => 'Lain-lain',
+    ];
+
+    public static function categories(): array
+    {
+        $categories = [];
+        foreach (explode("\n", (string) Setting::get('komunikasi.tiket.kategori')) as $line) {
+            [$key, $label] = array_pad(explode('|', $line, 2), 2, '');
+            $categories[trim($key)] = trim($label);
+        }
+
+        return $categories;
+    }
 
     public const CATEGORY_CHAT_REPORT = 'laporan_chat';
 
