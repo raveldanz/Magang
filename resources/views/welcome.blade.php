@@ -82,11 +82,13 @@
 
                 <!-- Desktop Actions -->
                 <div class="hidden md:flex items-center gap-2 sm:gap-3">
+                    @if (auth()->check() || \App\Support\GalleryPolicy::publicEnabled())
                     <a href="{{ route('public.projects.index') }}" 
                        class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-bold text-slate-700 hover:text-blue-600 transition rounded-xl hover:bg-slate-50">
                         <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
                         <span>Proyek Dinas</span>
                     </a>
+                    @endif
 
                     @auth
                         <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold uppercase tracking-wider rounded-xl shadow-xs transition">
@@ -146,6 +148,7 @@
                         <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                         <span>Beranda Utama</span>
                     </a>
+                    @if (auth()->check() || \App\Support\GalleryPolicy::publicEnabled())
                     <a href="{{ route('public.projects.index') }}" 
                        class="min-h-[44px] flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-bold text-slate-800 hover:text-blue-600 hover:bg-blue-50/70 transition">
                         <div class="flex items-center gap-3">
@@ -154,6 +157,7 @@
                         </div>
                         <span class="px-2.5 py-0.5 text-[11px] font-bold bg-blue-100 text-blue-700 rounded-full shrink-0">Katalog</span>
                     </a>
+                    @endif
                 </div>
 
                 <div class="h-px bg-slate-100"></div>

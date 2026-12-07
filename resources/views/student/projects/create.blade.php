@@ -64,13 +64,7 @@
                       projectType: @js(old('project_type', 'individual')),
                       roleRecommendations: @js($roleRecommendations),
                       categoryKeywords: @js($categoryKeywords),
-                      categoryLabels: {
-                          'teknologi': 'Sistem Digital',
-                          'buku': 'Karya Literasi',
-                          'media': 'Media Kreatif',
-                          'preservasi': 'Preservasi Kearsipan',
-                          'tata_kelola': 'Tata Kelola Layanan'
-                      },
+                      categoryLabels: @js(array_map(fn ($c) => $c['label'], array_diff_key($categories, ['lainnya' => true]))),
                       get detectedCategory() {
                           if (this.category !== 'lainnya' || !this.customCategory) return null;
                           const text = this.customCategory.toLowerCase().trim();
@@ -147,12 +141,9 @@
                             </label>
                             <select name="category" x-model="category" required class="w-full text-xs sm:text-sm border-slate-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 bg-white">
                                 <option value="" disabled {{ old('category') ? '' : 'selected' }}>Pilih Kategori Karya...</option>
-                                <option value="teknologi">Sistem Digital</option>
-                                <option value="buku">Karya Literasi</option>
-                                <option value="media">Media Kreatif</option>
-                                <option value="preservasi">Preservasi Kearsipan</option>
-                                <option value="tata_kelola">Tata Kelola Layanan</option>
-                                <option value="lainnya">Inovasi Lainnya</option>
+                                @foreach ($categories as $categoryKey => $categoryItem)
+                                    <option value="{{ $categoryKey }}">{{ $categoryItem['label'] }}</option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
@@ -183,6 +174,9 @@
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                             Status Visibilitas Karya di Galeri Publik Dinas
                         </label>
+                        @if (\App\Support\GalleryPolicy::requiresApproval())
+                            <p class="mb-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">{{ \App\Support\GalleryPolicy::APPROVAL_MESSAGE }}</p>
+                        @endif
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label class="relative flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition"
                                    :class="visibility === 'public' ? 'border-blue-600 bg-blue-50/40 ring-1 ring-blue-500/20' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-50'">

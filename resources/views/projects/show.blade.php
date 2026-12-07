@@ -306,13 +306,16 @@
         }
     </script>
 
+    @php
+        $interactionsEnabled = \App\Support\GalleryPolicy::interactionsEnabled();
+    @endphp
     <div class="py-8" x-data="projectDetail({
         activePhoto: @js($allScreenshots[0]['url'] ?? null),
         activeTitle: @js($allScreenshots[0]['title'] ?? 'Dokumentasi Proyek'),
         isLiked: @js($isLikedByMe),
         likesCount: {{ (int) $project->likes_count }},
         commentsCount: {{ (int) $project->comments_count }},
-        likeUrl: @js(route('projects.like', $project->id)),
+        likeUrl: @js($interactionsEnabled ? route('projects.like', $project->id) : null),
         csrfToken: @js(csrf_token()),
     })">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
@@ -791,6 +794,7 @@
             {{-- 4. INTERAKSI PROYEK: LIKE & SHARE RESMI --}}
             <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
                 <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-3 w-full sm:w-auto">
+                    @if ($interactionsEnabled)
                     {{-- Tombol Suka (Like) --}}
                     <button type="button" 
                             @click="toggleProjectLike()" 
@@ -811,6 +815,7 @@
                         <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
                         <span><span x-text="commentsCount">{{ $project->comments->count() }}</span> <span class="hidden sm:inline">Komentar Masukan</span><span class="sm:hidden">Ulasan</span></span>
                     </div>
+                    @endif
                 </div>
 
                 {{-- Opsi Bagikan (Share) --}}
@@ -872,6 +877,7 @@
                 </div>
             </div>
 
+            @if ($interactionsEnabled)
             {{-- Pembatas Ornamen Gelombang Elegan Kustom --}}
             <div class="py-2">
                 <x-section-divider />
@@ -1020,6 +1026,8 @@
                 </div>
 
             </div>
+
+            @endif
 
             <!-- Footer Navigasi Bawah -->
             <div class="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-4 pt-2">

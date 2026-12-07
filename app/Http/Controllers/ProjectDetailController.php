@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\InternshipProject;
+use App\Support\GalleryPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -13,6 +14,10 @@ class ProjectDetailController extends Controller
      */
     public function show(Request $request, $id)
     {
+        if (! Auth::check() && ! GalleryPolicy::publicEnabled()) {
+            return redirect()->guest(route('login'))->with('error', GalleryPolicy::OFF_MESSAGE);
+        }
+
         $project = InternshipProject::with([
             'placement.application.user.studentProfile',
             'placement.application.unit.agencyProfile',

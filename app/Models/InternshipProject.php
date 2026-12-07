@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\GalleryPolicy;
 use Illuminate\Database\Eloquent\Model;
 
 class InternshipProject extends Model
@@ -105,6 +106,10 @@ class InternshipProject extends Model
      */
     public function isViewableBy(?User $user): bool
     {
+        if (! $user && ! GalleryPolicy::publicEnabled()) {
+            return false;
+        }
+
         if ($this->is_public || $this->isModeratableBy($user)) {
             return true;
         }
@@ -407,7 +412,9 @@ class InternshipProject extends Model
             return $this->custom_category;
         }
 
-        return self::CATEGORIES[$key]['label'] ?? ($this->custom_category ?: ($this->category ?: 'Inovasi Lainnya'));
+        return GalleryPolicy::categories()[$key]['label']
+            ?? self::CATEGORIES[$key]['label']
+            ?? ($this->custom_category ?: ($this->category ?: 'Inovasi Lainnya'));
     }
 
     public function getCategoryBadgeClassAttribute(): string
