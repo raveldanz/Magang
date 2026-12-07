@@ -134,6 +134,23 @@ class SecurityDataToolsTest extends TestCase
         Storage::disk('local')->assertExists($files[0]);
     }
 
+    public function test_berkas_yang_dipakai_bersama_profil_aktif_tidak_ikut_terhapus(): void
+    {
+        [$user, $oldApplication] = $this->participant('completed', now()->subYears(8)->toDateString(), 'bersama');
+        $sharedCv = $user->studentProfile->cv_path;
+        $oldApplication->forceFill(['cv_path' => $sharedCv])->save();
+        Application::create(['user_id' => $user->id, 'unit_id' => $this->unit->id, 'status' => 'pending', 'start_date' => now()->addMonth()->toDateString(), 'end_date' => now()->addMonths(3)->toDateString(), 'cv_path' => $sharedCv]);
+        $this->save(['keamanan.data_pribadi.aktif' => true]);
+
+        $this->actingAs($this->superAdmin)
+            ->post(route('admin.system_settings.security.purge_personal_files'), ['konfirmasi' => '1'])
+            ->assertSessionHas('success', 'Berkas pribadi dibersihkan: 1 pengajuan, 0 profil, 0 berkas kelompok (2 berkas dihapus).');
+
+        $this->assertNull($oldApplication->fresh()->cv_path);
+        $this->assertSame($sharedCv, $user->studentProfile->fresh()->cv_path);
+        Storage::disk('local')->assertExists($sharedCv);
+    }
+
     public function test_cadangan_manual_bisa_dibuat_dan_diunduh_hanya_oleh_super_admin(): void
     {
         $this->actingAs($this->superAdmin)

@@ -141,14 +141,18 @@ class PersonalFileRetention
                 $paths = array_merge($paths, $this->clear($group, ['proposal_letter_path']));
                 $result['groups']++;
             });
+
+            // Satu berkas bisa dipakai bersama (mis. CV profil disalin ke pengajuan lama dan
+            // pengajuan baru). Berkas yang masih dirujuk baris lain tidak boleh ikut terhapus.
+            $paths = array_values(array_diff(array_unique($paths), $this->stillReferenced(array_unique($paths))));
         });
 
         // Berkas dihapus setelah transaksi berhasil, agar kegagalan basis data tidak menyisakan
         // kolom yang menunjuk ke berkas yang sudah hilang.
-        foreach (array_unique($paths) as $path) {
+        foreach ($paths as $path) {
             $this->storage->delete($path);
         }
-        $result['files'] = count(array_unique($paths));
+        $result['files'] = count($paths);
 
         AuditLog::record('PERSONAL_FILES_PURGE', 'Keamanan', null, $result + [
             'tahun' => $this->years(),
@@ -157,6 +161,36 @@ class PersonalFileRetention
         ]);
 
         return $result;
+    }
+
+    /**
+     * Jalur berkas yang masih dirujuk pengajuan, profil, atau kelompok setelah kolomnya dikosongkan.
+     *
+     * @param  list<string>  $paths
+     * @return list<string>
+     */
+    private function stillReferenced(array $paths): array
+    {
+        if ($paths === []) {
+            return [];
+        }
+
+        $sources = [
+            [Application::query(), self::APPLICATION_FILES],
+            [StudentProfile::query(), self::PROFILE_FILES],
+            [InternshipGroup::query(), ['proposal_letter_path']],
+        ];
+
+        $referenced = [];
+        foreach (array_chunk($paths, 500) as $chunk) {
+            foreach ($sources as [$query, $columns]) {
+                foreach ($columns as $column) {
+                    $referenced = array_merge($referenced, (clone $query)->whereIn($column, $chunk)->pluck($column)->all());
+                }
+            }
+        }
+
+        return array_values(array_unique(array_map('strval', $referenced)));
     }
 
     /**
