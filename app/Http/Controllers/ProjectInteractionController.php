@@ -7,6 +7,7 @@ use App\Models\ProjectComment;
 use App\Models\ProjectCommentLike;
 use App\Models\ProjectLike;
 use App\Services\ContentModeration\ProfanityFilterService;
+use App\Support\GalleryPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -28,6 +29,20 @@ class ProjectInteractionController extends Controller
         return $guestToken;
     }
 
+    /** Suka dan komentar baru ditolak bila dimatikan di Pengaturan Sistem (Galeri Proyek). */
+    private function interactionsBlocked(Request $request): mixed
+    {
+        if (GalleryPolicy::interactionsEnabled()) {
+            return null;
+        }
+
+        if ($request->expectsJson() || $request->wantsJson()) {
+            return response()->json(['success' => false, 'message' => GalleryPolicy::INTERACTION_OFF_MESSAGE], 403);
+        }
+
+        return back()->with('error', GalleryPolicy::INTERACTION_OFF_MESSAGE);
+    }
+
     /**
      * Toggle Suka (Like / Unlike) Proyek Inovasi (Mendukung Login & Tamu)
      */
@@ -36,6 +51,9 @@ class ProjectInteractionController extends Controller
         $project = InternshipProject::findOrFail($id);
         $user = Auth::user();
         abort_unless($project->isViewableBy($user), 403, 'Proyek inovasi ini berstatus privat.');
+        if ($blocked = $this->interactionsBlocked($request)) {
+            return $blocked;
+        }
         $guestId = $user ? null : $this->getGuestIdentifier($request);
 
         $existingLike = ProjectLike::where('internship_project_id', $project->id)
@@ -79,6 +97,9 @@ class ProjectInteractionController extends Controller
         $project = InternshipProject::findOrFail($id);
         $user = Auth::user();
         abort_unless($project->isViewableBy($user), 403, 'Proyek inovasi ini berstatus privat.');
+        if ($blocked = $this->interactionsBlocked($request)) {
+            return $blocked;
+        }
 
         // 1. Validasi Input
         $rules = [
@@ -202,6 +223,9 @@ class ProjectInteractionController extends Controller
         $comment = ProjectComment::findOrFail($commentId);
         $user = Auth::user();
         abort_unless($comment->project?->isViewableBy($user) ?? false, 403, 'Proyek inovasi ini berstatus privat.');
+        if ($blocked = $this->interactionsBlocked($request)) {
+            return $blocked;
+        }
         $guestId = $user ? null : $this->getGuestIdentifier($request);
 
         $existingLike = ProjectCommentLike::where('project_comment_id', $comment->id)

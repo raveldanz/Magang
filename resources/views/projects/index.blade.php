@@ -107,7 +107,7 @@
                             <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Kategori Bidang</label>
                             <select name="category" onchange="this.form.submit()" class="w-full h-11 pl-3.5 pr-10 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition cursor-pointer shadow-2xs">
                                 <option value="all">Semua Kategori Karya</option>
-                                @foreach(\App\Models\InternshipProject::CATEGORIES as $catKey => $catData)
+                                @foreach(\App\Support\GalleryPolicy::categories() as $catKey => $catData)
                                     <option value="{{ $catKey }}" {{ $category === $catKey ? 'selected' : '' }}>
                                         {{ $catData['label'] }}
                                     </option>
@@ -350,11 +350,13 @@
 
                                             {{-- Quick Stats (Likes & Comments Overlay - Pure White Outline Icons Sesuai Permintaan Pengguna) --}}
                                             <div class="absolute bottom-2.5 right-3 flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900/70 backdrop-blur-xs text-white text-[11px] font-bold pointer-events-none">
+                                                @if (\App\Support\GalleryPolicy::interactionsEnabled())
                                                 <span class="flex items-center gap-1 text-white">
                                                     <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                                                     <span class="text-white">{{ $project->likes_count }}</span>
                                                 </span>
                                                 <span class="text-white/40">&bull;</span>
+                                                @endif
                                                 <span class="flex items-center gap-1 text-white">
                                                     <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
                                                     <span class="text-white">{{ $project->comments_count }}</span>

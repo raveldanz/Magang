@@ -3,18 +3,22 @@
 namespace App\Http\Controllers;
 
 use App\Models\InternshipProject;
+use App\Support\GalleryPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PublicProjectController extends Controller
 {
-    private const PER_YEAR_LIMIT = 3;
-
     /**
      * Tampilkan Galeri & Histori Proyek Dinas (Katalog Terbuka Perjalanan Inovasi Mahasiswa)
      */
     public function index(Request $request)
     {
+        if (! Auth::check() && ! GalleryPolicy::publicEnabled()) {
+            return redirect()->guest(route('login'))->with('error', GalleryPolicy::OFF_MESSAGE);
+        }
+
+        $perYear = GalleryPolicy::perYear();
         $search = trim((string) $request->input('search', ''));
         $category = trim((string) $request->input('category', ''));
         $year = trim((string) $request->input('year', ''));
@@ -84,7 +88,7 @@ class PublicProjectController extends Controller
             $yearInt = (int) $year;
             $singleYearQuery = (clone $baseQuery)->whereYear('created_at', $yearInt);
             $applySort($singleYearQuery, $sort);
-            $projects = $singleYearQuery->paginate(self::PER_YEAR_LIMIT)->withQueryString();
+            $projects = $singleYearQuery->paginate($perYear)->withQueryString();
 
             if ($projects->isNotEmpty()) {
                 $yearSections->put((string) $yearInt, [
@@ -114,7 +118,7 @@ class PublicProjectController extends Controller
                 $yearQuery = (clone $baseQuery)->whereYear('created_at', $yr);
                 $applySort($yearQuery, $sort);
                 $yearPaginator = $yearQuery
-                    ->paginate(self::PER_YEAR_LIMIT, ['*'], "page_{$yr}")
+                    ->paginate($perYear, ['*'], "page_{$yr}")
                     ->appends($request->except('page'))
                     ->fragment("tahun-{$yr}");
 
@@ -152,7 +156,7 @@ class PublicProjectController extends Controller
             'total_projects' => InternshipProject::visibleTo($user)->count(),
             'total_likes' => (int) InternshipProject::visibleTo($user)->sum('likes_count'),
             'total_comments' => (int) InternshipProject::visibleTo($user)->sum('comments_count'),
-            'total_categories' => count(InternshipProject::CATEGORIES),
+            'total_categories' => count(GalleryPolicy::categories()),
         ];
 
         return view('projects.index', compact(

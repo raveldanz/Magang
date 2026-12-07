@@ -48,7 +48,7 @@ final class SettingRegistry
                 'isi-kertas' => 'Isi dan kertas',
                 'cek-keaslian' => 'Cek keaslian',
             ]],
-            ['slug' => 'galeri-proyek', 'label' => 'Galeri Proyek', 'group' => 'Tampilan', 'sections' => []],
+            ['slug' => 'galeri-proyek', 'label' => 'Galeri Proyek', 'group' => 'Tampilan', 'sections' => ['tampil' => 'Tampilan publik', 'kategori' => 'Kategori']],
             ['slug' => 'alur-peran', 'label' => 'Alur Peran', 'group' => 'Alur', 'sections' => [
                 'peran' => 'Peran',
                 'tenggat' => 'Tenggat',
@@ -726,7 +726,7 @@ final class SettingRegistry
             );
         }
 
-        array_push($list, ...InstitutionSyncDefinitions::all(), ...SecurityDefinitions::all(), ...CommunicationDeliveryDefinitions::all(), ...CommunicationChatDefinitions::all(), ...CommunicationReminderDefinitions::all());
+        array_push($list, ...InstitutionSyncDefinitions::all(), ...SecurityDefinitions::all(), ...GalleryDefinitions::all(), ...CommunicationDeliveryDefinitions::all(), ...CommunicationChatDefinitions::all(), ...CommunicationReminderDefinitions::all());
 
         $definitions = [];
         foreach ($list as $definition) {

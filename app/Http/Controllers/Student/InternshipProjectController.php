@@ -8,11 +8,13 @@ use App\Models\AuditLog;
 use App\Models\InternshipProject;
 use App\Models\InternshipProjectMember;
 use App\Models\Placement;
+use App\Support\GalleryPolicy;
 use App\Support\SafeUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class InternshipProjectController extends Controller
 {
@@ -38,9 +40,9 @@ class InternshipProjectController extends Controller
             'placement' => $placement,
             'user' => $user,
             'peers' => $peers,
-            'categories' => InternshipProject::CATEGORIES,
+            'categories' => $categories = GalleryPolicy::categories(),
             'roleRecommendations' => InternshipProject::ROLE_RECOMMENDATIONS,
-            'categoryKeywords' => InternshipProject::CATEGORY_KEYWORDS,
+            'categoryKeywords' => array_intersect_key(InternshipProject::CATEGORY_KEYWORDS, $categories),
         ]);
     }
 
@@ -75,9 +77,9 @@ class InternshipProjectController extends Controller
             'project' => $project,
             'user' => $user,
             'peers' => $peers,
-            'categories' => InternshipProject::CATEGORIES,
+            'categories' => $categories = $this->categoriesFor($project),
             'roleRecommendations' => InternshipProject::ROLE_RECOMMENDATIONS,
-            'categoryKeywords' => InternshipProject::CATEGORY_KEYWORDS,
+            'categoryKeywords' => array_intersect_key(InternshipProject::CATEGORY_KEYWORDS, $categories),
         ]);
     }
 
@@ -99,7 +101,7 @@ class InternshipProjectController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'category' => 'nullable|string|max:100',
+            'category' => ['nullable', 'string', 'max:100', Rule::in(array_keys(GalleryPolicy::categories()))],
             'custom_category' => 'nullable|string|max:150',
             'project_type' => 'nullable|in:individual,group',
             'creator_role' => 'nullable|string|max:150',
@@ -135,7 +137,7 @@ class InternshipProjectController extends Controller
             'documents.*.max' => 'Ukuran berkas dokumen maksimal 10 MB.',
         ]);
 
-        $category = ! empty($validated['category']) ? $validated['category'] : 'teknologi';
+        $category = ! empty($validated['category']) ? $validated['category'] : $this->defaultCategory();
         $projectType = $request->input('project_type', 'individual');
 
         if ($category === 'lainnya' && ! $request->filled('custom_category')) {
@@ -210,7 +212,8 @@ class InternshipProjectController extends Controller
             'title' => $validated['title'],
             'category' => $category,
             'custom_category' => $category === 'lainnya' ? trim((string) $request->input('custom_category')) : null,
-            'is_public' => $request->boolean('is_public', true),
+            // Mode persetujuan (Pengaturan Sistem > Galeri Proyek): proyek baru privat sampai ditampilkan admin.
+            'is_public' => GalleryPolicy::requiresApproval() ? false : $request->boolean('is_public', true),
             'description' => $validated['description'],
             'community_benefit' => $validated['community_benefit'],
             'photo_path' => $photoPath,
@@ -258,7 +261,12 @@ class InternshipProjectController extends Controller
             'title' => $project->title,
         ]);
 
-        return redirect()->route('student.final_report.index')->with('success', 'Proyek inovasi magang berhasil ditambahkan.');
+        $message = 'Proyek inovasi magang berhasil ditambahkan.';
+        if (GalleryPolicy::requiresApproval() && $request->boolean('is_public', true)) {
+            $message .= ' '.GalleryPolicy::APPROVAL_MESSAGE;
+        }
+
+        return redirect()->route('student.final_report.index')->with('success', $message);
     }
 
     /**
@@ -286,7 +294,7 @@ class InternshipProjectController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'category' => 'nullable|string|max:100',
+            'category' => ['nullable', 'string', 'max:100', Rule::in(array_keys($this->categoriesFor($project)))],
             'custom_category' => 'nullable|string|max:150',
             'project_type' => 'nullable|in:individual,group',
             'creator_role' => 'nullable|string|max:150',
@@ -417,7 +425,7 @@ class InternshipProjectController extends Controller
             'title' => $validated['title'],
             'category' => $category,
             'custom_category' => $category === 'lainnya' ? trim((string) $request->input('custom_category')) : null,
-            'is_public' => $request->has('is_public') ? $request->boolean('is_public') : $project->is_public,
+            'is_public' => $this->requestedVisibility($request, $project),
             'description' => $validated['description'],
             'community_benefit' => $validated['community_benefit'],
             'photo_path' => $photoPath,
@@ -583,5 +591,38 @@ class InternshipProjectController extends Controller
         }
 
         return $peers;
+    }
+
+    /**
+     * Kategori aktif (Pengaturan Sistem > Galeri Proyek) ditambah kategori proyek ini bila sudah
+     * dihapus dari daftar, agar proyek lama tetap bisa disimpan tanpa dipaksa pindah kategori.
+     *
+     * @return array<string, array{label: string, badge: string, bg: string, text: string, border: string}>
+     */
+    private function categoriesFor(InternshipProject $project): array
+    {
+        $categories = GalleryPolicy::categories();
+        $current = strtolower(trim((string) $project->category));
+        if ($current !== '' && ! isset($categories[$current])) {
+            $style = InternshipProject::CATEGORIES[$current] ?? InternshipProject::CATEGORIES['lainnya'];
+            $categories[$current] = ['label' => $project->category_label] + $style;
+        }
+
+        return $categories;
+    }
+
+    private function defaultCategory(): string
+    {
+        $categories = GalleryPolicy::categories();
+
+        return isset($categories['teknologi']) ? 'teknologi' : (string) array_key_first($categories);
+    }
+
+    /** Pada mode persetujuan peserta hanya bisa menyembunyikan proyek, tidak menerbitkannya sendiri. */
+    private function requestedVisibility(Request $request, InternshipProject $project): bool
+    {
+        $requested = $request->has('is_public') ? $request->boolean('is_public') : (bool) $project->is_public;
+
+        return GalleryPolicy::requiresApproval() ? $requested && (bool) $project->is_public : $requested;
     }
 }
