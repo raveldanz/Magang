@@ -86,6 +86,10 @@
             @include('admin.system-settings.partials.institution-connections')
         @endif
 
+        @if ($category['slug'] === 'keamanan' && $securityTools)
+            @include('admin.system-settings.partials.security-tools', $securityTools)
+        @endif
+
         @if ($category['slug'] === 'dokumen')
             <aside class="mt-4 lg:mt-0 lg:sticky lg:top-4 space-y-2" aria-label="Pratinjau dokumen">
                 <div class="flex flex-wrap items-center gap-2">

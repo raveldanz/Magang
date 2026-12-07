@@ -69,6 +69,42 @@ final class SecurityDefinitions
                 type: 'textarea', default: SecurityPolicy::DEFAULT_MAINTENANCE_MESSAGE, rules: ['required', 'string', 'max:1000'],
                 usedIn: 'Halaman pemeliharaan', keywords: ['maintenance', 'pesan'],
             ),
+            new SettingDefinition(
+                key: 'keamanan.data_pribadi.aktif', category: 'keamanan', section: 'data-pribadi',
+                label: 'Izinkan pembersihan berkas pribadi lama',
+                help: 'Berkas KTP/kartu pelajar, CV, transkrip/rapor, dan surat pengantar milik peserta yang magangnya selesai melewati masa simpan dapat dihapus. Penghapusan tidak berjalan otomatis: daftar berkas ditampilkan dulu dan harus dikonfirmasi.',
+                type: 'bool', default: false, rules: ['required', 'boolean'],
+                usedIn: 'Pembersihan berkas pribadi di bagian ini', keywords: ['data pribadi', 'pdp', 'ktp', 'cv', 'retensi', 'hapus berkas'],
+                risky: true,
+            ),
+            new SettingDefinition(
+                key: 'keamanan.data_pribadi.tahun', category: 'keamanan', section: 'data-pribadi',
+                label: 'Masa simpan berkas pribadi (tahun)',
+                help: 'Dihitung sejak tanggal selesai magang. Pengajuan tanpa tanggal selesai dihitung sejak tanggal pengajuan. Foto, laporan akhir, dan sertifikat tidak ikut dihapus.',
+                type: 'int', default: 5, rules: ['required', 'integer', 'between:1,20'],
+                usedIn: 'Pembersihan berkas pribadi di bagian ini', keywords: ['data pribadi', 'masa simpan', 'retensi'],
+            ),
+            new SettingDefinition(
+                key: 'keamanan.cadangan.aktif', category: 'keamanan', section: 'cadangan',
+                label: 'Buat cadangan database terjadwal',
+                help: 'Penjadwal memeriksa setiap jam lalu membuat cadangan bila jaraknya sudah tiba. Berkas disimpan di server, di luar folder yang bisa dibuka dari web.',
+                type: 'bool', default: false, rules: ['required', 'boolean'],
+                usedIn: 'Penjadwal cadangan', keywords: ['backup', 'cadangan', 'database'],
+            ),
+            new SettingDefinition(
+                key: 'keamanan.cadangan.jarak_hari', category: 'keamanan', section: 'cadangan',
+                label: 'Jarak cadangan terjadwal (hari)',
+                help: 'Isi 1 untuk cadangan setiap hari atau 7 untuk setiap pekan.',
+                type: 'int', default: 1, rules: ['required', 'integer', 'between:1,30'],
+                usedIn: 'Penjadwal cadangan', keywords: ['backup', 'jadwal'],
+            ),
+            new SettingDefinition(
+                key: 'keamanan.cadangan.simpan', category: 'keamanan', section: 'cadangan',
+                label: 'Jumlah cadangan terjadwal yang disimpan',
+                help: 'Cadangan terjadwal tertua dihapus bila jumlahnya melebihi angka ini. Cadangan yang dibuat manual tidak dihapus otomatis.',
+                type: 'int', default: 7, rules: ['required', 'integer', 'between:1,60'],
+                usedIn: 'Penjadwal cadangan', keywords: ['backup', 'simpan'],
+            ),
         ];
     }
 }

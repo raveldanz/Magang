@@ -8,6 +8,8 @@ use App\Http\Requests\Admin\Settings\ReviewSettingsRequest;
 use App\Http\Requests\Admin\Settings\StoreSettingsRequest;
 use App\Models\InstitutionSyncRun;
 use App\Models\SystemSettingRevision;
+use App\Services\Security\DatabaseBackups;
+use App\Services\Security\PersonalFileRetention;
 use App\Services\Settings\SettingsPage;
 use App\Settings\SettingRegistry;
 use Illuminate\Http\RedirectResponse;
@@ -46,6 +48,7 @@ class SystemSettingsController extends Controller
             ] : [],
             'signatories' => $category === 'dokumen' ? $this->page->signatories() : [],
             'logos' => $category === 'dokumen' ? $this->page->logos() : [],
+            'securityTools' => $category === 'keamanan' ? $this->securityTools() : null,
         ]);
     }
 
@@ -145,6 +148,28 @@ class SystemSettingsController extends Controller
     /**
      * @return array<string, mixed>
      */
+    /**
+     * Data panel pembersihan berkas pribadi dan cadangan database di kategori Keamanan.
+     *
+     * @return array<string, mixed>
+     */
+    private function securityTools(): array
+    {
+        $retention = app(PersonalFileRetention::class);
+        $cutoff = $retention->cutoff();
+        $backups = app(DatabaseBackups::class);
+
+        return [
+            'retentionEnabled' => $retention->enabled(),
+            'retentionYears' => $retention->years(),
+            'retentionCutoff' => $cutoff,
+            'retentionSummary' => $retention->summary($cutoff),
+            'retentionPreview' => $retention->preview($cutoff),
+            'backupsEnabled' => $backups->enabled(),
+            'backups' => array_slice($backups->all(), 0, 30),
+        ];
+    }
+
     private function base(): array
     {
         return ['nav' => $this->page->navigation()];
