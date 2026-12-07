@@ -43,7 +43,7 @@ class InstitutionSyncController extends Controller
 
         $kind = $request->validate(['kind' => 'sometimes|in:school,college'])['kind'] ?? 'school';
         if (! ($kind === 'college' ? $colleges : $directory)->enabled()) {
-            return back()->with('error', 'Direktori yang dipilih sedang dinonaktifkan pada pengaturan server.');
+            return back()->with('error', 'Direktori yang dipilih sedang dinonaktifkan atau alamat sumber belum dikonfigurasi.');
         }
 
         try {

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Admin\Settings;
 
+use App\Console\Commands\SyncExternalInstitutions;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\Settings\ReviewSettingsRequest;
 use App\Http\Requests\Admin\Settings\StoreSettingsRequest;
+use App\Models\InstitutionSyncRun;
 use App\Models\SystemSettingRevision;
 use App\Services\Settings\SettingsPage;
 use App\Settings\SettingRegistry;
@@ -37,6 +39,11 @@ class SystemSettingsController extends Controller
 
         return view('admin.system-settings.category', $this->base() + [
             'category' => $data,
+            'lastSyncRuns' => $category === 'data-institusi' ? InstitutionSyncRun::lastFinishedBySource() : [],
+            'lastFullSync' => $category === 'data-institusi' ? [
+                'school' => SyncExternalInstitutions::lastFullSync('school'),
+                'college' => SyncExternalInstitutions::lastFullSync('college'),
+            ] : [],
             'signatories' => $category === 'dokumen' ? $this->page->signatories() : [],
             'logos' => $category === 'dokumen' ? $this->page->logos() : [],
         ]);

@@ -2,6 +2,7 @@
 
 namespace App\Services\Directory;
 
+use App\Support\Setting;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
@@ -21,7 +22,7 @@ class SchoolDirectoryClient
 
     public function enabled(): bool
     {
-        return (bool) config('services.school_directory.enabled', true)
+        return (bool) Setting::get('institusi.sekolah.aktif')
             && (string) config('services.school_directory.base_url') !== '';
     }
 
@@ -41,6 +42,13 @@ class SchoolDirectoryClient
             'rows' => array_map(fn (array $row) => $this->normalizeRow($row), $payload['dataSekolah'] ?? []),
             'total' => (int) ($payload['total_data'] ?? 0),
         ];
+    }
+
+    public function probe(): bool
+    {
+        $payload = $this->get('/sekolah/SMA', ['page' => 1, 'perPage' => 1], probe: true);
+
+        return is_numeric($payload['total_data'] ?? null) && is_array($payload['dataSekolah'] ?? null);
     }
 
     /**
@@ -76,7 +84,7 @@ class SchoolDirectoryClient
      * @param  array<string, scalar>  $query
      * @return array<string, mixed>|null
      */
-    protected function get(string $path, array $query): ?array
+    protected function get(string $path, array $query, bool $probe = false): ?array
     {
         if (! $this->enabled()) {
             return null;
@@ -90,12 +98,12 @@ class SchoolDirectoryClient
             }
             $response = Http::acceptJson()
                 ->when($ca, fn ($http) => $http->withOptions(['verify' => $ca]))
-                ->timeout((int) config('services.school_directory.timeout', 15))
-                ->retry(2, 500, fn ($e) => $e instanceof ConnectionException || ($e instanceof RequestException && $e->response->serverError()), throw: false)
+                ->timeout((int) Setting::get('institusi.sekolah.timeout'))
+                ->retry($probe ? 1 : 2, 500, fn ($e) => $e instanceof ConnectionException || ($e instanceof RequestException && $e->response->serverError()), throw: false)
                 ->get(rtrim((string) config('services.school_directory.base_url'), '/').$path, $query);
 
             // API sumber membalas 404 untuk pencarian tanpa hasil: itu hasil kosong, bukan kegagalan.
-            if ($response->status() === 404) {
+            if (! $probe && $response->status() === 404) {
                 return ['status' => 'success', 'dataSekolah' => [], 'total_data' => 0];
             }
 
