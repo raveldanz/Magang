@@ -30,7 +30,7 @@
         <div class="min-w-0">
             <h3 class="font-bold text-slate-900 text-sm">Direktori {{ $label }}</h3>
             <p class="text-xs text-slate-500 mt-0.5">
-                Pencarian peserta hanya membaca database. Sinkron berjalan otomatis tiap pekan, atau muat sekarang lewat tombol ini.
+                Pencarian peserta memakai data lokal. Sinkronisasi mengikuti jadwal di Pengaturan Sistem atau dapat dijalankan di sini.
             </p>
             <p class="text-[11px] text-slate-500 mt-1">
                 Sinkron penuh terakhir:

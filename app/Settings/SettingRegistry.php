@@ -77,7 +77,7 @@ final class SettingRegistry
                 'akhir' => 'Laporan akhir',
                 'kalender' => 'Kalender hari kerja',
             ]],
-            ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
+            ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => ['sekolah' => 'Sekolah', 'kampus' => 'Kampus']],
             ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => ['email' => 'Email', 'chat' => 'Chat', 'pengingat' => 'Pengingat', 'tiket' => 'Tiket bantuan', 'saringan' => 'Saringan konten', 'push' => 'Push browser']],
             ['slug' => 'keamanan', 'label' => 'Keamanan', 'group' => 'Sistem', 'sections' => []],
         ];
@@ -726,7 +726,7 @@ final class SettingRegistry
             );
         }
 
-        array_push($list, ...CommunicationDeliveryDefinitions::all(), ...CommunicationChatDefinitions::all(), ...CommunicationReminderDefinitions::all());
+        array_push($list, ...InstitutionSyncDefinitions::all(), ...CommunicationDeliveryDefinitions::all(), ...CommunicationChatDefinitions::all(), ...CommunicationReminderDefinitions::all());
 
         $definitions = [];
         foreach ($list as $definition) {
