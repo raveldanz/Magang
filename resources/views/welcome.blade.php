@@ -1,18 +1,19 @@
+@php
+    $home = \App\Support\SiteHome::home();
+    $footer = \App\Support\SiteHome::footer();
+    $contactEmail = \App\Support\SiteIdentity::contact('email');
+    $contactWebsite = \App\Support\SiteIdentity::contact('situs');
+    $siteAnnouncements = app(\App\Services\Settings\AnnouncementManager::class)->visibleTo(null);
+    $scrollable = $home['has_details'] || $home['has_custom_copy'] || $siteAnnouncements->isNotEmpty() || $contactEmail || $contactWebsite;
+@endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>Portal Magang Resmi - Dinas Perpustakaan dan Kearsipan Kota Surabaya</title>
+        <title>{{ \App\Support\SiteIdentity::name('Portal Magang Resmi - Dinas Perpustakaan dan Kearsipan Kota Surabaya') }}</title>
 
-        <!-- Favicon Resmi Pemerintah Kota Surabaya & Dispusip -->
-        <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
-        <link rel="shortcut icon" href="data:image/png;base64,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">
-        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=6">
-        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}?v=6">
-        <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=6">
-        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=6">
-        <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('android-chrome-192x192.png') }}?v=6">
+        @include('layouts.partials.portal-favicons', ['faviconVariant' => 'public'])
 
         <!-- Fonts: Plus Jakarta Sans -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,8 +22,9 @@
 
         <!-- Scripts & Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('layouts.partials.site-theme')
     </head>
-    <body class="app-readable bg-[#F5F8FC] text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-700 min-h-screen lg:h-screen lg:h-[100dvh] lg:overflow-hidden flex flex-col justify-between"
+    <body class="app-readable bg-[#F5F8FC] text-slate-900 font-sans antialiased selection:bg-blue-100 selection:text-blue-700 min-h-screen @unless($scrollable) lg:h-screen lg:h-[100dvh] lg:overflow-hidden @endunless flex flex-col justify-between"
           x-data="{ mobileMenuOpen: false, openQuotaModal: false }"
           @keydown.escape.window="mobileMenuOpen = false; openQuotaModal = false">
 
@@ -50,15 +52,15 @@
                 
                 <!-- Logo & Brand Dispusip Surabaya -->
                 <a href="{{ url('/') }}" class="flex items-center gap-2 sm:gap-4 min-w-0 flex-1 sm:flex-initial min-h-[44px] py-1 group" title="Portal Magang Dispusip Kota Surabaya">
-                    <img src="{{ asset('images/logoPemkotSBY.png') }}" alt="Logo Pemkot Surabaya" 
+                    <img src="{{ \App\Support\PortalAssets::imageUrl('logo-pemkot') ?? asset('images/logoPemkotSBY.png') }}" alt="Logo Pemkot Surabaya"
                          class="h-8 sm:h-10 w-auto object-contain shrink-0"
                          style="aspect-ratio: 960/1234; height: 36px; width: auto; object-fit: contain;">
                     <div class="h-6 w-px bg-slate-200 shrink-0"></div>
-                    <img src="{{ asset('images/logos/dispusip.png') }}" alt="Logo Dispusip Surabaya" 
+                    <img src="{{ \App\Support\PortalAssets::imageUrl('logo-instansi') ?? asset('images/logos/dispusip.png') }}" alt="Logo Dispusip Surabaya"
                          class="h-8 sm:h-10 w-auto object-contain shrink-0"
                          style="height: 36px; width: auto; object-fit: contain;">
                     <div class="flex flex-col min-w-0">
-                        <span class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 leading-tight truncate">Portal Magang Dispusip</span>
+                        <span class="text-xs sm:text-sm font-extrabold tracking-tight text-slate-900 leading-tight truncate">{{ \App\Support\SiteIdentity::name('Portal Magang Dispusip') }}</span>
                         
                         <!-- Desktop View (md ke atas) -->
                         <span class="hidden md:inline text-[10.5px] lg:text-xs font-bold text-blue-700 tracking-normal uppercase truncate">
@@ -200,7 +202,9 @@
         </header>
 
         <!-- Main Content -->
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex items-center justify-center py-4 lg:py-0">
+        @include('partials.site-announcements', ['announcementViewer' => null, 'siteAnnouncements' => $siteAnnouncements])
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex @if($home['has_details']) flex-col gap-8 py-6 sm:py-10 @else items-center justify-center py-4 @unless($scrollable) lg:py-0 @endunless @endif">
             <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
                 
                 <!-- Kolom Kiri: Hero & Action -->
@@ -235,12 +239,12 @@
 
                         <!-- Headline Utama -->
                         <h1 class="text-2xl sm:text-3xl lg:text-[44px] xl:text-5xl font-black tracking-tight text-slate-900 leading-[1.14]">
-                            Wujudkan Pengalaman Kerja Nyata di <span class="text-blue-600 inline-block">Dispusip Surabaya</span>
+                            {{ $home['title'] }} @if($home['emphasis'] !== '')<span class="text-blue-600 inline-block">{{ $home['emphasis'] }}</span>@endif
                         </h1>
 
                         <!-- Deskripsi Sistem Informasi Resmi -->
                         <p class="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-2xl">
-                            Sistem Informasi Resmi Pelaksanaan Magang dan Praktik Kerja Lapangan (PKL) di lingkungan Dinas Perpustakaan dan Kearsipan Kota Surabaya. Bergabunglah dalam transformasi layanan otomasi perpustakaan modern, preservasi arsip digital, dan pembudayaan literasi masyarakat.
+                            {{ $home['description'] }}
                         </p>
 
                         <!-- Tombol Aksi Utama -->
@@ -261,15 +265,21 @@
                         </div>
 
                         <!-- Info Alamat Siola (Menyatu di Bawah Form Tanpa Membuat Kolom Baru) -->
-                        <div class="pt-3 border-t border-slate-100 lg:border-slate-200/80 flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-x-4 text-xs text-slate-500">
+                        <div class="pt-3 border-t border-slate-100 lg:border-slate-200/80 flex flex-col sm:flex-row sm:items-center @if($contactEmail || $contactWebsite) flex-wrap @endif gap-1.5 sm:gap-x-4 text-xs text-slate-500">
                             <div class="flex items-center gap-1.5 font-medium">
                                 <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                <span>Jl. Tunjungan No. 1-3 (Gedung Siola) Lantai 4, Surabaya</span>
+                                <span>{{ \App\Support\SiteIdentity::contact('alamat') }}</span>
                             </div>
                             <div class="flex items-center gap-1.5 font-medium">
                                 <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
-                                <span>(031) 8707329</span>
+                                <span>{{ \App\Support\SiteIdentity::contact('telepon') }}</span>
                             </div>
+                            @if($contactEmail)
+                                <a class="font-medium text-blue-700 underline break-all" href="mailto:{{ $contactEmail }}">{{ $contactEmail }}</a>
+                            @endif
+                            @if($contactWebsite)
+                                <a class="font-medium text-blue-700 underline" href="{{ $contactWebsite }}">Situs instansi</a>
+                            @endif
                         </div>
 
                     </div>
@@ -341,21 +351,31 @@
                         </div>
 
                         <!-- Footer Catatan -->
-                        <div class="p-3 bg-blue-50/70 rounded-xl border border-blue-100 text-[11px] text-blue-900 leading-relaxed font-medium">
-                            Terbuka bagi mahasiswa D3/D4/S1 semua jurusan & siswa SMK yang bermitra dengan Dinas Perpustakaan dan Kearsipan Kota Surabaya.
-                        </div>
+                        @if($home['legacy_requirements'])
+                            <div class="p-3 bg-blue-50/70 rounded-xl border border-blue-100 text-[11px] text-blue-900 leading-relaxed font-medium">
+                                {{ $home['legacy_requirements'] }}
+                            </div>
+                        @endif
 
                     </div>
                 </div>
 
             </div>
+            @if($home['has_details'])
+                @include('partials.site-home-details')
+            @endif
         </main>
 
         <!-- Footer -->
         <footer class="w-full bg-white border-t border-slate-200/80 py-3 shrink-0">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-1 text-xs text-slate-500 text-center sm:text-left">
-                <p>&copy; {{ date('Y') }} Dinas Perpustakaan dan Kearsipan Kota Surabaya. Hak Cipta Dilindungi.</p>
-                <p class="text-[11px] text-slate-400 font-medium">Sistem Informasi Penerimaan, Logbook, Evaluasi & Monitoring Magang Dispusip</p>
+                <p>&copy; {{ $footer['year'] }} {{ $footer['copyright'] }}</p>
+                @if($footer['description'] !== '')
+                    <p class="text-[11px] text-slate-400 font-medium">{{ $footer['description'] }}</p>
+                @endif
+                @if($footer['url'])
+                    <a class="font-medium text-blue-700 underline" href="{{ $footer['url'] }}">{{ $footer['link_label'] }}</a>
+                @endif
             </div>
         </footer>
 

@@ -3,13 +3,13 @@
         <!-- Logo Pemkot Surabaya & Dispusip -->
         <div class="flex items-center justify-center gap-3 mb-4">
             <a href="/" class="group transition-transform duration-300 hover:scale-105 inline-block focus:outline-none" title="Pemerintah Kota Surabaya">
-                <img src="{{ asset('images/logos/surabaya.png') }}" alt="Logo Pemkot Surabaya"
+                <img src="{{ \App\Support\PortalAssets::imageUrl('logo-pemkot') ?? asset('images/logos/surabaya.png') }}" alt="Logo Pemkot Surabaya"
                     class="h-14 w-auto object-contain drop-shadow-2xs transition-all"
                     style="aspect-ratio: 960/1234; height: 56px; width: auto; max-height: 60px; object-fit: contain;">
             </a>
             <div class="h-8 w-px bg-slate-200"></div>
             <a href="/" class="group transition-transform duration-300 hover:scale-105 inline-block focus:outline-none" title="Dinas Perpustakaan dan Kearsipan Kota Surabaya">
-                <img src="{{ asset('images/logos/dispusip.png') }}" alt="Logo Dispusip Surabaya"
+                <img src="{{ \App\Support\PortalAssets::imageUrl('logo-instansi') ?? asset('images/logos/dispusip.png') }}" alt="Logo Dispusip Surabaya"
                     class="h-14 w-auto object-contain drop-shadow-2xs transition-all"
                     style="height: 56px; width: auto; max-height: 60px; object-fit: contain;">
             </a>
@@ -17,7 +17,7 @@
 
         <!-- Header Text -->
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">
-            Portal Magang Dispusip
+            {{ \App\Support\SiteIdentity::name('Portal Magang Dispusip') }}
         </h2>
         <p class="text-xs font-bold uppercase tracking-wider text-blue-700 mt-1">
             Dinas Perpustakaan dan Kearsipan Kota Surabaya

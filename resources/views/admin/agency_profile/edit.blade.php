@@ -73,6 +73,12 @@
                         </div>
 
                         <div>
+                            <x-input-label for="acronym" value="Singkatan Instansi" class="text-xs font-bold text-slate-700 uppercase" />
+                            <x-text-input id="acronym" name="acronym" type="text" maxlength="32" class="min-h-[44px] sm:min-h-0 mt-1 block w-full rounded-xl border-slate-200 focus:border-blue-600 focus:ring-blue-600 text-xs sm:text-sm"
+                                value="{{ old('acronym', $agencyProfile->acronym) }}" required />
+                        </div>
+
+                        <div>
                             <x-input-label for="phone" value="No. Telepon Instansi" class="text-xs font-bold text-slate-700 uppercase" />
                             <x-text-input id="phone" name="phone" type="text" class="min-h-[44px] sm:min-h-0 mt-1 block w-full rounded-xl border-slate-200 focus:border-blue-600 focus:ring-blue-600 text-xs sm:text-sm" 
                                 value="{{ old('phone', $agencyProfile->phone ?? $profile->phone) }}" />

@@ -4,14 +4,14 @@
         <div class="flex items-center justify-center gap-3 mb-2">
             <a href="/" class="group transition-transform duration-300 hover:scale-105 inline-block focus:outline-none"
                 title="Pemerintah Kota Surabaya">
-                <img src="{{ asset('images/logos/surabaya.png') }}" alt="Logo Pemkot Surabaya"
+                <img src="{{ \App\Support\PortalAssets::imageUrl('logo-pemkot') ?? asset('images/logos/surabaya.png') }}" alt="Logo Pemkot Surabaya"
                     class="h-11 w-auto object-contain drop-shadow-2xs transition-all"
                     style="aspect-ratio: 960/1234; height: 44px; width: auto; object-fit: contain;">
             </a>
             <div class="h-6 w-px bg-slate-200"></div>
             <a href="/" class="group transition-transform duration-300 hover:scale-105 inline-block focus:outline-none"
                 title="Dinas Perpustakaan dan Kearsipan Kota Surabaya">
-                <img src="{{ asset('images/logos/dispusip.png') }}" alt="Logo Dispusip Surabaya"
+                <img src="{{ \App\Support\PortalAssets::imageUrl('logo-instansi') ?? asset('images/logos/dispusip.png') }}" alt="Logo Dispusip Surabaya"
                     class="h-11 w-auto object-contain drop-shadow-2xs transition-all"
                     style="height: 44px; width: auto; object-fit: contain;">
             </a>

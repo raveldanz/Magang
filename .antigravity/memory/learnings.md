@@ -4756,3 +4756,9 @@ Berkas ini berfungsi sebagai **pusat memori kelembagaan (*institutional memory h
 - **Root Cause:** Pembuatan rekaman dapat berasal dari impor, pengujian, atau aksi penerbitan resmi.
 - **Fix Applied:** Salinan sertifikat yang langsung terbit dibuat di dalam transaksi layanan penerbitan. Pengesahan Atasan tetap memakai observer transisi status.
 - **Prevention Rule:** Uji penerbitan langsung dan alur persetujuan, serta pastikan migrasi salinan legacy dan pengaturan dokumen lama tetap berlaku.
+
+### [LRN-181] Palet portal pada Tailwind
+- **Problem:** Pemilih palet menyimpan warna dengan benar, tetapi tombol utama tetap biru di browser.
+- **Root Cause:** Tailwind mengompilasi warna biru ke nilai RGB tetap sehingga variabel CSS dari Blade tidak dipakai.
+- **Fix Applied:** Warna biru portal memakai variabel RGB dengan nilai bawaan Tailwind sebagai fallback.
+- **Prevention Rule:** Verifikasi computed style dari tombol pada Chrome sesudah build dan pertahankan fallback untuk palet bawaan.

@@ -64,6 +64,7 @@ class AgencyProfileController extends Controller
             'agency_id' => 'nullable|exists:agency_profiles,id',
             'government_name' => 'required|string|max:255',
             'agency_name' => 'required|string|max:255',
+            'acronym' => 'sometimes|required|string|max:32',
             'address' => 'nullable|string',
             'phone' => 'nullable|string|max:50',
             'email' => 'nullable|email|max:100',
@@ -90,6 +91,7 @@ class AgencyProfileController extends Controller
         $data = $request->only([
             'government_name',
             'agency_name',
+            'acronym',
             'address',
             'phone',
             'email',

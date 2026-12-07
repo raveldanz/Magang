@@ -1,6 +1,7 @@
 @extends('admin.system-settings.layout')
 
 @section('content')
+    @php($portalAssetSections = $category['slug'] === 'identitas' ? ['media', 'panduan', 'pengumuman'] : [])
     <div>
         <h3 class="text-lg font-black text-slate-900">{{ $category['label'] }}</h3>
         <p class="text-xs text-slate-500">{{ $category['group'] }}</p>
@@ -56,16 +57,19 @@
                 </div>
             @endif
 
-            <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6">
+            <div class="bg-white border border-slate-200 rounded-2xl px-4 sm:px-6" @if ($portalAssetSections !== []) x-show="!@js($portalAssetSections).includes(tab)" @endif>
                 @foreach ($category['tabs'] as $tab)
                     <section data-tab="{{ $tab['slug'] }}" id="{{ $tab['slug'] }}" x-show="tab === @js($tab['slug'])" @if (! $loop->first && $category['active'] !== $tab['slug']) x-cloak @endif>
                         @if ($category['slug'] === 'pendaftaran' && $tab['slug'] === 'bidang-durasi')
                             <a href="{{ route('admin.units.index') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-blue-700 underline">Kelola kuota dan penerimaan per bidang</a>
                         @endif
+                        @if ($category['slug'] === 'identitas' && $tab['slug'] === 'instansi')
+                            <a href="{{ route('admin.agency_profile.edit') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-blue-700 underline">Buka profil instansi</a>
+                        @endif
                         @forelse ($tab['items'] as $item)
                             @include('admin.system-settings.partials.field', ['item' => $item])
                         @empty
-                            @unless ($category['slug'] === 'dokumen' && in_array($tab['slug'], ['pejabat', 'logo-kop'], true))
+                            @unless (($category['slug'] === 'dokumen' && in_array($tab['slug'], ['pejabat', 'logo-kop'], true)) || in_array($tab['slug'], $portalAssetSections, true))
                                 <div class="py-6 text-sm text-slate-500">Belum ada butir pengaturan pada bagian ini.</div>
                             @endunless
                         @endforelse
@@ -91,6 +95,17 @@
                 <p class="text-xs text-slate-500">Pratinjau memakai isian yang belum disimpan dan tidak mengubah apa pun.</p>
                 <iframe name="pratinjau" title="Pratinjau dokumen" class="hidden lg:block w-full h-[75vh] rounded-2xl border border-slate-200 bg-slate-50"></iframe>
             </aside>
+        @endif
+        @if ($category['slug'] === 'identitas')
+            <div x-show="tab === 'media'" @if ($category['active'] !== 'media') x-cloak @endif>
+                @include('admin.system-settings.partials.portal-assets', ['guides' => false])
+            </div>
+            <div x-show="tab === 'panduan'" @if ($category['active'] !== 'panduan') x-cloak @endif>
+                @include('admin.system-settings.partials.portal-assets', ['guides' => true])
+            </div>
+            <div x-show="tab === 'pengumuman'" @if ($category['active'] !== 'pengumuman') x-cloak @endif>
+                <a href="{{ route('admin.system_settings.announcements.index') }}" class="inline-flex min-h-[44px] items-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-blue-700">Kelola pengumuman</a>
+            </div>
         @endif
         </div>
 

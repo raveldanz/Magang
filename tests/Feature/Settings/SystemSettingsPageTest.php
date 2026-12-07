@@ -67,7 +67,7 @@ class SystemSettingsPageTest extends TestCase
     public function test_kategori_tanpa_butir_menampilkan_pesan_menyusul(): void
     {
         $this->actingAs($this->superAdmin())
-            ->get('/admin/pengaturan-sistem/identitas')
+            ->get('/admin/pengaturan-sistem/galeri-proyek')
             ->assertOk()
             ->assertSee('Pengaturan untuk kategori ini menyusul di tahap berikutnya.');
 
