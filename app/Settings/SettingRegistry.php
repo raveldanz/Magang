@@ -79,7 +79,7 @@ final class SettingRegistry
             ]],
             ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => ['sekolah' => 'Sekolah', 'kampus' => 'Kampus']],
             ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => ['email' => 'Email', 'chat' => 'Chat', 'pengingat' => 'Pengingat', 'tiket' => 'Tiket bantuan', 'saringan' => 'Saringan konten', 'push' => 'Push browser']],
-            ['slug' => 'keamanan', 'label' => 'Keamanan', 'group' => 'Sistem', 'sections' => ['akun' => 'Akun dan sesi', 'pemeliharaan' => 'Pemeliharaan']],
+            ['slug' => 'keamanan', 'label' => 'Keamanan', 'group' => 'Sistem', 'sections' => ['akun' => 'Akun dan sesi', 'pemeliharaan' => 'Pemeliharaan', 'data-pribadi' => 'Data pribadi', 'cadangan' => 'Cadangan database']],
         ];
     }
 

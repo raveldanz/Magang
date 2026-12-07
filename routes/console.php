@@ -36,3 +36,5 @@ Schedule::call(function () {
 Schedule::command('settings:apply-scheduled')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('logbooks:approve-overdue')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('certificates:issue-eligible')->everyFiveMinutes()->withoutOverlapping();
+// Cadangan database mengikuti Pengaturan Sistem (Keamanan); bawaannya mati sehingga perintah hanya memeriksa.
+Schedule::command('app:backup-database')->hourlyAt(15)->withoutOverlapping();
