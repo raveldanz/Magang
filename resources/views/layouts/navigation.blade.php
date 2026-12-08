@@ -43,7 +43,11 @@
                     $navAvatarInitials = strtoupper(substr($user->name ?? 'U', 0, 1));
 
                     if ($user) {
-                        if ($user->agency_profile_id) {
+                        if ($isSuperAdmin) {
+                            // Super Admin selalu memakai logo Dinas Perpustakaan dan Kearsipan, walau akunnya
+                            // tercatat punya university_id atau agency_profile_id.
+                            $navAvatarLogo = \App\Support\PortalAssets::imageUrl('logo-instansi') ?? (asset('images/logos/dispusip.png').'?v=5');
+                        } elseif ($user->agency_profile_id) {
                             $navAvatarLogo = $user->agencyProfile?->logo_url 
                                 ?? \App\Models\AgencyProfile::find($user->agency_profile_id)?->logo_url;
                         } elseif ($user->university_id || $isUniversitas || $isDosen || $isMahasiswa) {
@@ -63,8 +67,6 @@
                                 elseif (str_contains($uName, 'upn') || str_contains($uName, 'veteran')) $navAvatarLogo = asset('images/logos/upnjatim.png');
                                 elseif (str_contains($uName, 'unitomo') || str_contains($uName, 'soetomo')) $navAvatarLogo = asset('images/logos/unitomo.png');
                             }
-                        } elseif ($isSuperAdmin) {
-                            $navAvatarLogo = asset('images/logos/surabaya.png');
                         }
                     }
 
