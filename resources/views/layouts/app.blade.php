@@ -81,7 +81,17 @@
                     </aside>
                 @endif
 
-                @include('layouts.navigation')
+                @if (auth()->user()?->role === 'universitas' && ! \App\Support\RoleWorkflow::institutionAdminEnabled())
+                    <nav class="mx-auto flex max-w-7xl items-center justify-end gap-4 px-4" aria-label="Akun">
+                        <a href="{{ route('profile.edit') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-slate-800">Profil saya</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button class="min-h-[44px] text-sm font-semibold text-slate-800">Keluar</button>
+                        </form>
+                    </nav>
+                @else
+                    @include('layouts.navigation')
+                @endif
             </header>
 
             @include('layouts.partials.temporary-credentials')

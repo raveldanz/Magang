@@ -1,6 +1,15 @@
 @php
     // Label awal (sebelum JavaScript jalan) mengikuti jenjang peserta: sekolah atau perguruan tinggi
     $isSchoolProfile = old('education_level', $profile?->education_level) === 'sekolah';
+    $initialLevel = $isSchoolProfile ? 'sekolah' : 'perguruan_tinggi';
+    $initialDocs = $documentOptions[$initialLevel];
+    $missingByLevel = [];
+    foreach ($documentOptions as $level => $options) {
+        $missing = [];
+        if ($options['cv']['required'] && empty($profile->cv_path)) $missing[] = 'Curriculum Vitae (CV)';
+        if ($options['id_card']['required'] && empty($profile->id_card_path)) $missing[] = 'KTP / KTM / Kartu Pelajar';
+        $missingByLevel[$level] = implode(', ', $missing);
+    }
 @endphp
 <x-app-layout>
     <x-slot name="header">
@@ -16,7 +25,10 @@
                 photoPreview: '',
                 init() { this.photoPreview = this.$root.dataset.photoUrl; },
                 photoName: '',
-                educationLevel: @js(old('education_level', $profile?->education_level ?? 'perguruan_tinggi') === 'sekolah' ? 'sekolah' : 'perguruan_tinggi'),
+                educationLevel: @js($initialLevel),
+                documentOptions: @js($documentOptions),
+                missingByLevel: @js($missingByLevel),
+                get documents() { return this.documentOptions[this.educationLevel]; },
                 showModal: false,
                 cvName: '',
                 idCardName: '',
@@ -74,20 +86,15 @@
             @endif
 
             <!-- Banner Ringkasan Dokumen Prasyarat Magang -->
-            @php
-                $missingDocs = [];
-                if (empty($profile?->cv_path)) $missingDocs[] = 'Curriculum Vitae (CV)';
-                if (empty($profile?->id_card_path)) $missingDocs[] = 'KTP / KTM / Kartu Pelajar';
-            @endphp
-            @if (!empty($missingDocs) && !session('success'))
-                <div class="p-4 bg-amber-50/90 border-l-4 border-amber-500 rounded-r-xl shadow-xs text-amber-950 text-xs sm:text-sm space-y-1">
+            @if (array_filter($missingByLevel) && !session('success'))
+                <div x-show="missingByLevel[educationLevel]" @if (!$missingByLevel[$initialLevel]) style="display:none" @endif class="p-4 bg-amber-50/90 border-l-4 border-amber-500 rounded-r-xl shadow-xs text-amber-950 text-xs sm:text-sm space-y-1">
                     <div class="flex items-center gap-2 font-bold">
                         <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                         <span>Kelengkapan Berkas Magang Belum Lengkap</span>
                     </div>
                     <p class="text-xs text-amber-800 leading-relaxed">
                         Untuk dapat mendaftar magang ke instansi, mohon lengkapi berkas wajib berikut di bagian bawah formulir:
-                        <strong>{{ implode(', ', $missingDocs) }}</strong>.
+                        <strong x-text="missingByLevel[educationLevel]">{{ $missingByLevel[$initialLevel] }}</strong>.
                     </p>
                 </div>
             @endif
@@ -175,7 +182,6 @@
                         <ul class="text-[11px] text-blue-800/90 space-y-1.5 list-disc list-inside leading-relaxed">
                             <li>Gunakan foto formal dan jelas berformat JPG/PNG (maks. 2MB).</li>
                             <li>Pastikan NIM/NIS, kampus/sekolah, dan nomor WhatsApp aktif terisi benar.</li>
-                            <li>Lengkapi CV dan KTP/KTM/Kartu Pelajar untuk syarat pendaftaran magang.</li>
                         </ul>
                     </div>
                 </div>
@@ -216,7 +222,7 @@
 @endphp
 
 <div class="space-y-2">
-    <x-input-label for="photo" value="Foto Profil Peserta (Opsional)" class="text-xs font-bold uppercase tracking-wider" />
+    <x-input-label for="photo" :value="$requiredProfile['foto'] ? 'Foto Profil Peserta (Wajib)' : 'Foto Profil Peserta (Opsional)'" class="text-xs font-bold uppercase tracking-wider" />
 
     <div class="flex items-center gap-2 w-full">
         <!-- Hidden Native Input -->
@@ -224,7 +230,8 @@
                name="photo"
                type="file" data-max-kb="2048"
                accept="image/jpeg,image/png,image/jpg"
-               class="hidden"
+               @required($requiredProfile['foto'] && ! $hasPhoto)
+               class="sr-only"
                @change="handlePhotoChange($event)" />
 
         <!-- Tombol Pilih Berkas Mandiri -->
@@ -373,14 +380,14 @@
                                     <div>
                                         <label for="jurusan" class="block font-medium text-xs font-bold uppercase tracking-wider text-gray-700"
                                                x-text="educationLevel === 'sekolah' ? 'Jurusan / Kompetensi Keahlian' : 'Program Studi / Jurusan'">{{ $isSchoolProfile ? 'Jurusan / Kompetensi Keahlian' : 'Program Studi / Jurusan' }}</label>
-                                        <x-text-input id="jurusan" name="jurusan" type="text" class="mt-1 block w-full text-xs sm:text-sm" :value="old('jurusan', $profile?->jurusan ?? $profile?->major ?? '')" x-bind:placeholder="educationLevel === 'sekolah' ? 'Contoh: Otomatisasi Tata Kelola Perkantoran' : 'Contoh: Teknik Informatika'" placeholder="Contoh: Teknik Informatika" required />
+                                        <x-text-input id="jurusan" name="jurusan" type="text" class="mt-1 block w-full text-xs sm:text-sm" :value="old('jurusan', $profile?->jurusan ?? $profile?->major ?? '')" x-bind:placeholder="educationLevel === 'sekolah' ? 'Contoh: Otomatisasi Tata Kelola Perkantoran' : 'Contoh: Teknik Informatika'" placeholder="Contoh: Teknik Informatika" :required="$requiredProfile['jurusan']" />
                                         <x-input-error data-inline-for="jurusan" :messages="$errors->get('jurusan')" class="mt-1" />
                                     </div>
 
                                     <div>
                                         <label for="semester" class="block font-medium text-xs font-bold uppercase tracking-wider text-gray-700"
                                                x-text="educationLevel === 'sekolah' ? 'Kelas Saat Ini (10-13)' : 'Semester Saat Ini'">{{ $isSchoolProfile ? 'Kelas Saat Ini (10-13)' : 'Semester Saat Ini' }}</label>
-                                        <x-text-input id="semester" name="semester" type="text" inputmode="numeric" class="mt-1 block w-full text-xs sm:text-sm" :value="old('semester', $profile?->semester ?? '')" x-bind:placeholder="educationLevel === 'sekolah' ? 'Contoh: 11' : 'Contoh: 5 / 6 / 7'" placeholder="Contoh: 5 / 6 / 7" required />
+                                        <x-text-input id="semester" name="semester" type="text" inputmode="numeric" class="mt-1 block w-full text-xs sm:text-sm" :value="old('semester', $profile?->semester ?? '')" x-bind:placeholder="educationLevel === 'sekolah' ? 'Contoh: 11' : 'Contoh: 5 / 6 / 7'" placeholder="Contoh: 5 / 6 / 7" :required="$requiredProfile['semester']" />
                                         <x-input-error data-inline-for="semester" :messages="$errors->get('semester')" class="mt-1" />
                                     </div>
                                 </div>
@@ -395,7 +402,7 @@
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <x-input-label for="phone" value="No. WhatsApp / HP Aktif" class="text-xs font-bold uppercase tracking-wider" />
-                                        <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full text-xs sm:text-sm" :value="old('phone', $profile?->phone ?? '')" placeholder="Contoh: 081234567890" required />
+                                        <x-text-input id="phone" name="phone" type="text" class="mt-1 block w-full text-xs sm:text-sm" :value="old('phone', $profile?->phone ?? '')" placeholder="Contoh: 081234567890" :required="$requiredProfile['telepon']" />
                                         <x-input-error data-inline-for="phone" :messages="$errors->get('phone')" class="mt-1" />
                                     </div>
 
@@ -448,21 +455,22 @@
         <!-- 1. Curriculum Vitae -->
         @php
             $hasCv = !empty($profile?->cv_path);
-            $cvDisplayName = $hasCv ? ('CV_' . ($profile?->nim ?? 'Peserta') . '.pdf') : '';
+            $cvDisplayName = $hasCv ? ('CV_' . ($profile?->nim ?? 'Peserta') . '.' . pathinfo($profile->cv_path, PATHINFO_EXTENSION)) : '';
         @endphp
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5 flex flex-col justify-between"
              x-data="{ selectedName: '' }">
             <div class="space-y-2">
                 <label class="block text-xs font-bold text-slate-800">
                     1. Curriculum Vitae
+                    <span class="font-normal text-slate-600" x-text="documents.cv.required ? '(wajib untuk pengajuan)' : '(opsional)'">{{ $initialDocs['cv']['required'] ? '(wajib untuk pengajuan)' : '(opsional)' }}</span>
                 </label>
 
                 <!-- Custom File Input with Integrated Clickable Label -->
                 <div class="flex items-center gap-2 w-full">
-                    <input type="file" data-max-kb="2048"
+                    <input type="file" data-max-kb="{{ $initialDocs['cv']['maxKb'] }}" :data-max-kb="documents.cv.maxKb"
                            id="cv"
                            name="cv"
-                           accept=".pdf"
+                           accept="{{ $initialDocs['cv']['accept'] }}" :accept="documents.cv.accept"
                            class="hidden"
                            @change="selectedName = $event.target.files[0]?.name || ''" />
 
@@ -498,7 +506,7 @@
                     </div>
                 </div>
 
-                <p class="text-[10px] text-slate-400">Format: PDF, Maks 2MB</p>
+                <p class="text-[10px] text-slate-500" x-text="documents.cv.hint">{{ $initialDocs['cv']['hint'] }}</p>
                 <x-input-error data-inline-for="cv" :messages="$errors->get('cv')" class="mt-1" />
             </div>
         </div>
@@ -514,13 +522,14 @@
             <div class="space-y-2">
                 <label class="block text-xs font-bold text-slate-800">
                     2. KTP / KTM / Kartu Pelajar
+                    <span class="font-normal text-slate-600" x-text="documents.id_card.required ? '(wajib untuk pengajuan)' : '(opsional)'">{{ $initialDocs['id_card']['required'] ? '(wajib untuk pengajuan)' : '(opsional)' }}</span>
                 </label>
 
                 <div class="flex items-center gap-2 w-full">
-                    <input type="file" data-max-kb="2048"
+                    <input type="file" data-max-kb="{{ $initialDocs['id_card']['maxKb'] }}" :data-max-kb="documents.id_card.maxKb"
                            id="id_card"
                            name="id_card"
-                           accept=".pdf,image/png,image/jpeg,image/jpg"
+                           accept="{{ $initialDocs['id_card']['accept'] }}" :accept="documents.id_card.accept"
                            class="hidden"
                            @change="selectedName = $event.target.files[0]?.name || ''" />
 
@@ -552,7 +561,7 @@
                     </div>
                 </div>
 
-                <p class="text-[10px] text-slate-400">Format: PDF, JPG, PNG, Maks 2MB</p>
+                <p class="text-[10px] text-slate-500" x-text="documents.id_card.hint">{{ $initialDocs['id_card']['hint'] }}</p>
                 <x-input-error data-inline-for="id_card" :messages="$errors->get('id_card')" class="mt-1" />
             </div>
         </div>

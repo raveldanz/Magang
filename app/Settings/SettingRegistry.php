@@ -2,6 +2,17 @@
 
 namespace App\Settings;
 
+use App\Models\Unit;
+use App\Models\University;
+use App\Models\User;
+use App\Support\ApplicationApprovalPolicy;
+use App\Support\EvaluationAspects;
+use App\Support\EvaluationPolicy;
+use App\Support\FinalReportPolicy;
+use App\Support\Grade;
+use App\Support\LogbookCompletionPolicy;
+use App\Support\ParticipantDocumentPolicy;
+use App\Support\RoleWorkflow;
 use Illuminate\Validation\Rule;
 
 final class SettingRegistry
@@ -29,10 +40,31 @@ final class SettingRegistry
             ['slug' => 'alur-peran', 'label' => 'Alur Peran', 'group' => 'Alur', 'sections' => [
                 'peran' => 'Peran',
                 'tenggat' => 'Tenggat',
+                'persetujuan' => 'Persetujuan pengajuan',
+                'sertifikat' => 'Sertifikat',
             ]],
-            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => ['email' => 'Email pendidikan']],
-            ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => []],
-            ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => []],
+            ['slug' => 'pendaftaran', 'label' => 'Pendaftaran', 'group' => 'Alur', 'sections' => [
+                'email' => 'Email pendidikan',
+                'periode' => 'Periode pendaftaran',
+                'jalur-kelompok' => 'Jalur dan kelompok',
+                'bidang-durasi' => 'Bidang dan durasi',
+                'profil' => 'Profil peserta',
+                'petunjuk' => 'Petunjuk pengajuan',
+                'berkas-mahasiswa' => 'Berkas mahasiswa',
+                'berkas-siswa' => 'Berkas siswa',
+            ]],
+            ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => [
+                'aspek' => 'Aspek penilaian',
+                'bobot' => 'Bobot bawaan',
+                'huruf-mutu' => 'Huruf mutu',
+                'predikat' => 'Predikat',
+            ]],
+            ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => [
+                'kelulusan' => 'Syarat kelulusan',
+                'logbook' => 'Pengisian logbook',
+                'akhir' => 'Laporan akhir',
+                'kalender' => 'Kalender hari kerja',
+            ]],
             ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
             ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => []],
             ['slug' => 'keamanan', 'label' => 'Keamanan', 'group' => 'Sistem', 'sections' => []],
@@ -275,6 +307,36 @@ final class SettingRegistry
             keywords: ['cek keaslian', 'verifikasi', 'rincian'],
         );
 
+        $windowModes = ['buka' => 'Selalu dibuka', 'tutup' => 'Ditutup', 'terjadwal' => 'Sesuai tanggal'];
+        foreach (['pengajuan' => 'pengajuan magang', 'akun' => 'pendaftaran akun'] as $scope => $label) {
+            $list[] = new SettingDefinition(
+                key: "pendaftaran.{$scope}.mode",
+                category: 'pendaftaran',
+                section: 'periode',
+                label: 'Periode '.$label,
+                help: 'Pilih kapan '.$label.' dibuka. Untuk jadwal, isi tanggal mulai dan selesai dalam WIB.',
+                type: 'select',
+                default: 'buka',
+                rules: ['required', 'string', Rule::in(array_keys($windowModes))],
+                options: $windowModes,
+                usedIn: ucfirst($label),
+            );
+
+            foreach (['mulai', 'selesai'] as $bound) {
+                $list[] = new SettingDefinition(
+                    key: "pendaftaran.{$scope}.{$bound}",
+                    category: 'pendaftaran',
+                    section: 'periode',
+                    label: 'Tanggal '.$bound.' '.$label,
+                    help: 'Tanggal ini termasuk dalam periode yang dibuka.',
+                    type: 'date',
+                    default: '',
+                    rules: ['nullable', 'string', 'date_format:Y-m-d'],
+                    usedIn: ucfirst($label),
+                );
+            }
+        }
+
         foreach (['mahasiswa' => false, 'dosen' => true] as $role => $default) {
             $list[] = new SettingDefinition(
                 key: 'pendaftaran.email_pendidikan.'.$role,
@@ -330,6 +392,273 @@ final class SettingRegistry
             rules: ['required', 'integer', 'min:1', 'max:180'],
             usedIn: 'Penempatan magang',
             keywords: ['tenggat', 'dpl', 'hari'],
+        );
+
+        foreach ([
+            RoleWorkflow::INSTITUTION_ADMIN => ['peran', 'Portal Admin Kampus/Sekolah aktif', 'Saat dimatikan, Super Admin menangani persetujuan akun Pembimbing yang masih menunggu.', true],
+            RoleWorkflow::ADVISOR_APPROVAL => ['peran', 'Akun Pembimbing baru perlu persetujuan', 'Jika dimatikan, akun baru dari kampus atau sekolah aktif yang sudah terverifikasi langsung aktif.', true],
+            RoleWorkflow::LOGBOOK_AUTO_APPROVE => ['tenggat', 'Setujui logbook otomatis setelah tenggat', 'Hanya pemeriksaan lapangan yang masih tertunda dan tidak sedang memerlukan perbaikan.', false],
+            RoleWorkflow::CERTIFICATE_AUTO_ISSUE => ['sertifikat', 'Terbitkan sertifikat otomatis', 'Proses terjadwal membuat sertifikat untuk peserta lulus yang memenuhi semua syarat.', false],
+            RoleWorkflow::CERTIFICATE_APPROVAL => ['sertifikat', 'Sertifikat baru perlu pengesahan Atasan', 'Jika dimatikan, sertifikat baru langsung terbit. Sertifikat yang sedang diproses tetap mengikuti alur asalnya.', true],
+        ] as $key => [$section, $label, $help, $default]) {
+            $list[] = new SettingDefinition(
+                key: $key, category: 'alur-peran', section: $section,
+                label: $label, help: $help, type: 'bool', default: $default, rules: ['required', 'boolean'],
+                risky: true, impact: 'role-workflow',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: RoleWorkflow::LOGBOOK_REVIEW_DAYS, category: 'alur-peran', section: 'tenggat',
+            label: 'Tenggat pemeriksaan lapangan (hari)', help: 'Dihitung sejak logbook terakhir diperbarui.',
+            type: 'int', default: 7, rules: ['required', 'integer', 'between:1,180'],
+            risky: true, impact: 'role-workflow',
+        );
+
+        $approvalModes = ['ganda' => 'Ganda (Admin Dinas dan Atasan)', 'tunggal' => 'Tunggal (Admin Dinas)', 'delegasi' => 'Ganda dengan delegasi kepada Plt'];
+        $list[] = new SettingDefinition(
+            key: ApplicationApprovalPolicy::MODE, category: 'alur-peran', section: 'persetujuan',
+            label: 'Cara menyetujui pengajuan', help: 'Persetujuan tunggal berlaku pada tahap verifikasi awal. Permohonan yang sudah menunggu Atasan tetap memerlukan persetujuan akhir.',
+            type: 'select', default: 'ganda', rules: ['required', Rule::in(array_keys($approvalModes))], options: $approvalModes,
+            risky: true, impact: 'role-workflow',
+        );
+        $list[] = new SettingDefinition(
+            key: ApplicationApprovalPolicy::DELEGATE, category: 'alur-peran', section: 'persetujuan',
+            label: 'ID akun Plt', help: 'Pilih Admin Dinas aktif sesuai instansi dan bidang. Plt hanya dapat mengesahkan pengajuan yang diteruskan oleh akun lain. Isi 0 untuk menghapus delegasi.',
+            type: 'int', default: 0, rules: ['bail', 'required', 'integer', 'min:0',
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if ((int) $value === 0) {
+                        return;
+                    }
+                    $candidate = User::find((int) $value);
+                    if (! $candidate || ! ApplicationApprovalPolicy::isEligibleDelegate($candidate)) {
+                        $fail('Pilih ID akun Admin Dinas aktif yang terhubung dengan instansi.');
+                    }
+                },
+            ],
+            risky: true, impact: 'role-workflow',
+        );
+
+        foreach (['mahasiswa' => 'mahasiswa', 'siswa' => 'siswa sekolah'] as $track => $label) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.jalur.'.$track, category: 'pendaftaran', section: 'jalur-kelompok',
+                label: 'Terima pengajuan '.$label,
+                help: 'Buka jalur ini untuk pengajuan magang baru, baik sendiri maupun bersama kelompok.',
+                type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: 'Pengajuan magang',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: 'pendaftaran.kelompok.maks_anggota', category: 'pendaftaran', section: 'jalur-kelompok',
+            label: 'Jumlah maksimum anggota kelompok',
+            help: 'Hitung ketua sebagai satu anggota. Kelompok juga harus memenuhi sisa kuota bidang saat mengirim pengajuan.',
+            type: 'int', default: Unit::MAX_GROUP_MEMBERS, rules: ['required', 'integer', 'min:2', 'max:2147483647'],
+            usedIn: 'Pengajuan kelompok',
+        );
+
+        foreach (['min_bulan' => ['minimal', 1], 'maks_bulan' => ['maksimal', 12]] as $key => [$label, $default]) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.durasi.'.$key, category: 'pendaftaran', section: 'bidang-durasi',
+                label: 'Durasi magang '.$label.' (bulan)', help: 'Dihitung dari tanggal mulai magang dalam bulan kalender.',
+                type: 'int', default: $default, rules: ['required', 'integer', 'between:1,120'], usedIn: 'Pengajuan magang',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: 'pendaftaran.durasi.boleh_mulai_lampau', category: 'pendaftaran', section: 'bidang-durasi',
+            label: 'Izinkan tanggal mulai yang sudah lewat', help: 'Jika dimatikan, tanggal mulai paling awal adalah hari ini (WIB).',
+            type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: 'Pengajuan magang',
+        );
+
+        foreach (['foto' => 'Foto profil', 'telepon' => 'Nomor HP', 'jurusan' => 'Jurusan', 'semester' => 'Semester atau kelas'] as $field => $label) {
+            $list[] = new SettingDefinition(
+                key: 'pendaftaran.profil.'.$field, category: 'pendaftaran', section: 'profil',
+                label: $label.' wajib diisi', help: 'Berlaku saat peserta menyimpan profil.',
+                type: 'bool', default: in_array($field, ['telepon', 'jurusan'], true),
+                rules: ['required', 'boolean'], usedIn: 'Profil peserta',
+            );
+        }
+
+        $list[] = new SettingDefinition(
+            key: 'pendaftaran.petunjuk.teks', category: 'pendaftaran', section: 'petunjuk',
+            label: 'Petunjuk pengajuan magang', help: 'Ditampilkan saat peserta memilih jalur pengajuan.',
+            type: 'textarea', default: 'Tentukan metode pendaftaran magang yang akan diajukan. Silakan pelajari ketentuan masing-masing jalur di bawah ini sebelum melanjutkan ke pengisian formulir.',
+            rules: ['required', 'string', 'max:3000'], usedIn: 'Formulir pengajuan',
+        );
+
+        $maxMb = max(1, intdiv(ParticipantDocumentPolicy::serverLimitKb(), 1024));
+        foreach (['mahasiswa', 'siswa'] as $track) {
+            foreach (ParticipantDocumentPolicy::DOCUMENTS as $field => $label) {
+                $prefix = "pendaftaran.berkas.{$track}.{$field}";
+                $section = 'berkas-'.$track;
+                $usage = in_array($field, ['cv', 'id_card'], true) ? 'Profil dan pengajuan '.$track : 'Pengajuan '.$track;
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.wajib', category: 'pendaftaran', section: $section,
+                    label: $label.' wajib untuk '.$track,
+                    help: 'Aktifkan untuk mewajibkan berkas ini saat pengajuan.',
+                    type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: $usage,
+                );
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.format', category: 'pendaftaran', section: $section,
+                    label: 'Format '.$label.' untuk '.$track, help: 'Jenis berkas yang dapat diunggah.',
+                    type: 'select', default: ParticipantDocumentPolicy::defaultFormat($field),
+                    rules: ['required', 'string', Rule::in(array_keys(ParticipantDocumentPolicy::FORMATS))],
+                    options: ParticipantDocumentPolicy::FORMATS, usedIn: $usage,
+                );
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.maks_mb', category: 'pendaftaran', section: $section,
+                    label: 'Ukuran maksimum '.$label.' untuk '.$track.' (MB)',
+                    help: 'Isi ukuran maksimum per berkas dalam MB. Batas unggah PHP juga berlaku.',
+                    type: 'int', default: 2, rules: ['required', 'integer', 'min:1', 'max:'.$maxMb], usedIn: $usage,
+                );
+            }
+        }
+
+        foreach ([
+            EvaluationAspects::MENTOR_KEY => ['Mentor Lapangan', University::DEFAULT_DINAS_COMPONENTS],
+            EvaluationAspects::LECTURER_KEY => ['Pembimbing', University::DEFAULT_DPL_COMPONENTS],
+        ] as $key => [$assessor, $defaults]) {
+            $list[] = new SettingDefinition(
+                key: $key,
+                category: 'penilaian',
+                section: 'aspek',
+                label: 'Aspek bawaan '.$assessor,
+                help: 'Tulis satu nama aspek per baris, maksimal 150 karakter per nama. Berlaku pada formulir yang belum dinilai dan memakai aspek bawaan.',
+                type: 'textarea',
+                default: implode("\n", $defaults),
+                rules: ['bail', 'required', 'string', 'max:3000',
+                    static function (string $attribute, mixed $value, \Closure $fail): void {
+                        if (EvaluationAspects::parse($value) === null) {
+                            $fail('Isi setidaknya satu nama aspek dengan maksimal 150 karakter per baris.');
+                        }
+                    },
+                ],
+                usedIn: 'Formulir penilaian '.$assessor,
+                keywords: ['kriteria', 'komponen', 'rubrik'],
+            );
+        }
+
+        $list[] = new SettingDefinition(
+            key: EvaluationPolicy::DEFAULT_MENTOR_WEIGHT_KEY,
+            category: 'penilaian',
+            section: 'bobot',
+            label: 'Bobot bawaan Mentor Lapangan (%)',
+            help: 'Bobot Pembimbing otomatis melengkapi total hingga 100%. Bawaan ini dipakai saat perguruan tinggi baru ditambahkan dari direktori atau dipilih di kebijakan institusi.',
+            type: 'int',
+            default: EvaluationPolicy::DEFAULT_MENTOR_WEIGHT,
+            rules: ['required', 'integer', 'between:0,100'],
+            usedIn: 'Kebijakan penilaian institusi',
+            keywords: ['persentase', 'pembimbing', 'skema gabungan'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: Grade::SETTING_KEY,
+            category: 'penilaian',
+            section: 'huruf-mutu',
+            label: 'Batas minimum huruf mutu',
+            help: 'Isi lima bilangan bulat berurutan untuk A, AB, B, BC, dan C, dipisahkan koma. Nilai di bawah batas C mendapat E.',
+            type: 'text',
+            default: Grade::formatThresholds(Grade::DEFAULT_THRESHOLDS),
+            rules: ['bail', 'required', 'string', 'max:32',
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (Grade::parseThresholds($value) === null) {
+                        $fail('Isi lima batas nilai dari 1 sampai 100 dengan urutan menurun. Contoh 85, 75, 65, 55, 40.');
+                    }
+                },
+            ],
+            usedIn: 'Formulir dan perhitungan penilaian, transkrip, serta cek sertifikat',
+            keywords: ['predikat', 'rentang', 'skala', 'nilai'],
+            risky: true,
+            impact: 'grade-scale',
+        );
+
+        foreach (Grade::DEFAULT_PREDICATES as $letter => $default) {
+            $list[] = new SettingDefinition(
+                key: 'penilaian.predikat.'.strtolower($letter),
+                category: 'penilaian',
+                section: 'predikat',
+                label: 'Predikat '.$letter,
+                help: 'Teks pada lembar penilaian akademik. Teks dibekukan ketika nilai akhir disimpan.',
+                type: 'text',
+                default: $default,
+                rules: ['required', 'string', 'max:120'],
+                usedIn: 'Lembar nilai pembimbing',
+            );
+        }
+
+        $logbookModes = [
+            'entry' => 'Minimal satu entri',
+            'days' => 'Minimal jumlah hari',
+            'percent' => 'Minimal persentase hari kerja',
+        ];
+        $list[] = new SettingDefinition(
+            key: LogbookCompletionPolicy::MODE, category: 'laporan', section: 'kelulusan',
+            label: 'Syarat logbook untuk lulus', help: 'Pada mode jumlah hari atau persentase, entri dengan tanggal sama dihitung satu kali dalam periode magang.',
+            type: 'select', default: 'entry', rules: ['required', Rule::in(array_keys($logbookModes))], options: $logbookModes,
+            risky: true, impact: 'completion-policy',
+        );
+
+        foreach ([
+            LogbookCompletionPolicy::DAYS => ['Minimal hari tercatat', 'Dipakai pada mode jumlah hari.', 1, 3650],
+            LogbookCompletionPolicy::PERCENT => ['Minimal hari kerja (%)', 'Dipakai pada mode persentase. Target dibulatkan ke atas.', 100, 100],
+        ] as $key => [$label, $help, $default, $max]) {
+            $list[] = new SettingDefinition(
+                key: $key, category: 'laporan', section: 'kelulusan', label: $label, help: $help,
+                type: 'int', default: $default, rules: ['required', 'integer', 'between:1,'.$max],
+                risky: true, impact: 'completion-policy',
+            );
+        }
+
+        foreach ([
+            FinalReportPolicy::REQUIRED_COLLEGE_KEY => 'mahasiswa',
+            FinalReportPolicy::REQUIRED_SCHOOL_KEY => 'siswa',
+        ] as $key => $track) {
+            $list[] = new SettingDefinition(
+                key: $key, category: 'laporan', section: 'kelulusan', label: 'Laporan akhir wajib untuk '.$track,
+                help: 'Jika aktif, laporan harus disetujui sebelum peserta dapat lulus.',
+                type: 'bool', default: true, rules: ['required', 'boolean'],
+                risky: true, impact: 'completion-policy',
+            );
+        }
+
+        $list[] = new SettingDefinition(
+            key: 'laporan.logbook.maks_mundur_hari', category: 'laporan', section: 'logbook',
+            label: 'Batas pengisian mundur (hari)', help: 'Isi -1 untuk mengikuti batas periode yang berlaku, atau 0 untuk mengizinkan hanya hari ini. Berlaku pada entri baru dan perubahan tanggal.',
+            type: 'int', default: -1, rules: ['required', 'integer', 'between:-1,3650'],
+        );
+        $list[] = new SettingDefinition(
+            key: 'laporan.logbook.lampiran_wajib', category: 'laporan', section: 'logbook',
+            label: 'Lampiran logbook wajib', help: 'Berlaku pada entri baru dan entri tanpa lampiran yang diperbaiki.',
+            type: 'bool', default: false, rules: ['required', 'boolean'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: FinalReportPolicy::FORMAT_KEY, category: 'laporan', section: 'akhir',
+            label: 'Format laporan akhir', help: 'Format yang dapat diunggah untuk laporan baru atau pengganti.',
+            type: 'select', default: 'pdf', rules: ['required', Rule::in(array_keys(FinalReportPolicy::FORMATS))], options: FinalReportPolicy::FORMATS,
+        );
+        $list[] = new SettingDefinition(
+            key: FinalReportPolicy::MAX_MB_KEY, category: 'laporan', section: 'akhir',
+            label: 'Ukuran maksimum laporan akhir (MB)', help: 'Batas unggah server tetap berlaku.',
+            type: 'int', default: FinalReportPolicy::DEFAULT_MAX_MB, rules: ['required', 'integer', 'between:1,'.FinalReportPolicy::MAX_CONFIGURABLE_MB],
+        );
+
+        foreach ([LogbookCompletionPolicy::SATURDAY => 'Sabtu', LogbookCompletionPolicy::SUNDAY => 'Minggu'] as $key => $day) {
+            $list[] = new SettingDefinition(
+                key: $key, category: 'laporan', section: 'kalender', label: $day.' termasuk hari kerja',
+                help: 'Dipakai untuk menghitung target persentase hari kerja.',
+                type: 'bool', default: false, rules: ['required', 'boolean'],
+                risky: true, impact: 'completion-policy',
+            );
+        }
+        $list[] = new SettingDefinition(
+            key: LogbookCompletionPolicy::HOLIDAYS, category: 'laporan', section: 'kalender',
+            label: 'Kalender libur', help: 'Isi satu libur per baris, misalnya 2026-12-25 | Hari Natal. Kosongkan untuk menghapus semua tanggal libur.',
+            type: 'textarea', default: '', rules: ['nullable', 'string', 'max:12000',
+                static function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (! is_string($value) || LogbookCompletionPolicy::parseHolidays($value) === null) {
+                        $fail('Gunakan tanggal yang valid dan unik serta nama libur maksimal 100 karakter per baris.');
+                    }
+                },
+            ],
+            risky: true, impact: 'completion-policy',
         );
 
         $definitions = [];

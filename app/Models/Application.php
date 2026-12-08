@@ -5,8 +5,11 @@ namespace App\Models;
 use App\Enums\ApplicationStatus;
 use App\Services\UniversityResolver;
 use App\Support\EvaluationPolicy;
+use App\Support\FinalReportPolicy;
+use App\Support\LogbookCompletionPolicy;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -36,7 +39,28 @@ class Application extends Model
 
     protected $casts = [
         'status' => ApplicationStatus::class,
+        'completion_report_waived' => 'boolean',
     ];
+
+    protected static function booted(): void
+    {
+        static::updating(function (self $application): void {
+            if ($application->isDirty('status') && $application->status === ApplicationStatus::WAITING_APPROVAL
+                && Auth::id() && $application->getConnection()->getSchemaBuilder()->hasColumn($application->getTable(), 'approval_referred_by')) {
+                $application->approval_referred_by = Auth::id();
+            }
+
+            if (! $application->isDirty('status') || $application->status !== ApplicationStatus::COMPLETED) {
+                return;
+            }
+
+            $waived = ! FinalReportPolicy::required($application->user);
+            if ($waived !== (bool) $application->completion_report_waived
+                && $application->getConnection()->getSchemaBuilder()->hasColumn($application->getTable(), 'completion_report_waived')) {
+                $application->completion_report_waived = $waived;
+            }
+        });
+    }
 
     protected $appends = [
         'is_active_internship',
@@ -131,6 +155,20 @@ class Application extends Model
         $placement = $this->placement;
 
         return (bool) ($placement && $placement->finalreport && strtolower($placement->finalreport->status ?? '') === 'approved');
+    }
+
+    public function completionReportRequired(): bool
+    {
+        if ($this->status === ApplicationStatus::COMPLETED) {
+            return ! $this->completion_report_waived;
+        }
+
+        return FinalReportPolicy::required($this->user);
+    }
+
+    public function completionLogbookBlocker(?Placement $placement = null): ?string
+    {
+        return LogbookCompletionPolicy::blocker($this, $placement ?? $this->placement, $this->status === ApplicationStatus::COMPLETED);
     }
 
     public function getHasCompleteEvaluationAttribute(): bool
@@ -257,12 +295,12 @@ class Application extends Model
             $blockers[] = 'Nilai evaluasi akademik dari Pembimbing (kampus) belum lengkap.';
         }
 
-        if (! $this->has_approved_report) {
+        if ($this->completionReportRequired() && ! $this->has_approved_report) {
             $blockers[] = 'Laporan akhir magang belum disetujui (ACC).';
         }
 
-        if (! $this->has_filled_logbook) {
-            $blockers[] = 'Logbook aktivitas magang belum pernah diisi.';
+        if ($blocker = $this->completionLogbookBlocker()) {
+            $blockers[] = $blocker;
         }
 
         if ($this->statusValue() !== ApplicationStatus::COMPLETED->value) {
@@ -313,7 +351,7 @@ class Application extends Model
             return false;
         }
 
-        return $this->has_approved_report && $this->has_complete_evaluation && $this->has_filled_logbook;
+        return $this->can_complete;
     }
 
     public function isReadyForCompletion(): bool
@@ -333,7 +371,8 @@ class Application extends Model
             return false;
         }
 
-        return $this->has_approved_report && $this->has_complete_evaluation && $this->has_filled_logbook;
+        return (! $this->completionReportRequired() || $this->has_approved_report)
+            && $this->has_complete_evaluation && $this->completionLogbookBlocker() === null;
     }
 
     /** Status pengajuan yang menempati kuota divisi */
@@ -594,7 +633,7 @@ class Application extends Model
      * Ekspresi SQL tingkat prioritas (PostgreSQL & SQLite), padanan actionPriority().
      * Kelengkapan nilai mengikuti Application::has_complete_evaluation / Evaluation::is_complete.
      */
-    public static function actionPrioritySql(): string
+    public static function actionPrioritySql(array &$bindings = []): string
     {
         $univField = fn (string $field) => "(SELECT un.{$field} FROM users u JOIN universities un ON un.id = u.university_id WHERE u.id = applications.user_id)";
         $mentorOnly = "(COALESCE({$univField('evaluation_scheme')}, 'mentor_only') = 'mentor_only' OR COALESCE({$univField('weight_lecturer')}, 0) = 0)";
@@ -627,8 +666,17 @@ class Application extends Model
             ))";
         $reportApproved = "EXISTS (SELECT 1 FROM placements p JOIN final_reports fr ON fr.placement_id = p.id
             WHERE p.application_id = applications.id AND LOWER(fr.status) = 'approved')";
-        $logbookFilled = 'EXISTS (SELECT 1 FROM placements p JOIN logbooks lb ON lb.placement_id = p.id
-            WHERE p.application_id = applications.id)';
+        $collegeReport = FinalReportPolicy::requiredForSchool(false);
+        $schoolReport = FinalReportPolicy::requiredForSchool(true);
+        if (! $collegeReport && ! $schoolReport) {
+            $reportApproved = '(1 = 1)';
+        } elseif ($collegeReport !== $schoolReport) {
+            $school = 'EXISTS (SELECT 1 FROM student_profiles sp WHERE sp.user_id = applications.user_id AND sp.education_level = ?)';
+            $bindings[] = University::TYPE_SCHOOL;
+            $reportApproved = '('.($schoolReport ? "NOT {$school}" : $school)." OR {$reportApproved})";
+        }
+
+        $logbookFilled = LogbookCompletionPolicy::eligibilitySql((new self)->getConnection()->getDriverName(), $bindings);
         $mentorMissing = 'NOT EXISTS (SELECT 1 FROM placements p WHERE p.application_id = applications.id
             AND (p.mentor_id IS NOT NULL OR p.pembimbing_id IS NOT NULL))';
         $dosenMissing = "EXISTS (SELECT 1 FROM placements p WHERE p.application_id = applications.id AND p.academic_advisor_id IS NULL AND NOT ({$waived}))";
@@ -666,10 +714,11 @@ class Application extends Model
      */
     public function scopeOrderByActionPriority($query)
     {
-        $tier = self::actionPrioritySql();
+        $bindings = [];
+        $tier = self::actionPrioritySql($bindings);
 
-        return $query->orderByRaw("{$tier} ASC")
-            ->orderByRaw("CASE WHEN {$tier} <= ".self::ACTION_THRESHOLD.' THEN applications.created_at END ASC')
+        return $query->orderByRaw("{$tier} ASC", $bindings)
+            ->orderByRaw("CASE WHEN {$tier} <= ".self::ACTION_THRESHOLD.' THEN applications.created_at END ASC', $bindings)
             ->orderBy('applications.created_at', 'desc')
             ->orderBy('applications.id', 'desc');
     }
@@ -679,6 +728,9 @@ class Application extends Model
      */
     public function scopeRequiringAction($query)
     {
-        return $query->whereRaw(self::actionPrioritySql().' <= '.self::ACTION_THRESHOLD);
+        $bindings = [];
+        $tier = self::actionPrioritySql($bindings);
+
+        return $query->whereRaw($tier.' <= '.self::ACTION_THRESHOLD, $bindings);
     }
 }

@@ -5,17 +5,18 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\AgencyProfile;
 use App\Models\Application;
-use App\Models\ApplicationDocument;
 use App\Models\AuditLog;
 use App\Models\InternshipGroup;
 use App\Models\Unit;
 use App\Models\User;
 use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\PrivateDocumentStorage;
-use App\Support\UploadRules;
-use Carbon\Exceptions\InvalidFormatException;
+use App\Support\ApplicationAdmission;
+use App\Support\InternshipPeriod;
+use App\Support\ParticipantDocumentPolicy;
+use App\Support\RegistrationWindow;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,10 +24,12 @@ use Illuminate\Validation\ValidationException;
 
 class ApplicationController extends Controller
 {
+    private const UNIT_CLOSED = 'Bidang ini sedang ditutup untuk pengajuan baru.';
+
     // Menampilkan halaman form pengajuan magang
     public function create()
     {
-        $units = Unit::with('agencyProfile')
+        $units = Unit::with('agencyProfile')->where('accepting_applications', true)
             ->withCount([
                 'applications as occupied_count_db' => function ($query) {
                     $query->occupyingQuota();
@@ -65,7 +68,7 @@ class ApplicationController extends Controller
         // 3. Ambil seluruh riwayat pengajuan mahasiswa
         $applicationHistory = Application::with(['documents', 'unit.agencyProfile', 'group.leader', 'group.applications.user.studentProfile'])
             ->where('user_id', $user->id)
-            ->latest()
+            ->latest()->orderByDesc('id')
             ->get();
 
         // 3b. Cek apakah pengajuan terakhir mahasiswa adalah anggota kelompok yang ditolak (perlu perbaikan berkas untuk kembali ke kelompoknya)
@@ -76,15 +79,37 @@ class ApplicationController extends Controller
 
         $agencies = AgencyProfile::orderBy('agency_name')->get();
         $defaultAgency = $agencies->first();
-        $maxGroupMembers = Unit::MAX_GROUP_MEMBERS;
+        $applicationClosure = $this->newApplicationClosure($user);
+        $applicationsOpen = $applicationClosure === null;
+        $groupSubmissionIssue = $draftGroup ? $this->groupSubmissionIssue($draftGroup) : null;
 
-        return view('student.application.create', compact('units', 'groupedUnits', 'agencies', 'activeApplication', 'draftGroup', 'applicationHistory', 'maxGroupMembers', 'rejectedGroupApplication'));
+        $documentProfile = $draftGroup?->leader?->studentProfile ?? $rejectedGroupApplication?->group?->leader?->studentProfile ?? $user->studentProfile;
+        $documentPolicy = new ParticipantDocumentPolicy($documentProfile->isSchoolStudent());
+
+        $period = new InternshipPeriod;
+
+        return view('student.application.create', compact('units', 'groupedUnits', 'agencies', 'activeApplication', 'draftGroup', 'applicationHistory', 'rejectedGroupApplication', 'applicationsOpen', 'applicationClosure', 'groupSubmissionIssue', 'documentPolicy', 'period'));
     }
 
     // Menyimpan data pengajuan magang & upload dokumen
     public function store(Request $request)
     {
         $user = Auth::user();
+
+        $closure = $this->newApplicationClosure($user);
+        if ($request->has('revision_id') || $closure !== null) {
+            $revision = Application::where('user_id', $user->id)->latest()->orderByDesc('id')->first();
+            if (! $revision || $revision->statusValue() !== 'rejected' || $revision->group_id
+                || $request->integer('revision_id') !== $revision->id) {
+                return redirect()->route('student.application.create')->with('error', $closure ?? 'Pengajuan yang akan diperbaiki tidak ditemukan.');
+            }
+
+            $request->merge([
+                'unit_id' => $revision->unit_id,
+                'start_date' => $revision->start_date,
+                'end_date' => $revision->end_date,
+            ]);
+        }
 
         // 1. Cek kelengkapan profil mahasiswa
         if (! $user->studentProfile) {
@@ -111,25 +136,21 @@ class ApplicationController extends Controller
 
         if (! $user->studentProfile->hasCompletePersonalDocuments()) {
             return redirect()->route('student.profile.edit')
-                ->with('error', 'Silakan lengkapi berkas personal Anda yaitu CV dan KTM/KTP pada menu Profil Saya terlebih dahulu.');
+                ->with('error', 'Silakan lengkapi berkas pribadi yang diwajibkan pada menu Profil Saya terlebih dahulu.');
         }
 
+        $policy = new ParticipantDocumentPolicy($user->studentProfile->isSchoolStudent());
         $request->validate([
             'unit_id' => 'required|exists:units,id',
-            'start_date' => 'required|date',
-            'end_date' => ['bail', 'required', 'date', $this->internshipDurationRule($request)],
-            'surat_pengantar' => 'required|'.UploadRules::APPLICATION_DOCUMENT,
-            'proposal_kampus' => 'required|'.UploadRules::APPLICATION_DOCUMENT,
+            ...(new InternshipPeriod)->rules($request->input('start_date'), revision: isset($revision)),
+            ...$this->campusDocumentRules($policy),
         ], [
             'start_date.required' => 'Tanggal mulai magang wajib diisi.',
             'start_date.date' => 'Tanggal mulai magang tidak valid.',
+            'start_date.after_or_equal' => 'Tanggal mulai magang tidak boleh sebelum hari ini.',
             'end_date.required' => 'Tanggal selesai magang wajib diisi.',
             'proposal_kampus.required' => 'Proposal Kampus wajib diunggah.',
             'surat_pengantar.required' => 'Surat Pengantar dari kampus/sekolah wajib diunggah.',
-            'proposal_kampus.mimes' => 'Proposal Kampus harus berformat PDF.',
-            'proposal_kampus.max' => 'Ukuran Proposal Kampus maksimal 2 MB.',
-            'surat_pengantar.mimes' => 'File Surat Pengantar harus berformat PDF.',
-            'surat_pengantar.max' => 'Ukuran file Surat Pengantar maksimal 2MB.',
         ]);
 
         // Cek Sisa Kuota Instansi yang Dipilih
@@ -142,6 +163,9 @@ class ApplicationController extends Controller
 
         $application = $this->withCampusUploads($request, function (array $paths) use ($request, $user) {
             User::whereKey($user->id)->lockForUpdate()->first();
+            if (! $request->has('revision_id')) {
+                $this->ensureUnitAcceptsApplications((int) $request->unit_id);
+            }
 
             $alreadyActive = Application::where('user_id', $user->id)
                 ->whereIn('status', ['pending', 'waiting_approval', 'accepted', 'active', 'completed'])
@@ -161,26 +185,40 @@ class ApplicationController extends Controller
         return redirect()->back()->with('success', 'Pengajuan magang dan dokumen persyaratan berhasil dikirim!');
     }
 
-    private function internshipDurationRule(Request $request): \Closure
+    private function newApplicationClosure(User $user): ?string
     {
-        return function (string $attribute, mixed $value, \Closure $fail) use ($request) {
-            if (! is_string($request->input('start_date')) || ! $request->filled('start_date')) {
-                return;
-            }
+        if (! RegistrationWindow::isOpen('pengajuan')) {
+            return 'Periode pengajuan magang baru sedang ditutup.';
+        }
 
-            try {
-                $start = Carbon::parse($request->input('start_date'));
-                $end = Carbon::parse((string) $value);
-            } catch (InvalidFormatException) {
-                return;
-            }
+        $profile = $user->studentProfile;
+        if ($profile && ! ApplicationAdmission::allowsTrack($profile->isSchoolStudent())) {
+            $track = $profile->isSchoolStudent() ? 'siswa' : 'mahasiswa';
 
-            if ($end->lt($start->copy()->addMonthNoOverflow())) {
-                $fail('Periode magang minimal 1 bulan sejak tanggal mulai.');
-            } elseif ($end->gt($start->copy()->addYear())) {
-                $fail('Periode magang paling lama 1 tahun sejak tanggal mulai.');
+            return "Pengajuan baru untuk jalur {$track} sedang ditutup.";
+        }
+
+        return null;
+    }
+
+    private function groupSubmissionIssue(InternshipGroup $group): ?string
+    {
+        if (! $group->unit->accepting_applications) {
+            return self::UNIT_CLOSED;
+        }
+
+        if ($group->applications->count() > ApplicationAdmission::maxGroupMembers()) {
+            return 'Jumlah anggota melebihi batas kelompok saat ini. Kurangi anggota sebelum mengirim pengajuan.';
+        }
+
+        foreach ($group->applications as $application) {
+            $profile = $application->user?->studentProfile;
+            if ($profile && ! ApplicationAdmission::allowsTrack($profile->isSchoolStudent())) {
+                return "Jalur peserta untuk {$application->user->name} sedang ditutup. Kelompok belum dapat diajukan.";
             }
-        };
+        }
+
+        return (new InternshipPeriod)->draftIssue($group->start_date, $group->end_date);
     }
 
     private function createApplicationRecords(Request $request, array $paths, User $user): Application
@@ -192,32 +230,14 @@ class ApplicationController extends Controller
             'unit_id' => $request->unit_id,
             'start_date' => $request->start_date,
             'end_date' => $request->end_date,
-            'proposal_letter_path' => $paths['surat_pengantar'],
+            'proposal_letter_path' => $paths['surat_pengantar'] ?? null,
             'cv_path' => $cvPath,
             'id_card_path' => $idCardPath,
             'status' => 'pending',
             'letter_token' => Str::random(32),
         ]);
 
-        // Simpan Dokumen Persyaratan ke tabel application_documents
-        $documents = [
-            'Surat Pengantar' => $paths['surat_pengantar'],
-            'Proposal Kampus' => $paths['proposal_kampus'],
-            'CV' => $cvPath,
-        ];
-        if ($idCardPath) {
-            $documents['KTM / Kartu Identitas'] = $idCardPath;
-        }
-
-        foreach ($documents as $type => $path) {
-            if ($path) {
-                ApplicationDocument::create([
-                    'application_id' => $application->id,
-                    'document_type' => $type,
-                    'file_path' => $path,
-                ]);
-            }
-        }
+        $this->saveDocuments($application, $paths);
 
         return $application;
     }
@@ -239,6 +259,9 @@ class ApplicationController extends Controller
     public function createGroup(Request $request)
     {
         $user = Auth::user();
+        if (($closure = $this->newApplicationClosure($user)) !== null) {
+            return redirect()->route('student.application.create')->with('error', $closure);
+        }
 
         if (! $user->studentProfile) {
             return redirect()->route('student.profile.edit')
@@ -247,7 +270,7 @@ class ApplicationController extends Controller
 
         if (! $user->studentProfile->hasCompletePersonalDocuments()) {
             return redirect()->route('student.profile.edit')
-                ->with('error', 'Silakan lengkapi berkas personal Anda yaitu CV dan KTM/KTP pada menu Profil Saya terlebih dahulu sebelum membuat kelompok.');
+                ->with('error', 'Silakan lengkapi berkas pribadi yang diwajibkan pada menu Profil Saya terlebih dahulu sebelum membuat kelompok.');
         }
 
         $hasActive = Application::where('user_id', $user->id)
@@ -259,10 +282,9 @@ class ApplicationController extends Controller
 
         $request->validate([
             'unit_id' => 'required|exists:units,id',
-            'start_date' => 'required|date',
-            'end_date' => ['bail', 'required', 'date', $this->internshipDurationRule($request)],
+            ...(new InternshipPeriod)->rules($request->input('start_date')),
             'name' => 'nullable|string|max:100',
-        ]);
+        ], ['start_date.after_or_equal' => 'Tanggal mulai magang tidak boleh sebelum hari ini.']);
 
         $unit = Unit::findOrFail($request->unit_id);
         if ($unit->remaining_quota <= 0) {
@@ -270,6 +292,7 @@ class ApplicationController extends Controller
         }
 
         DB::transaction(function () use ($user, $request) {
+            $this->ensureUnitAcceptsApplications((int) $request->unit_id);
             $group = InternshipGroup::create([
                 'code' => InternshipGroup::generateUniqueCode(),
                 'name' => $request->name ?: ('Kelompok '.$user->name),
@@ -311,7 +334,7 @@ class ApplicationController extends Controller
 
         if (! $user->studentProfile->hasCompletePersonalDocuments()) {
             return redirect()->route('student.profile.edit')
-                ->with('error', 'Silakan lengkapi berkas personal Anda yaitu CV dan KTM/KTP pada menu Profil Saya terlebih dahulu sebelum bergabung ke kelompok.');
+                ->with('error', 'Silakan lengkapi berkas pribadi yang diwajibkan pada menu Profil Saya terlebih dahulu sebelum bergabung ke kelompok.');
         }
 
         $hasActive = Application::where('user_id', $user->id)
@@ -344,6 +367,10 @@ class ApplicationController extends Controller
             return redirect()->back()->with('error', 'Kode kelompok tidak valid atau pendaftaran kelompok tersebut sudah dikirim/ditutup.');
         }
 
+        if (($closure = $this->newApplicationClosure($user)) !== null) {
+            return redirect()->route('student.application.create')->with('error', $closure);
+        }
+
         // Validasi kesamaan kampus
         $leaderUnivId = $group->leader?->university_id;
         $userUnivId = $user->university_id;
@@ -351,9 +378,23 @@ class ApplicationController extends Controller
             return redirect()->back()->with('error', 'Anda tidak dapat bergabung karena kelompok ini dikhususkan untuk peserta magang dari '.($group->leader->university ?? 'kampus lain').'.');
         }
 
-        // Batas aman jumlah anggota kelompok; angkanya sengaja tidak ditampilkan ke peserta.
+        return DB::transaction(fn () => $this->addGroupMember($group, $user));
+    }
+
+    private function addGroupMember(InternshipGroup $group, User $user): RedirectResponse
+    {
+        $group = InternshipGroup::with('unit')->whereKey($group->id)->lockForUpdate()->first();
+        if (! $group || $group->status !== 'draft') {
+            return back()->with('error', 'Kode kelompok tidak valid atau pendaftaran kelompok tersebut sudah dikirim/ditutup.');
+        }
+        User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+        if (Application::where('user_id', $user->id)->whereIn('status', ['draft', 'pending', 'waiting_approval', 'accepted', 'active', 'completed'])->exists()) {
+            return back()->with('error', 'Anda sudah memiliki pengajuan magang aktif atau sedang berada dalam kelompok.');
+        }
+
+        $this->ensureUnitAcceptsApplications($group->unit_id);
         $currentCount = $group->applications()->count();
-        if ($currentCount >= Unit::MAX_GROUP_MEMBERS) {
+        if ($currentCount >= ApplicationAdmission::maxGroupMembers()) {
             return redirect()->back()->with('error', 'Kelompok ini sudah penuh sehingga anggota baru tidak bisa ditambahkan.');
         }
 
@@ -389,7 +430,9 @@ class ApplicationController extends Controller
             ->first();
 
         if ($application) {
-            $application->delete();
+            if (! $this->removeDraftMember($application, $user)) {
+                return back()->with('error', 'Kelompok sudah berubah. Muat ulang pengajuan Anda.');
+            }
 
             return redirect()->route('student.application.create')
                 ->with('success', 'Anda telah keluar dari kelompok magang.');
@@ -436,33 +479,48 @@ class ApplicationController extends Controller
         $user = Auth::user();
         $request->validate(['application_id' => 'required|exists:applications,id']);
 
-        $memberApp = Application::with('group')->findOrFail($request->application_id);
-        if ($memberApp->group?->leader_user_id !== $user->id || $memberApp->role_in_group !== 'member' || $memberApp->status !== 'draft') {
+        $memberApp = Application::findOrFail($request->application_id);
+        if (! $this->removeDraftMember($memberApp, $user, asLeader: true)) {
             return redirect()->back()->with('error', 'Anda tidak memiliki hak untuk mengeluarkan anggota ini.');
         }
 
-        $memberApp->delete();
-
         return redirect()->route('student.application.create')
             ->with('success', 'Anggota berhasil dikeluarkan dari kelompok.');
+    }
+
+    private function removeDraftMember(Application $application, User $actor, bool $asLeader = false): bool
+    {
+        return DB::transaction(function () use ($application, $actor, $asLeader) {
+            $group = InternshipGroup::whereKey($application->group_id)->where('status', 'draft')->lockForUpdate()->first();
+            if (! $group || ($asLeader && (int) $group->leader_user_id !== (int) $actor->id)) {
+                return false;
+            }
+
+            $member = $group->applications()->whereKey($application->id)->where('status', 'draft')->where('role_in_group', 'member')->first();
+            if (! $member || (! $asLeader && (int) $member->user_id !== (int) $actor->id)) {
+                return false;
+            }
+
+            return (bool) $member->delete();
+        });
     }
 
     // Ketua membatalkan kelompok draft
     public function cancelGroup(Request $request)
     {
         $user = Auth::user();
-        $group = InternshipGroup::where('leader_user_id', $user->id)
-            ->where('status', 'draft')
-            ->first();
+        $cancelled = DB::transaction(function () use ($user) {
+            $group = InternshipGroup::where('leader_user_id', $user->id)->where('status', 'draft')->lockForUpdate()->first();
+            if (! $group) {
+                return false;
+            }
+            Application::where('group_id', $group->id)->delete();
 
-        if (! $group) {
+            return $group->delete();
+        });
+        if (! $cancelled) {
             return redirect()->back()->with('error', 'Kelompok tidak ditemukan.');
         }
-
-        DB::transaction(function () use ($group) {
-            Application::where('group_id', $group->id)->delete();
-            $group->delete();
-        });
 
         return redirect()->route('student.application.create')
             ->with('success', 'Kelompok magang telah dibatalkan.');
@@ -472,7 +530,11 @@ class ApplicationController extends Controller
     public function submitGroup(Request $request)
     {
         $user = Auth::user();
-        $group = InternshipGroup::with(['applications.user', 'unit'])->where('leader_user_id', $user->id)
+        if (($closure = $this->newApplicationClosure($user)) !== null) {
+            return redirect()->route('student.application.create')->with('error', $closure);
+        }
+
+        $group = InternshipGroup::with(['applications.user.studentProfile', 'unit'])->where('leader_user_id', $user->id)
             ->where('status', 'draft')
             ->first();
 
@@ -483,17 +545,14 @@ class ApplicationController extends Controller
         if ($group->applications->count() < 2) {
             return redirect()->back()->with('error', 'Kelompok magang minimal memiliki 2 anggota (Ketua + 1 Anggota). Jika mendaftar sendiri, gunakan formulir Pendaftaran Individu.');
         }
+        if (($issue = $this->groupSubmissionIssue($group)) !== null) {
+            throw ValidationException::withMessages(['anggota' => $issue]);
+        }
 
-        $request->validate([
-            'surat_pengantar' => 'required|'.UploadRules::APPLICATION_DOCUMENT,
-            'proposal_kampus' => 'required|'.UploadRules::APPLICATION_DOCUMENT,
-        ], [
+        $policy = new ParticipantDocumentPolicy($user->studentProfile?->isSchoolStudent() ?? false);
+        $request->validate($this->campusDocumentRules($policy), [
             'proposal_kampus.required' => 'Proposal Kampus wajib diunggah.',
             'surat_pengantar.required' => 'Surat Pengantar magang kelompok wajib diunggah.',
-            'proposal_kampus.mimes' => 'Proposal Kampus harus berformat PDF.',
-            'proposal_kampus.max' => 'Ukuran Proposal Kampus maksimal 2 MB.',
-            'surat_pengantar.mimes' => 'File Surat Pengantar harus berformat PDF.',
-            'surat_pengantar.max' => 'Ukuran file Surat Pengantar maksimal 2MB (2048 KB).',
         ]);
 
         if ($group->unit->remaining_quota < $group->applications->count()) {
@@ -505,48 +564,32 @@ class ApplicationController extends Controller
             if ($lockedGroup->status !== 'draft') {
                 throw ValidationException::withMessages(['surat_pengantar' => 'Kelompok sudah diajukan.']);
             }
+            $this->ensureUnitAcceptsApplications($lockedGroup->unit_id);
             $group = $lockedGroup->load(['applications.user.studentProfile', 'unit']);
-            if ($group->applications->count() < 2 || $group->unit->remaining_quota < $group->applications->count()) {
+            if (($closure = $this->groupSubmissionIssue($group)) !== null) {
+                throw ValidationException::withMessages(['anggota' => $closure]);
+            }
+            if ($group->applications->count() < 2 || $group->unit->effective_max_group_members < $group->applications->count()) {
                 throw ValidationException::withMessages(['surat_pengantar' => 'Keanggotaan kelompok atau kuota bidang telah berubah. Periksa kembali sebelum mengirim.']);
             }
             $group->update([
                 'status' => 'pending',
-                'proposal_letter_path' => $paths['surat_pengantar'],
+                'proposal_letter_path' => $paths['surat_pengantar'] ?? null,
             ]);
 
             foreach ($group->applications as $app) {
                 $profile = $app->user->studentProfile;
                 if (! $profile?->hasCompletePersonalDocuments()) {
-                    throw ValidationException::withMessages(['anggota' => "CV dan kartu identitas {$app->user->name} perlu dilengkapi di Profil Saya."]);
+                    throw ValidationException::withMessages(['anggota' => "Berkas pribadi wajib milik {$app->user->name} perlu dilengkapi di Profil Saya."]);
                 }
                 $app->update([
                     'status' => 'pending',
                     'cv_path' => $profile->cv_path,
                     'id_card_path' => $profile->id_card_path,
-                    'proposal_letter_path' => $paths['surat_pengantar'],
+                    'proposal_letter_path' => $paths['surat_pengantar'] ?? null,
                 ]);
 
-                ApplicationDocument::updateOrCreate([
-                    'application_id' => $app->id,
-                    'document_type' => 'Surat Pengantar',
-                ], ['file_path' => $paths['surat_pengantar']]);
-                ApplicationDocument::updateOrCreate([
-                    'application_id' => $app->id,
-                    'document_type' => 'Proposal Kampus',
-                ], ['file_path' => $paths['proposal_kampus']]);
-
-                if ($app->cv_path) {
-                    ApplicationDocument::updateOrCreate([
-                        'application_id' => $app->id,
-                        'document_type' => 'CV',
-                    ], ['file_path' => $app->cv_path]);
-                }
-                if ($app->id_card_path) {
-                    ApplicationDocument::updateOrCreate([
-                        'application_id' => $app->id,
-                        'document_type' => 'KTM / Kartu Identitas',
-                    ], ['file_path' => $app->id_card_path]);
-                }
+                $this->saveDocuments($app, $paths);
             }
         });
 
@@ -596,20 +639,14 @@ class ApplicationController extends Controller
     {
         $user = Auth::user();
         $profile = $user->studentProfile;
-        $request->validate([
-            'surat_pengantar' => 'nullable|'.UploadRules::APPLICATION_DOCUMENT,
-            'proposal_kampus' => 'nullable|'.UploadRules::APPLICATION_DOCUMENT,
-        ], [
-            'proposal_kampus.mimes' => 'Proposal Kampus harus berformat PDF.',
-            'proposal_kampus.max' => 'Ukuran Proposal Kampus maksimal 2 MB.',
-            'surat_pengantar.mimes' => 'File Surat Pengantar harus berformat PDF.',
-            'surat_pengantar.max' => 'Ukuran file Surat Pengantar maksimal 2MB (2048 KB).',
-        ]);
+        $documentProfile = $group->leader?->studentProfile ?? $profile;
+        $policy = new ParticipantDocumentPolicy($documentProfile->isSchoolStudent());
+        $request->validate($this->campusDocumentRules($policy, replacement: true));
 
         $cvPath = $profile?->cv_path;
         $idCardPath = $profile?->id_card_path;
-        if (! $cvPath || ! $idCardPath) {
-            return redirect()->route('student.profile.edit')->with('error', 'Lengkapi CV dan KTM/KTP di Profil Saya sebelum mengajukan ulang.');
+        if (! $profile->hasCompletePersonalDocuments()) {
+            return redirect()->route('student.profile.edit')->with('error', 'Lengkapi berkas pribadi yang diwajibkan di Profil Saya sebelum mengajukan ulang.');
         }
 
         $this->withCampusUploads($request, function (array $paths) use ($application, $group, $user, $cvPath, $idCardPath, $request) {
@@ -624,24 +661,7 @@ class ApplicationController extends Controller
                 'proposal_letter_path' => $finalProposalPath,
             ]);
 
-            if ($finalProposalPath) {
-                ApplicationDocument::updateOrCreate(
-                    ['application_id' => $application->id, 'document_type' => 'Surat Pengantar'],
-                    ['file_path' => $finalProposalPath]
-                );
-            }
-
-            ApplicationDocument::updateOrCreate(
-                ['application_id' => $application->id, 'document_type' => 'CV'],
-                ['file_path' => $cvPath]
-            );
-            if (isset($paths['proposal_kampus'])) {
-                $application->documents()->updateOrCreate(['document_type' => 'Proposal Kampus'], ['file_path' => $paths['proposal_kampus']]);
-            }
-            ApplicationDocument::updateOrCreate(
-                ['application_id' => $application->id, 'document_type' => 'KTM / Kartu Identitas'],
-                ['file_path' => $idCardPath]
-            );
+            $this->saveDocuments($application, $paths);
 
             // Jika ketua mengunggah surat pengantar baru, perbarui juga surat pengantar kelompok
             if ($newProposalPath && ($application->role_in_group === 'leader' || (int) $group->leader_user_id === (int) $user->id)) {
@@ -650,7 +670,7 @@ class ApplicationController extends Controller
 
             // Jika seluruh kelompok sebelumnya ditolak dan Ketua memilih mengajukan ulang seluruh kelompok bersama-sama
             if ($request->boolean('resubmit_entire_group') && ($application->role_in_group === 'leader' || (int) $group->leader_user_id === (int) $user->id)) {
-                $rejectedSiblings = Application::where('group_id', $group->id)
+                $rejectedSiblings = Application::with('user.studentProfile')->where('group_id', $group->id)
                     ->where('id', '!=', $application->id)
                     ->where('status', 'rejected')
                     ->get();
@@ -659,6 +679,10 @@ class ApplicationController extends Controller
                     $sibProfile = $sibling->user?->studentProfile;
                     $sibCv = $sibProfile?->cv_path ?: $sibling->cv_path;
                     $sibIdCard = $sibProfile?->id_card_path ?: $sibling->id_card_path;
+                    $siblingPolicy = new ParticipantDocumentPolicy($sibProfile?->isSchoolStudent() ?? false);
+                    if ((! $sibCv && $siblingPolicy->required('cv')) || (! $sibIdCard && $siblingPolicy->required('id_card'))) {
+                        throw ValidationException::withMessages(['anggota' => "Berkas pribadi wajib milik {$sibling->user->name} perlu dilengkapi di Profil Saya."]);
+                    }
                     $sibProposal = $newProposalPath ?: ($sibling->proposal_letter_path ?: $finalProposalPath);
 
                     $sibling->update([
@@ -670,27 +694,7 @@ class ApplicationController extends Controller
                         'proposal_letter_path' => $sibProposal,
                     ]);
 
-                    if ($sibProposal) {
-                        ApplicationDocument::updateOrCreate(
-                            ['application_id' => $sibling->id, 'document_type' => 'Surat Pengantar'],
-                            ['file_path' => $sibProposal]
-                        );
-                    }
-                    if ($sibCv) {
-                        ApplicationDocument::updateOrCreate(
-                            ['application_id' => $sibling->id, 'document_type' => 'CV'],
-                            ['file_path' => $sibCv]
-                        );
-                    }
-                    if (isset($paths['proposal_kampus'])) {
-                        $sibling->documents()->updateOrCreate(['document_type' => 'Proposal Kampus'], ['file_path' => $paths['proposal_kampus']]);
-                    }
-                    if ($sibIdCard) {
-                        ApplicationDocument::updateOrCreate(
-                            ['application_id' => $sibling->id, 'document_type' => 'KTM / Kartu Identitas'],
-                            ['file_path' => $sibIdCard]
-                        );
-                    }
+                    $this->saveDocuments($sibling, $paths);
                 }
             }
 
@@ -712,6 +716,38 @@ class ApplicationController extends Controller
 
         return redirect()->route('student.application.create')
             ->with('success', "Perbaikan berkas berhasil dikirim! Anda telah kembali terdaftar aktif pada kelompok '{$group->name}' dan sedang menunggu verifikasi Admin Dinas.");
+    }
+
+    private function ensureUnitAcceptsApplications(int $unitId): void
+    {
+        $unit = Unit::whereKey($unitId)->lockForUpdate()->firstOrFail();
+        if (! $unit->accepting_applications) {
+            throw ValidationException::withMessages(['unit_id' => self::UNIT_CLOSED]);
+        }
+    }
+
+    private function campusDocumentRules(ParticipantDocumentPolicy $policy, bool $replacement = false): array
+    {
+        $rules = [];
+        foreach (['surat_pengantar', 'proposal_kampus'] as $field) {
+            $rules[$field] = $policy->rule($field, ! $replacement && $policy->required($field));
+        }
+
+        return $rules;
+    }
+
+    private function saveDocuments(Application $application, array $paths): void
+    {
+        $documents = [
+            'Surat Pengantar' => $application->proposal_letter_path,
+            'Proposal Kampus' => $paths['proposal_kampus'] ?? null,
+            'CV' => $application->cv_path,
+            'KTM / Kartu Identitas' => $application->id_card_path,
+        ];
+
+        foreach (array_filter($documents) as $type => $path) {
+            $application->documents()->updateOrCreate(['document_type' => $type], ['file_path' => $path]);
+        }
     }
 
     /** Simpan dua unggahan terpisah; bersihkan berkas baru jika transaksi batal. */

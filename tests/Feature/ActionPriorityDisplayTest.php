@@ -319,4 +319,14 @@ class ActionPriorityDisplayTest extends TestCase
 
         $this->assertSame(2, (int) $this->unit->fresh()->quota);
     }
+
+    public function test_quick_quota_actions_reject_invalid_values_and_use_the_same_maximum_as_the_form(): void
+    {
+        $this->unit->update(['quota' => 499]);
+        $url = route('admin.units.updateQuota', $this->unit);
+        $this->actingAs($this->superAdmin)->patchJson($url, ['action' => 'increment'])->assertOk()->assertJsonPath('quota', 500);
+        $this->patchJson($url, ['action' => 'increment'])->assertUnprocessable();
+        $this->patchJson($url, ['custom_quota' => 'batal'])->assertUnprocessable();
+        $this->assertSame(500, $this->unit->fresh()->quota);
+    }
 }

@@ -35,3 +35,5 @@ Schedule::call(function () {
 
 // Terapkan revisi pengaturan sistem terjadwal (effective_at di masa depan) begitu waktunya tiba.
 Schedule::command('settings:apply-scheduled')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('logbooks:approve-overdue')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('certificates:issue-eligible')->everyFiveMinutes()->withoutOverlapping();

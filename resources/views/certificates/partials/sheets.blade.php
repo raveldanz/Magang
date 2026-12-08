@@ -94,8 +94,8 @@
         $surabayaLogoUrl = asset('images/certificates/logo_surabaya.png');
 
         // Simple Grade untuk Halaman 2
-        $simpleGrade = $eval->grade_calculated ?? ($eval->grade ?? 'A');
-        $predikat = ['A' => 'Sangat Memuaskan', 'B' => 'Memuaskan', 'C' => 'Cukup'][strtoupper((string) $simpleGrade)] ?? 'Kurang';
+        $gradeThresholds = $doc->gradeThresholds();
+        $simpleGrade = $eval?->gradeUsing($gradeThresholds) ?? 'A';
 
     @endphp
 
@@ -413,11 +413,19 @@
         <div class="relative z-10 shrink-0 px-8 pt-3 flex items-end justify-between gap-8" data-tr-part="footer" style="border-top: 1px solid {{ $tLine }};">
             <div>
                 <p class="font-bold text-[10px] uppercase tracking-wider text-slate-700">Keterangan Skala Predikat &amp; Mutu Nilai:</p>
+                @if ($doc->gradeScale !== null)
+                <p class="text-[10.5px] text-slate-600 mt-0.5">
+                    @foreach (\App\Support\Grade::rangeLabels($gradeThresholds) as $letter => $range)
+                        <strong class="whitespace-nowrap">{{ $letter }} ({{ $range }})</strong>@unless ($loop->last) &bull; @endunless
+                    @endforeach
+                </p>
+                @else
                 <p class="text-[10.5px] text-slate-600 mt-0.5">
                     <strong>A (85 - 100)</strong> : Sangat Memuaskan &bull;
                     <strong>B (70 - 84)</strong> : Memuaskan &bull;
                     <strong>C (55 - 69)</strong> : Cukup
                 </p>
+                @endif
             </div>
             <div class="text-right text-[10px] text-slate-500 max-w-md leading-snug">
                 <p class="font-semibold text-slate-700">

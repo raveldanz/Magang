@@ -60,7 +60,7 @@ class MentorController extends Controller
         $mentors->each(function ($m) use ($placements) {
             $own = $placements->filter(fn ($p) => (int) $p->mentor_id === (int) $m->id || (int) $p->pembimbing_id === (int) $m->id);
             $m->active_students_count = $own->filter(fn ($p) => in_array($p->application?->statusValue(), ['accepted', 'active'], true))->count();
-            $m->completed_students_count = $own->filter(fn ($p) => $p->finalreport?->status === 'approved')->count();
+            $m->completed_students_count = $own->filter(fn ($p) => $p->application?->statusValue() === 'completed' || $p->finalreport?->status === 'approved')->count();
         });
 
         $agencies = AgencyProfile::all();

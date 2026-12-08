@@ -6,6 +6,7 @@ use App\Models\AuditLog;
 use App\Models\SystemSetting;
 use App\Models\SystemSettingRevision;
 use App\Models\User;
+use App\Settings\RegistrationPeriodGuard;
 use App\Settings\SettingDefinition;
 use App\Settings\SettingGuards;
 use App\Settings\SettingRegistry;
@@ -120,6 +121,8 @@ class SystemSettings
         }
 
         $revisions = DB::transaction(function () use ($changes, $expected, $by, $effectiveAtResolved, $isImmediate, $note) {
+            $scopes = RegistrationPeriodGuard::scopes(array_keys($changes));
+            RegistrationPeriodGuard::lock($scopes);
             $lockErrors = [];
             $oldValues = [];
 
@@ -162,6 +165,8 @@ class SystemSettings
 
                 $created->push($revision->refresh());
             }
+
+            RegistrationPeriodGuard::validate($scopes);
 
             return $created;
         });
@@ -242,6 +247,8 @@ class SystemSettings
         $oldValue = $this->get($rev->key);
 
         $restored = DB::transaction(function () use ($rev, $by, $oldValue, $restoredValue) {
+            $scopes = RegistrationPeriodGuard::scopes([$rev->key]);
+            RegistrationPeriodGuard::lock($scopes);
             $revision = SystemSettingRevision::create([
                 'key' => $rev->key,
                 'old_value' => $oldValue,
@@ -254,6 +261,7 @@ class SystemSettings
             ]);
 
             $this->applyRevision($revision);
+            RegistrationPeriodGuard::validate($scopes);
 
             return $revision->refresh();
         });
@@ -269,10 +277,17 @@ class SystemSettings
             return false;
         }
 
-        $rev->update(['cancelled_at' => now()]);
+        $cancelled = DB::transaction(function () use ($rev) {
+            $scopes = RegistrationPeriodGuard::scopes([$rev->key]);
+            RegistrationPeriodGuard::lock($scopes);
+            $count = SystemSettingRevision::pending()->whereKey($rev->id)->update(['cancelled_at' => now()]);
+            RegistrationPeriodGuard::validate($scopes);
+
+            return $count > 0;
+        });
         $this->flush();
 
-        return true;
+        return $cancelled;
     }
 
     private function applyRevision(SystemSettingRevision $revision): void
@@ -304,6 +319,7 @@ class SystemSettings
         return match ($definition->type) {
             'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
             'int' => (int) $value,
+            'textarea' => str_replace(["\r\n", "\r"], "\n", (string) $value),
             default => (string) $value,
         };
     }

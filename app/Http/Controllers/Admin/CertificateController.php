@@ -12,15 +12,16 @@ use App\Models\Evaluation;
 use App\Models\Placement;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\CertificateIssuance;
+use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
 use App\Support\EvaluationPolicy;
-use App\Support\Grade;
+use App\Support\FinalReportPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 class CertificateController extends Controller
 {
@@ -33,11 +34,12 @@ class CertificateController extends Controller
         $user = Auth::user();
 
         // 1. Sinkronisasi otomatis mahasiswa yang sudah ACC laporan, tuntas evaluasi, dan terisi logbook agar statusnya lulus (completed)
+        $reportRequiredForEveryone = FinalReportPolicy::requiredForSchool(false) && FinalReportPolicy::requiredForSchool(true);
         $candidates = Placement::whereHas('application', function ($q) {
             $q->whereIn('status', ['accepted', 'active']);
-        })->whereHas('finalreport', function ($subQuery) {
-            $subQuery->where('status', 'approved');
-        })->whereHas('evaluation')
+        })->when($reportRequiredForEveryone, fn ($query) => $query->whereHas('finalreport', fn ($report) => $report->where('status', 'approved')))
+            ->with(['application.user.studentProfile', 'evaluation', 'finalreport'])
+            ->whereHas('evaluation')
             ->whereHas('logbooks')
             ->get();
 
@@ -54,13 +56,8 @@ class CertificateController extends Controller
             'placement.pembimbing',
         ])
             ->where('status', 'completed')
-            ->whereHas('placement', function ($query) {
-                $query->whereHas('evaluation')
-                    ->whereHas('finalreport', function ($subQuery) {
-                        $subQuery->where('status', 'approved');
-                    })
-                    ->whereHas('logbooks');
-            });
+            ->whereHas('placement', fn ($query) => $query->whereHas('evaluation')->whereHas('logbooks'))
+            ->with('placement', fn ($query) => $query->withCount('logbooks'));
 
         // Multi-Tenant & Isolasi Bidang:
         if ($user && ! $user->isSuperAdmin() && $user->unit_id) {
@@ -120,13 +117,9 @@ class CertificateController extends Controller
     }
 
     // Generate & Cetak E-Sertifikat
-    public function generate($placementId)
+    public function generate($placementId, CertificateIssuance $issuance)
     {
         $placement = Placement::with(['application.user'])->findOrFail($placementId);
-
-        if (! $placement->application || ! $placement->application->isCertificateEligible()) {
-            abort(403, 'Sertifikat belum dapat diterbitkan karena syarat kelulusan belum terpenuhi.');
-        }
 
         $user = Auth::user();
         if ($user && ! $user->isSuperAdmin() && $user->unit_id && optional($placement->application)->unit_id !== $user->unit_id) {
@@ -134,41 +127,17 @@ class CertificateController extends Controller
         }
         $this->ensureSameAgency($placement->application);
 
-        $year = date('Y');
-        if ($placement->application && $placement->application->end_date) {
-            $year = date('Y', strtotime($placement->application->end_date));
-        }
-        $theme = CertificateTheme::getActive((int) $year);
-        $paddedId = str_pad($placement->id, 4, '0', STR_PAD_LEFT);
-        $certNumber = $placement->certificate_number ?: $theme->formatNumber($paddedId, (int) $year);
-
-        if (empty($placement->certificate_number) || empty($placement->certificate_hash)) {
-            $placement->certificate_number = $certNumber;
-            $placement->certificate_hash = $placement->certificate_hash ?: Str::random(32);
-            $placement->save();
-        }
-
-        $certificate = Certificate::firstOrCreate(
-            ['placement_id' => $placement->id],
-            [
-                'certificate_number' => $certNumber,
-                'file_path' => 'certificates/'.str_replace('/', '_', $certNumber).'.pdf',
-                'approval_status' => 'waiting_approval',
-                'issued_at' => now()->toDateString(),
-            ]
-        );
-
-        // Hanya saat pertama terbit: halaman ini dibuka lewat tautan (GET), jadi membuka ulang atau menyegarkannya
-        // tidak boleh mengirim notifikasi kembar ke Atasan. Pengajuan ulang setelah revisi punya notifikasinya sendiri.
-        if ($certificate->wasRecentlyCreated) {
-            NotificationService::notifySupervisorForCertificate($certificate);
-        }
+        $certificate = $issuance->issue((int) $placementId);
+        abort_unless($certificate, 403, 'Sertifikat belum dapat diterbitkan karena syarat kelulusan belum terpenuhi.');
 
         $data = \App\Http\Controllers\Student\CertificateController::getCertificateData($placementId, $user);
         $data['certificateRecord'] = $certificate;
 
-        return view('certificates.internship_certificate', $data)
-            ->with('success', 'Sertifikat magang berhasil diterbitkan dan diteruskan ke Atasan (Tim Kerja Umum & Kepegawaian) untuk disahkan (ACC).');
+        $message = $certificate->isApproved()
+            ? 'Sertifikat magang sudah terbit dan dapat diunduh peserta.'
+            : 'Sertifikat magang menunggu pengesahan Atasan.';
+
+        return view('certificates.internship_certificate', $data)->with('success', $message);
     }
 
     /**
@@ -229,6 +198,7 @@ class CertificateController extends Controller
 
         $logbookCount = $placement->logbooks()->count();
         $verifiedLogbookCount = $placement->logbooks()->where('status', 'approved')->count();
+        $gradeThresholds = app(DocumentSettingsResolver::class)->forCertificate($placement)->gradeThresholds();
 
         return view('admin.certificates.revision', compact(
             'placement',
@@ -240,7 +210,8 @@ class CertificateController extends Controller
             'mentors',
             'units',
             'logbookCount',
-            'verifiedLogbookCount'
+            'verifiedLogbookCount',
+            'gradeThresholds'
         ));
     }
 
@@ -339,8 +310,6 @@ class CertificateController extends Controller
                 $finalScore = round(($dinasAvg * ($weightMentor / 100)) + ($akademik * ($weightLecturer / 100)), 2);
             }
 
-            $grade = Grade::letter($finalScore);
-
             $evaluation->fill([
                 'placement_id' => $placement->id,
                 'nilai_disiplin' => (int) round($disiplin),
@@ -351,11 +320,12 @@ class CertificateController extends Controller
                 'score_attitude' => $disiplin,
                 'score_mastery' => $kinerja,
                 'score_report' => $laporan,
-                'final_score' => $finalScore,
-                'grade' => $grade,
                 'catatan' => $request->catatan_evaluasi ?: $evaluation->catatan,
             ]);
+            $thresholds = app(DocumentSettingsResolver::class)->forCertificate($placement)->gradeThresholds();
+            $evaluation->recordFinalScore($finalScore, $thresholds);
             $evaluation->save();
+            $grade = $evaluation->grade;
 
             // 3. Update Status Sertifikat
             $certificate = $placement->certificate ?? Certificate::firstOrCreate(

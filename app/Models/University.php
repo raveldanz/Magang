@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Services\UniversityResolver;
+use App\Support\RoleWorkflow;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -79,24 +80,9 @@ class University extends Model
      *
      * @return array<int, string>
      */
-    public function getDinasComponents(): array
+    public function getDinasComponents(?array $defaults = null): array
     {
-        $saved = $this->dinas_components;
-        if (! is_array($saved) || empty($saved)) {
-            return self::DEFAULT_DINAS_COMPONENTS;
-        }
-
-        $clean = [];
-        $i = 1;
-        foreach ($saved as $k => $v) {
-            $name = is_array($v) ? ($v['name'] ?? '') : (string) $v;
-            $name = trim($name);
-            if ($name !== '') {
-                $clean[$i++] = $name;
-            }
-        }
-
-        return ! empty($clean) ? $clean : self::DEFAULT_DINAS_COMPONENTS;
+        return $this->evaluationComponentNames($this->dinas_components, $defaults ?? self::DEFAULT_DINAS_COMPONENTS);
     }
 
     /**
@@ -105,16 +91,24 @@ class University extends Model
      *
      * @return array<int, string>
      */
-    public function getDplComponents(): array
+    public function getDplComponents(?array $defaults = null): array
     {
-        $saved = $this->dpl_components;
+        return $this->evaluationComponentNames($this->dpl_components, $defaults ?? self::DEFAULT_DPL_COMPONENTS);
+    }
+
+    /**
+     * @param  array<int, string>  $defaults
+     * @return array<int, string>
+     */
+    private function evaluationComponentNames(mixed $saved, array $defaults): array
+    {
         if (! is_array($saved) || empty($saved)) {
-            return self::DEFAULT_DPL_COMPONENTS;
+            return $defaults;
         }
 
         $clean = [];
         $i = 1;
-        foreach ($saved as $k => $v) {
+        foreach ($saved as $v) {
             $name = is_array($v) ? ($v['name'] ?? '') : (string) $v;
             $name = trim($name);
             if ($name !== '') {
@@ -122,7 +116,7 @@ class University extends Model
             }
         }
 
-        return ! empty($clean) ? $clean : self::DEFAULT_DPL_COMPONENTS;
+        return $clean !== [] ? $clean : $defaults;
     }
 
     /**
@@ -276,6 +270,10 @@ class University extends Model
      */
     public function scopeNeedingAdminAccount(Builder $query): Builder
     {
+        if (! RoleWorkflow::institutionAdminEnabled()) {
+            return $query->whereKey([]);
+        }
+
         return $query->whereDoesntHave('users', fn ($q) => $q->where('role', 'universitas'))
             ->whereHas('students');
     }

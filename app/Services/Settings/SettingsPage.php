@@ -2,8 +2,12 @@
 
 namespace App\Services\Settings;
 
+use App\Models\Application;
 use App\Models\AuditLog;
 use App\Models\DocumentLogo;
+use App\Models\Evaluation;
+use App\Models\Logbook;
+use App\Models\Placement;
 use App\Models\Signatory;
 use App\Models\SystemSettingRevision;
 use App\Models\User;
@@ -13,6 +17,8 @@ use App\Settings\Impact\DplImpact;
 use App\Settings\ReadinessChecker;
 use App\Settings\SettingDefinition;
 use App\Settings\SettingRegistry;
+use App\Support\ApplicationApprovalPolicy;
+use App\Support\RoleWorkflow;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -192,8 +198,8 @@ class SettingsPage
             $definition = $this->registry->get($key);
             $result[$key] = match ($definition->type) {
                 'bool' => filter_var($value, FILTER_VALIDATE_BOOLEAN),
-                'int' => is_numeric($value) ? (int) $value : $value,
-                'template' => is_scalar($value) ? str_replace(["\r\n", "\r"], "\n", (string) $value) : '',
+                'int' => filter_var($value, FILTER_VALIDATE_INT, FILTER_NULL_ON_FAILURE) ?? $value,
+                'template', 'textarea' => is_scalar($value) ? str_replace(["\r\n", "\r"], "\n", (string) $value) : '',
                 default => is_scalar($value) ? (string) $value : '',
             };
         }
@@ -250,7 +256,47 @@ class SettingsPage
             return app(DplImpact::class)->summarize(false);
         }
 
+        if ($definition->impact === 'grade-scale') {
+            $pending = Evaluation::query()
+                ->where(fn ($query) => $query->whereNull('grade')->orWhere('grade', ''))
+                ->where(fn ($query) => $query->whereNull('final_score')->orWhere('final_score', 0))
+                ->count();
+
+            return [
+                number_format($pending, 0, ',', '.').' lembar penilaian belum memiliki nilai akhir tersimpan.',
+                'Nilai akhir yang sudah tersimpan dan dokumen yang sudah terbit tetap memakai skala sebelumnya.',
+            ];
+        }
+
+        if ($definition->impact === 'completion-policy') {
+            $pending = Application::query()->whereIn('status', ['accepted', 'active'])->count();
+
+            return [number_format($pending, 0, ',', '.').' peserta diterima atau aktif dapat terdampak. Status peserta yang sudah lulus tetap berlaku.'];
+        }
+
+        if ($definition->impact === 'role-workflow') {
+            return $this->roleWorkflowImpact($definition->key);
+        }
+
         return [];
+    }
+
+    private function roleWorkflowImpact(string $key): array
+    {
+        return match ($key) {
+            RoleWorkflow::INSTITUTION_ADMIN => [User::where('role', 'universitas')->count().' akun Admin Kampus/Sekolah akan mengikuti pengaturan ini.'],
+            RoleWorkflow::ADVISOR_APPROVAL => ['Pengaturan berlaku untuk pendaftaran baru. Akun yang sedang menunggu tetap memerlukan persetujuan.'],
+            RoleWorkflow::LOGBOOK_AUTO_APPROVE, RoleWorkflow::LOGBOOK_REVIEW_DAYS => [
+                Logbook::where('status', 'pending')->whereHas('placement.application', fn ($query) => $query->where('status', 'active'))->count().' logbook memiliki pemeriksaan lapangan tertunda pada peserta aktif.',
+            ],
+            RoleWorkflow::CERTIFICATE_AUTO_ISSUE, RoleWorkflow::CERTIFICATE_APPROVAL => [
+                Placement::whereDoesntHave('certificate')->whereHas('application', fn ($query) => $query->where('status', 'completed'))->count().' peserta lulus belum memiliki rekaman sertifikat.',
+            ],
+            ApplicationApprovalPolicy::MODE, ApplicationApprovalPolicy::DELEGATE => [
+                Application::where('status', 'pending')->count().' pengajuan dalam verifikasi awal dan '.Application::where('status', 'waiting_approval')->count().' pengajuan menunggu persetujuan akhir.',
+            ],
+            default => [],
+        };
     }
 
     /**

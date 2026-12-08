@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\University;
+use App\Support\EvaluationPolicy;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -212,8 +213,7 @@ class MasterUniversityService
             'status' => 'active',
             'institution_type' => University::TYPE_COLLEGE,
             'evaluation_scheme' => 'both',
-            'weight_mentor' => 40,
-            'weight_lecturer' => 60,
+            ...EvaluationPolicy::defaultCombinedWeights(),
             'require_dpl' => true,
         ]);
 

@@ -14,6 +14,7 @@ use App\Models\SystemFeedback;
 use App\Models\SystemNotification;
 use App\Models\University;
 use App\Models\User;
+use App\Support\ApplicationApprovalPolicy;
 use App\Support\EvaluationPolicy;
 use Illuminate\Support\Str;
 
@@ -630,6 +631,19 @@ class NotificationService
             type: 'warning',
             category: 'application'
         );
+
+        if ($delegate = ApplicationApprovalPolicy::delegateFor($application)) {
+            SystemNotification::send(
+                title: 'Pengajuan Magang Menunggu Persetujuan Plt',
+                message: "Pengajuan atas nama {$studentName} menunggu keputusan Anda.",
+                userId: $delegate->id,
+                targetRole: null,
+                actionUrl: route('admin.applications.show', $application->id),
+                actionLabel: 'Tinjau Pengajuan',
+                type: 'warning',
+                category: 'application'
+            );
+        }
     }
 
     /**

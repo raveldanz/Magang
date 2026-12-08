@@ -165,7 +165,10 @@
 
                 <!-- Card 3: Skema Kebijakan & Pembobotan Nilai Kampus Adaptif -->
                 <div x-data="{ 
-                        scheme: @js(old('evaluation_scheme', $university->evaluation_scheme ?? 'mentor_only')),
+                        scheme: @js(old('evaluation_scheme', match ($university->evaluation_scheme) {
+                            'both' => 'dual_evaluation',
+                            default => $university->evaluation_scheme ?? 'mentor_only',
+                        })),
                         weightMentor: {{ old('weight_mentor', $university->weight_mentor ?? 100) }},
                         weightLecturer: {{ old('weight_lecturer', $university->weight_lecturer ?? 0) }},
                         dinasList: @js(array_values($university->getDinasComponents())),
@@ -276,6 +279,7 @@
                             </span>
                         </div>
 
+                        @include('components.supervision.use-default-evaluation-weights')
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             
                             <!-- Bobot Mentor Dinas -->
@@ -284,7 +288,7 @@
                                     <label class="font-bold text-slate-700">Bobot Mentor Lapangan Dinas</label>
                                     <span class="font-mono font-bold text-blue-700 text-sm" x-text="weightMentor + '%'"></span>
                                 </div>
-                                <input type="range" min="0" max="100" step="5" x-model="weightMentor" @input="updateLecturer()" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                                <input type="range" min="0" max="100" x-model="weightMentor" @input="updateLecturer()" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600">
                                 <input type="number" name="weight_mentor" min="0" max="100" x-model="weightMentor" @input="updateLecturer()" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-xl font-mono text-center font-bold">
                                 <p class="text-[11px] text-gray-400">Atur 0% jika evaluasi murni diserahkan 100% ke Pembimbing Kampus/Sekolah.</p>
                             </div>
@@ -295,7 +299,7 @@
                                     <label class="font-bold text-slate-700">Bobot Pembimbing</label>
                                     <span class="font-mono font-bold text-purple-700 text-sm" x-text="weightLecturer + '%'"></span>
                                 </div>
-                                <input type="range" min="0" max="100" step="5" x-model="weightLecturer" @input="updateMentor()" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600">
+                                <input type="range" min="0" max="100" x-model="weightLecturer" @input="updateMentor()" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600">
                                 <input type="number" name="weight_lecturer" min="0" max="100" x-model="weightLecturer" @input="updateMentor()" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-xl font-mono text-center font-bold">
                                 <p class="text-[11px] text-gray-400">Atur 100% jika kampus memberlakukan evaluasi tunggal oleh Pembimbing.</p>
                             </div>

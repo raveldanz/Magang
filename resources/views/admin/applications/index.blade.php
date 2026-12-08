@@ -472,10 +472,10 @@
                                 $isActive = $rawStatus === \App\Enums\ApplicationStatus::ACTIVE->value;
                                 $isReadyToComplete = $app->canBeCompleted();
                                 $actionHint = $app->actionHint();
-                                $waitingEvaluation = !$actionHint && $isActive
-                                    && $app->has_approved_report && !$app->has_complete_evaluation;
-                                $waitingLogbook = !$actionHint && $isActive
-                                    && $app->has_approved_report && $app->has_complete_evaluation && !$app->has_filled_logbook;
+                                $reportReady = !$app->completionReportRequired() || $app->has_approved_report;
+                                $waitingEvaluation = !$actionHint && $isActive && $reportReady && !$app->has_complete_evaluation;
+                                $waitingLogbook = !$actionHint && $isActive && $reportReady && $app->has_complete_evaluation
+                                    ? $app->completionLogbookBlocker() : null;
                             @endphp
 
                             @if($isGroup)
@@ -777,10 +777,10 @@
                             $isActive = $rawStatus === \App\Enums\ApplicationStatus::ACTIVE->value;
                             $isReadyToComplete = $app->canBeCompleted();
                             $actionHint = $app->actionHint();
-                            $waitingEvaluation = !$actionHint && $isActive
-                                && $app->has_approved_report && !$app->has_complete_evaluation;
-                            $waitingLogbook = !$actionHint && $isActive
-                                && $app->has_approved_report && $app->has_complete_evaluation && !$app->has_filled_logbook;
+                            $reportReady = !$app->completionReportRequired() || $app->has_approved_report;
+                            $waitingEvaluation = !$actionHint && $isActive && $reportReady && !$app->has_complete_evaluation;
+                            $waitingLogbook = !$actionHint && $isActive && $reportReady && $app->has_complete_evaluation
+                                ? $app->completionLogbookBlocker() : null;
                         @endphp
 
                         @if($isGroup)
@@ -901,7 +901,7 @@
                                 @elseif($actionHint && $actionHint !== 'Siap diluluskan')
                                     <div class="text-xs font-semibold text-amber-700">{{ $actionHint }}</div>
                                 @elseif($waitingLogbook)
-                                    <div class="text-xs font-semibold text-rose-600">Logbook belum diisi</div>
+                                    <div class="text-xs font-semibold text-rose-600">{{ $waitingLogbook }}</div>
                                 @elseif($waitingEvaluation)
                                     <div class="text-xs text-slate-500">Menunggu nilai evaluasi</div>
                                 @elseif($rawStatus === \App\Enums\ApplicationStatus::ACCEPTED->value)

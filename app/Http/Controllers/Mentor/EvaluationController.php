@@ -74,6 +74,7 @@ class EvaluationController extends Controller
 
         $aspects = $evaluation->mentor_aspects_list ?? [];
         $average = (float) $evaluation->nilai_pembimbing;
+        $thresholds = $evaluation->appliedGradeThresholds();
 
         return view('mentor.grade-sheet', [
             'placement' => $placement,
@@ -85,7 +86,8 @@ class EvaluationController extends Controller
             'evaluation' => $evaluation,
             'aspects' => $aspects,
             'average' => $average,
-            'grade' => Grade::letter($average),
+            'grade' => Grade::letter($average, $thresholds),
+            'gradeRanges' => Grade::rangeLabels($thresholds),
         ]);
     }
 
@@ -214,12 +216,8 @@ class EvaluationController extends Controller
 
         if ($scheme === 'mentor_only' || $weightLecturer === 0) {
             $finalScore = $evaluation->nilai_pembimbing;
-            $grade = Grade::letter($finalScore);
-
-            $evaluation->update([
-                'final_score' => $finalScore,
-                'grade' => $grade,
-            ]);
+            $evaluation->recordFinalScore($finalScore);
+            $evaluation->save();
 
             // Cek kelengkapan evaluasi dan sinkronkan status COMPLETED
             $placement->syncCompletionStatus();
@@ -229,21 +227,14 @@ class EvaluationController extends Controller
             if ($weightMentor === 0) {
                 if ($dosenScore > 0) {
                     $finalScore = $dosenScore;
-                    $grade = Grade::letter($finalScore);
-                    $evaluation->update([
-                        'final_score' => $finalScore,
-                        'grade' => $grade,
-                    ]);
+                    $evaluation->recordFinalScore($finalScore);
+                    $evaluation->save();
                     $placement->syncCompletionStatus();
                 }
             } elseif ($dosenScore > 0) {
                 $finalScore = round((($weightMentor / 100) * $evaluation->nilai_pembimbing) + (($weightLecturer / 100) * $dosenScore), 2);
-                $grade = Grade::letter($finalScore);
-
-                $evaluation->update([
-                    'final_score' => $finalScore,
-                    'grade' => $grade,
-                ]);
+                $evaluation->recordFinalScore($finalScore);
+                $evaluation->save();
 
                 $placement->syncCompletionStatus();
             }

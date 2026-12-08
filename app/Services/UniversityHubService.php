@@ -38,7 +38,7 @@ class UniversityHubService
                     ->orWhere('university', $university->name)
                     ->orWhere('university', $university->code);
             })
-            ->with(['academicPlacements.application.user', 'academicPlacements.finalreport', 'academicPlacements.evaluation'])
+            ->with(['academicPlacements.application.user.studentProfile', 'academicPlacements.finalreport', 'academicPlacements.evaluation'])
             ->orderBy('name', 'asc')
             ->get();
 
@@ -49,7 +49,10 @@ class UniversityHubService
         // bukan kolom lama nilai_akademik yang kosong bila DPL menilai lewat aspek score_*).
         $isPassed = function ($p, string $val) use ($university) {
             return $val === 'completed'
-                || (optional($p->finalreport)->status === 'approved' && $p->has_filled_logbook && (bool) $p->evaluation?->useUniversity($university, $p)->is_complete);
+                || ($p->application
+                    && (! $p->application->completionReportRequired() || $p->finalreport?->status === 'approved')
+                    && $p->application->completionLogbookBlocker($p) === null
+                    && (bool) $p->evaluation?->useUniversity($university, $p)->is_complete);
         };
 
         foreach ($dosens as $dosen) {

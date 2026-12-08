@@ -4,14 +4,14 @@ namespace App\Http\Controllers\Student;
 
 use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Student\StoreFinalReportRequest;
 use App\Models\Application;
-use App\Models\ApplicationDocument;
 use App\Models\AuditLog;
 use App\Models\FinalReport;
 use App\Models\InternshipProject;
-use App\Models\StudentProfile;
-use App\Support\SafeUpload;
-use App\Support\UploadRules;
+use App\Services\FinalReportUpload;
+use App\Support\EvaluationPolicy;
+use App\Support\FinalReportPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -22,7 +22,7 @@ class FinalReportController extends Controller
     /**
      * Tampilkan Halaman Laporan Akhir Mahasiswa
      */
-    public function index()
+    public function index(FinalReportPolicy $policy)
     {
         // 1. Ambil pengajuan magang yang aktif / terbaru
         $application = Application::with(['placement.finalreport', 'placement.internshipProjects', 'placement.evaluation', 'unit.agencyProfile'])
@@ -48,11 +48,13 @@ class FinalReportController extends Controller
         $finalReport = null;
         $evaluation = null;
         $projects = collect();
+        $reportRequired = $application->completionReportRequired();
 
         // 3. Jika sudah diterima dan memiliki placement, baru cek DPL & ambil data laporan
         if ($placement) {
             // Syarat Wajib: DPL Harus Sudah Dipilih sebelum mengisi/mengakses Laporan Akhir
-            if (empty($placement->academic_advisor_id) && empty($placement->pembimbing_id)) {
+            if (EvaluationPolicy::dplEnabled() && empty($placement->academic_advisor_id) && empty($placement->pembimbing_id)
+                && ($reportRequired || $application->status !== ApplicationStatus::COMPLETED)) {
                 return redirect()->route('dashboard')->with('error', 'Silakan pilih Pembimbing terlebih dahulu sebelum mengakses pengunggahan Laporan Akhir.');
             }
 
@@ -68,139 +70,42 @@ class FinalReportController extends Controller
         }
 
         // 4. Kirimkan $lifecycle ke view agar kartu alur/stepper muncul saat masih pending
-        return view('student.final_report', compact('application', 'placement', 'finalReport', 'evaluation', 'lifecycle', 'projects'));
+        return view('student.final_report', compact('application', 'placement', 'finalReport', 'evaluation', 'lifecycle', 'projects', 'policy', 'reportRequired'));
     }
 
-    /**
-     * Upload / Unggah Dokumen Laporan Akhir Magang (PDF, maks 5MB) & Repositori Proyek
-     */
-    public function store(Request $request)
+    public function store(StoreFinalReportRequest $request, FinalReportUpload $uploads)
     {
-        $user = Auth::user();
+        $application = $request->application();
+        $placement = $application?->placement;
 
-        // Prioritaskan pengajuan aktif yang belum resigned/rejected
-        $application = Application::with('placement')
-            ->where('user_id', $user->id)
-            ->whereNotIn('status', ['rejected', 'resigned'])
-            ->whereHas('placement')
-            ->latest()
-            ->first()
-            ?? Application::with('placement')
-                ->where('user_id', $user->id)
-                ->whereNotIn('status', ['rejected', 'resigned'])
-                ->latest()
-                ->first();
-
-        if (! $application || ! $application->placement) {
+        if (! $placement) {
             return redirect()->route('dashboard')->with('error', 'Akses ditolak: Data penempatan tidak ditemukan.');
         }
 
-        $placement = $application->placement;
+        if ($request->isCompletedWithoutReportRequirement()) {
+            return redirect()->route('student.final_report.index')->with('error', 'Pengunggahan laporan akhir telah ditutup karena magang Anda sudah selesai.');
+        }
 
-        // Syarat Wajib: DPL Harus Sudah Dipilih / Terdaftar
-        if (empty($placement->academic_advisor_id) && empty($placement->pembimbing_id)) {
+        if (EvaluationPolicy::dplEnabled() && empty($placement->academic_advisor_id) && empty($placement->pembimbing_id)) {
             return redirect()->route('dashboard')->with('error', 'Akses ditolak: Silakan pilih Pembimbing terlebih dahulu.');
         }
 
-        $placementId = $application->placement->id;
-        $finalReport = FinalReport::where('placement_id', $placementId)->first();
-        $hasExistingFile = $finalReport && ! empty($finalReport->file_path);
-
-        if ($finalReport && $finalReport->status === 'approved') {
+        $student = $request->user();
+        $report = $uploads->save($placement, $student, $request->validated());
+        if (! $report) {
             return redirect()->route('student.final_report.index')->with('error', 'Laporan akhir yang sudah disetujui tidak dapat diubah atau diunggah ulang.');
         }
 
-        $needsRevisedFile = $finalReport?->status === 'revision';
-
-        $request->validate([
-            'title' => 'nullable|string|max:255',
-            'repository_url' => 'nullable|url|max:255',
-            // Saat diminta revisi, naskah baru wajib diunggah: mengirim ulang berkas lama bukan perbaikan.
-            'file_laporan' => ($hasExistingFile && ! $needsRevisedFile ? 'nullable' : 'required').'|'.UploadRules::FINAL_REPORT, // PDF maks 5MB
-        ], [
-            'file_laporan.required' => $needsRevisedFile
-                ? 'Laporan Anda diminta untuk direvisi. Unggah berkas naskah hasil perbaikan sebelum mengirim ulang.'
-                : 'File naskah laporan akhir wajib diunggah.',
-            'file_laporan.mimes' => 'Format file naskah laporan akhir harus berupa PDF.',
-            'file_laporan.max' => 'Ukuran file naskah laporan akhir maksimal 5 MB (5120 KB).',
-            'repository_url.url' => 'Format tautan repositori proyek harus berupa URL valid.',
-        ]);
-
-        $filePath = $finalReport?->file_path;
-
-        if ($request->hasFile('file_laporan')) {
-            // Bersihkan file lama milik mahasiswa ini jika ada (kecuali file default/template bawaan)
-            if ($finalReport && $finalReport->file_path) {
-                $baseOld = basename($finalReport->file_path);
-                // Berkas yang juga dirujuk baris lain (mis. PDF contoh data demo) tidak boleh ikut terhapus.
-                if (! in_array($baseOld, ['default.pdf', 'sample_laporan_akhir.pdf', 'test_report.pdf'])
-                    && ! $this->isFileReferencedElsewhere($finalReport)) {
-                    if (Storage::disk('local')->exists($finalReport->file_path)) {
-                        Storage::disk('local')->delete($finalReport->file_path);
-                    } elseif (Storage::disk('public')->exists($finalReport->file_path)) {
-                        Storage::disk('public')->delete($finalReport->file_path);
-                        @unlink(public_path('storage/'.$finalReport->file_path));
-                    }
-                }
-            }
-
-            // Format nama file terstruktur: Laporan_Akhir_[NIM]_[Nama_Mahasiswa]_[Timestamp].[ext]
-            $file = $request->file('file_laporan');
-            $ext = SafeUpload::extension($file, ['pdf'], 'pdf');
-            $nim = $user->studentProfile?->nim ?? 'NIM';
-            $cleanNim = preg_replace('/[^A-Za-z0-9]/', '', $nim) ?: 'NIM';
-            $cleanName = Str::slug($user->name, '_') ?: 'Peserta Magang';
-            $timestamp = time();
-            $customFilename = "Laporan_Akhir_{$cleanNim}_{$cleanName}_{$timestamp}.{$ext}";
-
-            // Simpan di disk 'local' (storage/app/private) agar TIDAK bisa diakses langsung lewat /storage/...
-            // Berkas hanya dapat dibuka melalui route final_reports.show (showFile) yang memeriksa hak akses.
-            $filePath = $file->storeAs('final_reports', $customFilename, 'local');
-        }
-
-        $newStatus = $request->hasFile('file_laporan') ? 'pending' : ($finalReport?->status ?? 'pending');
-
-        $report = FinalReport::updateOrCreate(
-            ['placement_id' => $placementId],
-            [
-                'title' => $request->title ?? $finalReport?->title ?? 'Laporan Akhir Praktik Kerja Lapangan (PKL) / Magang',
-                'repository_url' => $request->repository_url,
-                'file_path' => $filePath,
-                'final_report_path' => $filePath,
-                'status' => $newStatus,
-                'feedback' => $newStatus === 'pending' ? null : ($finalReport?->feedback),
-            ]
-        );
-
-        $application->placement->syncCompletionStatus();
+        $placement->unsetRelation('finalreport');
+        $placement->syncCompletionStatus();
 
         AuditLog::record('STUDENT_REPORT_SUBMIT', 'FinalReport', $report->id, [
-            'student_name' => $user->name,
+            'student_name' => $student->name,
             'title' => $report->title,
-            'file_path' => $filePath,
+            'file_path' => $report->file_path,
         ]);
 
         return redirect()->route('student.final_report.index')->with('success', 'Laporan akhir magang berhasil diperbarui dan disimpan.');
-    }
-
-    /** Apakah berkas laporan ini juga dipakai laporan/dokumen lain sehingga tidak boleh dihapus. */
-    private function isFileReferencedElsewhere(FinalReport $report): bool
-    {
-        $path = $report->file_path;
-
-        return FinalReport::whereKeyNot($report->id)
-            ->where(fn ($q) => $q->where('file_path', $path)->orWhere('final_report_path', $path))
-            ->exists()
-            || Application::where('cv_path', $path)
-                ->orWhere('transcript_path', $path)
-                ->orWhere('id_card_path', $path)
-                ->orWhere('proposal_letter_path', $path)
-                ->exists()
-            || ApplicationDocument::where('file_path', $path)->exists()
-            || StudentProfile::where('cv_path', $path)
-                ->orWhere('transcript_path', $path)
-                ->orWhere('id_card_path', $path)
-                ->exists();
     }
 
     /**
@@ -303,10 +208,11 @@ class FinalReportController extends Controller
         $ext = pathinfo($realPath, PATHINFO_EXTENSION) ?: 'pdf';
         $downloadFilename = "Laporan_Akhir_{$cleanNim}_{$cleanName}.{$ext}";
 
-        $mimeType = mime_content_type($realPath) ?: 'application/octet-stream';
-        if (strtolower($ext) === 'pdf') {
-            $mimeType = 'application/pdf';
-        }
+        $mimeType = match (strtolower($ext)) {
+            'pdf' => 'application/pdf',
+            'docx' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            default => mime_content_type($realPath) ?: 'application/octet-stream',
+        };
 
         $forceDownload = $request->boolean('download') || ! in_array(strtolower($ext), ['pdf', 'png', 'jpg', 'jpeg']);
         $disposition = $forceDownload ? 'attachment' : 'inline';

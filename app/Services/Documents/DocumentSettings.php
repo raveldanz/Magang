@@ -4,6 +4,7 @@ namespace App\Services\Documents;
 
 use App\Models\DocumentLogo;
 use App\Settings\SettingRegistry;
+use App\Support\Grade;
 
 /**
  * Potret pengaturan dokumen (sertifikat/surat) yang dipakai untuk menampilkan ATAU membuat
@@ -30,6 +31,7 @@ final class DocumentSettings
         public readonly string $paper,
         public readonly string $verifyDetail,
         public readonly bool $legacy,
+        public readonly ?string $gradeScale = null,
     ) {}
 
     public static function legacy(string $kind): self
@@ -73,7 +75,14 @@ final class DocumentSettings
             paper: (string) ($data['paper'] ?? 'A4'),
             verifyDetail: (string) ($data['verifyDetail'] ?? 'lengkap'),
             legacy: (bool) ($data['legacy'] ?? false),
+            gradeScale: Grade::parseThresholds($data['gradeScale'] ?? null) !== null ? $data['gradeScale'] : null,
         );
+    }
+
+    /** @return array<string, int> */
+    public function gradeThresholds(): array
+    {
+        return Grade::parseThresholds($this->gradeScale) ?? Grade::DEFAULT_THRESHOLDS;
     }
 
     /**
@@ -144,6 +153,7 @@ final class DocumentSettings
             'paper' => $this->paper,
             'verifyDetail' => $this->verifyDetail,
             'legacy' => $this->legacy,
+            'gradeScale' => $this->gradeScale,
         ];
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\DocumentController;
 use App\Models\Application;
 use App\Models\AuditLog;
 use App\Models\Logbook;
@@ -12,10 +13,10 @@ use App\Services\LogbookCsv;
 use App\Services\PrivateDocumentStorage;
 use App\Services\UniversityResolver;
 use App\Support\EvaluationPolicy;
-use App\Support\UploadRules;
+use App\Support\LogbookSubmissionPolicy;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class LogbookController extends Controller
 {
@@ -131,7 +132,11 @@ class LogbookController extends Controller
                 ->with('warning', 'Pengisian logbook hanya dapat dilakukan setelah data penempatan magang Anda tersedia.');
         }
 
-        return view('student.logbook.create', compact('application'));
+        return view('student.logbook.create', [
+            'application' => $application,
+            'earliestAllowedDate' => LogbookSubmissionPolicy::earliestAllowedDate($application),
+            'attachmentRequired' => LogbookSubmissionPolicy::requiresAttachment(),
+        ]);
     }
 
     public function store(Request $request)
@@ -160,19 +165,7 @@ class LogbookController extends Controller
                 ->with('warning', 'Pengisian logbook hanya dapat dilakukan setelah data penempatan magang Anda tersedia.');
         }
 
-        $request->validate([
-            'date' => $this->logbookDateRules($application),
-            'activity' => 'required|string|min:10',
-            'attachment' => 'nullable|'.UploadRules::LOGBOOK_ATTACHMENT,
-        ], [
-            'date.required' => 'Tanggal kegiatan logbook wajib diisi.',
-            'date.before_or_equal' => 'Tanggal kegiatan tidak boleh melewati hari ini.',
-            'date.after_or_equal' => 'Tanggal kegiatan tidak boleh sebelum periode magang Anda dimulai.',
-            'activity.required' => 'Uraian aktivitas harian magang wajib diisi.',
-            'activity.min' => 'Uraian aktivitas harian minimal 10 karakter agar informatif.',
-            'attachment.mimes' => 'Lampiran logbook harus berformat PDF, JPG, JPEG, atau PNG.',
-            'attachment.max' => 'Ukuran file lampiran logbook maksimal 2MB (2048 KB).',
-        ]);
+        $request->validate(LogbookSubmissionPolicy::rules($application), LogbookSubmissionPolicy::messages());
 
         // Tombol Kembali browser menampilkan lagi form yang masih terisi; kirim ulang jangan membuat entri kembar.
         $sudahTersimpan = Logbook::where('placement_id', $placement->id)
@@ -184,10 +177,7 @@ class LogbookController extends Controller
                 ->with('warning', 'Logbook dengan tanggal dan uraian yang sama sudah tersimpan, jadi tidak disimpan dua kali.');
         }
 
-        $filePath = null;
-        if ($request->hasFile('attachment')) {
-            $filePath = app(PrivateDocumentStorage::class)->store($request->file('attachment'), PrivateDocumentStorage::LOGBOOK_DIR);
-        }
+        $filePath = $this->storeAttachment($request);
 
         Logbook::create([
             'placement_id' => $placement->id,
@@ -216,28 +206,6 @@ class LogbookController extends Controller
         $placement->syncCompletionStatus();
 
         return redirect()->route('student.logbook.index')->with('success', 'Logbook kegiatan berhasil disimpan!');
-    }
-
-    /**
-     * Tanggal logbook harus masuk akal: tidak di masa depan dan tidak sebelum magang dimulai.
-     * Batas bawah memakai tanggal yang lebih awal antara tanggal mulai dan tanggal pengajuan dibuat,
-     * karena mahasiswa berstatus Diterima boleh mulai mencatat sebelum tanggal mulai resmi.
-     *
-     * @return array<int, string>
-     */
-    protected function logbookDateRules(Application $application): array
-    {
-        $rules = ['required', 'date', 'before_or_equal:today'];
-
-        $candidates = array_filter([
-            $application->start_date ? Carbon::parse($application->start_date)->startOfDay() : null,
-            $application->created_at?->copy()->startOfDay(),
-        ]);
-        if ($candidates !== []) {
-            $rules[] = 'after_or_equal:'.min($candidates)->toDateString();
-        }
-
-        return $rules;
     }
 
     /**
@@ -272,7 +240,15 @@ class LogbookController extends Controller
                 ->with('error', 'Logbook yang sudah disetujui tidak dapat diubah.');
         }
 
-        return view('student.logbook.edit', compact('logbook', 'application'));
+        $hasSavedAttachment = DocumentController::resolveStoredFile($logbook->attachment) !== null;
+
+        return view('student.logbook.edit', [
+            'logbook' => $logbook,
+            'application' => $application,
+            'earliestAllowedDate' => LogbookSubmissionPolicy::earliestAllowedDate($logbook->placement->application),
+            'hasSavedAttachment' => $hasSavedAttachment,
+            'attachmentRequired' => LogbookSubmissionPolicy::requiresAttachment($hasSavedAttachment),
+        ]);
     }
 
     public function update(Request $request, $id)
@@ -284,21 +260,7 @@ class LogbookController extends Controller
                 ->with('error', 'Logbook hanya dapat diisi jika status magang Anda sudah Diterima atau Aktif.');
         }
 
-        $request->validate([
-            'date' => $this->logbookDateRules($application),
-            'activity' => 'required|string|min:10',
-            'attachment' => 'nullable|'.UploadRules::LOGBOOK_ATTACHMENT,
-        ], [
-            'date.required' => 'Tanggal kegiatan logbook wajib diisi.',
-            'date.before_or_equal' => 'Tanggal kegiatan tidak boleh melewati hari ini.',
-            'date.after_or_equal' => 'Tanggal kegiatan tidak boleh sebelum periode magang Anda dimulai.',
-            'activity.required' => 'Uraian aktivitas harian magang wajib diisi.',
-            'activity.min' => 'Uraian aktivitas harian minimal 10 karakter agar informatif.',
-            'attachment.mimes' => 'Lampiran logbook harus berformat PDF, JPG, JPEG, atau PNG.',
-            'attachment.max' => 'Ukuran file lampiran logbook maksimal 2MB (2048 KB).',
-        ]);
-
-        $logbook = Logbook::findOrFail($id);
+        $logbook = Logbook::with('placement.application')->findOrFail($id);
 
         if ($logbook->placement?->application?->user_id !== Auth::id()) {
             abort(403, 'Akses tidak diizinkan.');
@@ -309,11 +271,15 @@ class LogbookController extends Controller
                 ->with('error', 'Logbook yang sudah disetujui tidak dapat diubah.');
         }
 
-        if ($request->hasFile('attachment')) {
-            $storage = app(PrivateDocumentStorage::class);
-            $storage->delete($logbook->attachment);
-            $logbook->attachment = $storage->store($request->file('attachment'), PrivateDocumentStorage::LOGBOOK_DIR);
-        }
+        $hasSavedAttachment = DocumentController::resolveStoredFile($logbook->attachment) !== null;
+        $request->validate(
+            LogbookSubmissionPolicy::rules($logbook->placement->application, $logbook->date, $hasSavedAttachment),
+            LogbookSubmissionPolicy::messages(),
+        );
+
+        $oldAttachment = $logbook->attachment;
+        $newAttachment = $this->storeAttachment($request);
+        $logbook->attachment = $newAttachment ?? $oldAttachment;
 
         $logbook->date = $request->date;
         $logbook->activity = $request->activity;
@@ -325,10 +291,33 @@ class LogbookController extends Controller
             $logbook->lecturer_status = 'pending';
         }
 
-        $logbook->save();
+        try {
+            $logbook->save();
+        } catch (\Throwable $exception) {
+            app(PrivateDocumentStorage::class)->discard([$newAttachment]);
+
+            throw $exception;
+        }
+        if ($newAttachment !== null && $newAttachment !== $oldAttachment) {
+            app(PrivateDocumentStorage::class)->delete($oldAttachment);
+        }
 
         return redirect()->route('student.logbook.index')
             ->with('success', 'Logbook kegiatan berhasil diperbarui!');
+    }
+
+    private function storeAttachment(Request $request): ?string
+    {
+        if (! $request->hasFile('attachment')) {
+            return null;
+        }
+
+        $path = app(PrivateDocumentStorage::class)->store($request->file('attachment'), PrivateDocumentStorage::LOGBOOK_DIR);
+        if ($path === null) {
+            throw ValidationException::withMessages(['attachment' => 'Lampiran logbook belum dapat disimpan. Coba unggah kembali.']);
+        }
+
+        return $path;
     }
 
     /**

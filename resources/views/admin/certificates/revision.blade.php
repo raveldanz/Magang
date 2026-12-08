@@ -97,7 +97,10 @@
                       akademik: {{ $initialAkademik }},
                       weightMentor: {{ $weightMentor }},
                       weightLecturer: {{ $weightLecturer }},
-                      scheme: @js((string) $scheme)
+                      scheme: @js((string) $scheme),
+                      gradeThresholds: @js($gradeThresholds),
+                      savedFinalScore: @js($evaluation?->final_score === null ? null : (float) $evaluation->final_score),
+                      savedGrade: @js($evaluation?->grade)
                   })"
                   class="space-y-6">
                 @csrf
@@ -412,7 +415,7 @@
                 kinerja: config.kinerja || 0,
                 laporan: config.laporan || 0,
                 akademik: config.akademik || 0,
-                weightMentor: config.weightMentor || 100,
+                weightMentor: config.weightMentor ?? 100,
                 weightLecturer: config.weightLecturer || 0,
                 scheme: config.scheme || 'mentor_only',
                 dinasAvg: 0,
@@ -429,7 +432,8 @@
                     let l = parseFloat(this.laporan) || 0;
                     let a = parseFloat(this.akademik) || 0;
 
-                    let avgDinas = (d + k + l) / 3;
+                    const roundScore = value => Math.round((value + Number.EPSILON * value) * 100) / 100;
+                    const avgDinas = roundScore((d + k + l) / 3);
                     this.dinasAvg = avgDinas.toFixed(2);
 
                     let score = 0;
@@ -441,15 +445,13 @@
                         score = (avgDinas * (this.weightMentor / 100)) + (a * (this.weightLecturer / 100));
                     }
 
-                    this.finalScore = score.toFixed(2);
-
-                    // Grade Letter
-                    if (score >= 85) this.gradeLetter = 'A (Sangat Baik)';
-                    else if (score >= 75) this.gradeLetter = 'AB (Baik Sekali)';
-                    else if (score >= 65) this.gradeLetter = 'B (Baik)';
-                    else if (score >= 55) this.gradeLetter = 'BC (Cukup Baik)';
-                    else if (score >= 40) this.gradeLetter = 'C (Cukup)';
-                    else this.gradeLetter = 'E (Tidak Lulus)';
+                    const roundedScore = roundScore(score);
+                    this.finalScore = roundedScore.toFixed(2);
+                    const letter = config.savedGrade && roundedScore === config.savedFinalScore
+                        ? config.savedGrade
+                        : Object.entries(config.gradeThresholds).find(([, minimum]) => roundedScore >= minimum)?.[0] ?? 'E';
+                    const labels = { A: 'Sangat Baik', AB: 'Baik Sekali', B: 'Baik', BC: 'Cukup Baik', C: 'Cukup', E: 'Tidak Lulus' };
+                    this.gradeLetter = labels[letter] ? letter + ' (' + labels[letter] + ')' : letter;
                 }
             };
         }

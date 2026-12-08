@@ -36,6 +36,12 @@
                 </div>
             @endif
 
+            @unless($applicationsOpen)
+                <p class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900" role="status">
+                    {{ $applicationClosure }} Anda tetap dapat melihat status dan riwayat pengajuan serta mengirim perbaikan berkas yang ditolak.
+                </p>
+            @endunless
+
             <!-- Alert Penolakan dari Admin -->
             @if ($applicationHistory->first()?->statusValue() === 'rejected')
                 <div class="p-5 bg-red-50 border border-red-200 rounded-2xl shadow-sm space-y-2">
@@ -54,7 +60,7 @@
                     </div>
                     @if(empty($rejectedGroupApplication))
                         <p class="text-[11px] text-red-600">
-                            Silakan buat pengajuan baru di bawah sesuai catatan admin di atas.
+                            Silakan kirim kembali berkas pengajuan sesuai catatan admin di atas.
                         </p>
                     @endif
                 </div>
@@ -216,14 +222,26 @@
                         </h3>
                     </div>
                     <p class="text-xs text-slate-600 leading-relaxed">
-                        Anda dapat mendaftar kembali ke program magang dengan memilih instansi & divisi kerja yang tersedia
-                        di bawah serta mengirimkan berkas pengajuan baru.
+                        {{ $applicationsOpen ? 'Anda dapat mendaftar kembali dengan memilih bidang dan mengirim pengajuan baru.' : 'Anda dapat mendaftar kembali saat pengajuan untuk jalur Anda dibuka.' }}
                     </p>
                 </div>
             @endif
 
             <!-- 1. FORM PENGAJUAN BARU / STATUS BANNER (Disembunyikan jika mahasiswa masih berada dalam mode perbaikan berkas kelompok) -->
-            @if (empty($rejectedGroupApplication) || !$rejectedGroupApplication->group)
+            @php
+                $individualRevision = $applicationHistory->first()?->statusValue() === 'rejected' && ! $applicationHistory->first()->group_id;
+            @endphp
+            @if (! $activeApplication && ! $draftGroup && $individualRevision)
+                <form method="POST" action="{{ route('student.application.store') }}" enctype="multipart/form-data" class="space-y-4 rounded-2xl border border-slate-200 bg-white p-5">
+                    @csrf
+                    <input type="hidden" name="revision_id" value="{{ $applicationHistory->first()->id }}">
+                    <h3 class="font-semibold">Perbaiki berkas pengajuan individu</h3>
+                    <p class="text-sm">Bidang dan periode magang mengikuti pengajuan yang ditolak.</p>
+                    @include('student.application.campus-documents', ['scope' => 'revisi-individu', 'required' => true])
+                    <button type="submit" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Kirim perbaikan berkas</button>
+                </form>
+            @endif
+            @if (! $rejectedGroupApplication && ($applicationsOpen || $activeApplication || $draftGroup))
                 <div
                     class="bg-white rounded-2xl border border-slate-100 shadow-sm shadow-slate-200/50 p-6 sm:p-8 space-y-6">
 
@@ -463,7 +481,7 @@
                                         <span>Kirim Berkas Pengajuan Kelompok ke Admin Dinas</span>
                                     </h4>
 
-                                    @if($memberCount >= 2)
+                                    @if($applicationsOpen && ! $groupSubmissionIssue && $memberCount >= 2)
                                         <form action="{{ route('student.group.submit') }}"
                                             data-autosave="kirim-kelompok-{{ auth()->id() }}" method="POST"
                                             enctype="multipart/form-data" class="space-y-4"
@@ -495,6 +513,9 @@
                                             @csrf
                                         </form>
                                     @else
+                                        @if($applicationsOpen && $groupSubmissionIssue)
+                                            <p class="text-sm text-amber-900">{{ $groupSubmissionIssue }}</p>
+                                        @elseif($applicationsOpen)
                                         <div
                                             class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-900 space-y-1">
                                             <p class="font-bold">Menunggu Anggota Tambahan:</p>
@@ -503,6 +524,7 @@
                                                     class="font-mono text-indigo-700 bg-white px-2 py-0.5 rounded border border-amber-200">{{ $draftGroup->code }}</strong>
                                                 kepada rekan Anda agar mereka dapat bergabung.</p>
                                         </div>
+                                        @endif
                                         <div class="pt-2">
                                             <form action="{{ route('student.group.cancel') }}" method="POST"
                                                 onsubmit="return confirm('Batalkan dan hapus kelompok ini?');">
@@ -526,8 +548,7 @@
                                     <div>
                                         <p class="font-bold">Anda Terdaftar Sebagai Anggota</p>
                                         <p class="text-blue-800 mt-0.5">Mohon tunggu Ketua Kelompok yaitu
-                                            <strong>{{ $draftGroup->leader->name }}</strong> mengunggah Proposal Kampus
-                                            dan Surat Pengantar dan mengirimkan berkas pengajuan ini ke Admin Dinas.
+                                            <strong>{{ $draftGroup->leader->name }}</strong> mengirim pengajuan kelompok ke Admin Dinas.
                                         </p>
                                     </div>
                                 </div>
@@ -548,10 +569,7 @@
                                     <h3 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
                                         Pilih Jalur Pendaftaran Magang
                                     </h3>
-                                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                                        Tentukan metode pendaftaran magang yang akan diajukan. Silakan pelajari ketentuan
-                                        masing-masing jalur di bawah ini sebelum melanjutkan ke pengisian formulir.
-                                    </p>
+                                    <p class="whitespace-pre-line text-xs sm:text-sm text-slate-600 leading-relaxed">{{ \App\Support\Setting::get('pendaftaran.petunjuk.teks') }}</p>
                                 </div>
 
                                 <!-- Grid 2 Card Besar -->
@@ -844,7 +862,7 @@
                                                 class="text-xs font-bold uppercase tracking-wider text-slate-700" />
                                             <x-text-input id="start_date" name="start_date" type="date"
                                                 class="block w-full text-xs sm:text-sm rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-400/40 focus:border-blue-500 p-2.5"
-                                                :value="old('start_date')" required />
+                                                :value="old('start_date')" :min="$period->earliestStart" required />
                                             <x-input-error data-inline-for="start_date" :messages="$errors->get('start_date')"
                                                 class="mt-1" />
                                         </div>
@@ -856,8 +874,7 @@
                                             <x-text-input id="end_date" name="end_date" type="date"
                                                 class="block w-full text-xs sm:text-sm rounded-xl border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-400/40 focus:border-blue-500 p-2.5"
                                                 :value="old('end_date')" required />
-                                            <p class="text-xs text-slate-500">Durasi magang minimal satu bulan sejak tanggal
-                                                mulai.</p>
+                                            <p class="text-xs text-slate-500">Durasi magang {{ $period->minimumMonths }}–{{ $period->maximumMonths }} bulan sejak tanggal mulai.</p>
                                             <x-input-error data-inline-for="end_date" :messages="$errors->get('end_date')"
                                                 class="mt-1" />
                                         </div>
@@ -869,8 +886,7 @@
                                     <div class="space-y-5">
                                         <div>
                                             <h3 class="text-sm font-bold text-slate-900">Dokumen Persyaratan Magang</h3>
-                                            <p class="text-xs text-slate-500 mt-0.5">Unggah proposal kampus dan surat pengantar
-                                                sebagai dua PDF terpisah. CV dan KTM/KTP diambil dari Profil Saya.</p>
+                                            <p class="text-xs text-slate-500 mt-0.5">CV dan KTM/KTP diambil dari Profil Saya.</p>
                                         </div>
 
                                         @include('student.application.campus-documents', ['scope' => 'perorangan', 'required' => true])
@@ -880,9 +896,9 @@
                                             $studentProfile = Auth::user()->studentProfile;
                                             $hasCv = !empty($studentProfile?->cv_path);
                                             $hasIdCard = !empty($studentProfile?->id_card_path);
-                                            $allComplete = $hasCv && $hasIdCard;
+                                            $allComplete = $studentProfile->hasCompletePersonalDocuments();
 
-                                            $cvDisplayName = $hasCv ? ('CV_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.pdf') : '';
+                                            $cvDisplayName = $hasCv ? ('CV_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . pathinfo($studentProfile->cv_path, PATHINFO_EXTENSION)) : '';
                                             $idCardExt = $hasIdCard ? pathinfo($studentProfile->id_card_path, PATHINFO_EXTENSION) : 'pdf';
                                             $idCardDisplayName = $hasIdCard ? ('KTM_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . $idCardExt) : '';
                                         @endphp
@@ -927,7 +943,7 @@
                                                 <!-- 1. CV -->
                                                 <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
                                                     <span class="block text-xs font-bold text-slate-800">1. Curriculum
-                                                        Vitae</span>
+                                                        Vitae {{ $documentPolicy->required('cv') ? '(wajib)' : '(opsional)' }}</span>
                                                     <div class="min-w-0">
                                                         @if($hasCv)
                                                             <a href="{{ route('student.document', ['userId' => Auth::id(), 'type' => 'cv']) }}"
@@ -937,7 +953,7 @@
                                                                 {{ $cvDisplayName }}
                                                             </a>
                                                         @else
-                                                            <span class="text-xs text-rose-500 italic block">Belum diunggah di
+                                                            <span class="text-xs text-slate-500 italic block">Belum diunggah di
                                                                 profil</span>
                                                         @endif
                                                     </div>
@@ -946,7 +962,7 @@
                                                 <!-- 2. KTM -->
                                                 <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
                                                     <span class="block text-xs font-bold text-slate-800">2. KTM/KTP atau Kartu
-                                                        Pelajar</span>
+                                                        Pelajar {{ $documentPolicy->required('id_card') ? '(wajib)' : '(opsional)' }}</span>
                                                     <div class="min-w-0">
                                                         @if($hasIdCard)
                                                             <a href="{{ route('student.document', ['userId' => Auth::id(), 'type' => 'id_card']) }}"
@@ -956,7 +972,7 @@
                                                                 {{ $idCardDisplayName }}
                                                             </a>
                                                         @else
-                                                            <span class="text-xs text-rose-500 italic block">Belum diunggah di
+                                                            <span class="text-xs text-slate-500 italic block">Belum diunggah di
                                                                 profil</span>
                                                         @endif
                                                     </div>
@@ -1093,7 +1109,7 @@
                                                         <x-input-label for="group_start_date" value="Tanggal Mulai"
                                                             class="text-xs font-bold uppercase tracking-wider text-slate-700" />
                                                         <x-text-input id="group_start_date" name="start_date" type="date"
-                                                            :value="old('start_date')" required
+                                                            :value="old('start_date')" :min="$period->earliestStart" required
                                                             class="block w-full text-xs rounded-xl border-slate-200 bg-white mt-1 p-2" />
                                                         <x-input-error data-inline-for="start_date"
                                                             :messages="$errors->get('start_date')" class="mt-1" />
@@ -1104,8 +1120,7 @@
                                                         <x-text-input id="group_end_date" name="end_date" type="date"
                                                             :value="old('end_date')" required
                                                             class="block w-full text-xs rounded-xl border-slate-200 bg-white mt-1 p-2" />
-                                                        <p class="text-xs text-slate-500">Durasi magang minimal satu bulan sejak
-                                                            tanggal mulai.</p>
+                                                        <p class="text-xs text-slate-500">Durasi magang {{ $period->minimumMonths }}–{{ $period->maximumMonths }} bulan sejak tanggal mulai.</p>
                                                         <x-input-error data-inline-for="end_date"
                                                             :messages="$errors->get('end_date')" class="mt-1" />
                                                     </div>
@@ -1348,21 +1363,35 @@
             const start = period.querySelector('[name="start_date"]');
             const end = period.querySelector('[name="end_date"]');
 
-            function updateMinimumEndDate() {
+            const minMonths = @js($period->minimumMonths);
+            const maxMonths = @js($period->maximumMonths);
+
+            function afterMonths(startDate, months, yearOverflow = false) {
+                const date = new Date(startDate);
+                if (yearOverflow) {
+                    date.setUTCFullYear(date.getUTCFullYear() + 1);
+                } else {
+                    const day = date.getUTCDate();
+                    date.setUTCMonth(date.getUTCMonth() + months + 1, 0);
+                    date.setUTCDate(Math.min(day, date.getUTCDate()));
+                }
+                return date.toISOString().slice(0, 10);
+            }
+
+            function updateEndDates() {
                 const date = start.valueAsDate;
                 if (!date) {
                     end.removeAttribute('min');
+                    end.removeAttribute('max');
                     return;
                 }
 
-                const startDay = date.getUTCDate();
-                date.setUTCMonth(date.getUTCMonth() + 2, 0);
-                date.setUTCDate(Math.min(startDay, date.getUTCDate()));
-                end.min = date.toISOString().slice(0, 10);
+                end.min = afterMonths(date, minMonths);
+                end.max = afterMonths(date, maxMonths, maxMonths === 12);
             }
 
-            start.addEventListener('input', updateMinimumEndDate);
-            updateMinimumEndDate();
+            start.addEventListener('input', updateEndDates);
+            updateEndDates();
         });
     </script>
 </x-app-layout>

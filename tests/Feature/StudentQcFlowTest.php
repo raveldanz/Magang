@@ -7,12 +7,14 @@ use App\Models\Application;
 use App\Models\Certificate;
 use App\Models\Evaluation;
 use App\Models\FinalReport;
+use App\Models\InternshipGroup;
 use App\Models\Logbook;
 use App\Models\Placement;
 use App\Models\StudentProfile;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -83,6 +85,51 @@ class StudentQcFlowTest extends TestCase
         ];
     }
 
+    public function test_closed_period_blocks_new_applications_and_preserves_the_rejected_period_on_revision(): void
+    {
+        app(SystemSettings::class)->save(['pendaftaran.pengajuan.mode' => 'tutup'], User::factory()->create(['role' => 'super_admin']));
+        $this->actingAs($this->student)->get(route('student.application.create'))
+            ->assertOk()->assertSee('Periode pengajuan magang baru sedang ditutup');
+        foreach (['student.application.store', 'student.group.create', 'student.group.submit'] as $route) {
+            $this->post(route($route))->assertSessionHas('error', 'Periode pengajuan magang baru sedang ditutup.');
+        }
+        $this->assertDatabaseCount('applications', 0);
+        $previous = Application::create([
+            'user_id' => $this->student->id,
+            'unit_id' => $this->unit->id,
+            'status' => 'rejected',
+            'start_date' => '2027-01-01',
+            'end_date' => '2027-03-01',
+        ]);
+        $payload = $this->applicationPayload('2028-01-01', '2028-03-01');
+        $this->post(route('student.application.store'), ['revision_id' => $previous->id + 1] + $payload)
+            ->assertSessionHas('error');
+        $this->assertDatabaseCount('applications', 1);
+        $this->post(route('student.application.store'), ['revision_id' => $previous->id] + $payload)
+            ->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->assertSame('2027-01-01', Application::latest('id')->firstOrFail()->start_date);
+    }
+
+    public function test_closed_unit_rejects_direct_individual_and_group_requests_without_consuming_quota(): void
+    {
+        $this->unit->update(['accepting_applications' => false]);
+        $payload = $this->applicationPayload('2027-01-01', '2027-03-01');
+        $this->actingAs($this->student)->post(route('student.application.store'), $payload)->assertSessionHasErrors('unit_id');
+        $this->post(route('student.group.create'), $payload)->assertSessionHasErrors('unit_id');
+        $this->assertDatabaseCount('applications', 0);
+        $this->assertDatabaseCount('internship_groups', 0);
+        $this->assertSame($this->unit->quota, $this->unit->fresh()->remaining_quota);
+    }
+
+    public function test_custom_application_instructions_are_shown_as_plain_text(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        $this->actingAs($admin)->get('/admin/pengaturan-sistem/pendaftaran/petunjuk')->assertOk()->assertSee('settings[pendaftaran.petunjuk.teks]', false);
+        $instructions = "Siapkan berkas.\n<b>Periksa kembali.</b>";
+        $this->post(route('admin.system_settings.store'), ['settings' => ['pendaftaran.petunjuk.teks' => $instructions], 'berlaku' => 'sekarang'])->assertSessionHasNoErrors();
+        $this->actingAs($this->student)->get(route('student.application.create'))->assertOk()->assertSee($instructions)->assertDontSee('<b>Periksa kembali.</b>', false);
+    }
+
     public function test_both_campus_documents_are_required_separately(): void
     {
         foreach (['surat_pengantar', 'proposal_kampus'] as $missing) {
@@ -138,6 +185,67 @@ class StudentQcFlowTest extends TestCase
             ->assertSessionHasNoErrors();
 
         $this->assertSame(1, Application::count());
+    }
+
+    public function test_pengajuan_memakai_batas_bulan_dan_tanggal_hari_ini_wib(): void
+    {
+        $this->travelTo(Carbon::parse('2027-03-30 17:00:01', 'UTC'));
+        app(SystemSettings::class)->save([
+            'pendaftaran.durasi.min_bulan' => 2,
+            'pendaftaran.durasi.maks_bulan' => 3,
+            'pendaftaran.durasi.boleh_mulai_lampau' => false,
+        ], User::factory()->create(['role' => 'super_admin']));
+        $this->actingAs($this->student)->get(route('student.application.create'))
+            ->assertOk()->assertSee('min="2027-03-31"', false)->assertSee('2–3 bulan');
+        foreach (['student.application.store', 'student.group.create'] as $route) {
+            $this->post(route($route), $this->applicationPayload('2027-03-30', '2027-05-30'))->assertSessionHasErrors('start_date');
+            $this->post(route($route), $this->applicationPayload('2027-03-31', '2027-05-30'))->assertSessionHasErrors('end_date');
+            $this->post(route($route), $this->applicationPayload('2027-03-31', '2027-07-01'))->assertSessionHasErrors('end_date');
+        }
+        $this->post(route('student.application.store'), $this->applicationPayload('2027-03-31', '2027-06-30'))
+            ->assertSessionHasNoErrors()->assertSessionHas('success');
+    }
+
+    public function test_batas_satu_tahun_lama_menerima_satu_maret_setelah_29_februari(): void
+    {
+        $this->actingAs($this->student)->post(route('student.application.store'), $this->applicationPayload('2028-02-29', '2029-03-02'))
+            ->assertSessionHasErrors('end_date');
+        $this->post(route('student.application.store'), $this->applicationPayload('2028-02-29', '2029-03-01'))
+            ->assertSessionHasNoErrors()->assertSessionHas('success');
+    }
+
+    public function test_draf_kelompok_diperiksa_kembali_saat_durasi_maksimum_dipendekkan(): void
+    {
+        $this->actingAs($this->student)->post(route('student.group.create'), [
+            'unit_id' => $this->unit->id, 'start_date' => '2027-01-01', 'end_date' => '2027-04-01',
+        ])->assertSessionHas('success');
+        $group = InternshipGroup::sole();
+        $member = User::factory()->create(['role' => 'mahasiswa', 'university_id' => $this->univ->id]);
+        $member->studentProfile()->create([
+            'nim' => '2', 'universitas' => $this->univ->name, 'jurusan' => 'TI', 'phone' => '08123456789',
+            'cv_path' => 'cv.pdf', 'id_card_path' => 'ktm.pdf',
+        ]);
+        $this->actingAs($member)->post(route('student.group.join'), ['group_code' => $group->code])->assertSessionHas('success');
+        app(SystemSettings::class)->save(['pendaftaran.durasi.maks_bulan' => 2], User::factory()->create(['role' => 'super_admin']));
+        $this->actingAs($this->student)->get(route('student.application.create'))->assertOk()
+            ->assertSee('Periode magang paling lama 2 bulan sejak tanggal mulai.')->assertDontSee('Kirim Pengajuan Kelompok Sekarang');
+        $this->post(route('student.group.submit'))->assertSessionHasErrors('anggota');
+        $this->assertSame('draft', $group->fresh()->status);
+    }
+
+    public function test_revisi_terverifikasi_mempertahankan_tanggal_setelah_kebijakan_berubah(): void
+    {
+        $previous = Application::create([
+            'user_id' => $this->student->id, 'unit_id' => $this->unit->id, 'status' => 'rejected',
+            'start_date' => '2020-02-15', 'end_date' => '2020-03-15',
+        ]);
+        app(SystemSettings::class)->save([
+            'pendaftaran.durasi.min_bulan' => 3,
+            'pendaftaran.durasi.boleh_mulai_lampau' => false,
+        ], User::factory()->create(['role' => 'super_admin']));
+        $this->actingAs($this->student)->post(route('student.application.store'), ['revision_id' => $previous->id] + $this->applicationPayload('2027-01-01', '2027-05-01'))
+            ->assertSessionHasNoErrors()->assertSessionHas('success');
+        $this->assertDatabaseHas('applications', ['status' => 'pending', 'start_date' => '2020-02-15', 'end_date' => '2020-03-15']);
     }
 
     public function test_logbook_menolak_tanggal_masa_depan_dan_sebelum_magang(): void

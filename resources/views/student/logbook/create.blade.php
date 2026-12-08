@@ -33,7 +33,7 @@
                     {{-- Tanggal --}}
                     <div>
                         <label for="date" class="block font-semibold text-sm text-gray-700 mb-1">Tanggal Kegiatan</label>
-                        <input type="date" id="date" name="date" value="{{ old('date', date('Y-m-d')) }}" max="{{ date('Y-m-d') }}" class="w-full rounded-xl border-gray-300 focus:border-blue-500 focus:ring-blue-500 shadow-sm text-sm" required>
+                        <input type="date" id="date" name="date" value="{{ old('date', today()->toDateString()) }}" max="{{ today()->toDateString() }}" @if ($earliestAllowedDate) min="{{ $earliestAllowedDate }}" @endif class="w-full rounded-xl border-gray-300 focus:border-blue-500 focus:ring-blue-500 shadow-sm text-sm" required>
                     </div>
 
                     {{-- Deskripsi Kegiatan --}}
@@ -45,15 +45,16 @@
 
                     {{-- Lampiran Logbook (Konsisten dengan Gaya Profil & Pengajuan) --}}
                     <div class="space-y-2" x-data="{ selectedName: '', previewUrl: null }">
-                        <label class="block font-semibold text-xs sm:text-sm text-gray-700">
-                            Lampiran (Opsional)
+                        <label for="attachment" class="block font-semibold text-xs sm:text-sm text-gray-700">
+                            Lampiran ({{ $attachmentRequired ? 'Wajib' : 'Opsional' }})
                         </label>
 
                         <div class="flex items-center gap-2 w-full">
                             <input type="file" data-max-kb="2048" 
                                    id="attachment" 
                                    name="attachment" 
-                                   accept=".pdf,.jpg,.jpeg,.png" 
+                                   accept=".pdf,.jpg,.jpeg,.png"
+                                   aria-required="{{ $attachmentRequired ? 'true' : 'false' }}"
                                    class="hidden"
                                    @change="if($event.target.files.length) { 
                                        const file = $event.target.files[0];
