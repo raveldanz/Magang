@@ -82,7 +82,7 @@ New-Item -ItemType Directory -Path $dest -Force | Out-Null
 
 Info 'Menyalin berkas proyek...'
 $excludeDirs = @(
-    '.git', 'node_modules', '.aider.tags.cache.v4', '.claude', '.agents', '.idea', '.vscode',
+    '.git', 'node_modules', '.idea', '.vscode',
     (Join-Path $root 'php'),
     (Join-Path $root 'public\test-artifacts'), (Join-Path $root 'public\storage'), (Join-Path $root 'public\presentation'),
     (Join-Path $root 'storage\logs'), (Join-Path $root 'storage\app\backups'), (Join-Path $root 'storage\app\private\backups'),
@@ -94,23 +94,37 @@ $excludeDirs = @(
     (Join-Path $root 'bootstrap\cache'), (Join-Path $root 'scripts\archive')
 )
 $excludeFiles = @(
-    '.env.agents', '.env.backup', '.env.production', '.aider.chat.history.md', '.aider.input.history',
+    '.env.backup', '.env.production',
     '.phpunit.result.cache', '*.pptx', '*.docx', '*.log', '*.tmp', 'hot', 'auth.json', 'demo_server.txt',
     'db_magang', '.gh-token.txt', '*.bundle', '*.tgz', '*.dump', 'ALAMAT_DEMO.html', '__*_tmp.js',
     'database.sqlite-wal', 'database.sqlite-shm', 'database.awal.sqlite'
 )
+# Berkas lokal pengembang yang didaftarkan di .git/info/exclude (alat bantu, catatan, skrip
+# coba-coba) tidak ikut ke zip: pola berwildcard lewat /XF, nama biasa lewat /XD dan dihapus dari
+# folder teratas salinan di bawah.
+$localOnly = @()
+$localExclude = Join-Path $root '.git\info\exclude'
+if (Test-Path $localExclude) {
+    foreach ($line in Get-Content $localExclude) {
+        $pattern = $line.Trim()
+        if (-not $pattern -or $pattern.StartsWith('#')) { continue }
+        $pattern = $pattern.Trim('/')
+        if ($pattern -match '[*?]') { $excludeFiles += ($pattern -replace '^.*/', '') }
+        else { $localOnly += $pattern; $excludeDirs += (Join-Path $root ($pattern -replace '/', '\')) }
+    }
+}
+
 & robocopy $root $dest /E /XJ /R:1 /W:1 /NFL /NDL /NJH /NJS /NP /XD @excludeDirs /XF @excludeFiles | Out-Null
 if ($LASTEXITCODE -ge 8) { Fail "robocopy gagal (kode $LASTEXITCODE)." }
 
 # Folder teratas zip hanya berisi yang dipakai di laptop tujuan, agar petugas IT tidak bingung.
 # (Dihapus dari salinan, bukan lewat /XF robocopy, supaya berkas bernama sama di vendor/ tidak ikut hilang.)
 $devOnly = @(
-    '.antigravity', '.github', 'tests', '.agentignore', '.aider.conf.yml', '.env.agents.example', '.editorconfig', '.npmrc',
-    'AGENTS.md', 'AGENTS_WORKFLOW.md', 'GEMINI.md', 'CLAUDE.md', 'agent-runner.ps1', 'pr_description.md', 'reset_verified.php',
+    '.github', 'tests', '.editorconfig', '.npmrc',
     'start_dev.bat', 'start_demo_kantor.bat', 'pgsql_ekspor.bat', 'pgsql_impor.bat',
     'package.json', 'package-lock.json', 'vite.config.js', 'tailwind.config.js', 'postcss.config.js', 'phpunit.xml', 'phpunit.pgsql.xml'
 )
-foreach ($item in $devOnly) {
+foreach ($item in $devOnly + $localOnly) {
     $p = Join-Path $dest $item
     if (Test-Path $p) { Remove-Item $p -Recurse -Force }
 }

@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /** Environment yang boleh berisi akun demo ber-password tetap (lihat CLAUDE.md "Demo accounts"). */
+    /** Environment yang boleh berisi akun demo ber-password tetap (daftar akun di PANDUAN_DEMO.md). */
     public const DEMO_ENVIRONMENTS = ['local', 'testing', 'development'];
 
     /**

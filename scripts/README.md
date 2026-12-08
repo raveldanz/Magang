@@ -1,56 +1,41 @@
-# Direktori Skrip Otomasi & Audit (`scripts/`)
+# Skrip pendukung (`scripts/`)
 
-Direktori ini memuat seluruh skrip operasional resmi untuk pengujian antarmuka visual (E2E), verifikasi kesehatan sistem, runner browser tanpa modal dialog (YOLO Mode), serta orkestrasi multi-agen.
+Skrip ini dipakai untuk pemasangan, demo di jaringan kantor, dan pemeriksaan tampilan. Aplikasi
+tidak bergantung pada folder ini saat berjalan di server.
 
----
+## Pemasangan dan database
 
-## 1. Skrip Pengujian Visual & Browser Runners (Playwright / Puppeteer)
+| Berkas | Dipakai oleh | Fungsi |
+| --- | --- | --- |
+| `setup_database.php` | `PASANG.bat`, `PERBARUI.bat` | Menyiapkan atau memperbarui database tanpa menghapus data |
+| `pgsql_connect.php` | `SAMBUNGKAN_POSTGRESQL.bat` | Menyambungkan aplikasi ke PostgreSQL |
+| `pgsql_common.bat` | `pgsql_ekspor.bat`, `pgsql_impor.bat`, `3_RESET_DATA_DEMO.bat` | Fungsi bersama ekspor dan impor PostgreSQL |
+| `find_php.bat` | berkas `.bat` di folder utama | Mencari `php.exe` (portabel atau terpasang) |
+| `fetch_master_schools.php` | pembaruan direktori sekolah | Mengambil ulang data sekolah nasional |
+| `pre-commit-check.ps1` | hook git `pre-commit` | Membersihkan cache dan memeriksa sintaks PHP sebelum commit |
 
-Seluruh runner visual mengunci ke instalasi Google Chrome sistem lokal (`channel: 'chrome'`) untuk mematuhi aturan baku `AGENTS.md`.
+## Demo di jaringan kantor
 
-| Nama Berkas | Perintah Eksekusi / NPM | Fungsi & Kegunaan |
-| :--- | :--- | :--- |
-| **`browser-runner.mjs`** | `node scripts/browser-runner.mjs --url /login --role admin --screenshot` | Runner browser mandiri (*YOLO mode*) untuk inspeksi visual dan pengambilan tangkapan layar cepat tanpa modal dialog. |
-| **`visual-guard.mjs`** | Digunakan sebagai modul pendukung impor | Memastikan bundle Vite (`public/build/manifest.json`) dan CSS Tailwind ter-compile sebelum audit browser dimulai. |
-| **`tier3_playwright_audit.mjs`** | `npm run test:visual` atau `npm run test:playwright` | Audit komprehensif Playwright seluruh rute utama, responsivitas tampilan, dan status HTTP 200. |
-| **`tier1_puppeteer_audit.mjs`** | `npm run test:tier1` | Smoke test ringan berbasis Puppeteer Core untuk verifikasi cepat alur otentikasi. |
-| **`hermes_all_roles_test.mjs`** | `npm run test:hermes` | Pengujian E2E terintegrasi mencakup seluruh 5 peran (Admin, Universitas, Dosen DPL, Mentor, Mahasiswa). |
-| **`hermes_autopilot.mjs`** | `npm run autopilot` | Autopilot watcher untuk pengujian otomatis berkelanjutan saat ada perubahan kode. |
-| **`hermes_live_browser.mjs`** | `npm run live` | Menjalankan browser interaktif live untuk memantau simulasi alur pengguna. |
-| **`hermes_live_student_7days.mjs`** | `npm run student:7days` | Simulasi siklus 7 hari magang mahasiswa (pengisian logbook, upload laporan, penilaian). |
+| Berkas | Fungsi |
+| --- | --- |
+| `demo_preflight.php` | Memeriksa `.env`, migrasi, tautan storage, port, alamat IP, dan firewall sebelum demo |
+| `demo_serve.bat` | Menjalankan beberapa server PHP sekaligus untuk 15-20 pengguna |
+| `demo_gateway.php` | Membagi pengunjung ke server-server tersebut |
+| `demo_warmup.php` | Memanaskan cache halaman sebelum demo |
+| `demo_address_page.php` | Membuat halaman alamat demo untuk dibuka di ponsel |
+| `demo_loadtest.php` | Uji beban (`php scripts/demo_loadtest.php --url=... --users=20`) |
+| `keep_awake.ps1` | Mencegah laptop tidur selama demo |
+| `qc_smoke.php` | Pemeriksaan cepat halaman utama setiap peran |
+| `make_demo_zip.ps1` | Membuat zip demo siap pakai (tanpa `.git`, `node_modules`, log, dan token) |
+| `build_demo_guide.php`, `build_it_guide.php` | Membuat PDF panduan demo dan panduan IT di `docs/` |
 
----
+## Pemeriksaan tampilan (opsional)
 
-## 2. Skrip Tangkapan Layar & Bukti Visual E2E
+Membutuhkan Google Chrome dan aplikasi yang sedang berjalan di `http://127.0.0.1:8000`.
 
-| Nama Berkas | Bahasa | Fungsi & Kegunaan |
-| :--- | :--- | :--- |
-| **`capture_focused_screenshots.mjs`** | Node.js | Pengambil tangkapan layar tingkat komponen (*component-level crop*) untuk bahan bukti laporan QA. |
-
----
-
-## 3. Utilitas Sistem, Kredensial & Database
-
-| Nama Berkas | Perintah Eksekusi | Fungsi & Kegunaan |
-| :--- | :--- | :--- |
-| **`health_check.php`** | `php scripts/health_check.php` | Memeriksa konektivitas PostgreSQL, symlink storage, dan integritas tabel. |
-| **`dev_credentials.php`** | `php scripts/dev_credentials.php` | Menampilkan ringkasan akun pengujian untuk setiap peran (email & password). |
-| **`migrate_and_seed.ps1`** | `.\scripts\migrate_and_seed.ps1` | Reset database, migrasi ulang, dan eksekusi seeder lengkap dalam satu perintah. |
-| **`pre-commit-check.ps1`** | `.\scripts\pre-commit-check.ps1` | Pengecekan sintaksis (`php -l`), linting, dan test suite sebelum commit git. |
-
----
-
-## 4. Orkestrasi Multi-Agen (Antigravity MCP)
-
-| Nama Berkas | Platform | Fungsi & Kegunaan |
-| :--- | :--- | :--- |
-| **`mcp-agents-server.mjs`** | Node.js | Server stdio Model Context Protocol (MCP) untuk delegasi sub-agen. |
-| **`start-agents.ps1`** | Windows PowerShell | Launcher orkestrasi swarm multi-agen di lingkungan Windows. |
-| **`start-agents.sh`** | Linux / macOS Bash | Launcher orkestrasi swarm multi-agen di lingkungan Unix. |
-
----
-
-## 5. Direktori Arsip (`scripts/archive/`)
-
-Seluruh skrip *scratch*, skrip perbaikan skema sekali pakai (*one-off fixers*), serta skrip investigasi debugging dari riwayat insiden terdahulu disimpan di:
-📁 **`scripts/archive/`**
+| Berkas | Perintah | Fungsi |
+| --- | --- | --- |
+| `visual-guard.mjs` | dipanggil oleh `npm run test:visual` | Memastikan aset Vite sudah dibangun |
+| `tier3_playwright_audit.mjs` | `npm run test:playwright` | Membuka rute utama setiap peran dan memeriksa tampilannya |
+| `tier1_puppeteer_audit.mjs` | `npm run test:tier1` | Pemeriksaan cepat alur masuk |
+| `stage_scenarios/*.json` | pengujian dan pemeriksaan tampilan | Daftar halaman per tahap |
