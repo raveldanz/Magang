@@ -94,22 +94,28 @@ $excludeDirs = @(
     (Join-Path $root 'bootstrap\cache'), (Join-Path $root 'scripts\archive')
 )
 $excludeFiles = @(
-    '.env.backup', '.env.production',
+    '.env.*', '*.history.md', '*.history',
     '.phpunit.result.cache', '*.pptx', '*.docx', '*.log', '*.tmp', 'hot', 'auth.json', 'demo_server.txt',
     'db_magang', '.gh-token.txt', '*.bundle', '*.tgz', '*.dump', 'ALAMAT_DEMO.html', '__*_tmp.js',
     'database.sqlite-wal', 'database.sqlite-shm', 'database.awal.sqlite'
 )
-# Berkas lokal pengembang yang didaftarkan di .git/info/exclude (alat bantu, catatan, skrip
-# coba-coba) tidak ikut ke zip: pola berwildcard lewat /XF, nama biasa lewat /XD dan dihapus dari
-# folder teratas salinan di bawah.
+# Gagal-tertutup: semua folder tersembunyi di folder teratas (nama berawalan titik) tidak disalin,
+# dan berkas tersembunyi di folder teratas dihapus dari salinan kecuali $keepHidden (lihat bawah).
+Get-ChildItem $root -Directory -Force | Where-Object { $_.Name.StartsWith('.') } | ForEach-Object { $excludeDirs += $_.FullName }
+
+# Tambahan: berkas lokal pengembang yang didaftarkan di .git/info/exclude (catatan, skrip coba-coba)
+# juga tidak ikut. Pola berwildcard lewat /XD dan /XF; nama biasa lewat /XD dan dihapus dari salinan.
 $localOnly = @()
-$localExclude = Join-Path $root '.git\info\exclude'
-if (Test-Path $localExclude) {
+$localExclude = (& git -C $root rev-parse --git-path info/exclude 2>$null)
+if ($localExclude -and -not [System.IO.Path]::IsPathRooted($localExclude)) { $localExclude = Join-Path $root $localExclude }
+if (-not $localExclude -or -not (Test-Path $localExclude)) {
+    Write-Host '[PERHATIAN] .git/info/exclude tidak ditemukan; hanya daftar bawaan yang dikecualikan.' -ForegroundColor Yellow
+} else {
     foreach ($line in Get-Content $localExclude) {
         $pattern = $line.Trim()
         if (-not $pattern -or $pattern.StartsWith('#')) { continue }
         $pattern = $pattern.Trim('/')
-        if ($pattern -match '[*?]') { $excludeFiles += ($pattern -replace '^.*/', '') }
+        if ($pattern -match '[*?]') { $leaf = ($pattern -replace '^.*/', ''); $excludeFiles += $leaf; $excludeDirs += $leaf }
         else { $localOnly += $pattern; $excludeDirs += (Join-Path $root ($pattern -replace '/', '\')) }
     }
 }
@@ -128,6 +134,9 @@ foreach ($item in $devOnly + $localOnly) {
     $p = Join-Path $dest $item
     if (Test-Path $p) { Remove-Item $p -Recurse -Force }
 }
+$keepHidden = @('.env', '.env.example')
+Get-ChildItem $dest -Force | Where-Object { $_.Name.StartsWith('.') -and $keepHidden -notcontains $_.Name } |
+    Remove-Item -Recurse -Force
 
 foreach ($d in 'storage\logs', 'storage\framework\sessions', 'storage\framework\views', 'storage\framework\cache\data', 'bootstrap\cache', 'storage\app\public', 'storage\app\private') {
     New-Item -ItemType Directory -Path (Join-Path $dest $d) -Force | Out-Null
