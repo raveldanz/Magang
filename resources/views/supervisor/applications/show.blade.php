@@ -262,6 +262,12 @@
                             {{-- Aksi 1: Setujui (ACC) - Langsung selesai tanpa dobel konfirmasi --}}
                             <form id="approve-form" method="POST" action="{{ route('supervisor.applications.approve', $application->id) }}">
                                 @csrf
+                                @php $letterAllocator = app(\App\Services\Documents\LetterNumberAllocator::class); @endphp
+                                @if ($letterAllocator->usesDispusipFormat($application->unit?->agency_profile_id))
+                                    <div class="mb-4">
+                                        <x-dispusip-letter-fields id="supervisor-letter" :issued="$letterAllocator->preparedDispusipLetter($application)" />
+                                    </div>
+                                @endif
                                 <button type="submit" 
                                         class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black text-base shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-3 cursor-pointer">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>

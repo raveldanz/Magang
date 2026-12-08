@@ -22,9 +22,11 @@
         if (!$univ && $student) {
             $univ = app(\App\Services\UniversityResolver::class)->forUser($student);
         }
-        $scheme = $univ->evaluation_scheme ?? 'mentor_only';
-        $weightLecturer = $univ ? (int) $univ->weight_lecturer : 0;
+        $evalPolicy = \App\Support\EvaluationPolicy::for($univ, $placement);
+        $scheme = $evalPolicy->scheme;
+        $weightLecturer = $evalPolicy->weightLecturer;
         $isMentorOnly = ($scheme === 'mentor_only' || $weightLecturer === 0);
+        $dplEnabled = \App\Support\EvaluationPolicy::dplEnabled();
 
         $app = $placement->application;
         $appStatusVal = $app ? ($app->status instanceof \BackedEnum ? $app->status->value : $app->status) : 'active';
@@ -388,7 +390,7 @@
                     <button type="button" @click="activeTab = 'evaluasi'"
                             class="p-3 sm:p-3.5 rounded-xl border transition text-left cursor-pointer group {{ $readyMentorScore ? 'bg-emerald-50/50 border-emerald-200/80 hover:bg-emerald-50' : 'bg-slate-50/70 border-slate-200/70 hover:bg-slate-50' }}">
                         <div class="flex items-center justify-between gap-1">
-                            <span class="text-sm sm:text-[11px] font-semibold text-slate-500 group-hover:text-slate-800 transition">3. Nilai Dinas ({{ $isMentorOnly ? '100%' : ($univ->weight_mentor ?? 60).'%' }})</span>
+                            <span class="text-sm sm:text-[11px] font-semibold text-slate-500 group-hover:text-slate-800 transition">3. Nilai Dinas ({{ $isMentorOnly ? '100%' : $evalPolicy->weightMentor.'%' }})</span>
                             @if($readyMentorScore)
                                 <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
                             @else
@@ -433,7 +435,7 @@
                                 : 'border-transparent text-slate-500 hover:text-slate-700 font-medium'"
                             class="flex-1 sm:flex-initial min-h-[48px] sm:min-h-0 py-3 px-1 border-b-2 text-sm text-center transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2">
                         <span class="sm:hidden">Nilai</span>
-                        <span class="hidden sm:inline">Evaluasi & Nilai</span>
+                        <span class="hidden sm:inline">{{ $dplEnabled ? 'Evaluasi & Nilai' : 'Nilai Dinas' }}</span>
                     </button>
 
                     <button type="button" @click="activeTab = 'logbook'"
@@ -487,6 +489,7 @@
                             Lembar Nilai Evaluasi Magang
                         </h3>
 
+                        @if ($dplEnabled)
                         <div>
                             @if (! empty($evaluationLockReason))
                                 <a href="{{ route('lecturer.evaluations.create', $placement->id) }}"
@@ -500,11 +503,13 @@
                                 </a>
                             @endif
                         </div>
+                        @endif
                     </div>
 
                     <!-- Komparasi Nilai (Clean Soft Gray Cards - No Outlines) -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 {{ $dplEnabled ? 'md:grid-cols-2' : '' }} gap-4">
                         <!-- Nilai Pembimbing -->
+                        @if ($dplEnabled)
                         <div class="p-5 bg-slate-50 rounded-2xl space-y-3">
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">
@@ -519,10 +524,10 @@
 
                             @if ($isMentorOnly)
                                 <div class="p-3 bg-white rounded-xl shadow-2xs space-y-1">
-                                    <p class="text-xs font-semibold text-slate-700">Kebijakan Kampus: 100% Penilaian Mentor Dinas</p>
-                                    <p class="text-xs text-slate-600 leading-relaxed">
-                                        Perguruan tinggi menetapkan bahwa seluruh nilai angka (100%) diberikan oleh Mentor Lapangan di instansi. Pembimbing mendampingi peserta magang, menyetujui logbook, mereview laporan akhir, dan memberikan catatan evaluasi akhir.
-                                    </p>
+                                        <p class="text-xs font-semibold text-slate-700">Kebijakan Kampus: 100% Penilaian Mentor Dinas</p>
+                                        <p class="text-xs text-slate-600 leading-relaxed">
+                                            Perguruan tinggi menetapkan bahwa seluruh nilai angka (100%) diberikan oleh Mentor Lapangan di instansi. Pembimbing mendampingi peserta magang, menyetujui logbook, mereview laporan akhir, dan memberikan catatan evaluasi akhir.
+                                        </p>
                                 </div>
                             @else
                                 <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-center">
@@ -538,11 +543,12 @@
                                     @endforelse
                                 </div>
                                 <div class="text-xs text-slate-500 flex justify-between pt-1">
-                                    <span>Bobot Pembimbing: {{ $univ->weight_lecturer ?? 40 }}%</span>
+                                    <span>Bobot Pembimbing: {{ $evalPolicy->weightLecturer }}%</span>
                                     <span>Status: <strong class="{{ $hasEval ? 'text-emerald-700' : 'text-amber-700' }}">{{ $hasEval ? 'Telah Dinilai' : 'Belum Diisi' }}</strong></span>
                                 </div>
                             @endif
                         </div>
+                        @endif
 
                         <!-- Nilai Mentor -->
                         <div class="p-5 bg-slate-50 rounded-2xl space-y-3">
@@ -571,7 +577,7 @@
                             </div>
 
                             <div class="text-xs text-slate-500 flex justify-between pt-1">
-                                <span>Bobot Lapangan: {{ $isMentorOnly ? 100 : ($univ->weight_mentor ?? 60) }}%</span>
+                                <span>Bobot Lapangan: {{ $isMentorOnly ? 100 : $evalPolicy->weightMentor }}%</span>
                                 <span>Status: <strong class="{{ ($eval?->nilai_pembimbing ?? 0) > 0 ? 'text-emerald-700' : 'text-amber-700' }}">{{ ($eval?->nilai_pembimbing ?? 0) > 0 ? 'Telah Dinilai' : 'Menunggu Mentor' }}</strong></span>
                             </div>
                         </div>

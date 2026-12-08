@@ -6,7 +6,7 @@
     <title>Surat Penerimaan Magang - {{ $application->user->name }}</title>
     <style>
         @page {
-            size: A4;
+            size: {{ (($doc ?? null)?->paper ?? 'A4') === 'F4' ? '215mm 330mm' : 'A4' }};
             margin: 12mm 18mm 12mm 18mm;
         }
 
@@ -407,6 +407,8 @@
         $bsreLogoData = file_exists($bsreLogoPath) ? @file_get_contents($bsreLogoPath) : '';
         $bsreLogoSrc = $bsreLogoData ? 'data:image/png;base64,' . base64_encode($bsreLogoData) : null;
 
+        $doc = $doc ?? \App\Services\Documents\DocumentSettings::legacy('surat');
+
         // URL Kembali Cerdas
         $backUrl = route('admin.applications.show', $application->id);
         if (Auth::user()?->role === 'mahasiswa') {
@@ -500,7 +502,12 @@
         <!-- 4. PARAGRAF PENGANTAR & TABEL IDENTITAS MAHASISWA -->
         <div class="content-body">
             <p>
-                Menindaklanjuti surat permohonan izin {{ $isSchool ? 'Praktik Kerja Lapangan (PKL)' : 'Praktik Kerja Magang' }} dari {{ $isSchool ? 'Sekolah' : 'Universitas' }} Saudara, bersama ini disampaikan bahwa Pemerintah Kota Surabaya melalui {{ $agencyName }} menyetujui / menerima {{ $application->group_id ? 'kelompok peserta magang' : 'peserta magang' }} berikut:
+                {!! \App\Services\Documents\TemplateRenderer::render($doc->texts['dokumen.redaksi.surat_pembuka'], [
+                    'jenis_kegiatan' => $isSchool ? 'Praktik Kerja Lapangan (PKL)' : 'Praktik Kerja Magang',
+                    'jenis_lembaga' => $isSchool ? 'Sekolah' : 'Universitas',
+                    'instansi' => $agencyName,
+                    'sasaran' => $application->group_id ? 'kelompok peserta magang' : 'peserta magang',
+                ]) !!}
             </p>
 
             <table class="student-table">
@@ -560,45 +567,23 @@
 
             <!-- 5. PARAGRAF PELAKSANAAN & NARAHUBUNG -->
             <p>
-                Untuk melaksanakan Praktik Kerja Magang pada <strong>{{ $agencyName }}</strong> dengan jadwal pelaksanaan mulai tanggal <strong>{{ $startDateFormatted }}</strong> s.d. <strong>{{ $endDateFormatted }}</strong> pada Unit Kerja <strong>{{ $application->unit->name ?? 'Dinas' }}</strong>. Untuk informasi lebih lanjut, silakan hubungi <strong>Pak Nanang</strong> selaku narahubung magang.
+                {!! \App\Services\Documents\TemplateRenderer::render($doc->texts['dokumen.redaksi.surat_pelaksanaan'], [
+                    'instansi' => $agencyName,
+                    'tanggal_mulai' => $startDateFormatted,
+                    'tanggal_selesai' => $endDateFormatted,
+                    'unit' => $application->unit->name ?? 'Dinas',
+                    'narahubung' => $doc->contact,
+                ]) !!}
             </p>
 
             <p>
-                Demikian surat pemberitahuan ini disampaikan untuk dapat dipergunakan sebagaimana mestinya. Atas perhatian dan kerja samanya, diucapkan terima kasih.
+                {!! \App\Services\Documents\TemplateRenderer::render($doc->texts['dokumen.redaksi.surat_penutup'], []) !!}
             </p>
         </div>
 
-        <!-- 6. BAGIAN KOTAK TANDA TANGAN ELEKTRONIK (TTE) STANDAR DISPUSIP / PEMKOT -->
-        <div class="tte-container">
-            <table class="tte-table">
-                <tr>
-                    <td class="tte-qr-cell" data-verify-url="{{ $verifyUrl }}">
-                        @if(!empty($qrSvg))
-                            <div style="width: 65px; height: 65px; display: flex; align-items: center; justify-content: center; margin: 0 auto;">
-                                {!! $qrSvg !!}
-                            </div>
-                        @else
-                            {{-- QR lokal gagal dibuat: tampilkan alamat verifikasi sebagai teks --}}
-                            <div style="width: 65px; font-size: 6pt; word-break: break-all; color: #333;">Verifikasi: {{ $verifyUrl }}</div>
-                        @endif
-                    </td>
-                    <td class="tte-text-cell">
-                        <div style="font-size: 8pt; color: #111; margin-bottom: 2px;">Surat ini Ditandatangani Elektronik Oleh :</div>
-                        <div style="font-weight: bold; text-transform: uppercase;">{{ $signeePosition }},</div>
-                        <div style="margin-top: 2px; font-size: 9.5pt;"><b><u>{{ $signeeName }}</u></b></div>
-                        <div>Pembina Utama Muda / IV/c</div>
-                        @if (!empty($signeeNip))
-                            <div>NIP. {{ $signeeNip }}</div>
-                        @endif
-                        <div style="font-size: 7.5pt; color: #555; margin-top: 3px;">
-                            Verifikasi: <a href="{{ $verifyUrl }}" target="_blank" style="color: #0d6efd; text-decoration: none;">{{ $verifyUrl }}</a>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-        </div>
-        <div class="clear-fix"></div>
+@include('letters.partials.signature')
 
+@if ($doc->signatureMode() === 'tte_qr')
         <!-- 7. FOOTER LEGALITAS BSrE RESMI IDENTIK -->
         <div class="bsre-footer-wrapper">
             <div class="bsre-divider-line"></div>
@@ -621,6 +606,7 @@
                 </tr>
             </table>
         </div>
+@endif
 
     </div>
 

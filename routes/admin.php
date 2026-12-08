@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdvisorWaiverController;
 use App\Http\Controllers\Admin\AgencyController as AdminAgencyController;
 use App\Http\Controllers\Admin\AgencyProfileController as AdminAgencyProfileController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
@@ -11,11 +12,17 @@ use App\Http\Controllers\Admin\InstitutionSyncController;
 use App\Http\Controllers\Admin\LogbookController as AdminLogbookController;
 use App\Http\Controllers\Admin\MentorController as AdminMentorController;
 use App\Http\Controllers\Admin\PlacementAssignmentController;
+use App\Http\Controllers\Admin\Settings\DocumentLogoController;
+use App\Http\Controllers\Admin\Settings\DocumentPreviewController;
+use App\Http\Controllers\Admin\Settings\SettingsTransferController;
+use App\Http\Controllers\Admin\Settings\SignatoryController;
+use App\Http\Controllers\Admin\Settings\SystemSettingsController;
 use App\Http\Controllers\Admin\UnitController;
 use App\Http\Controllers\Admin\UniversityController as AdminUniversityController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\FeedbackController;
 use App\Http\Controllers\NotificationController;
+use App\Settings\SettingRegistry;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -43,6 +50,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::match(['put', 'patch'], '/admin/groups/{id}/status', [AdminApplicationController::class, 'updateGroupStatus'])->name('admin.groups.update_status');
     Route::get('/admin/applications/{id}/letter', [AdminApplicationController::class, 'downloadLetter'])->name('admin.applications.letter');
     Route::patch('/admin/applications/{id}/assignment', [PlacementAssignmentController::class, 'update'])->name('admin.applications.assignment');
+    Route::post('/admin/placements/{placement}/tanpa-dpl', [AdvisorWaiverController::class, 'store'])->name('admin.placements.advisor_waiver');
 
     // Review Logbook Mahasiswa
     Route::get('/admin/logbooks', [AdminLogbookController::class, 'index'])->name('admin.logbooks.index');
@@ -115,3 +123,34 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::get('/admin/feedbacks/{id}', [FeedbackController::class, 'show'])->name('admin.feedbacks.show');
     Route::post('/admin/feedbacks/{id}/respond', [FeedbackController::class, 'respond'])->name('admin.feedbacks.respond');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Pengaturan Sistem (hanya Super Admin)
+|--------------------------------------------------------------------------
+*/
+Route::middleware(['auth', 'super_admin'])
+    ->prefix('admin/pengaturan-sistem')
+    ->name('admin.system_settings.')
+    ->group(function () {
+        Route::get('/', [SystemSettingsController::class, 'index'])->name('index');
+        Route::get('/riwayat', [SystemSettingsController::class, 'history'])->name('history');
+        Route::post('/riwayat/{revision}/kembalikan', [SystemSettingsController::class, 'revert'])->name('revert');
+        Route::post('/riwayat/{revision}/batal', [SystemSettingsController::class, 'cancel'])->name('cancel');
+        Route::post('/tinjau', [SystemSettingsController::class, 'review'])->name('review');
+        Route::post('/simpan', [SystemSettingsController::class, 'store'])->name('store');
+        Route::get('/ekspor', [SettingsTransferController::class, 'export'])->name('export');
+        Route::post('/impor', [SettingsTransferController::class, 'import'])->name('import');
+        Route::post('/pejabat', [SignatoryController::class, 'store'])->name('signatories.store');
+        Route::put('/pejabat/{signatory}', [SignatoryController::class, 'update'])->name('signatories.update');
+        Route::delete('/pejabat/{signatory}', [SignatoryController::class, 'destroy'])->name('signatories.destroy');
+        Route::get('/pejabat/{signatory}/gambar/{jenis}', [SignatoryController::class, 'image'])->name('signatories.image');
+        Route::post('/logo-kop', [DocumentLogoController::class, 'store'])->name('logo_kop.store');
+        Route::put('/logo-kop/{logo}', [DocumentLogoController::class, 'update'])->name('logo_kop.update');
+        Route::delete('/logo-kop/{logo}', [DocumentLogoController::class, 'destroy'])->name('logo_kop.destroy');
+        Route::post('/logo-kop/urutan', [DocumentLogoController::class, 'reorder'])->name('logo_kop.urutan');
+        Route::post('/pratinjau/{document}', DocumentPreviewController::class)->whereIn('document', ['sertifikat', 'surat'])->name('preview');
+        Route::get('/{category}/{section?}', [SystemSettingsController::class, 'show'])
+            ->whereIn('category', array_column((new SettingRegistry)->categories(), 'slug'))
+            ->name('show');
+    });

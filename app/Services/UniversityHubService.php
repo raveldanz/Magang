@@ -6,6 +6,7 @@ use App\Enums\ApplicationStatus;
 use App\Models\Application;
 use App\Models\University;
 use App\Models\User;
+use App\Support\EvaluationPolicy;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -48,7 +49,7 @@ class UniversityHubService
         // bukan kolom lama nilai_akademik yang kosong bila DPL menilai lewat aspek score_*).
         $isPassed = function ($p, string $val) use ($university) {
             return $val === 'completed'
-                || (optional($p->finalreport)->status === 'approved' && $p->has_filled_logbook && (bool) $p->evaluation?->useUniversity($university)->is_complete);
+                || (optional($p->finalreport)->status === 'approved' && $p->has_filled_logbook && (bool) $p->evaluation?->useUniversity($university, $p)->is_complete);
         };
 
         foreach ($dosens as $dosen) {
@@ -124,12 +125,12 @@ class UniversityHubService
         // Semua mahasiswa di daftar ini berasal dari kampus ini: tetapkan langsung agar accessor
         // nilai (nilai_akhir, is_complete) memakai kebijakan kampus tanpa query berantai per baris.
         foreach ($students as $s) {
-            $s->applications->each(fn ($a) => $a->placement?->evaluation?->useUniversity($university));
+            $s->applications->each(fn ($a) => $a->placement?->evaluation?->useUniversity($university, $a->placement));
         }
 
         // Urutan standar prioritas tindakan (sama dengan halaman Pengajuan & pusat kendali dinas):
         // tingkat 1–3 antrean terlama dulu, tingkat lain terbaru dulu. Mahasiswa tanpa pengajuan = tingkat 7.
-        $requireAdvisor = (bool) ($university->require_dpl ?? true);
+        $requireAdvisor = EvaluationPolicy::dplEnabled() && (bool) ($university->require_dpl ?? true);
         $priorities = $students->mapWithKeys(fn ($s) => [
             $s->id => $s->applications->first()?->actionPriority($requireAdvisor) ?? 7,
         ]);

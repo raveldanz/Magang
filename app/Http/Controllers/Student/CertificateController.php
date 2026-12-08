@@ -10,6 +10,8 @@ use App\Models\Certificate;
 use App\Models\CertificateTheme;
 use App\Models\Placement;
 use App\Models\University;
+use App\Services\Documents\DocumentSettings;
+use App\Services\Documents\DocumentSettingsResolver;
 use App\Services\UniversityResolver;
 use App\Support\PublicUrl;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -243,6 +245,10 @@ class CertificateController extends Controller
         // Tanpa layanan QR eksternal: bila QR lokal gagal dibuat, halaman menampilkan tautan & kode verifikasi saja.
         $qrVerifyUrl = null;
 
+        $doc = $placement
+            ? app(DocumentSettingsResolver::class)->forCertificate($placement)
+            : DocumentSettings::legacy('sertifikat');
+
         return compact(
             'application',
             'placement',
@@ -259,7 +265,8 @@ class CertificateController extends Controller
             'certificateHash',
             'verifyCertificateUrl',
             'qrVerifyUrl',
-            'qrSvg'
+            'qrSvg',
+            'doc'
         );
     }
 

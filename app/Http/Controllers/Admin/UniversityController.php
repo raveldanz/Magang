@@ -9,11 +9,13 @@ use App\Models\AuditLog;
 use App\Models\Placement;
 use App\Models\University;
 use App\Models\User;
+use App\Rules\EducationEmail;
 use App\Services\Admin\UniversityManagementService;
 use App\Services\MasterUniversityService;
 use App\Services\UniversityHubService;
 use App\Services\UniversityResolver;
 use App\Support\CsvSafe;
+use App\Support\EvaluationPolicy;
 use App\Support\SafeUpload;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\AbstractPaginator;
@@ -516,7 +518,7 @@ class UniversityController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
+            'email' => ['required', 'email', 'max:255', 'unique:users,email', new EducationEmail('dosen')],
             'nidn' => 'nullable|string|max:50',
             'phone' => 'nullable|string|max:30',
         ], [
@@ -619,6 +621,7 @@ class UniversityController extends Controller
     public function assignAdvisor(Request $request, $id)
     {
         $this->ensureSuperAdmin('Hanya Super Administrator yang dapat mengubah data kampus/sekolah, akun kampus, dan pembimbing.');
+        abort_unless(EvaluationPolicy::dplEnabled(), 403, 'Penugasan Pembimbing sedang tidak tersedia.');
         $university = University::findOrFail($id);
 
         $request->validate([
@@ -727,7 +730,7 @@ class UniversityController extends Controller
                 $placement = $app->placement;
                 $dosen = $placement?->academicAdvisor;
                 $mentor = $placement?->mentor ?? $placement?->pembimbing;
-                $eval = $placement?->evaluation?->useUniversity($university);
+                $eval = $placement?->evaluation?->useUniversity($university, $placement);
 
                 // Sumber nilai sama dengan tabel & sertifikat: accessor resmi di model Evaluation
                 $mentorScore = ($eval && $eval->nilai_pembimbing > 0) ? number_format($eval->nilai_pembimbing, 2) : '-';

@@ -9,6 +9,10 @@ use App\Models\Application;
 use App\Models\Certificate;
 use App\Models\SystemFeedback;
 use App\Models\User;
+use App\Observers\ApplicationLetterSnapshotObserver;
+use App\Observers\CertificateSnapshotObserver;
+use App\Services\Settings\SystemSettings;
+use App\Settings\SettingRegistry;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
@@ -24,7 +28,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(SettingRegistry::class);
+        $this->app->scoped(SystemSettings::class);
     }
 
     /**
@@ -33,6 +38,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useTailwind();
+
+        // Salinan pengaturan dokumen dibuat saat sertifikat disahkan / pengajuan diterima,
+        // agar perubahan pengaturan setelah terbit tidak mengubah dokumen yang sudah jadi.
+        Certificate::observe(CertificateSnapshotObserver::class);
+        Application::observe(ApplicationLetterSnapshotObserver::class);
         // Login API: 5 percobaan/menit per (email + IP) agar brute force satu akun tertahan,
         // tapi ratusan mahasiswa di satu jaringan kampus (IP sama) tetap bisa login bersamaan.
         // Batas longgar per IP (300/menit) hanya untuk menahan serangan massal.

@@ -1,6 +1,8 @@
 <x-guest-layout>
     <x-verify-detail-style />
     @php
+        $doc = $doc ?? \App\Services\Documents\DocumentSettings::legacy('sertifikat');
+        $ringkas = $doc->verifyDetail === 'ringkas';
         $agency = $placement->application?->unit?->agencyProfile 
             ?? $placement->agencyProfile 
             ?? \App\Models\AgencyProfile::first();
@@ -134,10 +136,12 @@
                         <dt class="vlabel">Nama Peserta Magang</dt>
                         <dd class="vvalue">{{ strtoupper($student->name ?? '-') }}</dd>
                     </div>
+                    @unless ($ringkas)
                     <div class="vrow">
                         <dt class="vlabel">{{ $profile?->identityNumberLabel() ?? 'NIM/NIS' }}</dt>
                         <dd class="vvalue is-mono">{{ $profile->nim ?? '-' }}</dd>
                     </div>
+                    @endunless
                     <div class="vrow">
                         <dt class="vlabel">{{ $profile?->isSchoolStudent() ? 'Sekolah' : 'Perguruan Tinggi' }}</dt>
                         <dd class="vvalue">{{ $profile->universitas ?? '-' }}<span class="vsub">{{ $profile->jurusan ?? '-' }}</span></dd>
@@ -150,10 +154,12 @@
                         <dt class="vlabel">Periode Magang</dt>
                         <dd class="vvalue">{{ $fmtDate($placement->application->start_date) }} s/d {{ $fmtDate($placement->application->end_date) }}</dd>
                     </div>
+                    @unless ($ringkas)
                     <div class="vrow">
                         <dt class="vlabel">Nilai Akhir</dt>
                         <dd class="vvalue is-score">{{ $rataRata }} <span style="font-weight:700">(Predikat: {{ $grade }})</span></dd>
                     </div>
+                    @endunless
                     <div class="vrow">
                         <dt class="vlabel">Pembimbing Lapangan</dt>
                         <dd class="vvalue">{{ $placement->mentor->name ?? $placement->pembimbing->name ?? '-' }}</dd>

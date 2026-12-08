@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\LetterDecisionRequest;
 use App\Models\AgencyProfile;
 use App\Models\Application;
 use App\Models\AuditLog;
@@ -13,9 +14,13 @@ use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
 use App\Services\Chat\ChatGroupService;
+use App\Services\Documents\DocumentSettingsResolver;
+use App\Services\Documents\LetterNumberAllocator;
 use App\Services\NotificationService;
 use App\Services\PlacementAssignmentService;
+use App\Support\EvaluationPolicy;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -256,7 +261,7 @@ class ApplicationController extends Controller
     /**
      * Update status pengajuan (Verifikasi / Seleksi / Quota Lifecycle)
      */
-    public function updateStatus(Request $request, $id)
+    public function updateStatus(LetterDecisionRequest $request, $id)
     {
         $user = Auth::user();
         $isSuperAdmin = $user->isSuperAdmin();
@@ -273,9 +278,8 @@ class ApplicationController extends Controller
             'status' => 'required|in:pending,waiting_approval,accepted,active,completed,rejected,resigned',
             'mentor_id' => 'nullable|exists:users,id',
             'pembimbing_id' => 'nullable|exists:users,id',
-            'academic_advisor_id' => 'nullable|exists:users,id',
+            'academic_advisor_id' => EvaluationPolicy::dplEnabled() ? ['nullable', 'exists:users,id'] : 'prohibited',
             'letter_number' => 'nullable|string|max:100',
-            'letter_date' => 'nullable|date',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date',
             'override_reason' => 'nullable|string',
@@ -399,7 +403,7 @@ class ApplicationController extends Controller
         $year = date('Y');
         $paddedId = str_pad($application->id, 3, '0', STR_PAD_LEFT);
         $groupRef = $application->group_id ? InternshipGroup::find($application->group_id) : null;
-        $autoLetterNumber = ($groupRef && $groupRef->letter_number) ? $groupRef->letter_number : "500.12.1/{$paddedId}/436.7.14/{$year}";
+        $autoLetterNumber = "500.12.1/{$paddedId}/436.7.14/{$year}";
         $letterToken = $application->letter_token ?: Str::random(32);
         $assignedMentorId = $request->mentor_id ?? $request->pembimbing_id;
         if (! $assignedMentorId && $groupRef) {
@@ -425,12 +429,31 @@ class ApplicationController extends Controller
         }
 
         DB::transaction(function () use ($application, $newStatus, $oldStatus, $request, $autoLetterNumber, $letterToken, $paddedId, $year, $unit, $assignedMentorId, $isSuperAdmin, $placementEligibleStatuses, $user) {
+            $allocator = app(LetterNumberAllocator::class);
+            $structured = $allocator->usesDispusipFormat($unit?->agency_profile_id);
+            $hasLetter = in_array($newStatus, $placementEligibleStatuses, true);
+            $number = null;
+            $date = null;
+            if ($hasLetter) {
+                $group = $application->group()->lockForUpdate()->first();
+                $application = Application::query()->lockForUpdate()->findOrFail($application->id);
+                $application->setRelation('group', $group);
+                $letterToken = $application->letter_token ?: $letterToken;
+                if ($structured) {
+                    [$number, $date] = $allocator->dispusipDetails($application, $request->validated('letter_sequence'), $request->validated('letter_date'), in_array($newStatus, ['accepted', 'active'], true));
+                    $group?->update(['letter_number' => $number, 'letter_date' => $date]);
+                } else {
+                    $date = $request->letter_date ?: ($application->letter_date ?: now()->toDateString());
+                    $number = $request->letter_number ?: ($application->letter_number ?: ($group?->letter_number ?: $allocator->resolve($autoLetterNumber, Carbon::parse($date))));
+                }
+            }
+
             $appUpdateData = [
                 'status' => $newStatus,
                 'rejection_note' => $newStatus === 'rejected' ? ($request->rejection_reason ?? $request->rejection_note) : null,
                 'rejection_reason' => $newStatus === 'rejected' ? ($request->rejection_reason ?? $request->rejection_note) : null,
-                'letter_number' => in_array($newStatus, $placementEligibleStatuses) ? ($request->letter_number ?: ($application->letter_number ?: $autoLetterNumber)) : null,
-                'letter_date' => in_array($newStatus, $placementEligibleStatuses) ? ($request->letter_date ?: ($application->letter_date ?: date('Y-m-d'))) : null,
+                'letter_number' => $number,
+                'letter_date' => $date,
                 'letter_token' => in_array($newStatus, $placementEligibleStatuses) ? $letterToken : $application->letter_token,
             ];
 
@@ -522,6 +545,9 @@ class ApplicationController extends Controller
 
                         foreach ($siblingApps as $sibling) {
                             $siblingUpdateData = $appUpdateData;
+                            if ($structured && $sibling->letter_number && in_array($sibling->statusValue(), ['accepted', 'active', 'completed'], true)) {
+                                unset($siblingUpdateData['letter_number'], $siblingUpdateData['letter_date']);
+                            }
                             $siblingUpdateData['letter_token'] = $sibling->letter_token ?: Str::random(32);
                             $sibling->update($siblingUpdateData);
 
@@ -660,7 +686,7 @@ class ApplicationController extends Controller
     /**
      * Update status kelompok magang secara serentak (Aksi Langsung Sekelompok)
      */
-    public function updateGroupStatus(Request $request, $id)
+    public function updateGroupStatus(LetterDecisionRequest $request, $id)
     {
         $user = Auth::user();
         $isSuperAdmin = $user->isSuperAdmin();
@@ -744,20 +770,44 @@ class ApplicationController extends Controller
         }
 
         $year = date('Y');
-        $letterDate = date('Y-m-d');
         $letterToken = $group->letter_token ?: Str::random(32);
 
-        DB::transaction(function () use ($group, $targetApplications, $newStatus, $request, $year, $letterDate, $letterToken) {
+        DB::transaction(function () use ($group, $targetApplications, $newStatus, $request, $year, $letterToken) {
+            $agencyId = $group->unit?->agency_profile_id;
+            $group = InternshipGroup::query()->lockForUpdate()->findOrFail($group->id);
+            $letterToken = $group->letter_token ?: $letterToken;
+            $allocator = app(LetterNumberAllocator::class);
+            $hasLetter = in_array($newStatus, ['waiting_approval', 'accepted', 'active'], true);
+            $targetApplications = $group->applications()
+                ->with('user')
+                ->whereKey($targetApplications->modelKeys())
+                ->when($hasLetter, fn ($query) => $query->whereIn('status', $newStatus === 'waiting_approval'
+                    ? ['pending', 'waiting_approval']
+                    : ['pending', 'waiting_approval', 'accepted']))
+                ->get();
+            $structured = $allocator->usesDispusipFormat($agencyId);
+            $letterDate = $group->letter_date?->toDateString() ?: now()->toDateString();
+            $groupAutoNumber = null;
+            if ($hasLetter && $structured && $targetApplications->isNotEmpty()) {
+                [$groupAutoNumber, $letterDate] = $allocator->dispusipDetails($group, $request->validated('letter_sequence'), $request->validated('letter_date'), $newStatus !== 'waiting_approval');
+                $group->fill(['letter_number' => $groupAutoNumber, 'letter_date' => $letterDate]);
+            } elseif ($hasLetter && $targetApplications->isNotEmpty() && ! $group->letter_number && $allocator->isAutomatic()) {
+                $existing = $targetApplications->first(fn (Application $app) => $app->letter_number);
+                $letterDate = $existing?->letter_date ?: $letterDate;
+                $groupAutoNumber = $existing?->letter_number ?: $allocator->next(Carbon::parse($letterDate));
+            }
+
             foreach ($targetApplications as $app) {
                 $paddedId = str_pad($app->id, 3, '0', STR_PAD_LEFT);
-                $autoLetterNumber = $group->letter_number ?: "500.12.1/{$paddedId}/436.7.14/{$year}";
+                $autoLetterNumber = $group->letter_number ?: ($groupAutoNumber ?: "500.12.1/{$paddedId}/436.7.14/{$year}");
+                $keepIssued = $structured && $app->letter_number && in_array($app->statusValue(), ['accepted', 'active', 'completed'], true);
 
                 $app->update([
                     'status' => $newStatus,
                     'rejection_note' => $newStatus === 'rejected' ? $request->rejection_note : null,
                     'rejection_reason' => $newStatus === 'rejected' ? $request->rejection_note : null,
-                    'letter_number' => in_array($newStatus, ['waiting_approval', 'accepted', 'active']) ? ($app->letter_number ?: $autoLetterNumber) : null,
-                    'letter_date' => in_array($newStatus, ['waiting_approval', 'accepted', 'active']) ? ($app->letter_date ?: $letterDate) : null,
+                    'letter_number' => $keepIssued ? $app->letter_number : ($hasLetter ? ($structured ? $groupAutoNumber : ($app->letter_number ?: $autoLetterNumber)) : null),
+                    'letter_date' => $keepIssued ? $app->letter_date : ($hasLetter ? ($structured ? $letterDate : ($app->letter_date ?: $letterDate)) : null),
                     'letter_token' => in_array($newStatus, ['waiting_approval', 'accepted', 'active']) ? ($app->letter_token ?: Str::random(32)) : $app->letter_token,
                 ]);
 
@@ -806,8 +856,8 @@ class ApplicationController extends Controller
                 $group,
                 $newStatus,
                 $newStatus === 'rejected' ? $request->rejection_note : null,
-                $group->letter_number,
-                in_array($newStatus, ['waiting_approval', 'accepted', 'active']) ? ($group->letter_date ?: $letterDate) : null,
+                $group->letter_number ?: $groupAutoNumber,
+                $hasLetter ? ($group->letter_date?->toDateString() ?: $letterDate) : null,
                 in_array($newStatus, ['waiting_approval', 'accepted', 'active']) ? $letterToken : $group->letter_token
             );
         });
@@ -838,8 +888,11 @@ class ApplicationController extends Controller
         $applicationIds = array_values(array_unique((array) $request->application_ids));
         $successCount = 0;
         $failCount = 0;
+        $needsSequenceCount = 0;
         $year = date('Y');
         $processedGroupIds = [];
+        $allocator = app(LetterNumberAllocator::class);
+        $dispusipIssuerId = $allocator->dispusipIssuerId();
 
         $applications = Application::with(['unit', 'placement', 'user', 'group.applications'])->whereIn('id', $applicationIds)->get();
 
@@ -937,13 +990,42 @@ class ApplicationController extends Controller
                 $effectiveAction = ApplicationStatus::ACTIVE->value;
             }
 
-            DB::transaction(function () use ($application, $effectiveAction, $oldStatus, $request, $autoLetterNumber, $letterToken, $paddedId, $year, $assignedMentorId, $isSuperAdmin) {
+            $structured = $dispusipIssuerId !== null && $unit?->agency_profile_id === $dispusipIssuerId;
+            $hasLetter = in_array($effectiveAction, ['waiting_approval', 'accepted', 'active'], true);
+            if ($structured && ! $allocator->dispusipAutomatic() && $hasLetter && $effectiveAction !== 'waiting_approval' && ! $allocator->preparedDispusipLetter($application)) {
+                $needsSequenceCount++;
+                if ($application->group_id) {
+                    $processedGroupIds[] = $application->group_id;
+                }
+
+                continue;
+            }
+
+            DB::transaction(function () use ($application, $effectiveAction, $oldStatus, $request, $autoLetterNumber, $letterToken, $paddedId, $year, $assignedMentorId, $isSuperAdmin, $allocator, $structured, $hasLetter) {
+                $number = null;
+                $letterDate = null;
+                if ($hasLetter) {
+                    $bulkGroup = $application->group()->lockForUpdate()->first();
+                    $application = Application::query()->lockForUpdate()->findOrFail($application->id);
+                    $application->setRelation('group', $bulkGroup);
+                    $letterToken = $application->letter_token ?: $letterToken;
+                    if ($structured) {
+                        [$number, $letterDate] = $allocator->dispusipDetails($application, null, null, $effectiveAction !== 'waiting_approval');
+                        $bulkGroup?->update(['letter_number' => $number, 'letter_date' => $letterDate]);
+                    } else {
+                        $letterDate = $application->letter_date ?: ($allocator->isAutomatic() ? $bulkGroup?->letter_date?->toDateString() : null) ?: now()->toDateString();
+                        $number = $application->letter_number ?: ($allocator->isAutomatic()
+                            ? ($bulkGroup?->letter_number ?: $allocator->next(Carbon::parse($letterDate)))
+                            : $autoLetterNumber);
+                    }
+                }
+
                 $application->update([
                     'status' => $effectiveAction,
                     'rejection_note' => $effectiveAction === 'rejected' ? $request->bulk_rejection_note : null,
                     'rejection_reason' => $effectiveAction === 'rejected' ? $request->bulk_rejection_note : null,
-                    'letter_number' => in_array($effectiveAction, ['waiting_approval', 'accepted', 'active']) ? ($application->letter_number ?: $autoLetterNumber) : null,
-                    'letter_date' => in_array($effectiveAction, ['waiting_approval', 'accepted', 'active']) ? ($application->letter_date ?: date('Y-m-d')) : null,
+                    'letter_number' => $number,
+                    'letter_date' => $letterDate,
                     'letter_token' => in_array($effectiveAction, ['waiting_approval', 'accepted', 'active']) ? $letterToken : $application->letter_token,
                 ]);
 
@@ -991,8 +1073,8 @@ class ApplicationController extends Controller
                                 'status' => $effectiveAction,
                                 'rejection_note' => $effectiveAction === 'rejected' ? $request->bulk_rejection_note : null,
                                 'rejection_reason' => $effectiveAction === 'rejected' ? $request->bulk_rejection_note : null,
-                                'letter_number' => in_array($effectiveAction, ['waiting_approval', 'accepted', 'active']) ? ($sibling->letter_number ?: ($group->letter_number ?: $autoLetterNumber)) : null,
-                                'letter_date' => in_array($effectiveAction, ['waiting_approval', 'accepted', 'active']) ? ($sibling->letter_date ?: date('Y-m-d')) : null,
+                                'letter_number' => $hasLetter ? ($structured && ! in_array($sibling->statusValue(), ['accepted', 'active', 'completed'], true) ? $number : ($sibling->letter_number ?: ($group->letter_number ?: $number))) : null,
+                                'letter_date' => $hasLetter ? ($structured && ! in_array($sibling->statusValue(), ['accepted', 'active', 'completed'], true) ? $letterDate : ($sibling->letter_date ?: $letterDate)) : null,
                                 'letter_token' => in_array($effectiveAction, ['waiting_approval', 'accepted', 'active']) ? ($sibling->letter_token ?: Str::random(32)) : $sibling->letter_token,
                             ]);
 
@@ -1016,8 +1098,8 @@ class ApplicationController extends Controller
                             $group,
                             $effectiveAction,
                             $effectiveAction === 'rejected' ? $request->bulk_rejection_note : null,
-                            in_array($effectiveAction, ['waiting_approval', 'accepted', 'active']) ? ($group->letter_number ?: $autoLetterNumber) : null,
-                            in_array($effectiveAction, ['waiting_approval', 'accepted', 'active']) ? ($group->letter_date ?: date('Y-m-d')) : null,
+                            $hasLetter ? ($group->letter_number ?: $number) : null,
+                            $hasLetter ? ($group->letter_date?->toDateString() ?: $letterDate) : null,
                             $group->letter_token ?: $letterToken
                         );
                     }
@@ -1040,6 +1122,12 @@ class ApplicationController extends Controller
             }
 
             $successCount++;
+        }
+
+        if ($needsSequenceCount > 0) {
+            return redirect()->route('admin.applications.index')->with($successCount > 0 ? 'success' : 'error',
+                "Berhasil memperbarui $successCount pengajuan. Buka detail $needsSequenceCount pengajuan Dispusip untuk mengisi urutan nomor surat sebelum menerbitkannya."
+                .($failCount > 0 ? " $failCount pengajuan lain gagal diperbarui." : ''));
         }
 
         if ($successCount > 0 && $failCount === 0) {
@@ -1134,7 +1222,9 @@ class ApplicationController extends Controller
             abort(403, 'Anda tidak memiliki hak akses ke surat pengajuan bidang lain.');
         }
 
-        return view('letters.acceptance', compact('application'));
+        $doc = app(DocumentSettingsResolver::class)->forLetter($application);
+
+        return view('letters.acceptance', compact('application', 'doc'));
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Services\PlacementAssignmentService;
+use App\Support\EvaluationPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
@@ -22,7 +23,7 @@ class PlacementAssignmentController extends Controller
 
         $request->validate([
             'mentor_id' => 'nullable|integer|exists:users,id',
-            'academic_advisor_id' => 'nullable|integer|exists:users,id',
+            'academic_advisor_id' => EvaluationPolicy::dplEnabled() ? ['nullable', 'integer', 'exists:users,id'] : 'prohibited',
             'return_to' => 'nullable|string',
         ]);
 

@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sertifikat Magang — Peserta Contoh Satu</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Roboto+Slab:wght@700;800;900&family=Cinzel:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,500;1,600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    
+    
+    
+    <style>
+        :root {
+            --theme-primary: #00A3C4;
+            --theme-secondary: #F36F21;
+            --theme-accent: #D97706;
+        }
+
+        @page {
+            size: A4 landscape;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+            background-color: #0f172a;
+        }
+
+        .certificate-sheet {
+            width: 297mm;
+            height: 210mm;
+            max-height: 210mm;
+            margin: 0 auto;
+            background: #ffffff;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @media screen {
+            .certificate-sheet {
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+                margin-top: 24px;
+                margin-bottom: 24px;
+            }
+        }
+
+        @media print {
+            body {
+                background: none;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .certificate-sheet {
+                box-shadow: none;
+                margin: 0;
+                page-break-after: always;
+            }
+            .page-break {
+                page-break-before: always;
+            }
+            .sheet-scale-wrap {
+                height: auto !important;
+                width: auto !important;
+            }
+            .sheet-scale-wrap > .certificate-sheet {
+                transform: none !important;
+            }
+        }
+
+        @media screen {
+            .sheet-scale-wrap {
+                margin: 0 auto;
+                overflow: hidden;
+            }
+            .sheet-scale-wrap > .certificate-sheet {
+                transform-origin: top left;
+            }
+        }
+
+        .mobile-hint { display: none; }
+        @media screen and (max-width: 767px) {
+            .mobile-hint { display: block; }
+        }
+    </style>
+</head>
+<body class="text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
+
+    
+    
+    <header class="no-print sticky top-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 text-white px-3 sm:px-6 py-3 flex items-center justify-between gap-2 shadow-xl">
+        <div class="flex items-center gap-3">
+            <a href="http://localhost/admin/certificates" onclick="if(window.opener || window.history.length > 1){ if(window.opener){ window.close(); return false; } else { window.history.back(); return false; } }" class="inline-flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white rounded-xl text-xs font-bold transition border border-slate-700 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                <span class="hidden sm:inline">Kembali ke Daftar Sertifikat</span><span class="sm:hidden">Kembali</span>
+            </a>
+            <div class="hidden sm:block text-xs text-slate-400 border-l border-slate-700 pl-3">
+                <span>Dokumen Resmi: </span>
+                <strong class="text-slate-200">400.14.5.4/0001/436.7.17/2026</strong>
+                            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <button onclick="window.print()" class="inline-flex items-center gap-2 px-6 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-black shadow-lg shadow-blue-600/30 transition transform active:scale-95 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                <span class="hidden sm:inline">Cetak / Simpan PDF (A4 Landscape)</span><span class="sm:hidden">Cetak / PDF</span>
+            </button>
+        </div>
+    </header>
+    <p class="no-print mobile-hint text-center text-[11px] text-slate-400 px-4 pt-3">
+        Pratinjau diperkecil agar muat di layar. Gunakan tombol <strong class="text-slate-200">Cetak / PDF</strong> untuk hasil ukuran A4 penuh.
+    </p>
+
+    <style>
+        .font-cert-serif {
+            font-family: 'Times New Roman', Times, 'Playfair Display', serif;
+        }
+
+        /* Judul tebal ala sertifikat resmi dinas (slab display) */
+        .font-cert-title {
+            font-family: 'Alfa Slab One', 'Roboto Slab', Rockwell, 'Playfair Display', Georgia, serif;
+            font-weight: 400 !important; /* cegah faux-bold (bayangan ganda) pada font display satu bobot */
+            -webkit-text-stroke: 0;
+        }
+
+        .font-cert-name {
+            font-family: 'Roboto Slab', Rockwell, 'Playfair Display', Georgia, serif;
+            font-weight: 800;
+        }
+
+        /* QR: tepi modul tajam (tanpa garis halus) saat dicetak / PDF */
+        .qr-wrap svg { display: block; width: 100%; height: 100%; }
+        .qr-wrap svg path,
+        .qr-wrap svg rect { shape-rendering: crispEdges; }
+
+        .font-cert-body {
+            font-family: 'Times New Roman', 'Playfair Display', Georgia, serif;
+        }
+
+        .font-cert-tte {
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Lampiran transkrip: tiga tingkat kepadatan, dipilih oleh partials/sheets-script */
+        .transcript-sheet {
+            --tr-font: 13px; --tr-th-font: 11px; --tr-band-font: 11px; --tr-final-font: 13px; --tr-final-score: 15px;
+            --tr-cell-y: 14px; --tr-th-y: 12px; --tr-band-y: 8px; --tr-sub-y: 10px; --tr-final-y: 14px; --tr-x: 16px;
+            --tr-bio-font: 13px; --tr-bio-y: 4px; --tr-bio-box-y: 16px;
+            --tr-gap: 20px; --tr-body-y: 16px; --tr-logo: 44px; --tr-kop-title: 15px; --tr-kop-y: 12px;
+            --tr-sheet-top: 32px; --tr-sheet-bottom: 28px;
+            padding-top: var(--tr-sheet-top);
+            padding-bottom: var(--tr-sheet-bottom);
+        }
+        .transcript-sheet[data-density="compact"] {
+            --tr-font: 11px; --tr-th-font: 10px; --tr-band-font: 10px; --tr-final-font: 12px; --tr-final-score: 13px;
+            --tr-cell-y: 5px; --tr-th-y: 6px; --tr-band-y: 4px; --tr-sub-y: 5px; --tr-final-y: 7px; --tr-x: 14px;
+            --tr-bio-font: 11.5px; --tr-bio-y: 2px; --tr-bio-box-y: 8px;
+            --tr-gap: 10px; --tr-body-y: 8px; --tr-logo: 38px; --tr-kop-title: 13px; --tr-kop-y: 8px;
+            --tr-sheet-top: 26px; --tr-sheet-bottom: 24px;
+        }
+        .transcript-sheet[data-density="tight"] {
+            --tr-font: 10px; --tr-th-font: 9.5px; --tr-band-font: 9.5px; --tr-final-font: 11px; --tr-final-score: 12px;
+            --tr-cell-y: 2.5px; --tr-th-y: 4px; --tr-band-y: 2.5px; --tr-sub-y: 3px; --tr-final-y: 4px; --tr-x: 12px;
+            --tr-bio-font: 10.5px; --tr-bio-y: 1px; --tr-bio-box-y: 5px;
+            --tr-gap: 6px; --tr-body-y: 5px; --tr-logo: 32px; --tr-kop-title: 12px; --tr-kop-y: 6px;
+            --tr-sheet-top: 22px; --tr-sheet-bottom: 20px;
+        }
+        .transcript-sheet[data-tr-paged] .tr-body { justify-content: flex-start; }
+        .transcript-sheet [data-tr-part][hidden] { display: none !important; }
+        .transcript-sheet .tr-kop { padding-bottom: var(--tr-kop-y); }
+        .transcript-sheet .tr-logo { height: var(--tr-logo); }
+        .transcript-sheet .tr-kop-title { font-size: var(--tr-kop-title); }
+        .transcript-sheet .tr-body { gap: var(--tr-gap); padding-top: var(--tr-body-y); padding-bottom: var(--tr-body-y); }
+        .transcript-sheet .tr-bio { font-size: var(--tr-bio-font); padding-top: var(--tr-bio-box-y); padding-bottom: var(--tr-bio-box-y); }
+        .transcript-sheet .tr-bio td { padding-top: var(--tr-bio-y); padding-bottom: var(--tr-bio-y); }
+        .transcript-sheet .tr-table { font-size: var(--tr-font); }
+        .transcript-sheet .tr-table th { font-size: var(--tr-th-font); padding: var(--tr-th-y) var(--tr-x); }
+        .transcript-sheet .tr-table td { padding-left: var(--tr-x); padding-right: var(--tr-x); }
+        .transcript-sheet .tr-table tr[data-row="aspect"] td { padding-top: var(--tr-cell-y); padding-bottom: var(--tr-cell-y); }
+        .transcript-sheet .tr-table tr[data-row="band"] td { font-size: var(--tr-band-font); padding-top: var(--tr-band-y); padding-bottom: var(--tr-band-y); }
+        .transcript-sheet .tr-table tr[data-row="subtotal"] td { padding-top: var(--tr-sub-y); padding-bottom: var(--tr-sub-y); }
+        .transcript-sheet .tr-table tr[data-row="final"] td { font-size: var(--tr-final-font); padding-top: var(--tr-final-y); padding-bottom: var(--tr-final-y); }
+        .transcript-sheet .tr-table tr[data-row="final"] td.tr-final-score { font-size: var(--tr-final-score); }
+        .transcript-sheet .tr-table tr { break-inside: avoid; }
+
+</style>
+    
+    <!-- ================================================================= -->
+    <!-- HALAMAN 1: SERTIFIKAT PENGHARGAAN RESMI DISPUSIP (DESAIN PRESISI) -->
+    <!-- ================================================================= -->
+    <main class="certificate-sheet relative flex flex-col justify-between overflow-hidden bg-white select-none">
+        
+        <!-- DYNAMIC SVG VECTOR ARTWORK (SUDUT KIRI ATAS & SUDUT KANAN BAWAH) -->
+        <svg viewBox="0 0 297 210" class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+
+            <!-- 0. STRIP BINGKAI ATAS (BIRU) & BAWAH (EMAS) SEPERTI SERTIFIKAT ASLI DINAS -->
+            <rect x="0" y="0" width="297" height="2.6" fill="#007f99" />
+            <rect x="0" y="207.6" width="297" height="2.4" fill="#D97706" />
+
+            <g fill="none" data-wave="p" stroke="#33b5d0" stroke-width="0.45">
+            <path d="M 0,46 C 12,82 28,120 0,160" opacity="0.4" />
+            <path d="M 0,47 C 14,83 30,121 0,162" opacity="0.44" />
+            <path d="M 0,48 C 16,84 32,122 0,164" opacity="0.48" />
+            <path d="M 0,49 C 18,85 34,123 0,166" opacity="0.51" />
+            <path d="M 0,50 C 20,86 36,124 0,168" opacity="0.55" />
+            <path d="M 0,51 C 22,87 38,125 0,170" opacity="0.59" />
+            <path d="M 0,52 C 24,88 40,126 0,172" opacity="0.63" />
+            <path d="M 0,53 C 26,89 42,127 0,175" opacity="0.66" />
+            <path d="M 0,54 C 28,90 44,128 0,178" opacity="0.7" />
+            <path d="M 0,55 C 30,91 46,129 0,181" opacity="0.74" />
+            <path d="M 0,56 C 32,92 48,130 0,184" opacity="0.78" />
+            <path d="M 0,57 C 34,93 50,132 0,188" opacity="0.81" />
+            <path d="M 0,58 C 36,94 52,134 0,192" opacity="0.85" />
+    </g>
+<g fill="none" data-wave="s" stroke="#f58c4d" stroke-width="0.45">
+            <path d="M 297,165 C 270,128 258,85 297,42" opacity="0.4" />
+            <path d="M 297,167 C 268,126 256,83 297,45" opacity="0.44" />
+            <path d="M 297,169 C 266,124 254,81 297,48" opacity="0.48" />
+            <path d="M 297,171 C 264,122 252,79 297,51" opacity="0.52" />
+            <path d="M 297,173 C 262,120 250,77 297,54" opacity="0.56" />
+            <path d="M 297,175 C 260,118 248,75 297,57" opacity="0.6" />
+            <path d="M 297,177 C 258,116 246,73 297,60" opacity="0.65" />
+            <path d="M 297,179 C 256,114 244,71 297,63" opacity="0.69" />
+            <path d="M 297,181 C 254,112 242,69 297,66" opacity="0.73" />
+            <path d="M 297,183 C 252,110 240,67 297,70" opacity="0.77" />
+            <path d="M 297,185 C 250,108 238,65 297,74" opacity="0.81" />
+            <path d="M 297,187 C 248,106 236,63 297,78" opacity="0.85" />
+    </g>
+
+
+
+<g stroke-width="0.25" stroke-linejoin="round" transform="scale(1)">
+            <polygon points="0,0 9.9,0 0,9.9" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="9.9,0 9.9,9.9 0,9.9" data-pal="p" data-shade="darkest" fill="#007f99" stroke="#007f99" />
+            <polygon points="9.9,0 19.8,0 19.8,9.9" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="9.9,0 19.8,9.9 9.9,9.9" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="19.8,0 29.7,0 19.8,9.9" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="29.7,0 29.7,9.9 19.8,9.9" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="29.7,0 39.6,0 39.6,9.9" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="29.7,0 39.6,9.9 29.7,9.9" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+            <polygon points="39.6,0 49.5,0 39.6,9.9" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+            <polygon points="49.5,0 49.5,9.9 39.6,9.9" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="49.5,0 59.4,0 49.5,9.9" data-pal="p" data-shade="lighter" fill="#a3deea" stroke="#a3deea" />
+            <polygon points="0,9.9 9.9,9.9 9.9,19.8" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="0,9.9 9.9,19.8 0,19.8" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="9.9,9.9 19.8,9.9 9.9,19.8" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="19.8,9.9 19.8,19.8 9.9,19.8" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="19.8,9.9 29.7,9.9 29.7,19.8" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="19.8,9.9 29.7,19.8 19.8,19.8" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="29.7,9.9 39.6,9.9 29.7,19.8" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="39.6,9.9 39.6,19.8 29.7,19.8" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="39.6,9.9 49.5,9.9 39.6,19.8" data-pal="p" data-shade="medium" fill="#33b5d0" stroke="#33b5d0" />
+            <polygon points="0,19.8 9.9,19.8 0,29.7" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+            <polygon points="9.9,19.8 9.9,29.7 0,29.7" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="9.9,19.8 19.8,19.8 19.8,29.7" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="9.9,19.8 19.8,29.7 9.9,29.7" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="19.8,19.8 29.7,19.8 19.8,29.7" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="29.7,19.8 29.7,29.7 19.8,29.7" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="29.7,19.8 39.6,19.8 29.7,29.7" data-pal="p" data-shade="lighter" fill="#a3deea" stroke="#a3deea" />
+            <polygon points="0,29.7 9.9,29.7 9.9,39.6" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="0,29.7 9.9,39.6 0,39.6" data-pal="p" data-shade="medium" fill="#33b5d0" stroke="#33b5d0" />
+            <polygon points="9.9,29.7 19.8,29.7 9.9,39.6" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="19.8,29.7 19.8,39.6 9.9,39.6" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="19.8,29.7 29.7,29.7 19.8,39.6" data-pal="p" data-shade="lighter" fill="#a3deea" stroke="#a3deea" />
+            <polygon points="0,39.6 9.9,39.6 0,49.5" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="9.9,39.6 9.9,49.5 0,49.5" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="9.9,39.6 19.8,39.6 9.9,49.5" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+            <polygon points="0,49.5 9.9,49.5 0,59.4" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+    </g>
+
+
+<g stroke-width="0.25" stroke-linejoin="round" transform="translate(297 210) scale(-1 -1)">
+            <polygon points="0,0 9.9,0 0,9.9" data-pal="s" data-shade="darkest" fill="#be571a" stroke="#be571a" />
+            <polygon points="9.9,0 9.9,9.9 0,9.9" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="9.9,0 19.8,0 19.8,9.9" data-pal="s" data-shade="darkest" fill="#be571a" stroke="#be571a" />
+            <polygon points="9.9,0 19.8,9.9 9.9,9.9" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="19.8,0 29.7,0 19.8,9.9" data-pal="s" data-shade="darkest" fill="#be571a" stroke="#be571a" />
+            <polygon points="29.7,0 29.7,9.9 19.8,9.9" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="29.7,0 39.6,0 39.6,9.9" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="29.7,0 39.6,9.9 29.7,9.9" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="39.6,0 49.5,0 39.6,9.9" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="49.5,0 49.5,9.9 39.6,9.9" data-pal="s" data-shade="light" fill="#f8ab7e" stroke="#f8ab7e" />
+            <polygon points="49.5,0 59.4,0 49.5,9.9" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="0,9.9 9.9,9.9 9.9,19.8" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="0,9.9 9.9,19.8 0,19.8" data-pal="s" data-shade="darkest" fill="#be571a" stroke="#be571a" />
+            <polygon points="9.9,9.9 19.8,9.9 9.9,19.8" data-pal="s" data-shade="darker" fill="#d3611d" stroke="#d3611d" />
+            <polygon points="19.8,9.9 19.8,19.8 9.9,19.8" data-pal="s" data-shade="darker" fill="#d3611d" stroke="#d3611d" />
+            <polygon points="19.8,9.9 29.7,9.9 29.7,19.8" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="19.8,9.9 29.7,19.8 19.8,19.8" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="29.7,9.9 39.6,9.9 29.7,19.8" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="39.6,9.9 39.6,19.8 29.7,19.8" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="39.6,9.9 49.5,9.9 39.6,19.8" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="0,19.8 9.9,19.8 0,29.7" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="9.9,19.8 9.9,29.7 0,29.7" data-pal="s" data-shade="darker" fill="#d3611d" stroke="#d3611d" />
+            <polygon points="9.9,19.8 19.8,19.8 19.8,29.7" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="9.9,19.8 19.8,29.7 9.9,29.7" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="19.8,19.8 29.7,19.8 19.8,29.7" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="29.7,19.8 29.7,29.7 19.8,29.7" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="29.7,19.8 39.6,19.8 29.7,29.7" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="0,29.7 9.9,29.7 9.9,39.6" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="0,29.7 9.9,39.6 0,39.6" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="9.9,29.7 19.8,29.7 9.9,39.6" data-pal="s" data-shade="light" fill="#f8ab7e" stroke="#f8ab7e" />
+            <polygon points="19.8,29.7 19.8,39.6 9.9,39.6" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="19.8,29.7 29.7,29.7 19.8,39.6" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="0,39.6 9.9,39.6 0,49.5" data-pal="s" data-shade="light" fill="#f8ab7e" stroke="#f8ab7e" />
+            <polygon points="9.9,39.6 9.9,49.5 0,49.5" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="9.9,39.6 19.8,39.6 9.9,49.5" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="0,49.5 9.9,49.5 0,59.4" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+    </g>
+        </svg>
+
+        <!-- KONTEN SERTIFIKAT TERTATA PRESISI (LAYERING Z-INDEX 10) -->
+        <div class="relative z-10 flex flex-col justify-between h-full pt-12 pb-9 px-8 sm:px-12 text-center">
+            
+            <!-- 1. HEADER KOP: LOGO RESMI DALAM KAPSUL (Dispusip, BerAKHLAK, Bangga Melayani Bangsa, Zona Integritas | Lambang + Surabaya City of Heroes) -->
+            <div class="pt-1 flex items-center justify-center">
+                <div class="inline-flex items-center justify-center gap-[16px] rounded-full px-7 h-[56px] max-w-[94%]"
+                     style="background: linear-gradient(90deg, #a3deea40 0%, #ffffff 28%, #ffffff 72%, #fbcbaf40 100%); border: 1px solid #6bcadd; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10), inset 0 0 0 1px rgba(255,255,255,0.7);">
+                    <img src="http://localhost/images/certificates/logo_surabaya.png" alt="Pemerintah Kota Surabaya" class="h-[40px] w-auto object-contain" onerror="this.onerror=null; this.src='http://localhost/images/certificates/logo_surabaya.png';">
+                    <img src="http://localhost/images/certificates/logo_dispusip.png" alt="Dispusip Kota Surabaya" class="h-[40px] w-auto object-contain" onerror="this.style.display='none'">
+                    <img src="http://localhost/images/certificates/logo_berakhlak.png" alt="BerAKHLAK" class="h-[30px] w-auto object-contain" onerror="this.style.display='none'">
+                    <img src="http://localhost/images/certificates/logo_bangga_melayani.png" alt="Bangga Melayani Bangsa" class="h-[34px] w-auto object-contain" onerror="this.style.display='none'">
+                    <img src="http://localhost/images/certificates/logo_zona_integritas.png" alt="Zona Integritas" class="h-[30px] w-auto object-contain" onerror="this.style.display='none'">
+                    <span class="self-center block w-[2px] h-[36px] bg-black rounded-full"></span>
+                    <img src="http://localhost/images/certificates/logo_surabaya_wordmark.png" alt="Surabaya City of Heroes" class="h-[27px] w-auto object-contain" onerror="this.style.display='none'">
+                </div>
+            </div>
+
+            <!-- 2. JUDUL SERTIFIKAT & NOMOR REGISTRASI RESMI -->
+            <div class="mt-2 space-y-1">
+                <h1 class="font-cert-title text-4xl sm:text-5xl md:text-[58px] text-black tracking-[0.03em] uppercase leading-none">
+                    SERTIFIKAT
+                </h1>
+                <h2 class="font-cert-serif text-3xl sm:text-4xl md:text-[38px] font-normal text-black tracking-[0.06em] uppercase leading-none pt-2">
+                    MAGANG
+                </h2>
+                <p class="font-cert-serif text-sm sm:text-base md:text-[18px] font-bold text-black tracking-wide pt-3">
+                    Nomor : 400.14.5.4/0001/436.7.17/2026
+                </p>
+            </div>
+
+            <!-- 3. NAMA MAHASISWA & GARIS BAWAH PRESISI DENGAN SUBTITLE -->
+            <div class="mt-2 space-y-1.5">
+                <div class="inline-block border-b-[3px] border-black pb-2 px-8 max-w-[94%]">
+                                        <h2 class="font-cert-name text-black tracking-tight leading-none whitespace-nowrap" style="font-size: 54px;">
+                        Peserta Contoh Satu
+                    </h2>
+                </div>
+                <p class="font-cert-body text-sm sm:text-base md:text-[19px] font-medium text-black leading-normal pt-1.5">
+                                                        Peserta Magang Program Studi Manajemen Fakultas Ekonomi dan Bisnis
+                                </p>
+                <p class="font-cert-body text-sm sm:text-base md:text-[19px] font-medium text-black leading-normal">
+                    Universitas Contoh
+                </p>
+            </div>
+
+            <!-- 4. NARASI KELULUSAN & PERIODE MAGANG (ITALIC) -->
+            <div class="mt-2 space-y-1 max-w-3xl mx-auto">
+                <p class="font-cert-body text-sm sm:text-base md:text-[19px] text-black leading-relaxed font-normal">
+                    Atas partisipasinya dalam mengikuti kerja magang
+                </p>
+                <p class="font-cert-body text-sm sm:text-base md:text-[19px] text-black leading-relaxed font-normal">
+                    di Dinas Perpustakaan dan Kearsipan Kota Surabaya
+                </p>
+                <p class="font-cert-body text-sm sm:text-base md:text-[19px] font-normal text-black pt-2">
+                    10 Agustus 2026 s.d. 10 Oktober 2026
+                </p>
+            </div>
+
+            <!-- 5. KOTA TANGGAL & KOTAK TTE ELEKTRONIK RESMI STANDAR BSrE -->
+            <div class="mt-2 mb-2 sm:mb-3 flex flex-col items-center">
+                <p class="font-cert-body text-xs sm:text-sm md:text-[18px] font-bold text-black">
+                    Surabaya, 20 November 2026
+                </p>
+                <p class="font-cert-body text-xs sm:text-sm md:text-[18px] font-bold text-black mt-0.5">
+                    a.n. Kepala Dinas Perpustakaan dan Kearsipan Kota Surabaya
+                </p>
+
+                <!-- Kotak TTE Resmi Standar BSrE / Kominfo -->
+                <div class="mt-2.5 flex items-center gap-4 px-3.5 py-2 bg-white border-[1.5px] border-black text-left font-cert-tte" style="width: 480px; max-width: 95%; height: 108px;">
+
+                    <!-- Sisi Kiri Kotak: QR (zona tenang putih, ECC H, lambang Surabaya kecil di tengah) -->
+                    <div class="relative w-[88px] h-[88px] shrink-0 bg-white" style="padding: 3px;">
+                        <div class="qr-wrap w-full h-full" aria-label="QR Verifikasi Sertifikat">
+                            <?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="300" height="300" viewBox="0 0 300 300"><rect x="0" y="0" width="300" height="300" fill="#ffffff"/><g transform="scale(5.882)"><g transform="translate(1,1)"><path fill-rule="evenodd" d="M8 0L8 3L10 3L10 4L12 4L12 7L11 7L11 6L10 6L10 5L8 5L8 9L7 9L7 8L6 8L6 9L5 9L5 8L2 8L2 9L1 9L1 10L2 10L2 9L3 9L3 12L4 12L4 9L5 9L5 10L6 10L6 11L5 11L5 13L4 13L4 15L3 15L3 14L2 14L2 15L1 15L1 13L2 13L2 11L0 11L0 16L2 16L2 15L3 15L3 16L5 16L5 17L7 17L7 18L6 18L6 19L7 19L7 20L6 20L6 21L5 21L5 20L4 20L4 19L5 19L5 18L4 18L4 17L0 17L0 18L2 18L2 19L0 19L0 20L4 20L4 21L3 21L3 23L2 23L2 21L1 21L1 22L0 22L0 23L2 23L2 24L0 24L0 29L2 29L2 28L1 28L1 27L4 27L4 31L5 31L5 32L4 32L4 33L5 33L5 36L6 36L6 37L7 37L7 36L8 36L8 35L7 35L7 34L6 34L6 33L7 33L7 32L6 32L6 31L7 31L7 30L8 30L8 32L9 32L9 33L8 33L8 34L9 34L9 36L10 36L10 35L11 35L11 37L8 37L8 38L9 38L9 40L10 40L10 41L8 41L8 42L9 42L9 43L11 43L11 44L10 44L10 45L9 45L9 44L8 44L8 47L9 47L9 46L11 46L11 48L9 48L9 49L12 49L12 48L14 48L14 49L15 49L15 48L14 48L14 47L16 47L16 48L17 48L17 49L18 49L18 48L17 48L17 47L19 47L19 49L20 49L20 46L18 46L18 44L19 44L19 45L21 45L21 46L22 46L22 45L23 45L23 46L24 46L24 45L25 45L25 47L26 47L26 48L25 48L25 49L26 49L26 48L27 48L27 47L30 47L30 46L29 46L29 44L28 44L28 43L30 43L30 44L31 44L31 45L32 45L32 44L33 44L33 45L34 45L34 44L35 44L35 46L33 46L33 47L32 47L32 46L31 46L31 49L32 49L32 48L33 48L33 47L35 47L35 49L37 49L37 48L38 48L38 49L40 49L40 48L38 48L38 47L40 47L40 46L38 46L38 45L37 45L37 44L40 44L40 45L42 45L42 48L41 48L41 49L42 49L42 48L43 48L43 49L44 49L44 48L45 48L45 49L49 49L49 45L48 45L48 46L47 46L47 47L48 47L48 48L46 48L46 46L45 46L45 43L46 43L46 42L45 42L45 41L46 41L46 40L47 40L47 39L49 39L49 38L48 38L48 37L49 37L49 34L47 34L47 36L46 36L46 33L47 33L47 32L42 32L42 33L41 33L41 31L44 31L44 30L40 30L40 28L39 28L39 30L38 30L38 31L39 31L39 30L40 30L40 32L39 32L39 34L37 34L37 31L36 31L36 29L38 29L38 27L41 27L41 29L44 29L44 27L45 27L45 26L47 26L47 27L48 27L48 26L49 26L49 24L48 24L48 23L49 23L49 22L46 22L46 21L48 21L48 19L49 19L49 18L48 18L48 17L49 17L49 14L47 14L47 15L48 15L48 16L47 16L47 17L44 17L44 16L46 16L46 15L45 15L45 14L46 14L46 13L48 13L48 12L46 12L46 9L49 9L49 8L46 8L46 9L45 9L45 11L44 11L44 12L43 12L43 11L42 11L42 10L44 10L44 8L39 8L39 5L38 5L38 3L35 3L35 2L36 2L36 1L37 1L37 0L35 0L35 1L33 1L33 2L32 2L32 1L31 1L31 0L29 0L29 1L28 1L28 3L30 3L30 4L31 4L31 5L32 5L32 8L33 8L33 10L32 10L32 9L31 9L31 6L30 6L30 8L29 8L29 10L28 10L28 11L29 11L29 10L30 10L30 11L31 11L31 12L30 12L30 13L31 13L31 14L27 14L27 12L26 12L26 13L24 13L24 14L23 14L23 13L22 13L22 12L20 12L20 13L21 13L21 14L20 14L20 15L18 15L18 14L19 14L19 11L18 11L18 14L17 14L17 13L16 13L16 14L17 14L17 16L18 16L18 17L16 17L16 16L14 16L14 15L15 15L15 14L14 14L14 13L15 13L15 12L17 12L17 10L18 10L18 9L17 9L17 10L16 10L16 11L15 11L15 9L16 9L16 7L17 7L17 8L19 8L19 6L18 6L18 7L17 7L17 4L18 4L18 5L19 5L19 3L21 3L21 4L20 4L20 5L21 5L21 6L20 6L20 9L19 9L19 10L20 10L20 9L21 9L21 10L23 10L23 12L24 12L24 9L28 9L28 8L27 8L27 6L28 6L28 7L29 7L29 6L28 6L28 5L27 5L27 4L26 4L26 3L25 3L25 2L26 2L26 1L27 1L27 0L26 0L26 1L25 1L25 0L23 0L23 3L22 3L22 0L21 0L21 1L19 1L19 3L18 3L18 1L13 1L13 2L12 2L12 1L9 1L9 0ZM40 0L40 1L38 1L38 2L39 2L39 4L40 4L40 3L41 3L41 0ZM29 1L29 2L30 2L30 3L31 3L31 4L33 4L33 5L35 5L35 7L34 7L34 6L33 6L33 7L34 7L34 10L33 10L33 11L34 11L34 14L32 14L32 16L31 16L31 15L28 15L28 16L25 16L25 14L24 14L24 17L23 17L23 16L22 16L22 15L23 15L23 14L22 14L22 15L21 15L21 16L19 16L19 17L23 17L23 18L24 18L24 19L19 19L19 18L18 18L18 19L17 19L17 18L14 18L14 17L12 17L12 18L11 18L11 17L10 17L10 13L11 13L11 16L13 16L13 15L14 15L14 14L13 14L13 13L12 13L12 12L13 12L13 11L14 11L14 9L15 9L15 7L16 7L16 4L17 4L17 2L15 2L15 3L12 3L12 2L10 2L10 3L12 3L12 4L13 4L13 7L12 7L12 8L11 8L11 7L10 7L10 6L9 6L9 8L11 8L11 10L10 10L10 11L9 11L9 9L8 9L8 10L7 10L7 9L6 9L6 10L7 10L7 11L6 11L6 12L7 12L7 13L5 13L5 14L9 14L9 16L8 16L8 15L5 15L5 16L8 16L8 19L9 19L9 20L10 20L10 21L9 21L9 22L10 22L10 23L9 23L9 24L10 24L10 25L9 25L9 26L10 26L10 25L11 25L11 26L12 26L12 28L11 28L11 29L12 29L12 30L13 30L13 33L12 33L12 34L11 34L11 35L12 35L12 36L13 36L13 37L15 37L15 35L16 35L16 38L18 38L18 39L19 39L19 41L20 41L20 38L22 38L22 40L21 40L21 41L22 41L22 40L24 40L24 39L25 39L25 40L26 40L26 39L27 39L27 40L30 40L30 41L28 41L28 42L27 42L27 43L28 43L28 42L31 42L31 44L32 44L32 43L33 43L33 44L34 44L34 43L35 43L35 44L37 44L37 43L40 43L40 42L37 42L37 43L36 43L36 40L37 40L37 41L38 41L38 40L37 40L37 39L36 39L36 36L37 36L37 38L39 38L39 36L40 36L40 35L36 35L36 34L35 34L35 33L36 33L36 32L35 32L35 31L34 31L34 34L33 34L33 30L35 30L35 28L37 28L37 27L38 27L38 26L39 26L39 24L38 24L38 22L39 22L39 21L40 21L40 22L42 22L42 18L43 18L43 15L44 15L44 14L45 14L45 13L46 13L46 12L44 12L44 14L42 14L42 11L40 11L40 12L41 12L41 13L40 13L40 14L39 14L39 11L37 11L37 10L41 10L41 9L39 9L39 8L38 8L38 9L37 9L37 8L36 8L36 5L37 5L37 7L38 7L38 5L37 5L37 4L36 4L36 5L35 5L35 4L34 4L34 2L33 2L33 3L32 3L32 2L30 2L30 1ZM14 4L14 7L15 7L15 4ZM23 5L23 8L26 8L26 5ZM21 6L21 9L22 9L22 6ZM24 6L24 7L25 7L25 6ZM40 6L40 7L41 7L41 6ZM13 8L13 9L14 9L14 8ZM35 8L35 9L36 9L36 8ZM30 9L30 10L31 10L31 9ZM25 10L25 11L26 11L26 10ZM34 10L34 11L35 11L35 12L36 12L36 15L35 15L35 14L34 14L34 15L33 15L33 16L32 16L32 17L33 17L33 18L34 18L34 17L33 17L33 16L34 16L34 15L35 15L35 16L36 16L36 19L37 19L37 20L35 20L35 22L33 22L33 24L30 24L30 21L33 21L33 20L34 20L34 19L33 19L33 20L30 20L30 19L32 19L32 18L31 18L31 17L30 17L30 18L29 18L29 20L30 20L30 21L29 21L29 24L27 24L27 22L28 22L28 21L27 21L27 20L28 20L28 17L24 17L24 18L27 18L27 20L26 20L26 19L24 19L24 20L22 20L22 21L21 21L21 23L18 23L18 22L17 22L17 21L19 21L19 22L20 22L20 21L19 21L19 20L17 20L17 19L16 19L16 20L15 20L15 19L14 19L14 18L12 18L12 19L14 19L14 20L12 20L12 21L10 21L10 22L11 22L11 23L10 23L10 24L11 24L11 23L13 23L13 22L12 22L12 21L14 21L14 23L15 23L15 24L16 24L16 23L17 23L17 24L21 24L21 25L16 25L16 26L17 26L17 27L18 27L18 28L20 28L20 26L21 26L21 29L20 29L20 32L19 32L19 33L18 33L18 34L17 34L17 36L18 36L18 34L20 34L20 33L21 33L21 35L19 35L19 36L20 36L20 37L21 37L21 36L22 36L22 37L23 37L23 39L24 39L24 37L23 37L23 33L24 33L24 34L25 34L25 35L27 35L27 37L26 37L26 36L25 36L25 39L26 39L26 38L27 38L27 39L28 39L28 38L29 38L29 37L28 37L28 34L30 34L30 35L29 35L29 36L31 36L31 37L30 37L30 38L31 38L31 40L33 40L33 41L34 41L34 42L33 42L33 43L34 43L34 42L35 42L35 40L36 40L36 39L34 39L34 37L33 37L33 36L34 36L34 35L35 35L35 36L36 36L36 35L35 35L35 34L34 34L34 35L33 35L33 36L31 36L31 34L32 34L32 33L31 33L31 32L32 32L32 31L30 31L30 32L29 32L29 33L28 33L28 31L29 31L29 29L31 29L31 30L32 30L32 29L31 29L31 28L32 28L32 27L34 27L34 28L33 28L33 29L34 29L34 28L35 28L35 26L38 26L38 24L36 24L36 25L35 25L35 24L34 24L34 23L37 23L37 22L38 22L38 21L39 21L39 19L40 19L40 21L41 21L41 18L42 18L42 17L40 17L40 16L42 16L42 14L40 14L40 16L39 16L39 17L40 17L40 18L39 18L39 19L38 19L38 18L37 18L37 17L38 17L38 16L36 16L36 15L39 15L39 14L37 14L37 12L36 12L36 10ZM48 10L48 11L49 11L49 10ZM7 11L7 12L8 12L8 13L10 13L10 12L9 12L9 11ZM32 12L32 13L33 13L33 12ZM12 14L12 15L13 15L13 14ZM26 14L26 15L27 15L27 14ZM9 17L9 19L10 19L10 20L11 20L11 19L10 19L10 17ZM3 18L3 19L4 19L4 18ZM46 18L46 19L45 19L45 20L44 20L44 21L43 21L43 22L45 22L45 25L46 25L46 24L47 24L47 26L48 26L48 24L47 24L47 23L46 23L46 22L45 22L45 21L46 21L46 20L47 20L47 18ZM14 20L14 21L15 21L15 20ZM16 20L16 21L17 21L17 20ZM24 20L24 22L26 22L26 20ZM6 21L6 22L8 22L8 21ZM36 21L36 22L37 22L37 21ZM15 22L15 23L16 23L16 22ZM5 23L5 26L8 26L8 23ZM23 23L23 26L26 26L26 23ZM41 23L41 26L44 26L44 23ZM2 24L2 26L4 26L4 25L3 25L3 24ZM6 24L6 25L7 25L7 24ZM12 24L12 25L14 25L14 24ZM24 24L24 25L25 25L25 24ZM33 24L33 26L35 26L35 25L34 25L34 24ZM42 24L42 25L43 25L43 24ZM27 25L27 27L26 27L26 28L25 28L25 27L22 27L22 29L21 29L21 31L22 31L22 32L21 32L21 33L22 33L22 32L23 32L23 31L24 31L24 30L25 30L25 29L27 29L27 31L28 31L28 29L27 29L27 28L29 28L29 27L30 27L30 28L31 28L31 26L32 26L32 25ZM14 26L14 28L13 28L13 30L15 30L15 26ZM28 26L28 27L29 27L29 26ZM6 27L6 28L5 28L5 30L7 30L7 29L6 29L6 28L8 28L8 30L10 30L10 31L9 31L9 32L11 32L11 30L10 30L10 29L9 29L9 28L10 28L10 27L9 27L9 28L8 28L8 27ZM42 27L42 28L43 28L43 27ZM45 28L45 29L46 29L46 30L48 30L48 33L49 33L49 30L48 30L48 28ZM16 29L16 33L15 33L15 34L13 34L13 36L14 36L14 35L15 35L15 34L16 34L16 33L17 33L17 32L18 32L18 31L19 31L19 30L18 30L18 29ZM0 30L0 31L1 31L1 32L0 32L0 33L1 33L1 34L2 34L2 35L3 35L3 33L1 33L1 32L3 32L3 31L1 31L1 30ZM5 32L5 33L6 33L6 32ZM24 32L24 33L25 33L25 34L27 34L27 33L26 33L26 32ZM9 33L9 34L10 34L10 33ZM30 33L30 34L31 34L31 33ZM40 33L40 34L41 34L41 33ZM42 33L42 34L43 34L43 35L41 35L41 37L42 37L42 38L43 38L43 39L41 39L41 38L40 38L40 39L39 39L39 40L44 40L44 39L45 39L45 40L46 40L46 39L45 39L45 38L46 38L46 36L45 36L45 33ZM0 35L0 36L1 36L1 40L0 40L0 41L3 41L3 40L4 40L4 39L2 39L2 36L1 36L1 35ZM6 35L6 36L7 36L7 35ZM3 36L3 37L4 37L4 38L5 38L5 39L7 39L7 40L6 40L6 41L7 41L7 40L8 40L8 39L7 39L7 38L5 38L5 37L4 37L4 36ZM42 36L42 37L43 37L43 38L44 38L44 37L45 37L45 36L44 36L44 37L43 37L43 36ZM18 37L18 38L19 38L19 37ZM31 37L31 38L32 38L32 37ZM11 38L11 39L10 39L10 40L11 40L11 39L12 39L12 40L13 40L13 41L14 41L14 42L18 42L18 40L17 40L17 39L14 39L14 38L13 38L13 39L12 39L12 38ZM33 39L33 40L34 40L34 39ZM15 40L15 41L16 41L16 40ZM48 40L48 41L49 41L49 40ZM10 41L10 42L11 42L11 41ZM23 41L23 44L26 44L26 41ZM41 41L41 44L44 44L44 41ZM12 42L12 44L11 44L11 45L13 45L13 46L12 46L12 47L14 47L14 46L17 46L17 45L16 45L16 43L15 43L15 45L13 45L13 42ZM19 42L19 43L20 43L20 42ZM24 42L24 43L25 43L25 42ZM42 42L42 43L43 43L43 42ZM47 42L47 43L48 43L48 44L49 44L49 42ZM17 43L17 44L18 44L18 43ZM21 43L21 45L22 45L22 43ZM46 44L46 45L47 45L47 44ZM26 45L26 47L27 47L27 46L28 46L28 45ZM36 45L36 48L37 48L37 47L38 47L38 46L37 46L37 45ZM43 45L43 46L44 46L44 47L43 47L43 48L44 48L44 47L45 47L45 46L44 46L44 45ZM22 47L22 49L24 49L24 48L23 48L23 47ZM0 0L0 7L7 7L7 0ZM1 1L1 6L6 6L6 1ZM2 2L2 5L5 5L5 2ZM42 0L42 7L49 7L49 0ZM43 1L43 6L48 6L48 1ZM44 2L44 5L47 5L47 2ZM0 42L0 49L7 49L7 42ZM1 43L1 48L6 48L6 43ZM2 44L2 47L5 47L5 44Z" fill="#000000"/></g></g></svg>
+
+                        </div>
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div class="w-[20px] h-[20px] bg-white rounded-full flex items-center justify-center" style="padding: 2px;">
+                                <img src="http://localhost/images/certificates/logo_surabaya.png?v=1793797443"
+                                     alt="SBY"
+                                     class="w-full h-full object-contain"
+                                     onerror="this.onerror=null; this.src='http://localhost/images/certificates/logo_surabaya.png';">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sisi Kanan Kotak: Teks Penandatanganan Elektronik -->
+                    <div class="leading-snug text-black flex-1 min-w-0">
+                        <div class="text-[10px] text-black">Ditandatangani secara elektronik oleh:</div>
+                        <div class="text-[11px] text-black">Sekretaris,</div>
+                        <div class="mt-1 font-bold text-[14px] text-black tracking-tight">Dra. NOVELIJA, SH</div>
+                        <div class="text-[10px] text-black uppercase">PEMBINA TK I</div>
+                        <div class="text-[10px] text-black">NIP. 197111141992012001</div>
+                                                    <div class="mt-1 pt-1 border-t border-slate-300 text-[7.5px] leading-tight text-slate-600 font-mono break-all">localhost/verify-certificate/golden-hash-0000000000000000001</div>
+                                            </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- ================================================================= -->
+    <!-- HALAMAN 2: LAMPIRAN TRANSKRIP RINCIAN NILAI KOMPETENSI            -->
+    <!-- ================================================================= -->
+    
+    <section class="certificate-sheet transcript-sheet page-break px-12 relative flex flex-col bg-white select-none" data-density="compact">
+
+        <!-- Bingkai & ornamen sudut halaman 2 (selaras dengan halaman 1, versi kecil) -->
+        <svg viewBox="0 0 297 210" class="absolute inset-0 w-full h-full pointer-events-none z-0" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="297" height="2.6" fill="#007f99" />
+            <rect x="0" y="207.6" width="297" height="2.4" fill="#D97706" />
+            <g stroke-width="0.25" stroke-linejoin="round" transform="scale(0.4)">
+            <polygon points="0,0 9.9,0 0,9.9" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="9.9,0 9.9,9.9 0,9.9" data-pal="p" data-shade="darkest" fill="#007f99" stroke="#007f99" />
+            <polygon points="9.9,0 19.8,0 19.8,9.9" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="9.9,0 19.8,9.9 9.9,9.9" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="19.8,0 29.7,0 19.8,9.9" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="29.7,0 29.7,9.9 19.8,9.9" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="29.7,0 39.6,0 39.6,9.9" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="29.7,0 39.6,9.9 29.7,9.9" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+            <polygon points="39.6,0 49.5,0 39.6,9.9" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+            <polygon points="49.5,0 49.5,9.9 39.6,9.9" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="49.5,0 59.4,0 49.5,9.9" data-pal="p" data-shade="lighter" fill="#a3deea" stroke="#a3deea" />
+            <polygon points="0,9.9 9.9,9.9 9.9,19.8" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="0,9.9 9.9,19.8 0,19.8" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="9.9,9.9 19.8,9.9 9.9,19.8" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="19.8,9.9 19.8,19.8 9.9,19.8" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="19.8,9.9 29.7,9.9 29.7,19.8" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="19.8,9.9 29.7,19.8 19.8,19.8" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="29.7,9.9 39.6,9.9 29.7,19.8" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="39.6,9.9 39.6,19.8 29.7,19.8" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="39.6,9.9 49.5,9.9 39.6,19.8" data-pal="p" data-shade="medium" fill="#33b5d0" stroke="#33b5d0" />
+            <polygon points="0,19.8 9.9,19.8 0,29.7" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+            <polygon points="9.9,19.8 9.9,29.7 0,29.7" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="9.9,19.8 19.8,19.8 19.8,29.7" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="9.9,19.8 19.8,29.7 9.9,29.7" data-pal="p" data-shade="darker" fill="#008eab" stroke="#008eab" />
+            <polygon points="19.8,19.8 29.7,19.8 19.8,29.7" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="29.7,19.8 29.7,29.7 19.8,29.7" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="29.7,19.8 39.6,19.8 29.7,29.7" data-pal="p" data-shade="lighter" fill="#a3deea" stroke="#a3deea" />
+            <polygon points="0,29.7 9.9,29.7 9.9,39.6" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="0,29.7 9.9,39.6 0,39.6" data-pal="p" data-shade="medium" fill="#33b5d0" stroke="#33b5d0" />
+            <polygon points="9.9,29.7 19.8,29.7 9.9,39.6" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="19.8,29.7 19.8,39.6 9.9,39.6" data-pal="p" data-shade="dark" fill="#0099b8" stroke="#0099b8" />
+            <polygon points="19.8,29.7 29.7,29.7 19.8,39.6" data-pal="p" data-shade="lighter" fill="#a3deea" stroke="#a3deea" />
+            <polygon points="0,39.6 9.9,39.6 0,49.5" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="9.9,39.6 9.9,49.5 0,49.5" data-pal="p" data-shade="light" fill="#6bcadd" stroke="#6bcadd" />
+            <polygon points="9.9,39.6 19.8,39.6 9.9,49.5" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+            <polygon points="0,49.5 9.9,49.5 0,59.4" data-pal="p" data-shade="base" fill="#00A3C4" stroke="#00A3C4" />
+    </g>
+
+
+<g stroke-width="0.25" stroke-linejoin="round" transform="translate(297 210) scale(-0.4 -0.4)">
+            <polygon points="0,0 9.9,0 0,9.9" data-pal="s" data-shade="darkest" fill="#be571a" stroke="#be571a" />
+            <polygon points="9.9,0 9.9,9.9 0,9.9" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="9.9,0 19.8,0 19.8,9.9" data-pal="s" data-shade="darkest" fill="#be571a" stroke="#be571a" />
+            <polygon points="9.9,0 19.8,9.9 9.9,9.9" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="19.8,0 29.7,0 19.8,9.9" data-pal="s" data-shade="darkest" fill="#be571a" stroke="#be571a" />
+            <polygon points="29.7,0 29.7,9.9 19.8,9.9" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="29.7,0 39.6,0 39.6,9.9" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="29.7,0 39.6,9.9 29.7,9.9" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="39.6,0 49.5,0 39.6,9.9" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="49.5,0 49.5,9.9 39.6,9.9" data-pal="s" data-shade="light" fill="#f8ab7e" stroke="#f8ab7e" />
+            <polygon points="49.5,0 59.4,0 49.5,9.9" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="0,9.9 9.9,9.9 9.9,19.8" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="0,9.9 9.9,19.8 0,19.8" data-pal="s" data-shade="darkest" fill="#be571a" stroke="#be571a" />
+            <polygon points="9.9,9.9 19.8,9.9 9.9,19.8" data-pal="s" data-shade="darker" fill="#d3611d" stroke="#d3611d" />
+            <polygon points="19.8,9.9 19.8,19.8 9.9,19.8" data-pal="s" data-shade="darker" fill="#d3611d" stroke="#d3611d" />
+            <polygon points="19.8,9.9 29.7,9.9 29.7,19.8" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="19.8,9.9 29.7,19.8 19.8,19.8" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="29.7,9.9 39.6,9.9 29.7,19.8" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="39.6,9.9 39.6,19.8 29.7,19.8" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="39.6,9.9 49.5,9.9 39.6,19.8" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="0,19.8 9.9,19.8 0,29.7" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="9.9,19.8 9.9,29.7 0,29.7" data-pal="s" data-shade="darker" fill="#d3611d" stroke="#d3611d" />
+            <polygon points="9.9,19.8 19.8,19.8 19.8,29.7" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="9.9,19.8 19.8,29.7 9.9,29.7" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="19.8,19.8 29.7,19.8 19.8,29.7" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="29.7,19.8 29.7,29.7 19.8,29.7" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="29.7,19.8 39.6,19.8 29.7,29.7" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="0,29.7 9.9,29.7 9.9,39.6" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="0,29.7 9.9,39.6 0,39.6" data-pal="s" data-shade="dark" fill="#e4681f" stroke="#e4681f" />
+            <polygon points="9.9,29.7 19.8,29.7 9.9,39.6" data-pal="s" data-shade="light" fill="#f8ab7e" stroke="#f8ab7e" />
+            <polygon points="19.8,29.7 19.8,39.6 9.9,39.6" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="19.8,29.7 29.7,29.7 19.8,39.6" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+            <polygon points="0,39.6 9.9,39.6 0,49.5" data-pal="s" data-shade="light" fill="#f8ab7e" stroke="#f8ab7e" />
+            <polygon points="9.9,39.6 9.9,49.5 0,49.5" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="9.9,39.6 19.8,39.6 9.9,49.5" data-pal="s" data-shade="medium" fill="#f58c4d" stroke="#f58c4d" />
+            <polygon points="0,49.5 9.9,49.5 0,59.4" data-pal="s" data-shade="base" fill="#F36F21" stroke="#F36F21" />
+    </g>
+        </svg>
+
+        <!-- 1. KOP LAMPIRAN -->
+        <div class="relative z-10 px-8 shrink-0" data-tr-part="kop">
+            <div class="tr-kop flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img src="http://localhost/images/certificates/logo_surabaya.png" alt="Pemerintah Kota Surabaya" class="tr-logo w-auto object-contain"
+                         onerror="this.onerror=null; this.src='http://localhost/images/certificates/logo_surabaya.png';">
+                    <img src="http://localhost/images/certificates/logo_dispusip.png" alt="Dinas Perpustakaan dan Kearsipan" class="tr-logo w-auto object-contain"
+                         onerror="this.onerror=null; this.src='http://localhost/images/logos/dispusip.png';">
+                    <div class="leading-tight">
+                        <div class="font-bold text-[10px] uppercase tracking-[0.14em] text-slate-500">Pemerintah Kota Surabaya</div>
+                        <div class="tr-kop-title font-black text-slate-900 uppercase">Dinas Perpustakaan dan Kearsipan</div>
+                    </div>
+                </div>
+
+                <div class="text-right leading-tight">
+                    <div class="tr-kop-title font-black uppercase tracking-[0.1em] text-slate-900">Lampiran Transkrip Nilai Magang</div>
+                    <div class="font-mono text-[11px] text-slate-700 font-bold mt-1">Nomor : 400.14.5.4/0001/436.7.17/2026</div>
+                    <div class="text-[10px] text-slate-500 font-semibold" data-tr-page-label>Halaman 2 dari 2</div>
+                </div>
+            </div>
+            <div class="h-[3px] rounded-full" style="background: linear-gradient(90deg, #00A3C4, #F36F21);"></div>
+        </div>
+
+        <!-- 2. ISI: BIODATA + TABEL NILAI (di tengah ruang tersisa agar komposisi seimbang) -->
+        <div class="tr-body relative z-10 flex-1 flex flex-col justify-center px-8" data-tr-part="body">
+
+            <!-- Biodata -->
+            <div class="tr-bio shrink-0 grid grid-cols-2 gap-x-10 rounded-2xl px-6" data-tr-bio style="background-color: #f0f9fb; border: 1px solid #a3deea;">
+                <table class="w-full">
+                    <tr>
+                        <td class="w-36 text-slate-500">Nama Peserta Magang</td>
+                        <td class="w-3 text-slate-400">:</td>
+                        <td class="font-bold text-slate-900">Peserta Contoh Satu</td>
+                    </tr>
+                    <tr>
+                        <td class="text-slate-500">NIM</td>
+                        <td class="text-slate-400">:</td>
+                        <td class="font-bold text-slate-900">0000000001</td>
+                    </tr>
+                    <tr>
+                        <td class="text-slate-500">Program Studi</td>
+                        <td class="text-slate-400">:</td>
+                        <td class="text-slate-800">Manajemen</td>
+                    </tr>
+                </table>
+                <table class="w-full">
+                    <tr>
+                        <td class="w-36 text-slate-500">Universitas Asal</td>
+                        <td class="w-3 text-slate-400">:</td>
+                        <td class="font-bold text-slate-900">Universitas Contoh</td>
+                    </tr>
+                    <tr>
+                        <td class="text-slate-500">Unit Kerja Magang</td>
+                        <td class="text-slate-400">:</td>
+                        <td class="text-slate-800">Bidang Pengelolaan Arsip</td>
+                    </tr>
+                    <tr>
+                        <td class="text-slate-500">Periode Magang</td>
+                        <td class="text-slate-400">:</td>
+                        <td class="text-slate-800">10/08/2026 s.d. 10/10/2026</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Tabel nilai (selalu terang) -->
+            <div class="shrink-0 overflow-hidden rounded-2xl bg-white" style="border: 1px solid #a3deea;">
+                <table class="tr-table w-full text-left text-slate-800" style="border-collapse: collapse;">
+                    <thead>
+                        <tr class="font-bold uppercase tracking-wider text-slate-800" style="background-color: #d9f1f6;">
+                            <th class="text-center w-12">No</th>
+                            <th>Komponen Penilaian &amp; Aspek Kompetensi Magang</th>
+                            <th class="text-center w-24">Bobot</th>
+                            <th class="text-center w-28">Skor (0-100)</th>
+                            <th class="text-center w-36">Skor Tertimbang</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                                                    <tr data-row="band" style="background-color: #f0f9fb; border-top: 1px solid #a3deea;">
+                                <td class="text-center font-black text-slate-900">A</td>
+                                <td colspan="4" class="font-bold uppercase tracking-wide text-slate-900">
+                                    Penilaian Pembimbing Lapangan Dinas (Dinas Perpustakaan dan Kearsipan)
+                                </td>
+                            </tr>
+                                                            <tr data-row="aspect" style="border-top: 1px solid #e2e8f0;">
+                                    <td class="text-center text-slate-400">1</td>
+                                    <td class="font-medium">Disiplin, Kehadiran, &amp; Ketaatan Tata Tertib Kedinasan</td>
+                                    <td></td>
+                                    <td class="text-center font-bold">90</td>
+                                    <td></td>
+                                </tr>
+                                                            <tr data-row="aspect" style="border-top: 1px solid #e2e8f0;">
+                                    <td class="text-center text-slate-400">2</td>
+                                    <td class="font-medium">Kinerja Teknis, Kualitas Output Proyek, &amp; Tanggung Jawab Kerja</td>
+                                    <td></td>
+                                    <td class="text-center font-bold">92</td>
+                                    <td></td>
+                                </tr>
+                                                            <tr data-row="aspect" style="border-top: 1px solid #e2e8f0;">
+                                    <td class="text-center text-slate-400">3</td>
+                                    <td class="font-medium">Inisiatif, Komunikasi Lapangan, &amp; Penyusunan Laporan Dinas</td>
+                                    <td></td>
+                                    <td class="text-center font-bold">94</td>
+                                    <td></td>
+                                </tr>
+                                                        <tr data-row="subtotal" class="font-bold" style="background-color: #f8fafc; border-top: 1px solid #a3deea;">
+                                <td colspan="2" class="text-right text-slate-700">Subtotal Nilai Dinas (Rata-rata):</td>
+                                <td class="text-center">40%</td>
+                                <td class="text-center">92</td>
+                                <td class="text-center font-black text-slate-900">
+                                    36.8
+                                </td>
+                            </tr>
+                        
+                                                    <tr data-row="band" style="background-color: #f0f9fb; border-top: 1px solid #a3deea;">
+                                <td class="text-center font-black text-slate-900">B</td>
+                                <td colspan="4" class="font-bold uppercase tracking-wide text-slate-900">
+                                    Penilaian Akademik Pembimbing
+                                </td>
+                            </tr>
+                                                            <tr data-row="aspect" style="border-top: 1px solid #e2e8f0;">
+                                    <td class="text-center text-slate-400">1</td>
+                                    <td class="font-medium">Penguasaan Materi, Teori Ilmiah, &amp; Solusi Teknis Magang</td>
+                                    <td></td>
+                                    <td class="text-center font-bold">80</td>
+                                    <td></td>
+                                </tr>
+                                                            <tr data-row="aspect" style="border-top: 1px solid #e2e8f0;">
+                                    <td class="text-center text-slate-400">2</td>
+                                    <td class="font-medium">Kualitas, Sistematika Penulisan, &amp; Ketajaman Analisis Laporan Akhir</td>
+                                    <td></td>
+                                    <td class="text-center font-bold">82</td>
+                                    <td></td>
+                                </tr>
+                                                            <tr data-row="aspect" style="border-top: 1px solid #e2e8f0;">
+                                    <td class="text-center text-slate-400">3</td>
+                                    <td class="font-medium">Sikap, Komunikasi, &amp; Keaktifan Konsultasi Bimbingan</td>
+                                    <td></td>
+                                    <td class="text-center font-bold">84</td>
+                                    <td></td>
+                                </tr>
+                                                        <tr data-row="subtotal" class="font-bold" style="background-color: #f8fafc; border-top: 1px solid #a3deea;">
+                                <td colspan="2" class="text-right text-slate-700">Subtotal Nilai Pembimbing (Rata-rata):</td>
+                                <td class="text-center">60%</td>
+                                <td class="text-center">82</td>
+                                <td class="text-center font-black text-slate-900">
+                                    49.2
+                                </td>
+                            </tr>
+                        
+                        <!-- Nilai akhir: formal, satu warna teks (predikat sudah dijelaskan di keterangan skala) -->
+                        <tr data-row="final" class="font-black text-slate-900" style="background-color: #d9f1f6; border-top: 2px solid #00A3C4;">
+                            <td colspan="2" class="text-right uppercase tracking-wider">Nilai Akhir Total &amp; Mutu:</td>
+                            <td class="text-center">100%</td>
+                            <td class="tr-final-score text-center">86</td>
+                            <td class="text-center uppercase tracking-wide">Grade A</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. KETERANGAN SKALA NILAI & PERNYATAAN KEABSAHAN -->
+        <div class="relative z-10 shrink-0 px-8 pt-3 flex items-end justify-between gap-8" data-tr-part="footer" style="border-top: 1px solid #a3deea;">
+            <div>
+                <p class="font-bold text-[10px] uppercase tracking-wider text-slate-700">Keterangan Skala Predikat &amp; Mutu Nilai:</p>
+                <p class="text-[10.5px] text-slate-600 mt-0.5">
+                    <strong>A (85 - 100)</strong> : Sangat Memuaskan &bull;
+                    <strong>B (70 - 84)</strong> : Memuaskan &bull;
+                    <strong>C (55 - 69)</strong> : Cukup
+                </p>
+            </div>
+            <div class="text-right text-[10px] text-slate-500 max-w-md leading-snug">
+                <p class="font-semibold text-slate-700">
+                    Lampiran transkrip nilai ini merupakan satu kesatuan sah dan tak terpisahkan dari Sertifikat Magang Nomor: <span class="font-bold text-slate-900">400.14.5.4/0001/436.7.17/2026</span>.
+                </p>
+                <p class="text-[9px] text-slate-400 mt-0.5">Telah disahkan dan terverifikasi secara elektronik melalui Tanda Tangan Elektronik (TTE) pada lembar utama.</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+    (function () {
+        var LEVELS = ['normal', 'compact', 'tight'];
+        var SAFE_BOTTOM = 16; // px di atas tepi lembar: strip bawah (9px) + sedikit ruang
+
+        function part(sheet, name) {
+            return sheet.querySelector(':scope > [data-tr-part="' + name + '"]');
+        }
+
+        function rowsOf(sheet) {
+            return sheet.querySelector('.tr-table tbody');
+        }
+
+        function fits(sheet) {
+            var limit = sheet.clientHeight - SAFE_BOTTOM;
+            return ['body', 'footer'].every(function (name) {
+                var el = part(sheet, name);
+                return !el || el.hidden || el.offsetTop + el.offsetHeight <= limit;
+            });
+        }
+
+        // Kembalikan ke keadaan awal agar pengukuran bisa diulang (font selesai dimuat, sebelum cetak)
+        function reset(sheet) {
+            if (sheet._trCont) {
+                sheet._trCont.forEach(function (cont) {
+                    (cont.closest('.sheet-scale-wrap') || cont).remove();
+                });
+            }
+            sheet._trCont = [];
+            sheet._trRows = sheet._trRows || Array.prototype.slice.call(rowsOf(sheet).children);
+            var body = rowsOf(sheet);
+            sheet._trRows.forEach(function (row) { body.appendChild(row); });
+            part(sheet, 'footer').hidden = false;
+            sheet.removeAttribute('data-tr-paged');
+        }
+
+        function makeContinuation(first) {
+            var cont = first.cloneNode(true);
+            cont.setAttribute('data-tr-cont', '1');
+            cont.setAttribute('data-tr-paged', '1');
+            var bio = cont.querySelector('[data-tr-bio]');
+            if (bio) { bio.remove(); }
+            rowsOf(cont).innerHTML = '';
+            part(cont, 'footer').hidden = false;
+            first._trCont.push(cont);
+            return cont;
+        }
+
+        function insertAfter(sheet, node) {
+            var anchor = sheet.closest('.sheet-scale-wrap') || sheet;
+            anchor.parentNode.insertBefore(node, anchor.nextSibling);
+        }
+
+        function moveLastRow(from, to) {
+            to.insertBefore(from.lastElementChild, to.firstChild);
+        }
+
+        function kind(row) {
+            return row ? row.getAttribute('data-row') : null;
+        }
+
+        function paginate(first) {
+            var current = first;
+            var guard = 0;
+            first.setAttribute('data-tr-paged', '1');
+
+            while (!fits(current) && guard++ < 20) {
+                part(current, 'footer').hidden = true;
+                var next = makeContinuation(first);
+                insertAfter(current, next);
+
+                var from = rowsOf(current);
+                var to = rowsOf(next);
+
+                while (!fits(current) && from.children.length > 1) {
+                    moveLastRow(from, to);
+                }
+                // Keterangan skala selalu ditemani baris nilai, tidak berdiri sendiri di lembar baru
+                while (to.children.length < 2 && from.children.length > 1) {
+                    moveLastRow(from, to);
+                }
+                // Judul bagian tidak boleh menjadi baris terakhir lembar
+                while (kind(from.lastElementChild) === 'band' && from.children.length > 1) {
+                    moveLastRow(from, to);
+                }
+                // Subtotal tidak boleh membuka lembar tanpa minimal satu aspek di atasnya
+                while (kind(to.firstElementChild) === 'subtotal' && kind(from.lastElementChild) === 'aspect' && from.children.length > 1) {
+                    moveLastRow(from, to);
+                }
+                current = next;
+            }
+        }
+
+        function layoutTranscript(sheet) {
+            reset(sheet);
+            var chosen = LEVELS.filter(function (level) {
+                sheet.setAttribute('data-density', level);
+                return fits(sheet);
+            })[0];
+            sheet.setAttribute('data-density', chosen || 'tight');
+            if (!chosen) {
+                paginate(sheet);
+            }
+
+            var total = 2 + sheet._trCont.length;
+            [sheet].concat(sheet._trCont).forEach(function (page, index) {
+                var label = page.querySelector('[data-tr-page-label]');
+                if (label) { label.textContent = 'Halaman ' + (index + 2) + ' dari ' + total; }
+            });
+        }
+
+        function layoutAll() {
+            document.querySelectorAll('.transcript-sheet:not([data-tr-cont])').forEach(layoutTranscript);
+            fit();
+            document.documentElement.setAttribute('data-cert-layout', 'done');
+        }
+
+        function clearScale() {
+            document.querySelectorAll('.certificate-sheet').forEach(function (sheet) {
+                sheet.style.transform = 'none';
+                var wrap = sheet.closest('.sheet-scale-wrap');
+                if (wrap) { wrap.style.height = ''; wrap.style.width = ''; }
+            });
+        }
+
+        function fit() {
+            var available = document.documentElement.clientWidth - 16;
+            document.querySelectorAll('.certificate-sheet').forEach(function (sheet) {
+                var wrap = sheet.closest('.sheet-scale-wrap');
+                if (!wrap) {
+                    wrap = document.createElement('div');
+                    wrap.className = 'sheet-scale-wrap';
+                    sheet.parentNode.insertBefore(wrap, sheet);
+                    wrap.appendChild(sheet);
+                }
+                sheet.style.transform = 'none';
+                var w = sheet.offsetWidth, h = sheet.offsetHeight;
+                var styles = getComputedStyle(sheet);
+                var mt = parseFloat(styles.marginTop) || 0, mb = parseFloat(styles.marginBottom) || 0;
+                var scale = Math.min(1, available / w);
+                sheet.style.transform = scale < 1 ? 'scale(' + scale + ')' : 'none';
+                sheet.style.marginLeft = scale < 1 ? '0' : '';
+                wrap.style.width = scale < 1 ? (w * scale) + 'px' : '';
+                wrap.style.height = scale < 1 ? (h * scale + (mt + mb) * scale) + 'px' : '';
+            });
+        }
+
+        fit();
+        window.addEventListener('resize', fit);
+        window.addEventListener('load', layoutAll);
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(layoutAll);
+        }
+        window.addEventListener('beforeprint', function () {
+            clearScale();
+            document.querySelectorAll('.transcript-sheet:not([data-tr-cont])').forEach(layoutTranscript);
+            clearScale();
+        });
+        window.addEventListener('afterprint', fit);
+    })();
+</script>
+</body>
+</html>
