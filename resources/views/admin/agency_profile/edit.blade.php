@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-bold text-xl text-slate-800 leading-tight">
-            {{ __('Pengaturan Profil Instansi & TTD Surat Balasan') }}
+            {{ __('Pengaturan Profil Instansi dan TTD Surat Balasan') }}
         </h2>
     </x-slot>
 
@@ -46,11 +46,11 @@
                 @method('PUT')
                 <input type="hidden" name="agency_id" value="{{ $agencyProfile->id ?? $profile->id }}">
 
-                <!-- 1. KARTU INFORMASI INSTANSI & KOP SURAT -->
+                <!-- 1. KARTU INFORMASI INSTANSI dan KOP SURAT -->
                 <div class="bg-white shadow-sm rounded-3xl p-6 sm:p-8 border border-slate-100 space-y-4">
                     <h3 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center space-x-2">
                         <span></span>
-                        <span>Identitas Pemerintah & Instansi Kerja</span>
+                        <span>Identitas Pemerintah dan Instansi Kerja</span>
                     </h3>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

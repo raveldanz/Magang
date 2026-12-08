@@ -62,7 +62,7 @@
                 <div class="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-blue-50/90 to-indigo-50/80 border border-blue-200/80 shadow-2xs space-y-2.5">
                     <div class="flex items-center gap-2 text-blue-900 font-bold text-xs uppercase tracking-wider">
                         <svg class="w-4 h-4 text-blue-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                        <span>Pencarian Cepat Master Kampus & Sekolah (PDDikti / Kemendikdasmen)</span>
+                        <span>Pencarian Cepat Master Kampus dan Sekolah (PDDikti / Kemendikdasmen)</span>
                     </div>
                     <p class="text-xs text-slate-600">
                         Cari nama kampus atau singkatan resmi (misal: "Brawijaya", "UNAIR", "Telkom") untuk mengisi formulir secara otomatis tanpa perlu mengetik manual.

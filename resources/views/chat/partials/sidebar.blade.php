@@ -6,7 +6,7 @@
         <div class="flex items-center justify-between gap-2">
             <div class="min-w-0">
                 <h1 class="text-lg font-extrabold text-slate-900 leading-tight">Pesan</h1>
-                <p class="text-xs text-slate-500 truncate">Chat dengan mentor, pembimbing, dinas & kampus</p>
+                <p class="text-xs text-slate-500 truncate">Chat dengan mentor, pembimbing, dinas dan kampus</p>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
                 {{-- Pengaturan notifikasi --}}

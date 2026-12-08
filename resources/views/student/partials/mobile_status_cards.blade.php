@@ -1,5 +1,5 @@
                 <!-- ==================================================== -->
-                <!-- 4 & 5. MOBILE VIEW: STATUS CARDS & DETAIL PENEMPATAN  -->
+                <!-- 4 dan 5. MOBILE VIEW: STATUS CARDS dan DETAIL PENEMPATAN  -->
                 <!-- ==================================================== -->
                 <div class="block md:hidden space-y-3.5">
 

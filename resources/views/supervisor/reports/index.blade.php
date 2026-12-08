@@ -54,7 +54,7 @@
                 </div>
             </div>
 
-            <!-- 2. Filter Bar Rapi & Kondusif -->
+            <!-- 2. Filter Bar Rapi dan Kondusif -->
             @php $filterAktif = (bool) ($searchQuery || $unitFilter || $statusFilter); @endphp
             <form method="GET" action="{{ route('supervisor.reports.index') }}" x-data="{ buka: @js($filterAktif) }" class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-col md:flex-row gap-3">
                 <button type="button" @click="buka = !buka" :aria-expanded="buka.toString()" class="sm:hidden w-full min-h-[48px] inline-flex items-center justify-between gap-2 text-base font-bold text-slate-900"><span>Cari atau saring laporan</span><svg class="w-5 h-5 transition" :class="buka && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg></button>
@@ -216,7 +216,7 @@
 
                             <div class="pt-1">
                                 <a href="{{ route('supervisor.reports.show', $item->id) }}" class="min-h-[52px] sm:min-h-0 w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-base sm:text-xs font-bold rounded-xl text-center flex items-center justify-center transition">
-                                    Lihat Detail Laporan & Proyek
+                                    Lihat Detail Laporan dan Proyek
                                 </a>
                             </div>
                         </div>

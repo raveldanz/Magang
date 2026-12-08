@@ -40,7 +40,7 @@ class SystemHealth
         $issues = [];
         if (! $schedulerLast || $schedulerLast->lt(now()->subMinutes(self::STALE_MINUTES))) {
             $issues[] = 'Scheduler tidak berjalan'.($schedulerLast ? ' sejak '.$schedulerLast->diffForHumans() : '')
-                .' — aktivasi magang otomatis & pengingat masa magang berakhir tidak diproses. Pasang cron "php artisan schedule:run" tiap menit (atau "php artisan schedule:work" saat development).';
+                .' — aktivasi magang otomatis dan pengingat masa magang berakhir tidak diproses. Pasang cron "php artisan schedule:run" tiap menit (atau "php artisan schedule:work" saat development).';
         }
         $queueStuck = $oldestPending && Carbon::createFromTimestamp((int) $oldestPending)->lt(now()->subMinutes(self::STALE_MINUTES));
         if ($schedulerLast && (! $queueLast || $queueLast->lt(now()->subMinutes(self::STALE_MINUTES)) || $queueStuck)) {

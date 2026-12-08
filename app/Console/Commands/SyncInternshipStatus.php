@@ -105,7 +105,7 @@ class SyncInternshipStatus extends Command
                     ]);
                 }
                 $completed++;
-                $this->line(" - {$app->user?->name} (ID: {$app->id}) -> masa magang berakhir & syarat lengkap: COMPLETED.");
+                $this->line(" - {$app->user?->name} (ID: {$app->id}) -> masa magang berakhir dan syarat lengkap: COMPLETED.");
 
                 continue;
             }
@@ -132,7 +132,7 @@ class SyncInternshipStatus extends Command
 
             $sent = $reminders->once($app, $app->user_id, 'lewat_peserta', Carbon::parse($today), fn () => SystemNotification::send(
                 'Masa Magang Telah Berakhir',
-                "Masa magang Anda telah berakhir {$daysPast} hari lalu [Menunggu Evaluasi Mentor/Kelulusan], karena {$missingText}. Segera lengkapi agar status kelulusan & sertifikat dapat diterbitkan.",
+                "Masa magang Anda telah berakhir {$daysPast} hari lalu [Menunggu Evaluasi Mentor/Kelulusan], karena {$missingText}. Segera lengkapi agar status kelulusan dan sertifikat dapat diterbitkan.",
                 $app->user_id,
                 null,
                 route('student.final_report.index', [], false),
@@ -146,7 +146,7 @@ class SyncInternshipStatus extends Command
             if ($mentor) {
                 $mentorSent = $reminders->once($app, $mentor->id, 'lewat_mentor', Carbon::parse($today), fn () => SystemNotification::send(
                     'Peserta Magang Melewati Masa Magang',
-                    "Masa magang {$app->user?->name} berakhir {$daysPast} hari lalu [Menunggu Evaluasi Mentor/Kelulusan], namun {$missingText}. Mohon tinjau laporan akhir & lengkapi evaluasi mentor lapangan.",
+                    "Masa magang {$app->user?->name} berakhir {$daysPast} hari lalu [Menunggu Evaluasi Mentor/Kelulusan], namun {$missingText}. Mohon tinjau laporan akhir dan lengkapi evaluasi mentor lapangan.",
                     $mentor->id,
                     null,
                     route('mentor.dashboard', [], false),

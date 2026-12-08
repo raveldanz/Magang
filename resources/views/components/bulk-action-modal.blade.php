@@ -114,7 +114,7 @@ x-cloak>
             <!-- Scrollable Content Body -->
             <div class="flex-1 overflow-y-auto space-y-4 pr-1">
                 
-                <!-- LAPIS 1: Audit & Preview Affected Users -->
+                <!-- LAPIS 1: Audit dan Preview Affected Users -->
                 <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2">
                     <div class="flex items-center justify-between text-xs font-bold text-slate-700">
                         <span class="flex items-center gap-1.5 text-slate-800 font-extrabold">
@@ -148,7 +148,7 @@ x-cloak>
                     </p>
                 </div>
 
-                <!-- LAPIS 2: Pernyataan & Kesadaran Risiko Checkbox -->
+                <!-- LAPIS 2: Pernyataan dan Kesadaran Risiko Checkbox -->
                 <div class="space-y-1.5">
                     <div class="flex items-center gap-1.5 text-xs font-extrabold text-slate-800">
                         <span class="w-5 h-5 rounded-full bg-slate-200 text-slate-700 flex items-center justify-center text-[10px]">2</span>

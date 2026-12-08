@@ -1093,7 +1093,7 @@ class ChatPresenter
                 'is_urgent' => true,
                 'role_group' => $roleGroup,
                 'priority_rank' => 2,
-                'hint' => 'Laporan & evaluasi lengkap, siap diterbitkan sertifikat',
+                'hint' => 'Laporan dan evaluasi lengkap, siap diterbitkan sertifikat',
             ];
         }
 

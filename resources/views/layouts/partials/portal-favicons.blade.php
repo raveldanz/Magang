@@ -4,7 +4,7 @@
     <link rel="apple-touch-icon" href="{{ $portalFavicon }}">
 @else
     @if (($faviconVariant ?? 'app') === 'public')
-        <!-- Favicon Resmi Pemerintah Kota Surabaya & Dispusip -->
+        <!-- Favicon Resmi Pemerintah Kota Surabaya dan Dispusip -->
     @else
         <!-- Favicon Portal Magang (Official Dispusip) -->
     @endif

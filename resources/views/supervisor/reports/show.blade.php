@@ -26,7 +26,7 @@
     <div class="py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <!-- 1. Data Informasi Pembimbing & Periode -->
+            <!-- 1. Data Informasi Pembimbing dan Periode -->
             <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs">
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs sm:text-sm">
                     <div>
@@ -73,7 +73,7 @@
                         @foreach ($projects as $proj)
                             <a href="{{ route('projects.show', $proj->id) }}"
                                class="p-4 rounded-2xl border border-slate-200 bg-white hover:border-blue-500 hover:shadow-xs transition flex gap-3.5 items-start group">
-                                <!-- Thumbnail Rapi & Terkendali -->
+                                <!-- Thumbnail Rapi dan Terkendali -->
                                 <div class="w-20 h-20 sm:w-22 sm:h-22 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 relative">
                                     <img src="{{ $proj->photo_url }}" alt="{{ $proj->title }}" class="w-full h-full object-cover group-hover:scale-105 transition duration-200">
                                 </div>
@@ -156,12 +156,12 @@
                 @endif
             </div>
 
-            <!-- 4. Ringkasan Nilai & Evaluasi (Read-Only) -->
+            <!-- 4. Ringkasan Nilai dan Evaluasi (Read-Only) -->
             @if ($evaluation)
                 <div class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/90 shadow-2xs space-y-4">
                     <div class="pb-3 border-b border-slate-100">
                         <h3 class="font-bold text-base text-slate-900">
-                            Evaluasi & Nilai Akhir
+                            Evaluasi dan Nilai Akhir
                         </h3>
                         <p class="text-xs text-slate-600 mt-0.5">
                             Rekapitulasi penilaian kinerja magang dari pembimbing lapangan dan pembimbing

@@ -56,7 +56,7 @@ class InstitutionSyncController extends Controller
         $first = $sync->firstStep($run);
         RunInstitutionSyncStep::dispatch($run->id, $first['step'], $first['page']);
 
-        return back()->with('success', 'Sinkron dimulai. Progresnya tampil di panel data sekolah & kampus.');
+        return back()->with('success', 'Sinkron dimulai. Progresnya tampil di panel data sekolah dan kampus.');
     }
 
     public function status(Request $request): JsonResponse

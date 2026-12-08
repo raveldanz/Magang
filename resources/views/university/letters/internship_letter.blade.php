@@ -129,7 +129,7 @@
 </head>
 <body class="antialiased">
     @php
-        // Institusi pengirim berupa sekolah (SMK/SMA/MA): kalimat PKL, NIS, jurusan & kelas
+        // Institusi pengirim berupa sekolah (SMK/SMA/MA): kalimat PKL, NIS, jurusan dan kelas
         $isSchool = (bool) ($university?->isSchool() || $profile?->isSchoolStudent());
     @endphp
 
@@ -190,7 +190,7 @@
         <!-- Garis Ganda Pembatas Kop -->
         <div class="kop-border"></div>
 
-        <!-- 2. NOMOR SURAT & PERIHAL -->
+        <!-- 2. NOMOR SURAT dan PERIHAL -->
         <div class="flex justify-between items-start text-[12px] mb-6">
             <div class="space-y-1">
                 <table class="text-[12px]">
@@ -263,7 +263,7 @@
             </table>
         </div>
 
-        <!-- 6. DETAIL PENEMPATAN & PEMBIMBING -->
+        <!-- 6. DETAIL PENEMPATAN dan PEMBIMBING -->
         <div class="text-[12px] text-justify space-y-3 mb-4">
             <p>
                 Peserta Magang yang bersangkutan telah diterima dan ditugaskan untuk menjalankan kegiatan magang dengan rincian sebagai berikut:
@@ -322,7 +322,7 @@
                 <!-- Spasi Tanda Tangan / Stempel -->
                 <div class="h-20 flex items-center">
                     <span class="text-[10px] text-gray-300 font-sans italic border border-dashed border-gray-200 px-3 py-1 rounded">
-                        [ Tanda Tangan & Cap Resmi ]
+                        [ Tanda Tangan dan Cap Resmi ]
                     </span>
                 </div>
 

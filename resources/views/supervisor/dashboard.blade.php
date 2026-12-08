@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <x-page-header 
-            title="Pemantauan Bidang & Kepegawaian Magang" 
+            title="Pemantauan Bidang dan Kepegawaian Magang" 
             description="Pantau kuota penempatan, sebaran peserta magang aktif di 4 Bidang Resmi Dispusip, serta progres persetujuan." 
         />
     </x-slot>
@@ -66,7 +66,7 @@
                 </div>
             </div>
 
-            {{-- 2. TABEL BIDANG PENEMPATAN (SIMPEL & MINIMALIS) --}}
+            {{-- 2. TABEL BIDANG PENEMPATAN (SIMPEL dan MINIMALIS) --}}
             <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
                 <div class="p-5 sm:p-6 bg-slate-50 border-b border-slate-200">
                     <h2 class="text-base sm:text-lg font-bold text-slate-900">
@@ -74,7 +74,7 @@
                     </h2>
                 </div>
 
-                {{-- Tabel Matriks Bidang (Desktop & Tablet) --}}
+                {{-- Tabel Matriks Bidang (Desktop dan Tablet) --}}
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>

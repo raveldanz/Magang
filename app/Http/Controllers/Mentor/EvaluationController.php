@@ -200,9 +200,9 @@ class EvaluationController extends Controller
             $evaluation->nilai_laporan = (int) round((float) $request->nilai_laporan);
             $univ = $placement->application?->user ? app(UniversityResolver::class)->forUser($placement->application->user) : null;
             $evaluation->mentor_aspects = [
-                ['name' => $univ ? $univ->getDinasComponent(1) : 'Kedisiplinan & Tata Tertib Kerja', 'score' => (float) $request->nilai_disiplin],
-                ['name' => $univ ? $univ->getDinasComponent(2) : 'Kinerja Teknis & Kerjasama Tim', 'score' => (float) $request->nilai_kinerja],
-                ['name' => $univ ? $univ->getDinasComponent(3) : 'Inisiatif & Laporan Kedinasan', 'score' => (float) $request->nilai_laporan],
+                ['name' => $univ ? $univ->getDinasComponent(1) : 'Kedisiplinan dan Tata Tertib Kerja', 'score' => (float) $request->nilai_disiplin],
+                ['name' => $univ ? $univ->getDinasComponent(2) : 'Kinerja Teknis dan Kerjasama Tim', 'score' => (float) $request->nilai_kinerja],
+                ['name' => $univ ? $univ->getDinasComponent(3) : 'Inisiatif dan Laporan Kedinasan', 'score' => (float) $request->nilai_laporan],
             ];
         }
         $evaluation->save();

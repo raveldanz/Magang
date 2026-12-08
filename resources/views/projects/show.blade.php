@@ -35,7 +35,7 @@
                 @endphp
 
                 @if($isManagerRole)
-                    {{-- KHUSUS SUPER ADMIN & SUPERVISOR: Tombol 'Kelola Proyek' Elegan dengan Dropdown Lengkap --}}
+                    {{-- KHUSUS SUPER ADMIN dan SUPERVISOR: Tombol 'Kelola Proyek' Elegan dengan Dropdown Lengkap --}}
                     <div x-data="{ menuOpen: false, copied: false }" class="relative w-full sm:w-auto" @click.outside="menuOpen = false" @keydown.escape.window="menuOpen = false">
                         <button @click="menuOpen = !menuOpen" 
                                 type="button" 
@@ -210,19 +210,19 @@
 
                 checkProfanity(text) {
                     const badWords = [
-                        // Kata Kasar Jawa (Surabaya / Jatim & Jateng)
+                        // Kata Kasar Jawa (Surabaya / Jatim dan Jateng)
                         'jancok','jancuk','jancik','dancok','dancuk','damput','jancukan',
                         'ancok','ancuk','cok','cuk','coeg','taek','telek','tai','taik','silit',
                         'matamu','ndasmu','cocotmu','lambemu','modar','peli','gathel','gapleki','tempik','peler',
                         'kenthu','kirik',
-                        // Organ intim & seksual eksplisit
+                        // Organ intim dan seksual eksplisit
                         'kontol','kntl','memek','mmk','jembut','jmbt','ngentot','ngewe','ewe','pantek',
                         'puki','pukimak','pepek','itil','tetek','titit','bocong','dildo','masturbasi',
                         'porno','bokep','vagina','penis','seks',
                         // Umpatan kasar / peyoratif Indonesia
                         'anjing','anjir','anjrit','babi','bangsat','bajingan','brengsek','kampret','asu',
                         'lonte','perek','jablay','goblok','goblog','tolol','idiot','bego','dungu','pekok','geblek',
-                        // Slang & English profanity
+                        // Slang dan English profanity
                         'fuck','fucking','fucked','fucker','motherfucker','mf',
                         'shit','bullshit','bitch','bitches','bastard','asshole','cunt',
                         'dick','dicks','cock','pussy','whore','slut','prick','retard','nigger','fag','faggot'
@@ -320,7 +320,7 @@
     })">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
 
-            <!-- 1. Banner Ringkasan Identitas & Penugasan -->
+            <!-- 1. Banner Ringkasan Identitas dan Penugasan -->
             @php
                 $projectMembers = $project->members;
                 $isGroupWork = $projectMembers->count() > 1;
@@ -416,12 +416,12 @@
                 </div>
             @endif
 
-            <!-- 2. Galeri Tangkapan Layar & Mockup Proyek (Multi-Screenshot Showcase) -->
+            <!-- 2. Galeri Tangkapan Layar dan Mockup Proyek (Multi-Screenshot Showcase) -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-7 shadow-xs space-y-5">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
                     <div class="min-w-0">
                         <h3 class="font-bold text-base sm:text-lg text-slate-900">
-                            Galeri Tangkapan Layar & Dokumentasi Visual Proyek
+                            Galeri Tangkapan Layar dan Dokumentasi Visual Proyek
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5">
                             Koleksi antarmuka aplikasi, alur kerja sistem, dan hasil visual yang dirancang peserta magang
@@ -442,7 +442,7 @@
                 </div>
 
                 @if(!empty($allScreenshots))
-                    <!-- Display Layar Utama (Viewport Penuh, Anti-Pecah & Proporsional) -->
+                    <!-- Display Layar Utama (Viewport Penuh, Anti-Pecah dan Proporsional) -->
                     <div class="space-y-3">
                         <div class="w-full rounded-2xl border border-slate-700 overflow-hidden flex items-center justify-center relative p-3 sm:p-4 min-h-[240px] sm:min-h-[300px] max-h-[580px] shadow-inner"
                              style="background-color: #0f172a;">
@@ -450,7 +450,7 @@
                                  class="max-h-[440px] sm:max-h-[540px] w-auto max-w-full object-contain rounded-xl shadow-2xl transition-all duration-300"
                                  x-on:error="$el.src = '{{ asset('images/logo.png') }}'">
                             
-                            <!-- Overlay Tombol Buka Tab Baru (Vibrant Blue, Jelas & Mudah Dilihat) -->
+                            <!-- Overlay Tombol Buka Tab Baru (Vibrant Blue, Jelas dan Mudah Dilihat) -->
                             <a :href="activePhoto" target="_blank" rel="noopener noreferrer" 
                                class="hidden sm:inline-flex absolute bottom-4 right-4 px-4 py-2.5 text-white text-xs font-bold rounded-xl shadow-xl items-center gap-2 border border-blue-400/40 hover:brightness-110 active:scale-95 transition cursor-pointer z-20"
                                style="background-color: #2563eb; color: #ffffff;"
@@ -496,7 +496,7 @@
             <div class="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-7 shadow-xs space-y-4">
                 <div class="pb-3 border-b border-slate-100">
                     <h3 class="font-bold text-base sm:text-lg text-slate-900">
-                        Deskripsi & Latar Belakang Inovasi
+                        Deskripsi dan Latar Belakang Inovasi
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5">
                         Tujuan pembuatan, ruang lingkup teknologi, dan kontribusi peserta magang selama masa penempatan
@@ -507,7 +507,7 @@
                 </div>
             </div>
 
-            <!-- 4. PUSAT AKSES & BERKAS PROYEK (SPACE BESAR KHUSUS AKSES PROYEK) -->
+            <!-- 4. PUSAT AKSES dan BERKAS PROYEK (SPACE BESAR KHUSUS AKSES PROYEK) -->
             <div class="bg-gradient-to-br from-blue-50/80 via-white to-indigo-50/40 rounded-2xl border-2 border-blue-200/90 p-5 sm:p-8 shadow-xs space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-blue-100">
                     <div>
@@ -516,7 +516,7 @@
                                 Pusat Akses Proyek
                             </span>
                             <h3 class="font-bold text-base sm:text-xl text-slate-900 leading-snug">
-                                Akses Sistem, Repositori & Berkas Inovasi
+                                Akses Sistem, Repositori dan Berkas Inovasi
                             </h3>
                         </div>
                         <p class="text-xs sm:text-sm text-slate-600 mt-1.5 sm:mt-1">
@@ -633,7 +633,7 @@
                 </div>
             </div>
 
-            <!-- 4. Bagian Khusus: Manfaat untuk Masyarakat & Dokumentasi Kegiatan Lapangan -->
+            <!-- 4. Bagian Khusus: Manfaat untuk Masyarakat dan Dokumentasi Kegiatan Lapangan -->
             <div class="bg-gradient-to-br from-emerald-50/60 via-white to-teal-50/30 rounded-2xl border border-emerald-200/80 p-5 sm:p-7 shadow-xs space-y-6">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-emerald-100">
                     <div>
@@ -654,7 +654,7 @@
                 <!-- Narasi Manfaat Nyata -->
                 <div class="p-4 sm:p-5 bg-white rounded-2xl border border-emerald-100 shadow-2xs space-y-2">
                     <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wider block">
-                        Uraian Manfaat & Kontribusi Langsung:
+                        Uraian Manfaat dan Kontribusi Langsung:
                     </span>
                     <div class="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium whitespace-pre-line">
                         {{ $project->community_benefit }}
@@ -734,12 +734,12 @@
                 @endif
             </div>
 
-            <!-- 5. Dokumen Pendukung & Buku Panduan Teknis (PDF / Manual Book) -->
+            <!-- 5. Dokumen Pendukung dan Buku Panduan Teknis (PDF / Manual Book) -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-5 sm:p-7 shadow-xs space-y-4">
                 <div class="pb-3 border-b border-slate-100 flex items-start sm:items-center justify-between gap-3">
                     <div class="min-w-0">
                         <h3 class="font-bold text-base sm:text-lg text-slate-900">
-                            Dokumen Pendukung & Berkas Lampiran Proyek
+                            Dokumen Pendukung dan Berkas Lampiran Proyek
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5">
                             Buku panduan (<em>manual book</em>), laporan teknis, atau proposal luaran magang peserta
@@ -791,7 +791,7 @@
                 @endif
             </div>
 
-            {{-- 4. INTERAKSI PROYEK: LIKE & SHARE RESMI --}}
+            {{-- 4. INTERAKSI PROYEK: LIKE dan SHARE RESMI --}}
             <div class="bg-white rounded-3xl border border-slate-200 p-4 sm:p-6 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 sm:gap-4">
                 <div class="flex flex-wrap items-center justify-between sm:justify-start gap-2.5 sm:gap-3 w-full sm:w-auto">
                     @if ($interactionsEnabled)
@@ -883,12 +883,12 @@
                 <x-section-divider />
             </div>
 
-            {{-- 5. RUANG DISKUSI & ULASAN KOMENTAR --}}
+            {{-- 5. RUANG DISKUSI dan ULASAN KOMENTAR --}}
             <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-8 shadow-sm space-y-6">
                 <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                     <div>
                         <h3 class="text-base sm:text-lg font-black text-slate-900 tracking-tight flex items-center gap-2 flex-wrap">
-                            <span>Ulasan & Diskusi Karya</span>
+                            <span>Ulasan dan Diskusi Karya</span>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800" x-text="commentsCount"></span>
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5">
@@ -982,7 +982,7 @@
                                     </div>
                                 </div>
 
-                                {{-- Aksi Hapus Komentar (Khusus Super Admin & Admin Dinas) --}}
+                                {{-- Aksi Hapus Komentar (Khusus Super Admin dan Admin Dinas) --}}
                                 @if($canModerate || (Auth::check() && Auth::id() === $comment->user_id))
                                     <form method="POST" action="{{ route('projects.comments.destroy', $comment->id) }}" 
                                           onsubmit="return confirm('Apakah Anda yakin ingin menghapus komentar ini?');"

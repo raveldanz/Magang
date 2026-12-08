@@ -1,8 +1,8 @@
 {{--
-    Badge status (pengajuan, review logbook/laporan, akun, feedback) — satu-satunya tempat nama & warna status dirender, di semua role.
+    Badge status (pengajuan, review logbook/laporan, akun, feedback) — satu-satunya tempat nama dan warna status dirender, di semua role.
     Nama = kode sistem (Enum::label), keterangan = Enum::description (lihat App\Enums\StatusType).
 
-    <x-status-badge :status="$app->status" />          ringkas: tabel & area sempit, keterangan jadi tooltip
+    <x-status-badge :status="$app->status" />          ringkas: tabel dan area sempit, keterangan jadi tooltip
                                                         (layar sentuh tanpa hover: keterangan tampil di baris kedua badge)
     <x-status-badge :status="$app->status" stacked />  bertingkat: kartu/panel lapang, keterangan di baris kedua
     :tooltip="..."                                      ganti isi tooltip (mis. alasan penolakan)

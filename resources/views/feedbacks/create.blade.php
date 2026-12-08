@@ -33,7 +33,7 @@
                         <p class="text-xs text-gray-400">Pilih kategori dan tujuan penerima laporan Anda</p>
                     </div>
 
-                    <!-- Kategori & Target Role (Alpine.js Dynamic Form) -->
+                    <!-- Kategori dan Target Role (Alpine.js Dynamic Form) -->
                     <div x-data="{ targetRole: @js(old('target_role', 'super_admin')) }" class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
@@ -59,7 +59,7 @@
                             </div>
                         </div>
 
-                        <!-- Dynamic Specific Target & Priority -->
+                        <!-- Dynamic Specific Target dan Priority -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <!-- Case 1: Super Admin -->
                             <div x-show="targetRole === 'super_admin'" class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 flex items-center gap-3">

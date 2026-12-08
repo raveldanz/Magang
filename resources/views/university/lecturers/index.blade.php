@@ -147,7 +147,7 @@
                                 <x-status-badge type="account" :status="$l->status ?? 'active'" class="shrink-0" />
                             </div>
 
-                            <!-- Baris 2: Beban Bimbingan (Kiri) & Tombol Aksi Sejajar (Kanan) -->
+                            <!-- Baris 2: Beban Bimbingan (Kiri) dan Tombol Aksi Sejajar (Kanan) -->
                             <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-50">
                                 <div class="flex items-center gap-1 text-[9px] shrink-0">
                                     <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
@@ -206,7 +206,7 @@
                     <table class="w-full divide-y divide-slate-100 text-left text-xs">
                         <thead class="bg-slate-50/80 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                             <tr>
-                                <th class="py-3.5 px-4">Nama Pembimbing & Gelar</th>
+                                <th class="py-3.5 px-4">Nama Pembimbing dan Gelar</th>
                                 <th class="py-3.5 px-4">NIDN / NIP</th>
                                 <th class="py-3.5 px-4">Email Resmi (Login)</th>
                                 <th class="py-3.5 px-4 text-center">Beban Bimbingan</th>
@@ -313,7 +313,7 @@
                     @csrf
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                            Nama Lengkap & Gelar Pembimbing <span class="text-rose-500">*</span>
+                            Nama Lengkap dan Gelar Pembimbing <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" name="name" value="{{ old('name') }}" required placeholder="Contoh: Dr. Ir. Ahmad Sudrajat, M.Kom." class="w-full min-h-[44px] sm:min-h-0 text-xs border-slate-200 rounded-xl focus:ring-blue-500 focus:border-blue-500">
                     </div>
@@ -345,7 +345,7 @@
             </div>
         </div>
 
-        <!-- MODAL 2: EDIT DATA & STATUS PEMBIMBING -->
+        <!-- MODAL 2: EDIT DATA dan STATUS PEMBIMBING -->
         <div x-show="showEditModal" 
              x-cloak 
              style="display: none;"
@@ -362,7 +362,7 @@
                 
                 <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
                     <div>
-                        <h3 class="font-bold text-sm sm:text-base text-slate-900">Edit Data & Status Pembimbing</h3>
+                        <h3 class="font-bold text-sm sm:text-base text-slate-900">Edit Data dan Status Pembimbing</h3>
                         <p class="text-[11px] text-slate-400">Perbarui identitas atau status keaktifan pembimbing</p>
                     </div>
                     <button type="button" @click="showEditModal = false" class="inline-flex items-center justify-center h-11 w-11 sm:h-auto sm:w-auto text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
@@ -374,7 +374,7 @@
                     
                     <div>
                         <label class="block text-[11px] font-semibold text-slate-700 uppercase tracking-wider mb-1">
-                            Nama Lengkap & Gelar Pembimbing <span class="text-rose-500">*</span>
+                            Nama Lengkap dan Gelar Pembimbing <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" name="name" x-model="editLecturer.name" required class="w-full min-h-[44px] sm:min-h-0 text-xs border-slate-200 rounded-xl focus:ring-blue-500 focus:border-blue-500">
                     </div>

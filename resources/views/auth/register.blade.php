@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="mx-auto w-full text-center mb-2.5">
-        <!-- Logo Pemkot Surabaya & Dispusip -->
+        <!-- Logo Pemkot Surabaya dan Dispusip -->
         <div class="flex items-center justify-center gap-3 mb-2">
             <a href="/" class="group transition-transform duration-300 hover:scale-105 inline-block focus:outline-none"
                 title="Pemerintah Kota Surabaya">
@@ -139,7 +139,7 @@
                         </svg>
                     </button>
 
-                    <!-- Dropdown Autocomplete Responsif (Anti-Potong Mobile & Desktop) -->
+                    <!-- Dropdown Autocomplete Responsif (Anti-Potong Mobile dan Desktop) -->
                     <div x-show="institutionOpen" x-transition:enter="transition ease-out duration-100"
                         x-transition:enter-start="opacity-0 -translate-y-1"
                         x-transition:enter-end="opacity-100 translate-y-0"
@@ -190,7 +190,7 @@
                 <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
             </div>
 
-            <!-- Password & Confirm Password -->
+            <!-- Password dan Confirm Password -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                     <label for="password"

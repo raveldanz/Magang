@@ -592,12 +592,12 @@ final class SettingRegistry
             category: 'penilaian',
             section: 'kelulusan',
             label: 'Nilai minimum untuk mendapat sertifikat',
-            help: 'Isi 0 untuk menonaktifkan. Peserta dengan nilai akhir di bawah angka ini tidak mendapat sertifikat; Admin Dinas menerbitkan surat keterangan di luar sistem. Sertifikat yang sudah terbit tidak terpengaruh.',
+            help: 'Isi 0 untuk menonaktifkan. Sertifikat peserta dengan nilai akhir di bawah angka ini ditahan, dan peserta mendapat pemberitahuan berisi alasan serta langkah perbaikannya. Peserta dengan nilai cukup dan sertifikat yang sudah terbit tidak terpengaruh.',
             type: 'int',
             default: 0,
             rules: ['required', 'integer', 'between:0,100'],
             usedIn: 'Syarat terbit sertifikat dan dasbor peserta',
-            keywords: ['nilai minimum', 'lulus', 'kelulusan', 'sertifikat', 'surat keterangan'],
+            keywords: ['nilai minimum', 'lulus', 'kelulusan', 'sertifikat', 'tahan sertifikat'],
         );
 
         $list[] = new SettingDefinition(

@@ -40,7 +40,7 @@
                 </nav>
             </div>
 
-            <!-- Filter & Search Bar (Clean Minimalist Form) -->
+            <!-- Filter dan Search Bar (Clean Minimalist Form) -->
             @php $filterAktif = request()->filled('search') || request()->filled('unit_id'); @endphp
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80" x-data="{ buka: {{ $filterAktif ? 'true' : 'false' }} }">
                 <button type="button" @click="buka = !buka" :aria-expanded="buka.toString()" class="sm:hidden w-full min-h-[48px] inline-flex items-center justify-between gap-2 text-base font-bold text-slate-900"><span>Cari atau saring peserta</span><svg class="w-5 h-5 transition" :class="buka && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg></button>
@@ -81,7 +81,7 @@
             {{-- Daftar Mahasiswa Monitoring (Clean Surface) --}}
             <div class="bg-white rounded-2xl shadow-xs overflow-hidden">
                 
-                <!-- 1. TAMPILAN MOBILE & TABLET (< 1024px) -->
+                <!-- 1. TAMPILAN MOBILE dan TABLET (< 1024px) -->
                 <div class="block lg:hidden divide-y divide-slate-100">
                     @forelse ($placements as $placement)
                         @php
@@ -202,7 +202,7 @@
                         <thead>
                             <tr class="bg-slate-50/75 text-xs font-bold text-slate-600 uppercase tracking-wider">
                                 <th class="py-3.5 px-4 w-[24%]">Peserta Magang</th>
-                                <th class="py-3.5 px-4 w-[22%]">Instansi & Unit</th>
+                                <th class="py-3.5 px-4 w-[22%]">Instansi dan Unit</th>
                                 <th class="py-3.5 px-3 w-[10%] text-center">Status</th>
                                 <th class="py-3.5 px-3 w-[11%] text-center">Logbook</th>
                                 <th class="py-3.5 px-3 w-[11%] text-center">Laporan Akhir</th>

@@ -1,12 +1,12 @@
 {{-- Halaman detail kampus (admin): Tab kebijakan penilaian. Di-include dari admin/universities/show.blade.php. --}}
             <!-- ============================================================== -->
-            <!-- TAB 4: KEBIJAKAN PENILAIAN & DOKUMEN                           -->
+            <!-- TAB 4: KEBIJAKAN PENILAIAN dan DOKUMEN                           -->
             <!-- ============================================================== -->
             <div x-show="activeTab === 'policy'" class="space-y-4" style="display: none;">
                 <div class="cc-box bg-white rounded-3xl border border-slate-100 p-6 sm:p-7 shadow-xs space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-5">
                         <div>
-                            <h3 class="font-black text-lg text-slate-900">Kebijakan Evaluasi & Skema Penilaian Magang</h3>
+                            <h3 class="font-black text-lg text-slate-900">Kebijakan Evaluasi dan Skema Penilaian Magang</h3>
                             <p class="text-xs text-slate-500 mt-1">Konfigurasi formula bobot penilaian akhir dan keterlibatan Pembimbing</p>
                         </div>
 

@@ -104,7 +104,7 @@
         $readyCount = ($readyLogbook ? 1 : 0) + ($readyReport ? 1 : 0) + ($readyMentorScore ? 1 : 0) + (! $isMentorOnly && $readyLecturerScore ? 1 : 0);
         $readinessPercent = round(($readyCount / $totalRequirements) * 100);
 
-        // Status Izin Chat & Grup Komunikasi
+        // Status Izin Chat dan Grup Komunikasi
         $chatViewer = auth()->user();
         $canChatStudent = $chatViewer && $student && (int) $chatViewer->id !== (int) $student->id
             && app(\App\Services\Chat\ChatContactDirectory::class)->canContact($chatViewer, $student);
@@ -136,7 +136,7 @@
             <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
                 <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
                     
-                    <!-- Left: Avatar & Identity -->
+                    <!-- Left: Avatar dan Identity -->
                     <div class="flex items-start sm:items-center gap-3.5 min-w-0 w-full lg:w-auto">
                         @if (!empty($profile?->photo_url))
                             <img src="{{ $profile->photo_url }}" alt="{{ $student->name }}" 
@@ -246,9 +246,9 @@
                 <div x-data="{ buka: false }">
                 <button type="button" @click="buka = !buka" :aria-expanded="buka.toString()" class="sm:hidden w-full min-h-[48px] inline-flex items-center justify-between gap-2 text-base font-bold text-slate-900 pt-3.5 border-t border-slate-100"><span>Lihat data magang</span><svg class="w-5 h-5 transition" :class="buka && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg></button>
                 <div :class="{ 'hidden': !buka }" class="hidden sm:!grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-3 sm:pt-3.5 sm:border-t border-slate-100 text-base sm:text-xs">
-                    <!-- 1. Instansi & Bidang -->
+                    <!-- 1. Instansi dan Bidang -->
                     <div class="p-3 sm:p-3.5 rounded-xl bg-slate-50/70 border border-slate-100 min-w-0">
-                        <span class="text-sm sm:text-[10px] font-bold text-slate-500 sm:text-slate-400 uppercase tracking-wider block">Instansi & Bidang</span>
+                        <span class="text-sm sm:text-[10px] font-bold text-slate-500 sm:text-slate-400 uppercase tracking-wider block">Instansi dan Bidang</span>
                         <div class="font-bold text-slate-900 truncate mt-1" title="{{ $agency->agency_name ?? '-' }}">{{ $agency->agency_name ?? '-' }}</div>
                         <div class="text-sm sm:text-[11px] text-slate-500 truncate mt-0.5" title="{{ $unit->name ?? '-' }}">{{ $unit->name ?? '-' }}</div>
                     </div>
@@ -435,7 +435,7 @@
                                 : 'border-transparent text-slate-500 hover:text-slate-700 font-medium'"
                             class="flex-1 sm:flex-initial min-h-[48px] sm:min-h-0 py-3 px-1 border-b-2 text-sm text-center transition cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2">
                         <span class="sm:hidden">Nilai</span>
-                        <span class="hidden sm:inline">{{ $dplEnabled ? 'Evaluasi & Nilai' : 'Nilai Dinas' }}</span>
+                        <span class="hidden sm:inline">{{ $dplEnabled ? 'Evaluasi dan Nilai' : 'Nilai Dinas' }}</span>
                     </button>
 
                     <button type="button" @click="activeTab = 'logbook'"
@@ -478,7 +478,7 @@
             </div>
 
             <!-- ========================================================================= -->
-            <!-- TAB 1: EVALUASI & PENILAIAN -->
+            <!-- TAB 1: EVALUASI dan PENILAIAN -->
             <!-- ========================================================================= -->
             <div x-show="activeTab === 'evaluasi'" class="space-y-6">
 
@@ -756,12 +756,12 @@
                                 <div>
                                     <label class="block text-xs font-semibold text-slate-700 mb-1">Tahapan Bimbingan <span class="text-rose-500">*</span></label>
                                     <select name="stage" required class="w-full text-xs bg-white border-0 ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-600 rounded-xl py-2 px-3 font-medium">
-                                        <option value="Bab 1-3 (Pendahuluan & Metodologi)">Bab 1-3 (Pendahuluan & Metodologi)</option>
-                                        <option value="Analisis Sistem & Pembahasan Masalah">Analisis Sistem & Pembahasan Masalah</option>
+                                        <option value="Bab 1-3 (Pendahuluan dan Metodologi)">Bab 1-3 (Pendahuluan dan Metodologi)</option>
+                                        <option value="Analisis Sistem dan Pembahasan Masalah">Analisis Sistem dan Pembahasan Masalah</option>
                                         <option value="Penyusunan Draf Laporan Akhir">Penyusunan Draf Laporan Akhir</option>
-                                        <option value="Revisi & Penyempurnaan Bab Akhir">Revisi & Penyempurnaan Bab Akhir</option>
+                                        <option value="Revisi dan Penyempurnaan Bab Akhir">Revisi dan Penyempurnaan Bab Akhir</option>
                                         <option value="Persiapan Ujian / Pasca-Magang">Persiapan Ujian / Pasca-Magang</option>
-                                        <option value="Konsultasi Khusus & Evaluasi Kinerja">Konsultasi Khusus & Evaluasi Kinerja</option>
+                                        <option value="Konsultasi Khusus dan Evaluasi Kinerja">Konsultasi Khusus dan Evaluasi Kinerja</option>
                                     </select>
                                 </div>
                             </div>
@@ -773,7 +773,7 @@
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan &amp; Masukan Pembimbing <span class="text-rose-500">*</span></label>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan dan Masukan Pembimbing <span class="text-rose-500">*</span></label>
                                 <textarea name="notes" rows="3" placeholder="Tuliskan arahan revisi atau masukan untuk peserta magang..." required
                                           class="w-full text-xs bg-white border-0 ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-600 rounded-xl py-2 px-3"></textarea>
                             </div>

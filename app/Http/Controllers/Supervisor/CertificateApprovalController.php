@@ -197,9 +197,9 @@ class CertificateApprovalController extends Controller
         $user = Auth::user();
 
         $aspectLabels = [
-            'nilai' => 'Nilai Evaluasi & Transkrip',
-            'identitas' => 'Data Peserta & Magang',
-            'laporan' => 'Validasi Logbook & Laporan Akhir',
+            'nilai' => 'Nilai Evaluasi dan Transkrip',
+            'identitas' => 'Data Peserta dan Magang',
+            'laporan' => 'Validasi Logbook dan Laporan Akhir',
             'lainnya' => 'Aspek Lainnya',
         ];
 

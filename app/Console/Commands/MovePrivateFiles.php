@@ -21,7 +21,7 @@ class MovePrivateFiles extends Command
 {
     protected $signature = 'app:move-private-files {--dry-run : Hanya tampilkan berkas yang akan dipindah}';
 
-    protected $description = 'Pindahkan lampiran logbook, foto profil, lampiran tiket & dokumen pengajuan lama dari disk public ke disk privat';
+    protected $description = 'Pindahkan lampiran logbook, foto profil, lampiran tiket dan dokumen pengajuan lama dari disk public ke disk privat';
 
     public function handle(): int
     {

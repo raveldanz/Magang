@@ -20,7 +20,7 @@
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 
-        <!-- Scripts & Styles -->
+        <!-- Scripts dan Styles -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @include('layouts.partials.site-theme')
     </head>
@@ -50,7 +50,7 @@
         <header class="w-full bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 shrink-0">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
                 
-                <!-- Logo & Brand Dispusip Surabaya -->
+                <!-- Logo dan Brand Dispusip Surabaya -->
                 <a href="{{ url('/') }}" class="flex items-center gap-2 sm:gap-4 min-w-0 flex-1 sm:flex-initial min-h-[44px] py-1 group" title="Portal Magang Dispusip Kota Surabaya">
                     <img src="{{ \App\Support\PortalAssets::imageUrl('logo-pemkot') ?? asset('images/logoPemkotSBY.png') }}" alt="Logo Pemkot Surabaya"
                          class="h-8 sm:h-10 w-auto object-contain shrink-0"
@@ -211,7 +211,7 @@
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full flex-1 flex @if($home['has_details']) flex-col gap-8 py-6 sm:py-10 @else items-center justify-center py-4 @unless($scrollable) lg:py-0 @endunless @endif">
             <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
                 
-                <!-- Kolom Kiri: Hero & Action -->
+                <!-- Kolom Kiri: Hero dan Action -->
                 <div class="w-full lg:col-span-7">
                     <div class="bg-white lg:bg-transparent rounded-3xl lg:rounded-none p-5 sm:p-7 lg:p-0 shadow-md shadow-slate-200/50 lg:shadow-none border border-slate-200/80 lg:border-none space-y-3 sm:space-y-4 lg:space-y-6">
                         
@@ -298,7 +298,7 @@
                                 <h2 class="text-sm sm:text-base font-extrabold text-slate-900 tracking-tight">Bidang Pilihan Magang</h2>
                                 <p class="text-[11px] text-slate-500 font-medium">4 Bidang Kerja Aktif di Dispusip Surabaya</p>
                             </div>
-                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 whitespace-nowrap shrink-0">Terbuka MBKM & SMK</span>
+                            <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 whitespace-nowrap shrink-0">Terbuka MBKM dan SMK</span>
                         </div>
 
                         {{-- 4 Unit Divisi Dispusip --}}
@@ -313,43 +313,43 @@
                                         {{ $uSekretariat?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uSekretariat?->remaining_quota ?? 8).' Kuota' }}
                                     </span>
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Administrasi umum, kepegawaian, tata persuratan, perencanaan & keuangan.</p>
+                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Administrasi umum, kepegawaian, tata persuratan, perencanaan dan keuangan.</p>
                             </div>
 
                             <!-- Bidang 2: Bidang Pembinaan dan Pengelolaan Perpustakaan -->
                             <div class="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-blue-50/40 border border-slate-200/70 hover:border-blue-200 transition group">
                                 <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Pembinaan & Pengelolaan Perpustakaan</h3>
+                                    <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Pembinaan dan Pengelolaan Perpustakaan</h3>
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                                         {{ $uPerpus?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uPerpus?->remaining_quota ?? 9).' Kuota' }}
                                     </span>
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Pengembangan perpustakaan, otomasi katalog OPAC & layanan pemustaka.</p>
+                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Pengembangan perpustakaan, otomasi katalog OPAC dan layanan pemustaka.</p>
                             </div>
 
                             <!-- Bidang 3: Bidang Pembinaan dan Layanan Kearsipan -->
                             <div class="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-blue-50/40 border border-slate-200/70 hover:border-blue-200 transition group">
                                 <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Pembinaan & Layanan Kearsipan</h3>
+                                    <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Pembinaan dan Layanan Kearsipan</h3>
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                                         {{ $uLayananArsip?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uLayananArsip?->remaining_quota ?? 8).' Kuota' }}
                                     </span>
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Pembinaan kearsipan instansi, pemanfaatan arsip dinamis & statis.</p>
+                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Pembinaan kearsipan instansi, pemanfaatan arsip dinamis dan statis.</p>
                             </div>
 
                             <!-- Bidang 4: Bidang Pengelolaan, Perlindungan, dan Penyelamatan Kearsipan -->
                             <div class="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-blue-50/40 border border-slate-200/70 hover:border-blue-200 transition group">
                                 <div class="flex items-center justify-between gap-2">
-                                    <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Pengelolaan, Perlindungan & Penyelamatan Kearsipan</h3>
+                                    <h3 class="text-xs font-bold text-slate-900 group-hover:text-blue-700 transition">Pengelolaan, Perlindungan dan Penyelamatan Kearsipan</h3>
                                     <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100/70 px-2 py-0.5 rounded-md shrink-0">
                                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                                         {{ $uPenyelamatanArsip?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uPenyelamatanArsip?->remaining_quota ?? 8).' Kuota' }}
                                     </span>
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Restorasi naskah kuno bersejarah, alih media digital & preservasi arsip.</p>
+                                <p class="text-[11px] text-slate-500 mt-1 line-clamp-1">Restorasi naskah kuno bersejarah, alih media digital dan preservasi arsip.</p>
                             </div>
 
                         </div>
@@ -436,49 +436,49 @@
                                     {{ $uSekretariat?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uSekretariat?->remaining_quota ?? 8).' Kuota' }}
                                 </span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Administrasi umum, kepegawaian, tata persuratan, perencanaan & keuangan.</p>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Administrasi umum, kepegawaian, tata persuratan, perencanaan dan keuangan.</p>
                         </div>
 
                         <!-- Bidang 2 -->
                         <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
                             <div class="flex items-center justify-between gap-2">
-                                <h4 class="text-xs font-bold text-slate-900">Pembinaan & Pengelolaan Perpustakaan</h4>
+                                <h4 class="text-xs font-bold text-slate-900">Pembinaan dan Pengelolaan Perpustakaan</h4>
                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                                     {{ $uPerpus?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uPerpus?->remaining_quota ?? 9).' Kuota' }}
                                 </span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Pengembangan perpustakaan, otomasi katalog OPAC & layanan pemustaka.</p>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Pengembangan perpustakaan, otomasi katalog OPAC dan layanan pemustaka.</p>
                         </div>
 
                         <!-- Bidang 3 -->
                         <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
                             <div class="flex items-center justify-between gap-2">
-                                <h4 class="text-xs font-bold text-slate-900">Pembinaan & Layanan Kearsipan</h4>
+                                <h4 class="text-xs font-bold text-slate-900">Pembinaan dan Layanan Kearsipan</h4>
                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                                     {{ $uLayananArsip?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uLayananArsip?->remaining_quota ?? 8).' Kuota' }}
                                 </span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Pembinaan kearsipan instansi, pemanfaatan arsip dinamis & statis.</p>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Pembinaan kearsipan instansi, pemanfaatan arsip dinamis dan statis.</p>
                         </div>
 
                         <!-- Bidang 4 -->
                         <div class="p-3 rounded-2xl bg-slate-50/80 border border-slate-200/80">
                             <div class="flex items-center justify-between gap-2">
-                                <h4 class="text-xs font-bold text-slate-900">Pengelolaan, Perlindungan & Penyelamatan Kearsipan</h4>
+                                <h4 class="text-xs font-bold text-slate-900">Pengelolaan, Perlindungan dan Penyelamatan Kearsipan</h4>
                                 <span class="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">
                                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
                                     {{ $uPenyelamatanArsip?->accepting_applications === false ? 'Pengajuan ditutup' : 'Sisa: '.($uPenyelamatanArsip?->remaining_quota ?? 8).' Kuota' }}
                                 </span>
                             </div>
-                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Restorasi naskah kuno bersejarah, alih media digital & preservasi arsip.</p>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">Restorasi naskah kuno bersejarah, alih media digital dan preservasi arsip.</p>
                         </div>
                     </div>
 
                     <!-- Modal Footer -->
                     <div class="pt-3 flex items-center justify-between gap-3 border-t border-slate-100 shrink-0">
-                        <span class="text-[11px] text-slate-500 font-medium">Terbuka MBKM & SMK</span>
+                        <span class="text-[11px] text-slate-500 font-medium">Terbuka MBKM dan SMK</span>
                         <button type="button" 
                                 @click="openQuotaModal = false" 
                                 class="min-h-[44px] px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition cursor-pointer">

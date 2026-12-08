@@ -1,5 +1,5 @@
 {{--
-    Gaya tambahan halaman "Pusat Kendali" (Instansi & Perguruan Tinggi).
+    Gaya tambahan halaman "Pusat Kendali" (Instansi dan Perguruan Tinggi).
     Aturan desktop tidak diubah; hampir semua aturan hanya berlaku di layar < 768px.
     Tidak perlu build ulang CSS (npm run build).
 --}}

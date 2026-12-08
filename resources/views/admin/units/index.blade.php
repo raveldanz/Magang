@@ -4,7 +4,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <h2 class="font-bold text-2xl text-gray-800 leading-tight">
-                    {{ __('Manajemen Unit Bidang & Kuota Magang') }}
+                    {{ __('Manajemen Unit Bidang dan Kuota Magang') }}
                 </h2>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1 flex items-center gap-2">
                     @if(isset($selectedAgency) && $selectedAgency)
@@ -95,7 +95,7 @@
                 </div>
             </div>
 
-            <!-- Filter & Search Bar -->
+            <!-- Filter dan Search Bar -->
             <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm flex flex-col md:flex-row justify-between items-center gap-4">
                 <div class="w-full md:w-auto flex flex-wrap items-center gap-3">
                     @if (Auth::user()->agency_profile_id === null && count($agencies) > 1)
@@ -135,7 +135,7 @@
             {{-- Table Divisi / Unit Kerja --}}
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl border border-gray-200">
                 <div class="p-6 border-b border-gray-100">
-                    <h3 class="text-lg font-bold text-gray-900">Daftar Unit Bidang & Penyesuaian Kuota</h3>
+                    <h3 class="text-lg font-bold text-gray-900">Daftar Unit Bidang dan Penyesuaian Kuota</h3>
                 </div>
 
 {{-- Tampilan HP: kartu --}}
@@ -229,7 +229,7 @@
                                 @endphp
                                 <tr class="hover:bg-slate-50/75 transition-colors" id="unit-row-{{ $unit->id }}">
                                     
-                                    {{-- Nama Divisi & Deskripsi --}}
+                                    {{-- Nama Divisi dan Deskripsi --}}
                                     <td class="py-4 px-4 max-w-xs">
                                         <div class="font-bold text-gray-900 leading-snug">
                                             <a href="{{ route('admin.units.show', $unit->id) }}" class="hover:text-blue-600 transition">{{ $unit->name }}</a>
@@ -258,7 +258,7 @@
                                         </div>
                                     </td>
 
-                                    <!-- Sisa Kuota & Status -->
+                                    <!-- Sisa Kuota dan Status -->
                                     <td class="py-4 px-4 text-center" id="unit-remaining-badge-{{ $unit->id }}" data-quota-remaining="{{ $unit->id }}">
                                         @if ($remaining > 0)
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-100 text-emerald-800 text-xs font-black rounded-full">
@@ -313,7 +313,7 @@
                                         </div>
                                     </td>
 
-                                    <!-- Aksi Edit & Hapus -->
+                                    <!-- Aksi Edit dan Hapus -->
                                     <td class="py-4 px-4 text-right whitespace-nowrap">
                                         <div class="inline-flex items-center justify-end gap-1.5 align-middle">
                                             <a href="{{ route('admin.units.show', $unit->id) }}" 
@@ -357,7 +357,7 @@
 
     <!-- Quick Quota AJAX Handler Script -->
     <script>
-        // Tabel desktop & kartu HP sama-sama tampil di DOM, jadi semua elemen per unit
+        // Tabel desktop dan kartu HP sama-sama tampil di DOM, jadi semua elemen per unit
         // dicari lewat atribut data-* lalu diperbarui bersamaan.
         function quotaEls(attr, unitId) {
             return Array.from(document.querySelectorAll(`[data-${attr}="${unitId}"]`));
@@ -415,7 +415,7 @@
                         }, 2000);
                     }
 
-                    // Update UI Progress & Remaining
+                    // Update UI Progress dan Remaining
                     quotaEls('quota-total', unitId).forEach((el) => {
                         el.innerText = el.dataset.compact ? `${val}` : `${val} Total`;
                     });

@@ -78,7 +78,7 @@
 
                     @include('admin.units.admission-field', ['accepting' => true])
 
-                    <!-- Deskripsi & Kualifikasi Tugas -->
+                    <!-- Deskripsi dan Kualifikasi Tugas -->
                     <div>
                         <x-input-label for="description" value="Deskripsi Tugas dan Kualifikasi Unit Bidang" />
                         <textarea id="description" name="description" rows="4"

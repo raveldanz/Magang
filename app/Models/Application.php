@@ -291,7 +291,81 @@ class Application extends Model
 
         $shown = rtrim(rtrim(number_format($score, 2, ',', ''), '0'), ',');
 
-        return "Nilai akhir {$shown} di bawah nilai minimum kelulusan {$minimum}. Sertifikat tidak diterbitkan; hubungi Admin Dinas untuk surat keterangan.";
+        return "Nilai akhir {$shown} di bawah nilai minimum kelulusan {$minimum}, sehingga sertifikat ditahan.";
+    }
+
+    /**
+     * Alasan sertifikat ditahan beserta langkah yang bisa diambil peserta, berurutan sesuai
+     * certificateBlockers(). Dipakai dasbor, halaman laporan akhir, dan notifikasi peserta.
+     *
+     * @return list<array{reason: string, action: string, url: ?string, label: ?string}>
+     */
+    public function certificateHoldGuide(): array
+    {
+        $chat = route('chat.index');
+        $guide = [];
+        $evaluation = $this->evaluationBlockers();
+
+        if (isset($evaluation['mentor'])) {
+            $guide[] = [
+                'reason' => $evaluation['mentor'],
+                'action' => 'Nilai diisi oleh Mentor Lapangan. Pastikan logbook dan tugas lapangan sudah lengkap, lalu hubungi mentor lewat Chat bila nilai belum juga diisi.',
+                'url' => $chat,
+                'label' => 'Hubungi Mentor',
+            ];
+        }
+
+        if (isset($evaluation['lecturer'])) {
+            $guide[] = [
+                'reason' => $evaluation['lecturer'],
+                'action' => 'Nilai akademik diisi oleh Pembimbing dari kampus atau sekolah. Hubungi Pembimbing lewat Chat agar nilai segera diisi.',
+                'url' => $chat,
+                'label' => 'Hubungi Pembimbing',
+            ];
+        }
+
+        if ($this->completionReportRequired() && ! $this->has_approved_report) {
+            $reportStatus = strtolower((string) ($this->placement?->finalreport?->status ?? ''));
+            $guide[] = [
+                'reason' => 'Laporan akhir magang belum disetujui (ACC).',
+                'action' => match ($reportStatus) {
+                    'revision', 'rejected' => 'Laporan akhir dikembalikan untuk diperbaiki. Baca catatan pemeriksa, perbaiki laporan, lalu unggah ulang.',
+                    'pending' => 'Laporan akhir sedang diperiksa. Tunggu persetujuan atau pantau catatan revisi di halaman Laporan Akhir.',
+                    default => 'Unggah laporan akhir magang agar dapat diperiksa dan disetujui.',
+                },
+                'url' => route('student.final_report.index'),
+                'label' => 'Buka Laporan Akhir',
+            ];
+        }
+
+        if ($blocker = $this->completionLogbookBlocker()) {
+            $guide[] = [
+                'reason' => $blocker,
+                'action' => 'Lengkapi logbook yang belum terisi dan perbaiki entri yang dikembalikan oleh mentor.',
+                'url' => route('student.logbook.index'),
+                'label' => 'Buka Logbook',
+            ];
+        }
+
+        if ($blocker = $this->minimumScoreBlocker()) {
+            $guide[] = [
+                'reason' => $blocker,
+                'action' => 'Tanyakan kepada Mentor Lapangan dan Pembimbing bagian mana yang perlu diperbaiki, misalnya logbook, laporan akhir, atau proyek. Setelah perbaikan dinilai ulang dan nilai akhir mencapai batas, sertifikat dapat diterbitkan. Admin Dinas dapat membantu lewat Chat.',
+                'url' => $chat,
+                'label' => 'Buka Chat',
+            ];
+        }
+
+        if ($this->statusValue() !== ApplicationStatus::COMPLETED->value) {
+            $guide[] = [
+                'reason' => 'Status magang belum dinyatakan lulus / selesai.',
+                'action' => 'Status berubah menjadi Selesai secara otomatis setelah masa magang berakhir dan syarat di atas terpenuhi.',
+                'url' => null,
+                'label' => null,
+            ];
+        }
+
+        return $guide;
     }
 
     /** @return array<string, string> Bidang penilaian yang belum lengkap, menurut peran penilai. */

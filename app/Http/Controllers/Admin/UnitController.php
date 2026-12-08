@@ -459,7 +459,7 @@ class UnitController extends Controller
         }
 
         if ($unit->applications_count > 0) {
-            return redirect()->back()->with('error', "Unit bidang '{$unit->name}' tidak dapat dihapus karena menyimpan {$unit->applications_count} riwayat pengajuan magang (termasuk arsip alumni & sertifikat). Untuk menutup pengajuan baru, ubah penerimaan pengajuan di formulir edit bidang.");
+            return redirect()->back()->with('error', "Unit bidang '{$unit->name}' tidak dapat dihapus karena menyimpan {$unit->applications_count} riwayat pengajuan magang (termasuk arsip alumni dan sertifikat). Untuk menutup pengajuan baru, ubah penerimaan pengajuan di formulir edit bidang.");
         }
 
         $unit->delete();

@@ -522,7 +522,7 @@ class UserController extends Controller
 
         // Proteksi arsip: akun dengan riwayat magang (pengajuan, bimbingan mentor/pembimbing/dosen) dipertahankan
         if ($user->hasInternshipHistory()) {
-            return redirect()->back()->with('error', "Akun '{$user->name}' tidak dapat dihapus karena menyimpan riwayat magang (termasuk arsip alumni & sertifikat). Ubah status akun menjadi Nonaktif untuk mencabut aksesnya.");
+            return redirect()->back()->with('error', "Akun '{$user->name}' tidak dapat dihapus karena menyimpan riwayat magang (termasuk arsip alumni dan sertifikat). Ubah status akun menjadi Nonaktif untuk mencabut aksesnya.");
         }
 
         $deletedName = $user->name;

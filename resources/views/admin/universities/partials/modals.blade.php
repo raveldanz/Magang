@@ -1,4 +1,4 @@
-{{-- Halaman detail kampus (admin): Modal tambah DPL & penugasan DPL. Di-include dari admin/universities/show.blade.php. --}}
+{{-- Halaman detail kampus (admin): Modal tambah DPL dan penugasan DPL. Di-include dari admin/universities/show.blade.php. --}}
         <!-- ============================================================== -->
         {{-- MODAL 1: TAMBAH DOSEN DPL BARU                                --}}
         <!-- ============================================================== -->
@@ -23,7 +23,7 @@
                 <form method="POST" action="{{ route('admin.universities.dosens.store', $university->id) }}" class="space-y-4">
                     @csrf
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap & Gelar Pembimbing <span class="text-rose-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap dan Gelar Pembimbing <span class="text-rose-500">*</span></label>
                         <input type="text" name="name" required placeholder="Contoh: Dr. Budi Santoso, M.Kom." class="w-full min-h-[44px] sm:min-h-0 text-xs border-slate-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 py-2.5">
                     </div>
 

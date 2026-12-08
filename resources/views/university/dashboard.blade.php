@@ -94,7 +94,7 @@
                      style="background-color: #ffffff !important; border: 1px solid #f1f5f9 !important;">
                     <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Menunggu Seleksi / ACC</span>
                     <div class="text-2xl font-black text-slate-800">{{ $stats['total_pending'] ?? 0 }}</div>
-                    <div class="text-[11px] text-slate-500 mt-1">Verifikasi Admin &amp; ACC Atasan</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Verifikasi Admin dan ACC Atasan</div>
                 </div>
             </div>
 
@@ -139,7 +139,7 @@
                 </div>
             </div>
 
-            <!-- Filter & Search Panel -->
+            <!-- Filter dan Search Panel -->
             <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
                 <form method="GET" action="{{ route('university.dashboard') }}" class="flex flex-col sm:flex-row gap-3">
                     <div class="flex-1">
@@ -191,14 +191,14 @@
         </a>
     </div>
 
-    <!-- 1. TAMPILAN KHUSUS MOBILE (Clean & Ringkas: Nama, NIM, Tombol Detail) -->
+    <!-- 1. TAMPILAN KHUSUS MOBILE (Clean dan Ringkas: Nama, NIM, Tombol Detail) -->
     <div class="block sm:hidden divide-y divide-slate-100">
         @forelse ($allApplications as $app)
             @php
                 $student = $app->user;
             @endphp
             <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition">
-                <!-- Info Kiri: Nama & NIM -->
+                <!-- Info Kiri: Nama dan NIM -->
                 <div class="min-w-0 flex-1">
                     <p class="font-bold text-xs text-slate-800 truncate leading-snug">
                         {{ $student->name }}
@@ -237,7 +237,7 @@
                 <tr>
                     <th class="px-4 py-3.5 whitespace-nowrap">Peserta Magang</th>
                     <th class="px-4 py-3.5 whitespace-nowrap">Jurusan / NIM/NIS</th>
-                    <th class="px-4 py-3.5 whitespace-nowrap">Instansi & Unit Kerja</th>
+                    <th class="px-4 py-3.5 whitespace-nowrap">Instansi dan Unit Kerja</th>
                     <th class="px-4 py-3.5 whitespace-nowrap text-center">Status Magang</th>
                     <th class="px-4 py-3.5 whitespace-nowrap">Pembimbing</th>
                     <th class="px-4 py-3.5 whitespace-nowrap">Mentor Dinas</th>

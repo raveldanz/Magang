@@ -69,6 +69,11 @@
                 }
                 $isPassed = $application && $certificateBlockers === [];
 
+                // Alasan sertifikat ditahan + cara mengatasinya, setelah masa magang berakhir.
+                $internshipEnded = $rawSt === 'completed'
+                    || ($rawSt === 'active' && $application?->end_date && \Carbon\Carbon::parse($application->end_date)->startOfDay()->isPast());
+                $certificateHoldGuide = ($application && ! $certRecord && $internshipEnded) ? $application->certificateHoldGuide() : [];
+
                 // Nama status untuk banner: kode sistem standar (sama di semua role)
                 $appStatusLabel = $application
                     ? (\App\Enums\ApplicationStatus::resolve($rawSt)?->label() ?? strtoupper($rawSt))
@@ -117,7 +122,7 @@
                 <div class="rounded-2xl p-6 sm:p-8 text-white shadow-sm relative overflow-hidden bg-gradient-to-r from-blue-700 via-blue-800 to-indigo-900 border border-blue-900">
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
                         
-                        <!-- Sisi Kiri: Teks & Info -->
+                        <!-- Sisi Kiri: Teks dan Info -->
                         <div class="lg:col-span-8 space-y-4">
                             <div class="space-y-1.5">
                                 <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold tracking-wide bg-white/10 text-blue-100 border border-white/15">
@@ -128,7 +133,7 @@
                                     Selamat Datang, {{ Auth::user()->name }}!
                                 </h1>
                                 <p class="hidden md:block text-xs sm:text-sm leading-relaxed text-blue-100/90 max-w-xl">
-                                    Portal Terpadu Pelaksanaan Magang & Praktik Kerja Lapangan Dinas Perpustakaan dan Kearsipan Kota Surabaya
+                                    Portal Terpadu Pelaksanaan Magang dan Praktik Kerja Lapangan Dinas Perpustakaan dan Kearsipan Kota Surabaya
                                 </p>
                             </div>
 
@@ -221,7 +226,7 @@
                                 </button>
                             </div>
 
-                            <!-- List Status & Kekurangan -->
+                            <!-- List Status dan Kekurangan -->
                             <div class="p-6 divide-y divide-slate-100 text-xs max-h-[70vh] overflow-y-auto space-y-1">
 
                                 <!-- Box Arahan Langkah Selanjutnya -->
@@ -240,11 +245,13 @@
                                                     {{ $rawSt === 'rejected' ? 'Pengajuan magang Anda sebelumnya ditolak.' : 'Anda telah mengundurkan diri dari magang sebelumnya.' }}
                                                     Silakan buat permohonan magang baru untuk melanjutkan program magang.
                                                 @elseif($rawSt === 'waiting_approval')
-                                                    Berkas dan usulan penempatan Anda telah diverifikasi oleh Admin. Saat ini pengajuan Anda sedang dalam tahap pengesahan akhir (ACC) oleh Atasan (Tim Kerja Umum &amp; Kepegawaian Dispusip).
+                                                    Berkas dan usulan penempatan Anda telah diverifikasi oleh Admin. Saat ini pengajuan Anda sedang dalam tahap pengesahan akhir (ACC) oleh Atasan (Tim Kerja Umum dan Kepegawaian Dispusip).
                                                 @elseif(!in_array($rawSt, ['accepted', 'active', 'completed'], true))
                                                     Menunggu verifikasi dan persetujuan dari instansi dinas terkait.
                                                 @elseif($isPassed)
                                                     Selamat! Seluruh kewajiban telah terpenuhi. E-Sertifikat resmi siap diunduh.
+                                                @elseif($rawSt === 'completed' && $certificateHoldGuide !== [])
+                                                    Magang Anda telah selesai, tetapi E-Sertifikat masih ditahan. Lihat alasan dan cara mengatasinya di bawah.
                                                 @elseif($rawSt === 'completed')
                                                     Magang Anda telah selesai. E-Sertifikat dapat dibuka setelah syarat berikut terpenuhi:
                                                     {{ implode(' ', $certificateBlockers) }}
@@ -307,17 +314,22 @@
                                             @else
                                                 <span title="{{ implode(' ', $certificateBlockers) }}"
                                                     class="px-3 py-1 rounded-lg bg-amber-100 text-amber-800 text-xs font-bold border border-amber-200 inline-block cursor-help">
-                                                    Menunggu Nilai &amp; Kelulusan
+                                                    Menunggu Nilai dan Kelulusan
                                                 </span>
                                             @endif
                                         </div>
                                     </div>
+                                    @if ($certificateHoldGuide !== [])
+                                        <div class="mt-3">
+                                            @include('student.partials.certificate-hold-guide', ['guide' => $certificateHoldGuide])
+                                        </div>
+                                    @endif
                                 </div>
 
                                 <!-- 1. Profil -->
                                 <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
-                                        <div class="font-bold text-slate-800">1. Biodata & NIM/NIS Peserta Magang</div>
+                                        <div class="font-bold text-slate-800">1. Biodata dan NIM/NIS Peserta Magang</div>
                                     </div>
                                     <div class="shrink-0">
                                         @if(!empty($profile?->nim))
@@ -337,7 +349,7 @@
                                 <!-- 2. Unit Penempatan -->
                                 <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
-                                        <div class="font-bold text-slate-800">2. Penempatan Instansi & Unit Kerja</div>
+                                        <div class="font-bold text-slate-800">2. Penempatan Instansi dan Unit Kerja</div>
                                     </div>
                                     <div class="shrink-0">
                                         @if($application && in_array($rawSt, ['accepted', 'active', 'completed'], true))
@@ -461,10 +473,10 @@
                                     </div>
                                 </div>
 
-                                <!-- 6. Nilai & Sertifikat -->
+                                <!-- 6. Nilai dan Sertifikat -->
                                 <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
-                                        <div class="font-bold text-slate-800">{{ $dplEnabled ? 6 : 5 }}. Nilai Kelulusan & E-Sertifikat Resmi</div>
+                                        <div class="font-bold text-slate-800">{{ $dplEnabled ? 6 : 5 }}. Nilai Kelulusan dan E-Sertifikat Resmi</div>
                                     </div>
                                     <div class="shrink-0">
                                         @if($isPassed)
@@ -485,7 +497,7 @@
 
                             </div>
 
-                            <!-- Footer Modal (Rapi & Selaras) -->
+                            <!-- Footer Modal (Rapi dan Selaras) -->
                             <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex justify-end">
                                 <button type="button" @click="showDetailModal = false"
                                     class="px-5 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded-xl hover:bg-slate-100 hover:text-slate-900 transition shadow-xs cursor-pointer">
@@ -497,7 +509,7 @@
                 </div>
             </div>
 
-                <!-- 2. BANNER KELULUSAN RESMI & UNDUH E-SERTIFIKAT (TEMA EMERALD-SURABAYA BLUE SOLID) -->
+                <!-- 2. BANNER KELULUSAN RESMI dan UNDUH E-SERTIFIKAT (TEMA EMERALD-SURABAYA BLUE SOLID) -->
                 @if ($isPassed)
                     <div class="rounded-3xl p-6 sm:p-8 text-white shadow-xl space-y-6 relative overflow-hidden"
                         style="background: linear-gradient(135deg, #065f46 0%, #047857 50%, #1e3a8a 100%) !important; color: #ffffff !important;">
@@ -578,7 +590,7 @@
             @endif
 
                 <!-- ==================================================== -->
-                <!-- 4 & 5. DESKTOP VIEW: STATUS CARDS & DETAIL PENEMPATAN -->
+                <!-- 4 dan 5. DESKTOP VIEW: STATUS CARDS dan DETAIL PENEMPATAN -->
                 <!-- ==================================================== -->
                 @php
                     $rawAppSt = $rawSt;
@@ -619,7 +631,7 @@
                                     </a>
                                 @elseif ($rawAppSt === 'rejected')
                                     <a href="{{ route('student.application.create') }}" class="text-xs font-bold text-rose-600 hover:text-rose-800 inline-flex items-center gap-1">
-                                        <span>{{ $application->group_id ? 'Perbaiki Berkas & Kembali ke Kelompok' : 'Ajukan Magang Baru' }}</span>
+                                        <span>{{ $application->group_id ? 'Perbaiki Berkas dan Kembali ke Kelompok' : 'Ajukan Magang Baru' }}</span>
                                     </a>
                                 @elseif ($rawAppSt === 'resigned')
                                     <a href="{{ route('student.application.create') }}" class="text-xs font-bold text-blue-600 hover:text-blue-800 inline-flex items-center gap-1">

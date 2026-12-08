@@ -43,7 +43,7 @@
               class="transition-all duration-500 ease-out group-hover:stroke-width-[2.6] group-hover:stroke-opacity-100"></path>
     </svg>
 
-    <!-- 3. Ornamen Tengah: Tiga Titik Bulat Vektor Sempurna & Logo Dispusip Bersih -->
+    <!-- 3. Ornamen Tengah: Tiga Titik Bulat Vektor Sempurna dan Logo Dispusip Bersih -->
     <div class="mx-2.5 sm:mx-4 flex items-center gap-2 sm:gap-3 shrink-0">
         <!-- 3 Titik Bulat Kiri (Vector SVG - 100% Bulat Sempurna, Anti-Distorsi Subpixel) -->
         <svg class="w-8 sm:w-9 h-3 shrink-0 overflow-visible transition-all duration-300 ease-out group-hover:drop-shadow-[0_0_6px_rgba(59,130,246,0.6)]" 
@@ -55,7 +55,7 @@
             <circle cx="28" cy="6" r="4.5" fill="#2563EB" class="dark:fill-blue-500" />
         </svg>
 
-        <!-- Logo Dispusip Bersih Tanpa Teks & Tanpa Badge Kaku -->
+        <!-- Logo Dispusip Bersih Tanpa Teks dan Tanpa Badge Kaku -->
         <div class="relative flex items-center justify-center w-8 h-8 sm:w-10 sm:h-10 md:w-11 md:h-11 transition-all duration-300 ease-out group-hover:scale-110 group-hover:-translate-y-0.5">
             <!-- Pendaran Cahaya Halus (Atmospheric Soft Glow) -->
             <div class="absolute inset-0 rounded-full bg-blue-400/20 blur-md opacity-40 group-hover:opacity-90 group-hover:blur-lg transition-all duration-500"></div>

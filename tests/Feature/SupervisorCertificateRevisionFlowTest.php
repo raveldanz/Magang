@@ -212,7 +212,7 @@ class SupervisorCertificateRevisionFlowTest extends TestCase
         $this->assertNull($this->certificate->approved_at);
 
         // Verifikasi catatan memuat aspek yang dipilih
-        $this->assertStringContainsString('Aspek Revisi: Data Peserta & Magang, Nilai Evaluasi & Transkrip', $this->certificate->notes);
+        $this->assertStringContainsString('Aspek Revisi: Data Peserta dan Magang, Nilai Evaluasi dan Transkrip', $this->certificate->notes);
         $this->assertStringContainsString('Terdapat koreksi pada ejaan nama mahasiswa', $this->certificate->notes);
         $this->assertStringContainsString('Ejaan nama mohon dicek kembali', $this->certificate->notes);
 

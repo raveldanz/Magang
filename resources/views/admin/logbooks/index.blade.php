@@ -119,7 +119,7 @@
                 </div>
             @endif
 
-            <!-- Filter & Search Controls -->
+            <!-- Filter dan Search Controls -->
             <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
                 <form method="GET" action="{{ route('admin.logbooks.index') }}" class="lb-filter flex flex-col md:flex-row items-center justify-between gap-3">
                     
@@ -277,7 +277,7 @@
                             <tr class="bg-gray-50/75 border-b border-gray-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
                                 <th class="py-3.5 px-4 text-center w-12">No</th>
                                 <th class="py-3.5 px-4">Peserta Magang</th>
-                                <th class="py-3.5 px-4">Unit & Pembimbing</th>
+                                <th class="py-3.5 px-4">Unit dan Pembimbing</th>
                                 <th class="py-3.5 px-4 text-center">Pending Logbook</th>
                                 <th class="py-3.5 px-4 text-center">Progres Disetujui</th>
                                 <th class="py-3.5 px-4 text-center">Logbook Terakhir</th>
@@ -314,7 +314,7 @@
                                         </div>
                                     </td>
 
-                                    <td class="py-4 px-4" data-label="Unit &amp; Pembimbing">
+                                    <td class="py-4 px-4" data-label="Unit dan Pembimbing">
                                         <div class="text-xs font-bold text-gray-800"> {{ $unit->name ?? '-' }}</div>
                                         <div class="text-xs text-slate-600 mt-0.5">
                                             Mentor: <strong>{{ $mentor->name ?? 'Belum Ditentukan' }}</strong>
