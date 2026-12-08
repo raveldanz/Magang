@@ -15,11 +15,11 @@ class AdvisorWaiverController extends Controller
         abort_unless($waiver->canAct($request->user(), $placement), 403);
 
         if (! $waiver->eligible($placement, now())) {
-            return back()->with('error', 'Penempatan ini belum memenuhi syarat dinilai tanpa DPL.');
+            return back()->with('error', 'Penempatan ini belum memenuhi syarat dinilai tanpa Pembimbing Kampus/Sekolah.');
         }
 
         $waiver->apply($placement, $request->user(), $request->validated('reason'));
 
-        return back()->with('success', 'Peserta ditandai dinilai tanpa DPL.');
+        return back()->with('success', 'Peserta ditandai dinilai tanpa Pembimbing Kampus/Sekolah.');
     }
 }

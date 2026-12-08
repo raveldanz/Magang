@@ -43,7 +43,7 @@ class InstitutionSyncController extends Controller
 
         $kind = $request->validate(['kind' => 'sometimes|in:school,college'])['kind'] ?? 'school';
         if (! ($kind === 'college' ? $colleges : $directory)->enabled()) {
-            return back()->with('error', 'Direktori yang dipilih sedang dinonaktifkan pada pengaturan server.');
+            return back()->with('error', 'Direktori yang dipilih sedang dinonaktifkan atau alamat sumber belum dikonfigurasi.');
         }
 
         try {
@@ -56,7 +56,7 @@ class InstitutionSyncController extends Controller
         $first = $sync->firstStep($run);
         RunInstitutionSyncStep::dispatch($run->id, $first['step'], $first['page']);
 
-        return back()->with('success', 'Sinkron dimulai. Progresnya tampil di panel data sekolah & kampus.');
+        return back()->with('success', 'Sinkron dimulai. Progresnya tampil di panel data sekolah dan kampus.');
     }
 
     public function status(Request $request): JsonResponse

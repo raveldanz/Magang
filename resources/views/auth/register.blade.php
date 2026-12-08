@@ -1,17 +1,17 @@
 <x-guest-layout>
     <div class="mx-auto w-full text-center mb-2.5">
-        <!-- Logo Pemkot Surabaya & Dispusip -->
+        <!-- Logo Pemkot Surabaya dan Dispusip -->
         <div class="flex items-center justify-center gap-3 mb-2">
             <a href="/" class="group transition-transform duration-300 hover:scale-105 inline-block focus:outline-none"
                 title="Pemerintah Kota Surabaya">
-                <img src="{{ asset('images/logos/surabaya.png') }}" alt="Logo Pemkot Surabaya"
+                <img src="{{ \App\Support\PortalAssets::imageUrl('logo-pemkot') ?? asset('images/logos/surabaya.png') }}" alt="Logo Pemkot Surabaya"
                     class="h-11 w-auto object-contain drop-shadow-2xs transition-all"
                     style="aspect-ratio: 960/1234; height: 44px; width: auto; object-fit: contain;">
             </a>
             <div class="h-6 w-px bg-slate-200"></div>
             <a href="/" class="group transition-transform duration-300 hover:scale-105 inline-block focus:outline-none"
                 title="Dinas Perpustakaan dan Kearsipan Kota Surabaya">
-                <img src="{{ asset('images/logos/dispusip.png') }}" alt="Logo Dispusip Surabaya"
+                <img src="{{ \App\Support\PortalAssets::imageUrl('logo-instansi') ?? asset('images/logos/dispusip.png') }}" alt="Logo Dispusip Surabaya"
                     class="h-11 w-auto object-contain drop-shadow-2xs transition-all"
                     style="height: 44px; width: auto; object-fit: contain;">
             </a>
@@ -94,7 +94,7 @@
             <!-- Name -->
             <div>
                 <label for="name" class="block font-bold text-slate-700 text-xs uppercase tracking-wider leading-snug"
-                    x-text="roleType === 'advisor' ? 'NAMA LENGKAP & GELAR (DOSEN / GURU)' : 'NAMA LENGKAP PESERTA (SESUAI KTP/KTM/KARTU PELAJAR)'">
+                    x-text="roleType === 'advisor' ? 'NAMA LENGKAP DAN GELAR (DOSEN / GURU)' : 'NAMA LENGKAP PESERTA (SESUAI KTP/KTM/KARTU PELAJAR)'">
                 </label>
                 <input id="name"
                     class="block mt-1.5 w-full min-h-[44px] rounded-xl bg-white border-slate-300 text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-500/20 text-sm shadow-2xs py-2.5 px-3.5 transition"
@@ -139,7 +139,7 @@
                         </svg>
                     </button>
 
-                    <!-- Dropdown Autocomplete Responsif (Anti-Potong Mobile & Desktop) -->
+                    <!-- Dropdown Autocomplete Responsif (Anti-Potong Mobile dan Desktop) -->
                     <div x-show="institutionOpen" x-transition:enter="transition ease-out duration-100"
                         x-transition:enter-start="opacity-0 -translate-y-1"
                         x-transition:enter-end="opacity-100 translate-y-0"
@@ -190,7 +190,7 @@
                 <x-input-error :messages="$errors->get('email')" class="mt-1.5" />
             </div>
 
-            <!-- Password & Confirm Password -->
+            <!-- Password dan Confirm Password -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                     <label for="password"

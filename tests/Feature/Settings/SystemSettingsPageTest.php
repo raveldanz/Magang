@@ -64,12 +64,13 @@ class SystemSettingsPageTest extends TestCase
             ->assertSee('Kembalikan ke bawaan');
     }
 
-    public function test_kategori_tanpa_butir_menampilkan_pesan_menyusul(): void
+    public function test_semua_kategori_sudah_berisi_butir_dan_kategori_asing_404(): void
     {
+        // Galeri Proyek adalah kategori terakhir yang dulu masih kosong (tahap 3).
         $this->actingAs($this->superAdmin())
-            ->get('/admin/pengaturan-sistem/identitas')
+            ->get('/admin/pengaturan-sistem/galeri-proyek')
             ->assertOk()
-            ->assertSee('Pengaturan untuk kategori ini menyusul di tahap berikutnya.');
+            ->assertDontSee('Pengaturan untuk kategori ini menyusul di tahap berikutnya.');
 
         $this->actingAs($this->superAdmin())
             ->get('/admin/pengaturan-sistem/tidak-ada')

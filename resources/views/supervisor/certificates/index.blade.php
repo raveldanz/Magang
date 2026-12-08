@@ -78,13 +78,13 @@
 
             {{-- DAFTAR SERTIFIKAT (DUAL-VIEW: TABEL DESKTOP + KARTU MOBILE ERGONOMIS) --}}
             <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm overflow-hidden">
-                {{-- 1. Tabel Desktop & Tablet (>= 768px) --}}
+                {{-- 1. Tabel Desktop dan Tablet (>= 768px) --}}
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b-2 border-slate-200 bg-slate-100/70 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <th class="py-4 px-6">Peserta Magang & Kampus/Sekolah</th>
-                                <th class="py-4 px-6">Bidang & No. Sertifikat</th>
+                                <th class="py-4 px-6">Peserta Magang dan Kampus/Sekolah</th>
+                                <th class="py-4 px-6">Bidang dan No. Sertifikat</th>
                                 <th class="py-4 px-4 text-center">Nilai Akhir</th>
                                 <th class="py-4 px-4 text-center">Status ACC</th>
                                 <th class="py-4 px-6 text-center">Tindakan Atasan</th>
@@ -100,7 +100,7 @@
                                     $finalScore = $eval ? ($eval->nilai_akhir ?? $eval->final_score) : ($cert->placement?->final_score ?? '-');
                                 @endphp
                                 <tr class="hover:bg-slate-50 transition">
-                                    {{-- Mahasiswa & Kampus --}}
+                                    {{-- Mahasiswa dan Kampus --}}
                                     <td class="py-4 px-6">
                                         <div class="font-black text-slate-900 text-base">{{ $student?->name }}</div>
                                         <div class="text-xs text-slate-600 mt-0.5">
@@ -111,7 +111,7 @@
                                         </div>
                                     </td>
 
-                                    {{-- Bidang & Nomor Sertifikat --}}
+                                    {{-- Bidang dan Nomor Sertifikat --}}
                                     <td class="py-4 px-6">
                                         <div class="font-bold text-slate-900">{{ $unit?->name ?? 'Dispusip Surabaya' }}</div>
                                         <div class="text-xs text-slate-500 font-mono mt-1">
@@ -202,7 +202,7 @@
                                                     </div>
                                                 </div>
 
-                                                {{-- Tombol Revisi (Pindah ke Halaman Pemilihan Aspek & Catatan Revisi) --}}
+                                                {{-- Tombol Revisi (Pindah ke Halaman Pemilihan Aspek dan Catatan Revisi) --}}
                                                 <a href="{{ route('supervisor.certificates.revision', $cert->placement_id) }}" 
                                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold text-xs border border-amber-300 shadow-2xs transition">
                                                     <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
@@ -236,7 +236,7 @@
                         <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 hover:border-blue-300 transition"
                              x-data="{ showApproveCertModalMobile: false }">
                             
-                            {{-- Header Kartu: Status & Nilai --}}
+                            {{-- Header Kartu: Status dan Nilai --}}
                             <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                                 <div>
                                     @php
@@ -258,7 +258,7 @@
                                 </div>
                             </div>
 
-                            {{-- Nama Mahasiswa, NIM & Kampus --}}
+                            {{-- Nama Mahasiswa, NIM dan Kampus --}}
                             <div>
                                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">
                                     {{ $student?->name }}
@@ -268,7 +268,7 @@
                                 </div>
                             </div>
 
-                            {{-- Box Bidang & Nomor Sertifikat --}}
+                            {{-- Box Bidang dan Nomor Sertifikat --}}
                             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
                                 <div class="flex items-start justify-between gap-2">
                                     <span class="text-xs font-bold text-slate-600 uppercase tracking-wider shrink-0">Bidang:</span>

@@ -32,6 +32,8 @@ final class DocumentSettings
         public readonly string $verifyDetail,
         public readonly bool $legacy,
         public readonly ?string $gradeScale = null,
+        public readonly bool $showPhoto = false,
+        public readonly bool $showProject = false,
     ) {}
 
     public static function legacy(string $kind): self
@@ -76,6 +78,9 @@ final class DocumentSettings
             verifyDetail: (string) ($data['verifyDetail'] ?? 'lengkap'),
             legacy: (bool) ($data['legacy'] ?? false),
             gradeScale: Grade::parseThresholds($data['gradeScale'] ?? null) !== null ? $data['gradeScale'] : null,
+            // Salinan sebelum B15 tidak memuat kunci ini: tetap tanpa foto dan judul proyek.
+            showPhoto: (bool) ($data['showPhoto'] ?? false),
+            showProject: (bool) ($data['showProject'] ?? false),
         );
     }
 
@@ -154,6 +159,8 @@ final class DocumentSettings
             'verifyDetail' => $this->verifyDetail,
             'legacy' => $this->legacy,
             'gradeScale' => $this->gradeScale,
+            'showPhoto' => $this->showPhoto,
+            'showProject' => $this->showProject,
         ];
     }
 

@@ -302,9 +302,9 @@ class MentorElderlyFriendlyOptimizationTest extends TestCase
             ->assertOk()
             ->getContent();
 
-        $this->assertStringContainsString('Data Peserta Magang &amp; Penempatan', $formHtml);
+        $this->assertStringContainsString('Data Peserta Magang dan Penempatan', $formHtml);
         $this->assertStringContainsString('Sesuaikan Aspek Penilaian', $formHtml);
-        $this->assertStringContainsString('Panduan Nilai &amp; Predikat', $formHtml);
+        $this->assertStringContainsString('Panduan Nilai dan Predikat', $formHtml);
         $this->assertStringContainsString('Catatan Jadwal Penilaian', $formHtml);
         $this->assertStringContainsString('step="0.01"', $formHtml);
         $this->assertStringContainsString('Bobot 40% nilai Mentor Lapangan dan 60% nilai Pembimbing', $formHtml);

@@ -4,7 +4,7 @@
             <div>
                 <div class="flex items-center gap-2">
                     <span class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200 uppercase tracking-wider">
-                        Histori & Galeri Resmi
+                        Histori dan Galeri Resmi
                     </span>
                     <span class="text-xs text-slate-400">&bull;</span>
                     <span class="text-xs text-slate-500 font-medium">Dispusip Kota Surabaya</span>
@@ -37,7 +37,7 @@
     <div class="py-6 sm:py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6 sm:space-y-8">
 
-            {{-- 1. KARTU METRIK STATISTIK KATALOG (Clean & Netral Sesuai Arahan Pengguna) --}}
+            {{-- 1. KARTU METRIK STATISTIK KATALOG (Clean dan Netral Sesuai Arahan Pengguna) --}}
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
                     <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Karya Proyek</div>
@@ -50,7 +50,7 @@
                     <div class="text-[11px] text-slate-500 font-medium mt-0.5">Total Like Pengunjung</div>
                 </div>
                 <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
-                    <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ulasan & Diskusi</div>
+                    <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ulasan dan Diskusi</div>
                     <div class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">{{ number_format($stats['total_comments'] ?? 0) }}</div>
                     <div class="text-[11px] text-slate-500 font-medium mt-0.5">Komentar Masukan</div>
                 </div>
@@ -61,11 +61,11 @@
                 </div>
             </div>
 
-            {{-- 2. BAR PENCARIAN & FILTER MULTI-DIMENSI (Layout 2-Baris Lega & Anti-Squish) --}}
+            {{-- 2. BAR PENCARIAN dan FILTER MULTI-DIMENSI (Layout 2-Baris Lega dan Anti-Squish) --}}
             <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3.5">
                 <form method="GET" action="{{ route('public.projects.index') }}" class="space-y-3.5">
                     
-                    {{-- Baris 1: Pencarian Utama (Lega) & Tombol Aksi --}}
+                    {{-- Baris 1: Pencarian Utama (Lega) dan Tombol Aksi --}}
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                         <div class="relative flex-1">
                             <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
@@ -100,14 +100,14 @@
                         </div>
                     </div>
 
-                    {{-- Baris 2: Dropdown Filter Proporsional (Grid 3 Kolom Lega & Anti-Squish) --}}
+                    {{-- Baris 2: Dropdown Filter Proporsional (Grid 3 Kolom Lega dan Anti-Squish) --}}
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-0.5">
                         {{-- Filter Kategori --}}
                         <div class="relative">
                             <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Kategori Bidang</label>
                             <select name="category" onchange="this.form.submit()" class="w-full h-11 pl-3.5 pr-10 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition cursor-pointer shadow-2xs">
                                 <option value="all">Semua Kategori Karya</option>
-                                @foreach(\App\Models\InternshipProject::CATEGORIES as $catKey => $catData)
+                                @foreach(\App\Support\GalleryPolicy::categories() as $catKey => $catData)
                                     <option value="{{ $catKey }}" {{ $category === $catKey ? 'selected' : '' }}>
                                         {{ $catData['label'] }}
                                     </option>
@@ -177,7 +177,7 @@
                                 $totalInYear = $sectionPaginator ? $sectionPaginator->total() : $projectList->count();
                             @endphp
 
-                            {{-- Header Section Pembatas Tahun (Elegan & Minimalis Modern) --}}
+                            {{-- Header Section Pembatas Tahun (Elegan dan Minimalis Modern) --}}
                             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-200/80">
                                 <div class="flex items-center gap-3.5 sm:gap-4">
                                     <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/30 shrink-0" style="background: #2563eb !important; background-color: #2563eb !important; color: #ffffff !important;">
@@ -287,7 +287,7 @@
                                                 @endif
                                             </div>
 
-                                            {{-- Menu Opsi 3-Titik Khusus Admin & Supervisor --}}
+                                            {{-- Menu Opsi 3-Titik Khusus Admin dan Supervisor --}}
                                             @auth
                                                 @if(Auth::user()->isSuperAdmin() || in_array(Auth::user()->role, ['super_admin', 'superadmin', 'supervisor']))
                                                     <div x-data="{ menuOpen: false, copied: false }" class="absolute top-3 right-3 z-20" @click.outside="menuOpen = false">
@@ -348,13 +348,15 @@
                                                 @endif
                                             @endauth
 
-                                            {{-- Quick Stats (Likes & Comments Overlay - Pure White Outline Icons Sesuai Permintaan Pengguna) --}}
+                                            {{-- Quick Stats (Likes dan Comments Overlay - Pure White Outline Icons Sesuai Permintaan Pengguna) --}}
                                             <div class="absolute bottom-2.5 right-3 flex items-center gap-2 px-2.5 py-1 rounded-lg bg-slate-900/70 backdrop-blur-xs text-white text-[11px] font-bold pointer-events-none">
+                                                @if (\App\Support\GalleryPolicy::interactionsEnabled())
                                                 <span class="flex items-center gap-1 text-white">
                                                     <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
                                                     <span class="text-white">{{ $project->likes_count }}</span>
                                                 </span>
                                                 <span class="text-white/40">&bull;</span>
+                                                @endif
                                                 <span class="flex items-center gap-1 text-white">
                                                     <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
                                                     <span class="text-white">{{ $project->comments_count }}</span>

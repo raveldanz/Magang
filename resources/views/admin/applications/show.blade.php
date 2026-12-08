@@ -122,7 +122,7 @@
                                     <a href="{{ route('admin.groups.documents', [$application->group_id, 'identitas']) }}" data-group-bundle
                                        class="w-full sm:w-auto min-h-[48px] sm:min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-indigo-50 border-2 border-indigo-600 text-indigo-800 text-base sm:text-sm font-bold rounded-xl transition">
                                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                        <span>Unduh KTP/KTM seluruh anggota (PDF)</span>
+                                        <span>Unduh kartu identitas seluruh anggota (PDF)</span>
                                     </a>
                                 </div>
                             </div>
@@ -187,7 +187,7 @@
                                     </button>
                                 </div>
                                 @if(!$canApproveGroup)
-                                    <p class="text-[11px] text-slate-500">Persetujuan tim ini akan diteruskan ke Atasan (Tim Kerja Umum &amp; Kepegawaian) untuk pengesahan akhir.</p>
+                                    <p class="text-[11px] text-slate-500">Persetujuan tim ini akan diteruskan ke Atasan (Tim Kerja Umum dan Kepegawaian) untuk pengesahan akhir.</p>
                                 @endif
 
                                 <input type="hidden" name="status" :value="groupAction">
@@ -277,7 +277,7 @@
                 </div>
             @endif
 
-            <!-- 1. Data Profil & Pengajuan Mahasiswa -->
+            {{-- 1. Data Profil dan Pengajuan Mahasiswa --}}
             <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/80 shadow-xs">
                 <div class="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
                     <div class="w-8 h-8 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
@@ -364,7 +364,7 @@
                 </div>
             </div>
 
-            <!-- 3. Laporan Akhir Mahasiswa (Jika Ada) -->
+            {{-- 3. Laporan Akhir Mahasiswa (Jika Ada) --}}
             @if ($application->placement && $application->placement->finalreport)
                 <div class="bg-white p-6 sm:p-7 rounded-2xl border border-slate-200/80 shadow-xs">
                     <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
@@ -391,7 +391,7 @@
                 </div>
             @endif
 
-            <!-- 3b. Kartu alur tanpa DPL -->
+            {{-- 3b. Kartu alur tanpa Pembimbing Kampus/Sekolah --}}
             @php
                 $advisorWaiver = app(\App\Services\AdvisorWaiver::class);
                 $showWaiverCard = $application->placement
@@ -401,37 +401,37 @@
             @if ($showWaiverCard)
                 <div class="bg-white p-6 sm:p-7 rounded-2xl border border-amber-200 shadow-xs space-y-4">
                     <div>
-                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 block">Alur tanpa DPL</span>
-                        <h3 class="text-base font-black text-gray-900 mt-0.5">Nilai DPL belum masuk</h3>
-                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">Tenggat penilaian DPL sudah lewat. Peserta dapat dinilai dari nilai mentor saja. Tindakan ini tercatat di audit dan tidak dapat dibatalkan.</p>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 block">Alur tanpa Pembimbing Kampus/Sekolah</span>
+                        <h3 class="text-base font-black text-gray-900 mt-0.5">Nilai Pembimbing Kampus/Sekolah belum masuk</h3>
+                        <p class="text-xs text-slate-600 mt-1 leading-relaxed">Tenggat penilaian Pembimbing Kampus/Sekolah sudah lewat. Peserta dapat dinilai dari nilai Mentor Lapangan saja. Tindakan ini tercatat di audit dan tidak dapat dibatalkan.</p>
                     </div>
                     <form method="POST" action="{{ route('admin.placements.advisor_waiver', $application->placement->id) }}" class="space-y-3"
-                        onsubmit="return confirm('Nilai peserta ini tanpa DPL?');">
+                        onsubmit="return confirm('Nilai peserta ini tanpa Pembimbing Kampus/Sekolah?');">
                         @csrf
                         <label for="advisor-waiver-reason" class="block text-xs font-semibold text-slate-700">Alasan (10 sampai 500 huruf)</label>
                         <textarea id="advisor-waiver-reason" name="reason" rows="3" required minlength="10" maxlength="500"
                             class="w-full rounded-xl border-slate-300 text-sm focus:border-amber-500 focus:ring-amber-500">{{ old('reason') }}</textarea>
                         <button type="submit"
                             class="inline-flex items-center justify-center min-h-[44px] w-full sm:w-auto px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-sm font-bold shadow-xs transition">
-                            Nilai tanpa DPL
+                            Nilai tanpa Pembimbing Kampus/Sekolah
                         </button>
                     </form>
                 </div>
             @endif
 
-            <!-- 4. Evaluasi Akhir & Transkrip Nilai -->
+            <!-- 4. Evaluasi Akhir dan Transkrip Nilai -->
             @if ($application->placement && $application->placement->evaluation)
                 @php $eval = $application->placement->evaluation; @endphp
                 <div class="bg-white p-6 sm:p-7 rounded-2xl border border-indigo-200 shadow-xs space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-indigo-100 pb-3">
                         <div>
-                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 block">Evaluasi & Transkrip Kelulusan Magang</span>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600 block">Evaluasi dan Transkrip Kelulusan Magang</span>
                             <h3 class="text-base font-black text-gray-900 mt-0.5">Rekapitulasi Penilaian Akhir Peserta Magang</h3>
                         </div>
                         <a href="{{ route('admin.certificates.show', $application->placement->id) }}" target="_blank"
                             class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            <span>Pratinjau E-Sertifikat & Transkrip</span>
+                            <span>Pratinjau E-Sertifikat dan Transkrip</span>
                         </a>
                     </div>
 
@@ -483,7 +483,7 @@
                 </div>
             @endif
 
-            <!-- 5. Form Aksi Verifikasi & Seleksi (Modern Alpine.js Segmented Selector) -->
+            <!-- 5. Form Aksi Verifikasi dan Seleksi (Modern Alpine.js Segmented Selector) -->
             @php
                 $currentStatus = $application->status instanceof \BackedEnum ? $application->status->value : (string)$application->status;
                 $currentStatusVal = $currentStatus;
@@ -514,7 +514,7 @@
                             </svg>
                         </div>
                         <div>
-                            <h3 class="text-base font-bold text-slate-900">Aksi Verifikasi & Seleksi</h3>
+                            <h3 class="text-base font-bold text-slate-900">Aksi Verifikasi dan Seleksi</h3>
                             <p class="text-xs text-slate-500">Tentukan status seleksi berkas peserta magang dan plotting mentor lapangan</p>
                         </div>
                     </div>
@@ -641,7 +641,7 @@
                                     $acceptButtonTooltip = $isAlreadyRejected 
                                         ? 'Pengajuan telah ditolak' 
                                         : ($isAcceptLockedForStaff 
-                                            ? 'Persetujuan akhir (ACC) hanya dapat disahkan oleh Atasan (Supervisor) atau Super Admin.' 
+                                            ? 'Persetujuan akhir (ACC) hanya dapat disahkan oleh Atasan atau Super Admin.' 
                                             : '');
                                 @endphp
                                 <button type="button" 
@@ -664,7 +664,7 @@
                                         </div>
                                         <div class="text-[11px] text-slate-500 mt-0.5 leading-snug">
                                             @if($isAcceptLockedForStaff)
-                                                {{ $currentStatusVal === 'waiting_approval' ? 'Menunggu ACC Atasan Tim Kerja Umum' : 'Persetujuan akhir disahkan oleh Atasan (Supervisor)' }}
+                                                {{ $currentStatusVal === 'waiting_approval' ? 'Menunggu ACC Atasan Tim Kerja Umum' : 'Persetujuan akhir disahkan oleh Atasan' }}
                                             @else
                                                 {{ \App\Enums\ApplicationStatus::ACCEPTED->description() }}
                                             @endif
@@ -746,7 +746,7 @@
                                         }
 
                                         if (!empty($missingItems)) {
-                                            $completedSubtitle = implode(' & ', $missingItems) . ' Belum Lengkap';
+                                            $completedSubtitle = implode(' dan ', $missingItems) . ' Belum Lengkap';
                                         } else {
                                             $completedSubtitle = 'Syarat Belum Terpenuhi';
                                         }
@@ -827,7 +827,7 @@
                                     <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
                                 </div>
                                 <div>
-                                    <h4 class="font-bold text-emerald-950 text-xs sm:text-sm">Data Penempatan, Surat &amp; Penugasan Pembimbing</h4>
+                                    <h4 class="font-bold text-emerald-950 text-xs sm:text-sm">Data Penempatan, Surat dan Penugasan Pembimbing</h4>
                                     <p class="text-[11px] text-emerald-700 mt-0.5">Penugasan Pembimbing (Susulan / Ganti), penetapan mentor dinas, pembimbing, dan surat balasan resmi.</p>
                                 </div>
                             </div>
@@ -953,7 +953,7 @@
                             <p class="text-[11px] text-slate-500 mt-1 font-medium">Hanya menampilkan akun mentor resmi pada {{ $application->unit->name ?? 'bidang terkait' }}.</p>
                         </div>
 
-                        <!-- Dropdown Dosen Pembimbing (Searchable Combobox) -->
+                        {{-- Dropdown Dosen Pembimbing (Searchable Combobox) --}}
                         @if (\App\Support\EvaluationPolicy::dplEnabled())
                         <div>
                             <x-searchable-select
@@ -972,7 +972,7 @@
                             <x-dispusip-letter-fields id="application-letter"
                                 :issued="$letterAllocator->preparedDispusipLetter($application)" />
                         @else
-                        <!-- Grid Nomor Surat & Tanggal Surat -->
+                        <!-- Grid Nomor Surat dan Tanggal Surat -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Nomor Surat Balasan Dinas</label>
@@ -1030,7 +1030,7 @@
                             <button type="submit" 
                                     class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition active:scale-95 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                <span>Simpan Keputusan &amp; Penugasan</span>
+                                <span>Simpan Keputusan dan Penugasan</span>
                             </button>
                         @else
                             <button type="button" disabled
@@ -1052,7 +1052,7 @@
                             <a href="{{ route('admin.certificates.show', $application->placement->id) }}" target="_blank" 
                                 class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-                                <span>E-Sertifikat & Transkrip</span>
+                                <span>E-Sertifikat dan Transkrip</span>
                             </a>
                         @endif
 

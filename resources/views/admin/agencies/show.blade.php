@@ -15,7 +15,7 @@
 
             <!-- Header Quick Actions -->
             <div class="cc-head-actions flex items-center flex-wrap gap-2">
-                <a href="{{ route('admin.certificates.index') }}" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200/80 shadow-2xs transition active:scale-95 cursor-pointer" title="Kelola Penerbitan & Desain Sertifikat Magang">
+                <a href="{{ route('admin.certificates.index') }}" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-1.5 px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl border border-indigo-200/80 shadow-2xs transition active:scale-95 cursor-pointer" title="Kelola Penerbitan dan Desain Sertifikat Magang">
                     <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                     <span>Kelola Sertifikat</span>
                 </a>
@@ -52,7 +52,7 @@
             <!-- Hero Profile Card Dinas (Style Simpel Selaras Univ) -->
             <div class="cc-hero bg-white rounded-2xl border border-slate-200/80 p-6 md:p-8 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-                    <!-- Sisi Kiri: Logo Resmi, Nama & Informasi Kontak -->
+                    <!-- Sisi Kiri: Logo Resmi, Nama dan Informasi Kontak -->
                     <div class="cc-hero-main flex items-start gap-4 sm:gap-6 flex-1 min-w-0">
                         @php
                             $agencyLogoUrl = $agency->logo_url;
@@ -96,7 +96,7 @@
                                 @endif
                             </div>
 
-                            <!-- Ringkasan Instansi & Akun Admin -->
+                            <!-- Ringkasan Instansi dan Akun Admin -->
                             @php 
                                 $firstAdmin = $adminUsers->first(fn ($u) => str_contains($u->email, 'dispusip') && is_null($u->unit_id))
                                     ?? $adminUsers->first(fn ($u) => str_contains($u->email, 'dispusip'))
@@ -127,6 +127,7 @@
                                     </div>
                                     <div class="mt-2.5">
                                         @if($isSuperAdmin && $firstAdmin)
+                                            @loginAs
                                             <form action="{{ route('admin.impersonate', $firstAdmin->id) }}" method="POST" class="m-0">
                                                 @csrf
                                                 <input type="hidden" name="return_to" value="{{ url()->current() }}">
@@ -137,6 +138,7 @@
                                                     <span>Masuk Sebagai Admin</span>
                                                 </button>
                                             </form>
+                                            @endloginAs
                                         @else
                                             <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200/70">
                                                 Belum Dibuat
@@ -174,7 +176,7 @@
                         </div>
                     </div>
 
-                    <!-- Sisi Kanan: Panel Pejabat Penandatangan Resmi & Quick Action Login As -->
+                    <!-- Sisi Kanan: Panel Pejabat Penandatangan Resmi dan Quick Action Login As -->
                     <div class="cc-side w-full lg:w-80 bg-slate-50 border border-slate-200/80 rounded-xl p-5 space-y-3 shrink-0">
                         <div class="flex items-center gap-1.5 border-b border-slate-200/80 pb-2 text-slate-500 font-semibold text-xs uppercase tracking-wider">
                             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
@@ -187,13 +189,13 @@
                             <div class="text-slate-600 text-xs font-mono">NIP. {{ $agency->signee_nip ?? '-' }}</div>
                         </div>
 
-                        <!-- Shortcut ke Pengaturan TTE & Tema Sertifikat -->
+                        <!-- Shortcut ke Pengaturan TTE dan Tema Sertifikat -->
                         <div class="pt-2 border-t border-slate-200/80">
                             <a href="{{ route('admin.certificates.index', ['tab' => 'settings']) }}" 
                                class="w-full inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-1.5 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 shadow-2xs transition group"
-                               title="Kelola Desain & Pejabat Penandatangan TTE Sertifikat Resmi">
+                               title="Kelola Desain dan Pejabat Penandatangan TTE Sertifikat Resmi">
                                 <svg class="w-3.5 h-3.5 text-purple-600 transition-transform group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                <span>Atur TTE & Tema Sertifikat</span>
+                                <span>Atur TTE dan Tema Sertifikat</span>
                             </a>
                         </div>
 
@@ -206,6 +208,7 @@
                         @endphp
                         <div class="pt-2 border-t border-slate-200/80">
                             @if($supervisorUser)
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $supervisorUser->id) }}" method="POST" class="m-0">
                                     @csrf
                                     <input type="hidden" name="return_to" value="{{ url()->current() }}">
@@ -216,6 +219,7 @@
                                         <span>Masuk Sebagai Supervisor</span>
                                     </button>
                                 </form>
+                                @endloginAs
                             @else
                                 <div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 p-2.5 rounded-lg text-center font-medium">
                                     Akun Supervisor belum terdaftar
@@ -271,22 +275,22 @@
             <!-- Tab Navigasi Terpadu (Style Simpel Selaras Univ) -->
             <div class="cc-tabs-bare border-b border-slate-200">
                 <nav class="cc-tabs flex flex-nowrap space-x-2 sm:space-x-4 overflow-x-auto pb-px scrollbar-none" aria-label="Tabs">
-                    <!-- Tab 1: Personil & Akun Kedinasan -->
+                    <!-- Tab 1: Personil dan Akun Kedinasan -->
                     <button type="button" 
                             @click="activeTab = 'users'"
                             :class="activeTab === 'users' ? 'cc-active border-blue-600 text-blue-600 font-black' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'"
                             class="cc-tab min-h-[44px] sm:min-h-0 whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                        <span>Personil & Akun Kedinasan</span>
+                        <span>Personil dan Akun Kedinasan</span>
                     </button>
 
-                    <!-- Tab 2: Unit Bidang & Kuota Magang -->
+                    <!-- Tab 2: Unit Bidang dan Kuota Magang -->
                     <button type="button" 
                             @click="activeTab = 'units'"
                             :class="activeTab === 'units' ? 'cc-active border-blue-600 text-blue-600 font-black' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'"
                             class="cc-tab min-h-[44px] sm:min-h-0 whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
-                        <span>Unit Bidang & Kuota</span>
+                        <span>Unit Bidang dan Kuota</span>
                     </button>
 
                     <!-- Tab 3: Pengajuan Magang Masuk -->
@@ -298,7 +302,7 @@
                         <span>Pengajuan Magang Masuk</span>
                     </button>
 
-                    <!-- Tab 4: Mahasiswa Aktif Magang -->
+                    {{-- Tab 4: Mahasiswa Aktif Magang --}}
                     <button type="button" 
                             @click="activeTab = 'students'" 
                             :class="activeTab === 'students' ? 'cc-active border-blue-600 text-blue-600 font-black' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'"
@@ -307,13 +311,13 @@
                         <span>Peserta Aktif</span>
                     </button>
 
-                    <!-- Tab 5: Kelulusan & Sertifikat -->
+                    <!-- Tab 5: Kelulusan dan Sertifikat -->
                     <button type="button" 
                             @click="activeTab = 'certificates'" 
                             :class="activeTab === 'certificates' ? 'cc-active border-blue-600 text-blue-600 font-black' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'"
                             class="cc-tab whitespace-nowrap py-3 px-3 sm:px-4 border-b-2 text-xs sm:text-sm flex items-center gap-2 transition cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-                        <span>Kelulusan & Sertifikat</span>
+                        <span>Kelulusan dan Sertifikat</span>
                     </button>
                 </nav>
             </div>
@@ -390,6 +394,7 @@
                                         <td class="rt-actions py-3.5 px-4 text-right" data-label="Aksi Manajemen">
                                             <div class="inline-flex items-center justify-end gap-1.5 align-middle">
                                                 @if($isSuperAdmin)
+                                                    @loginAs
                                                     <form action="{{ route('admin.impersonate', $u->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle">
                                                         @csrf
                                                         <input type="hidden" name="return_to" value="{{ url()->current() }}">
@@ -397,6 +402,7 @@
                                                             Login As
                                                         </button>
                                                     </form>
+                                                    @endloginAs
                                                 @endif
                                                 <a href="{{ route('admin.users.edit', ['user' => $u->id, 'return_to' => url()->current()]) }}" class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-blue-50 border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white hover:border-blue-600 cursor-pointer" title="Edit Akun">
                                                     Edit
@@ -467,11 +473,13 @@
                                 <div class="mcard-foot">
                                     <div class="cc-actions">
                                         @if($isSuperAdmin)
+                                            @loginAs
                                             <form action="{{ route('admin.impersonate', $u->id) }}" method="POST">
                                                 @csrf
                                                 <input type="hidden" name="return_to" value="{{ url()->current() }}">
                                                 <button type="submit" class="mbtn mbtn-login">Login As</button>
                                             </form>
+                                            @endloginAs
                                         @endif
                                         <a href="{{ route('admin.users.edit', ['user' => $u->id, 'return_to' => url()->current()]) }}" class="mbtn mbtn-soft">Edit</a>
                                         @if($isSuperAdmin)
@@ -508,7 +516,7 @@
                 </div>
 
             <!-- ============================================================== -->
-            <!-- TAB 2: UNIT BIDANG & KUOTA MAGANG                              -->
+            <!-- TAB 2: UNIT BIDANG dan KUOTA MAGANG                              -->
             <!-- ============================================================== -->
             <div x-show="activeTab === 'units'" class="cc-card bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden" style="display: none;">
                 <div class="cc-panel-head flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 pt-4 sm:pt-5 pb-6 sm:pb-7 border-b border-slate-100">
@@ -750,7 +758,7 @@
             <!-- ============================================================== -->
             <div x-show="activeTab === 'students'" class="cc-card bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden" style="display: none;">
                 <div class="cc-panel-head px-4 sm:px-6 pt-4 sm:pt-5 pb-6 sm:pb-7 border-b border-slate-100">
-                    <h3 class="text-sm font-black text-slate-900">Peserta Aktif Magang & Mentor Pembimbing</h3>
+                    <h3 class="text-sm font-black text-slate-900">Peserta Aktif Magang dan Mentor Pembimbing</h3>
                 </div>
 
                     <div class="d-only overflow-x-auto rounded-2xl border border-slate-100">
@@ -804,7 +812,7 @@
                         </table>
                     </div>
 
-                    <!-- Versi HP: kartu mahasiswa aktif -->
+                    {{-- Versi HP: kartu mahasiswa aktif --}}
                     <div class="m-only mlist rounded-2xl">
                         @forelse($activePlacements as $placement)
                             @php
@@ -845,12 +853,12 @@
                 </div>
 
             <!-- ============================================================== -->
-            <!-- TAB 5: KELULUSAN & STATUS SERTIFIKAT MAGANG                    -->
+            <!-- TAB 5: KELULUSAN dan STATUS SERTIFIKAT MAGANG                    -->
             <!-- ============================================================== -->
             <div x-show="activeTab === 'certificates'" class="cc-card bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden" style="display: none;">
                 <div class="cc-panel-head flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 pt-4 sm:pt-5 pb-6 sm:pb-7 border-b border-slate-100">
                     <div>
-                        <h3 class="text-sm font-black text-slate-900">Daftar Peserta Magang Lulus & Status E-Sertifikat</h3>
+                        <h3 class="text-sm font-black text-slate-900">Daftar Peserta Magang Lulus dan Status E-Sertifikat</h3>
                         <p class="text-xs text-slate-500 mt-0.5">Alumni yang telah menyelesaikan magang dan status pengesahan sertifikat oleh atasan</p>
                     </div>
                     <div class="cc-head-actions flex items-center gap-2">
@@ -941,7 +949,7 @@
                         </table>
                     </div>
 
-                    <!-- Versi HP: kartu mahasiswa lulus -->
+                    {{-- Versi HP: kartu mahasiswa lulus --}}
                     <div class="m-only mlist rounded-2xl">
                         @forelse($completedPlacements as $cp)
                             @php

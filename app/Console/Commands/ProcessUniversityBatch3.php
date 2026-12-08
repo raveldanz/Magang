@@ -23,7 +23,7 @@ class ProcessUniversityBatch3 extends Command
      *
      * @var string
      */
-    protected $description = 'Memproses Batch 3 (50 Universitas Ketiga, 101-150): Sinkronisasi profil resmi, Rektor/Penandatangan, Logo, Akun Admin, dan Dosen Pembimbing Asli';
+    protected $description = 'Memproses Batch 3 (50 Universitas Ketiga, 101-150): Sinkronisasi profil resmi, Rektor/Penandatangan, Logo, Akun Admin, dan Pembimbing Asli';
 
     /**
      * Execute the console command.
@@ -134,7 +134,7 @@ class ProcessUniversityBatch3 extends Command
         }
 
         $this->table(
-            ['No', 'Kode', 'Universitas', 'Penandatangan (Rektor/Direktur)', 'Dosen Pembimbing (DPL)', 'Akun Admin'],
+            ['No', 'Kode', 'Universitas', 'Penandatangan (Rektor/Direktur)', 'Pembimbing', 'Akun Admin'],
             $tableRows
         );
 

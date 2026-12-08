@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="font-black text-xl sm:text-2xl text-gray-900 tracking-tight flex items-center gap-2">
-                    <span>Riwayat Masukan & Laporan Kendala Saya</span>
+                    <span>Riwayat Masukan dan Laporan Kendala Saya</span>
                 </h2>
                 
             </div>
@@ -31,13 +31,7 @@
             <div class="space-y-4">
                 @forelse($feedbacks as $fb)
                     @php
-                        $catLabel = match($fb->category) {
-                            'error_bug' => 'Kendala Sistem / Bug',
-                            'saran_fitur' => 'Saran Fitur',
-                            'pertanyaan' => 'Pertanyaan Alur Magang',
-                            'laporan_chat' => 'Laporan Pesan Chat',
-                            default => 'Masukan',
-                        };
+                        $catLabel = ($categories ?? \App\Models\SystemFeedback::categories())[$fb->category] ?? \Illuminate\Support\Str::headline($fb->category);
 
                     @endphp
 

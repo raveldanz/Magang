@@ -37,7 +37,7 @@
                 </div>
             @endif
 
-            <!-- PUSAT TINDAKAN DPL (Clean & Simple Alert Center) -->
+            {{-- PUSAT TINDAKAN DPL (Clean dan Simple Alert Center) --}}
             @php
                 $hasUrgent = ($actionAlerts['pending_reports']->count() > 0) || 
                              ($actionAlerts['urgent_ending']->count() > 0) || 
@@ -84,7 +84,7 @@
                             @endif
                         </div>
 
-                        <!-- Alert 2: Mahasiswa Mendekati Akhir Magang & Belum Dinilai -->
+                        {{-- Alert 2: Mahasiswa Mendekati Akhir Magang dan Belum Dinilai --}}
                         <div class="p-4 rounded-xl bg-slate-50 {{ $actionAlerts['urgent_ending']->count() > 0 ? 'flex' : 'hidden sm:flex' }} flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between gap-2 text-base sm:text-xs font-bold sm:font-semibold text-slate-800 sm:text-slate-700">
@@ -115,7 +115,7 @@
                             @endif
                         </div>
 
-                        <!-- Alert 3: Logbook Perlu Review DPL -->
+                        {{-- Alert 3: Logbook Perlu Review DPL --}}
                         <div class="p-4 rounded-xl bg-slate-50 {{ $actionAlerts['pending_logbooks_count'] > 0 ? 'flex' : 'hidden sm:flex' }} flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between gap-2 text-base sm:text-xs font-bold sm:font-semibold text-slate-800 sm:text-slate-700">
@@ -150,7 +150,7 @@
             <!-- 1. STATS METRICS (Clean Minimalist Cards - No Heavy Borders) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 
-                <!-- Total Mahasiswa Bimbingan -->
+                {{-- Total Mahasiswa Bimbingan --}}
                 <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-xs flex flex-col justify-between">
                     <div>
                         <span class="text-sm sm:text-xs font-semibold sm:font-medium text-slate-700 sm:text-slate-500 sm:uppercase sm:tracking-wider block">Total Bimbingan</span>
@@ -188,7 +188,7 @@
 
             </div>
 
-            <!-- 2. FILTER & SEARCH (Clean Minimalist Form) -->
+            <!-- 2. FILTER dan SEARCH (Clean Minimalist Form) -->
             @php $hasDashFilter = request()->hasAny(['search', 'unit_id', 'agency_id', 'report_status']); @endphp
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs" x-data="{ cari: @js($hasDashFilter) }">
                 <button type="button" @click="cari = !cari" :aria-expanded="cari.toString()"
@@ -217,7 +217,7 @@
                         </select>
 
                         <select name="unit_id" class="min-h-[44px] sm:min-h-0 py-2.5 px-3.5 text-xs sm:text-sm bg-white border border-slate-200 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-xl font-medium w-full sm:w-48 sm:max-w-xs truncate transition shadow-2xs">
-                            <option value="">Semua Bidang / Divisi</option>
+                            <option value="">Semua Unit Bidang</option>
                             @foreach($units ?? [] as $u)
                                 <option value="{{ $u->id }}" {{ request('unit_id') == $u->id ? 'selected' : '' }}>
                                     {{ $u->name }}
@@ -240,7 +240,7 @@
                 </form>
             </div>
 
-            <!-- 3. DAFTAR MAHASISWA BIMBINGAN DPL (Clean Surface, No Heavy Outer Border) -->
+            {{-- 3. DAFTAR MAHASISWA BIMBINGAN DPL (Clean Surface, No Heavy Outer Border) --}}
             <div class="bg-white rounded-2xl shadow-xs overflow-hidden">
                 <div class="p-4 sm:p-5 flex items-center justify-between border-b border-slate-100">
                     <div>
@@ -249,7 +249,7 @@
                     <span class="text-xs text-slate-600 font-semibold bg-slate-100 px-3 py-1 rounded-full">{{ $placements->count() }} Peserta Magang</span>
                 </div>
 
-                <!-- 1. TAMPILAN MOBILE & TABLET (< 1024px) -->
+                <!-- 1. TAMPILAN MOBILE dan TABLET (< 1024px) -->
                 <div class="block lg:hidden divide-y divide-slate-100">
                     @forelse($placements as $p)
                         @php
@@ -334,7 +334,7 @@
                             <div>
                                 <a href="{{ route('lecturer.students.show', $p->id) }}" 
                                    class="inline-flex items-center justify-center w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-base sm:text-xs font-bold rounded-xl transition shadow-xs text-center min-h-[52px] sm:min-h-[38px]">
-                                    {{ $isMentorOnly ? 'Detail Peserta Magang' : 'Detail & Nilai' }}
+                                    {{ $isMentorOnly ? 'Detail Peserta Magang' : 'Detail dan Nilai' }}
                                 </a>
                             </div>
                         </div>
@@ -351,7 +351,7 @@
                         <thead class="bg-slate-50/75 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                             <tr>
                                 <th class="py-3.5 px-4 w-[23%]">Peserta Magang</th>
-                                <th class="py-3.5 px-4 w-[21%]">Instansi & Unit Kerja</th>
+                                <th class="py-3.5 px-4 w-[21%]">Instansi dan Unit Kerja</th>
                                 <th class="py-3.5 px-4 w-[18%]">Mentor Dinas</th>
                                 <th class="py-3.5 px-3 w-[9%] text-center">Logbook</th>
                                 <th class="py-3.5 px-3 w-[10%] text-center">Laporan Akhir</th>
@@ -431,7 +431,7 @@
                                         @endif
                                     </td>
 
-                                    <!-- Dual-Status Nilai (Dinas & DPL) & Kumulatif -->
+                                    {{-- Dual-Status Nilai (Dinas dan DPL) dan Kumulatif --}}
                                     <td class="py-3 px-3 text-center">
                                         <div class="flex flex-col items-center gap-1">
                                             @if($isMentorOnly)
@@ -446,7 +446,7 @@
                                                 @endif
                                                 <span class="text-[10px] text-slate-400">100% Nilai Dinas</span>
                                             @else
-                                                <!-- Dual Indicator: Mentor + DPL -->
+                                                {{-- Dual Indicator: Mentor + DPL --}}
                                                 <div class="flex items-center gap-1.5">
                                                     @if($nilaiDinas > 0)
                                                         <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-700" title="Nilai Pembimbing Lapangan Dinas">

@@ -234,3 +234,6 @@ require __DIR__.'/mentor.php';
 require __DIR__.'/lecturer.php';
 require __DIR__.'/university.php';
 require __DIR__.'/auth.php';
+require __DIR__.'/settings-announcements.php';
+require __DIR__.'/settings-portal-assets.php';
+require __DIR__.'/settings-security.php';

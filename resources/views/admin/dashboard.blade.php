@@ -1,12 +1,12 @@
 <x-app-layout>
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
 
-        {{-- 1. HERO BANNER DINAMIS & SEIMBANG SESUAI ROLE (SUPER ADMIN VS ADMIN DINAS) --}}
+        {{-- 1. HERO BANNER DINAMIS dan SEIMBANG SESUAI ROLE (SUPER ADMIN VS ADMIN DINAS) --}}
         <div class="rounded-3xl p-6 sm:p-8 lg:p-10 text-white shadow-xl relative overflow-hidden"
             style="background: linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #0369a1 100%) !important; color: #ffffff !important;">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center relative z-10">
 
-                {{-- Kolom Kiri: Judul & Deskripsi Tata Kelola (7 Kolom) --}}
+                {{-- Kolom Kiri: Judul dan Deskripsi Tata Kelola (7 Kolom) --}}
                 <div class="lg:col-span-7 space-y-3">
                     @if($isSuperAdmin)
                         <span
@@ -16,7 +16,7 @@
                         </span>
                         <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight"
                             style="color: #ffffff !important;">
-                            Pusat Kendali & Tata Kelola Dispusip Surabaya
+                            Pusat Kendali dan Tata Kelola Dispusip Surabaya
                         </h1>
                         <p class="text-xs sm:text-sm leading-relaxed" style="color: #dbeafe !important;">
                             Pantau ekosistem magang Dinas Perpustakaan dan Kearsipan Surabaya secara terpusat: alokasi kuota bidang, penugasan tim kerja mentor, integrasi kemitraan perguruan tinggi, supervisi penilaian multi-role, dan pengesahan sertifikat.
@@ -51,7 +51,7 @@
                     @endif
                 </div>
 
-                {{-- Kolom Kanan: 4 Kartu Aksi Cepat (5 Kolom - Mengisi Seluruh Sisi Kanan Secara Seimbang & Mewah) --}}
+                {{-- Kolom Kanan: 4 Kartu Aksi Cepat (5 Kolom - Mengisi Seluruh Sisi Kanan Secara Seimbang dan Mewah) --}}
                 <div class="lg:col-span-5 grid grid-cols-2 gap-3.5">
                     @if($isSuperAdmin)
                         @php
@@ -81,7 +81,7 @@
                             </div>
                             <div>
                                 <div class="text-xs sm:text-sm font-bold" style="color: #ffffff !important;">Kampus</div>
-                                <div class="text-[11px]" style="color: #bfdbfe !important;">Mitra Kampus & Sekolah</div>
+                                <div class="text-[11px]" style="color: #bfdbfe !important;">Mitra Kampus dan Sekolah</div>
                             </div>
                         </a>
 
@@ -95,7 +95,7 @@
                             </div>
                             <div>
                                 <div class="text-xs sm:text-sm font-bold" style="color: #ffffff !important;">Pengguna</div>
-                                <div class="text-[11px]" style="color: #bfdbfe !important;">Semua Akun & Role</div>
+                                <div class="text-[11px]" style="color: #bfdbfe !important;">Semua Akun dan Role</div>
                             </div>
                         </a>
 
@@ -194,7 +194,7 @@
             </div>
         </div>
 
-        {{-- Kesehatan sistem: scheduler & queue worker (Super Admin) --}}
+        {{-- Kesehatan sistem: scheduler dan queue worker (Super Admin) --}}
         @if($isSuperAdmin && !empty($systemIssues))
             <div class="bg-white border-l-4 border-rose-500 p-5 rounded-2xl shadow-xs">
                 <h4 class="font-bold text-slate-900 text-sm">Proses latar belakang server perlu diperiksa</h4>
@@ -226,7 +226,7 @@
                 </div>
                 <a href="{{ route('admin.universities.index') }}"
                     class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs transition shrink-0">
-                    Kelola Kampus & Buat Akun
+                    Kelola Kampus dan Buat Akun
                 </a>
             </div>
         @endif
@@ -245,13 +245,13 @@
                         </h4>
                         <p class="text-xs text-slate-600 mt-0.5">
                             Instansi dinas:
-                            <strong>{{ $pendingAgencies->pluck('agency_name')->implode(', ') }}</strong>. Silakan buatkan akun agar perwakilan dinas dapat login dan mengelola unit kerja & kuota.
+                            <strong>{{ $pendingAgencies->pluck('agency_name')->implode(', ') }}</strong>. Silakan buatkan akun agar perwakilan dinas dapat login dan mengelola unit kerja dan kuota.
                         </p>
                     </div>
                 </div>
                 <a href="{{ route('admin.agencies.index') }}"
                     class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs transition shrink-0">
-                    Kelola Instansi & Buat Akun 
+                    Kelola Instansi dan Buat Akun 
                 </a>
             </div>
         @endif
@@ -270,7 +270,7 @@
                 </div>
                 <a href="{{ route('admin.universities.index', ['verification' => 'pending']) }}"
                     class="px-4 py-2 bg-yellow-500 hover:bg-yellow-600 text-white text-xs font-bold rounded-xl shadow-xs transition shrink-0">
-                    Tinjau &amp; Verifikasi
+                    Tinjau dan Verifikasi
                 </a>
             </div>
         @endif
@@ -385,7 +385,7 @@
                 </div>
 
                 <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                    {{-- Kolom Kiri: Deskripsi & Status Kuota Formasi --}}
+                    {{-- Kolom Kiri: Deskripsi dan Status Kuota Formasi --}}
                     <div class="lg:col-span-5 space-y-4">
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Lingkup Kerja Bidang</span>
@@ -474,7 +474,7 @@
                 </div>
             </div>
         @else
-            {{-- MATRIKS 4 BIDANG RESMI DISPUSIP (MONITORING ALOKASI KUOTA & STATUS MAHASISWA) --}}
+            {{-- MATRIKS 4 BIDANG RESMI DISPUSIP (MONITORING ALOKASI KUOTA dan STATUS MAHASISWA) --}}
             <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
                 <div class="p-5 sm:p-6 bg-slate-50/80 border-b border-slate-200">
                     <h2 class="text-base sm:text-lg font-black text-slate-900">
@@ -485,7 +485,7 @@
                     </p>
                 </div>
 
-                {{-- 1. Tabel Desktop & Tablet (>= 768px) --}}
+                {{-- 1. Tabel Desktop dan Tablet (>= 768px) --}}
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead>
@@ -728,7 +728,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-slate-100">
                     <div class="min-w-0 flex-1">
                         <h3 class="text-sm font-bold text-slate-800 leading-snug">
-                            {{ $isSuperAdmin ? 'Distribusi Asal Kampus & Sekolah' : (Auth::user()->isBidangAdmin() ? 'Distribusi Kampus/Sekolah Peserta Magang Bidang' : 'Distribusi Asal Kampus/Sekolah Peserta Magang Dinas') }}
+                            {{ $isSuperAdmin ? 'Distribusi Asal Kampus dan Sekolah' : (Auth::user()->isBidangAdmin() ? 'Distribusi Kampus/Sekolah Peserta Magang Bidang' : 'Distribusi Asal Kampus/Sekolah Peserta Magang Dinas') }}
                         </h3>
                         <p class="text-xs text-slate-500 mt-0.5">
                             {{ $isSuperAdmin ? 'Sebaran kampus dan sekolah asal peserta magang' : (Auth::user()->isBidangAdmin() ? 'Sebaran kampus/sekolah pendaftar magang di bidang ini' : 'Sebaran kampus/sekolah pendaftar di ' . ($currentAgency->agency_name ?? 'dinas ini')) }}
@@ -737,7 +737,7 @@
                     @if($isSuperAdmin)
                         <a href="{{ route('admin.universities.index') }}"
                             class="self-start sm:self-auto shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 text-xs font-bold text-sky-700 hover:text-sky-900 bg-sky-50 hover:bg-sky-100 px-3 py-1.5 min-h-[44px] sm:min-h-0 rounded-xl transition border border-sky-200 shadow-2xs">
-                            <span>Kelola Kampus & Sekolah</span>
+                            <span>Kelola Kampus dan Sekolah</span>
                         </a>
                     @endif
                 </div>

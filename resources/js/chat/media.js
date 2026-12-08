@@ -46,15 +46,20 @@ const RECORDER_TYPES = [
     ['audio/ogg;codecs=opus', 'ogg'],
 ];
 
-export function voiceRecordingSupported() {
-    return !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder);
+function recordingFormat(allowed) {
+    return RECORDER_TYPES.find(([mime, ext]) => (!allowed || allowed.includes(ext)) && MediaRecorder.isTypeSupported?.(mime))
+        || ((!allowed || allowed.includes('webm')) && !MediaRecorder.isTypeSupported ? ['', 'webm'] : null);
+}
+
+export function voiceRecordingSupported(allowed) {
+    return !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && recordingFormat(allowed));
 }
 
 /**
  * Perekam voice note. start() meminta izin mikrofon; stop() menghasilkan File siap diunggah.
  * Butuh HTTPS atau localhost (aturan browser untuk akses mikrofon).
  */
-export function createVoiceRecorder() {
+export function createVoiceRecorder(allowed) {
     let recorder = null;
     let stream = null;
     let chunks = [];
@@ -68,7 +73,7 @@ export function createVoiceRecorder() {
 
     return {
         async start() {
-            if (!voiceRecordingSupported()) {
+            if (!voiceRecordingSupported(allowed)) {
                 throw new Error('Browser ini tidak mendukung perekaman suara.');
             }
             try {
@@ -76,7 +81,7 @@ export function createVoiceRecorder() {
             } catch (_) {
                 throw new Error('Izin mikrofon ditolak. Aktifkan akses mikrofon untuk situs ini di pengaturan browser.');
             }
-            format = RECORDER_TYPES.find(([type]) => MediaRecorder.isTypeSupported?.(type)) || ['', 'webm'];
+            format = recordingFormat(allowed);
             recorder = new MediaRecorder(stream, format[0] ? { mimeType: format[0] } : undefined);
             chunks = [];
             recorder.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };

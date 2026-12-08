@@ -10,7 +10,7 @@
     <div class="py-6 sm:py-8 lg:py-10">
         <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            {{-- 1. Catatan Revisi & Feedback Pembimbing --}}
+            {{-- 1. Catatan Revisi dan Feedback Pembimbing --}}
             @php
                 $mentorFeedback = $logbook->mentor_feedback ?? $logbook->feedback;
                 $lecturerFeedback = $logbook->lecturer_feedback;
@@ -95,7 +95,7 @@
                         <x-input-error :messages="$errors->get('activity')" class="mt-1" />
                     </div>
 
-                    {{-- Lampiran Bukti Kegiatan (Nama Berkas Rapi & Bersih ala Profil) --}}
+                    {{-- Lampiran Bukti Kegiatan (Nama Berkas Rapi dan Bersih ala Profil) --}}
                     @php
                         $logbookDateFormatted = !empty($logbook?->date) ? \Carbon\Carbon::parse($logbook->date)->format('d-m-Y') : 'Kegiatan';
                         $savedName = $hasSavedAttachment ? 'Lampiran_Logbook_' . $logbookDateFormatted . '.' . pathinfo($logbook->attachment, PATHINFO_EXTENSION) : '';

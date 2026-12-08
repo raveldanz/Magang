@@ -114,9 +114,9 @@ class AdvisorWaiverTest extends TestCase
         $this->actingAs($this->superAdmin)
             ->get(route('admin.applications.show', $this->application->id))
             ->assertOk()
-            ->assertDontSee('Nilai DPL belum masuk');
+            ->assertDontSee('Nilai Pembimbing Kampus/Sekolah belum masuk');
 
-        $this->waive($this->superAdmin)->assertSessionHas('error', 'Penempatan ini belum memenuhi syarat dinilai tanpa DPL.');
+        $this->waive($this->superAdmin)->assertSessionHas('error', 'Penempatan ini belum memenuhi syarat dinilai tanpa Pembimbing Kampus/Sekolah.');
         $this->assertNull($this->placement->fresh()->advisor_waived_at);
     }
 
@@ -131,7 +131,22 @@ class AdvisorWaiverTest extends TestCase
         $this->actingAs($this->superAdmin)
             ->get(route('admin.applications.show', $this->application->id))
             ->assertOk()
-            ->assertSee('Nilai DPL belum masuk');
+            ->assertSee('Nilai Pembimbing Kampus/Sekolah belum masuk')
+            ->assertDontSee('DPL');
+    }
+
+    public function test_halaman_pengaturan_dan_kebijakan_kampus_tanpa_istilah_dpl(): void
+    {
+        $this->actingAs($this->superAdmin)
+            ->get(route('admin.system_settings.show', ['category' => 'alur-peran']))
+            ->assertOk()
+            ->assertSee('Pembimbing Kampus/Sekolah ikut menilai')
+            ->assertDontSee('DPL');
+
+        $this->actingAs($this->superAdmin)
+            ->get(route('admin.system_settings.show', ['category' => 'komunikasi']))
+            ->assertOk()
+            ->assertDontSee('DPL');
     }
 
     public function test_super_admin_menandai_tanpa_dpl_lalu_peserta_lulus_dengan_nilai_mentor(): void
@@ -230,7 +245,7 @@ class AdvisorWaiverTest extends TestCase
 
         $this->waive($this->superAdmin)->assertSessionHasNoErrors();
         $this->waive($this->superAdmin, 'Alasan kedua yang berbeda isinya.')
-            ->assertSessionHas('error', 'Penempatan ini belum memenuhi syarat dinilai tanpa DPL.');
+            ->assertSessionHas('error', 'Penempatan ini belum memenuhi syarat dinilai tanpa Pembimbing Kampus/Sekolah.');
 
         $this->assertSame(1, AuditLog::where('action', 'ADVISOR_WAIVED')->count());
         $this->assertSame('DPL tidak memberi nilai sampai tenggat.', $this->placement->fresh()->advisor_waived_reason);
@@ -244,7 +259,7 @@ class AdvisorWaiverTest extends TestCase
 
         $response = $this->actingAs($adminOther)->get(route('admin.applications.show', $this->application->id));
 
-        $response->assertDontSee('Nilai DPL belum masuk');
+        $response->assertDontSee('Nilai Pembimbing Kampus/Sekolah belum masuk');
     }
 
     public function test_tanpa_pengecualian_nilai_tetap_kebijakan_kampus(): void

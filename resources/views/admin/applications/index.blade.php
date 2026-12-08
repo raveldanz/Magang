@@ -54,9 +54,9 @@
 
             <div class="bg-white overflow-hidden shadow-sm rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-slate-100">
                 
-                <!-- Form Filter & Search (Responsive 2-Row Grid Layout - No Squishing) -->
+                <!-- Form Filter dan Search (Responsive 2-Row Grid Layout - No Squishing) -->
                 <form method="GET" action="{{ route('admin.applications.index') }}" class="mb-6 bg-slate-50/90 p-4 sm:p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
-                    <!-- Baris 1: Search Mahasiswa & Action Buttons -->
+                    {{-- Baris 1: Search Mahasiswa dan Action Buttons --}}
                     <div class="flex flex-col sm:flex-row items-center gap-3 mb-3">
                         <!-- Input Search Utama -->
                         <div class="relative flex-1 w-full">
@@ -71,7 +71,7 @@
                                 style="padding-left: 2.75rem !important; padding-right: 1rem !important;" />
                         </div>
 
-                        <!-- Tombol Terapkan Filter & Reset -->
+                        <!-- Tombol Terapkan Filter dan Reset -->
                         <div class="flex items-center gap-2 w-full sm:w-auto shrink-0">
                             <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 h-10 bg-blue-600 hover:bg-blue-700 active:scale-98 text-white text-xs font-bold rounded-xl shadow-xs transition duration-150 w-full sm:w-auto cursor-pointer">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -104,7 +104,7 @@
                             </div>
                         @endif
 
-                        <!-- Filter Unit / Divisi -->
+                        {{-- Filter Unit / Divisi --}}
                         <div>
                             @if (auth()->user()->unit_id && ! auth()->user()->isSuperAdmin())
                                 <div class="w-full flex items-center px-3.5 h-10 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold rounded-xl shadow-2xs">
@@ -291,7 +291,7 @@
                                             </div>
                                             <div class="text-xs">
                                                 <p class="font-bold text-slate-800 leading-snug">Status akan berubah ke: <span class="text-purple-700">{{ \App\Enums\ApplicationStatus::WAITING_APPROVAL->label() }}</span> {{-- status-guard:ignore --}}</p>
-                                                <p class="text-slate-500 mt-0.5 leading-relaxed">Pengajuan akan diteruskan ke <strong>Atasan (Tim Kerja Umum &amp; Kepegawaian)</strong> untuk persetujuan akhir sesuai alur hierarki sistem.</p>
+                                                <p class="text-slate-500 mt-0.5 leading-relaxed">Pengajuan akan diteruskan ke <strong>Atasan (Tim Kerja Umum dan Kepegawaian)</strong> untuk persetujuan akhir sesuai alur hierarki sistem.</p>
                                             </div>
                                         </div>
 
@@ -360,7 +360,7 @@
                                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                     </svg>
-                                    <span>Setujui & Teruskan ke Atasan</span>
+                                    <span>Setujui dan Teruskan ke Atasan</span>
                                 </button>
                             </div>
                         </div>
@@ -422,7 +422,7 @@
                          class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] bg-slate-900/95 backdrop-blur-md text-white border border-slate-700/60 shadow-2xl rounded-2xl px-5 py-3 flex items-center justify-between w-max max-w-full gap-4 sm:gap-6" 
                          x-cloak style="display: none;">
                         
-                        <!-- Left: Info & Cancel -->
+                        <!-- Left: Info dan Cancel -->
                         <div class="flex items-center gap-3">
                             <div class="flex items-center gap-2">
                                 <span class="inline-flex items-center justify-center bg-blue-600 text-white text-xs font-semibold px-2.5 py-1 rounded-full" x-text="selected.length"></span>
@@ -449,7 +449,7 @@
                         </div>
                     </div>
 
-                <!-- Tabel Data Pengajuan (Desktop & Tablet) -->
+                <!-- Tabel Data Pengajuan (Desktop dan Tablet) -->
                 <div class="hidden md:block overflow-x-auto rounded-2xl border border-gray-200/90 shadow-2xs overflow-hidden">
                     <table class="w-full text-left border-collapse text-xs">
                         <thead class="bg-slate-50/90 text-slate-500 font-bold uppercase tracking-wider text-[11px] whitespace-nowrap border-b border-slate-200/90">
@@ -458,7 +458,7 @@
                                     <input type="checkbox" x-model="selectAll" @change="toggleAll" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
                                 </th>
                                 <th class="py-3.5 pl-3 pr-3 text-left">Pemohon / Tim</th>
-                                <th class="py-3.5 px-3 text-left">Bidang &amp; Mentor</th>
+                                <th class="py-3.5 px-3 text-left">Bidang dan Mentor</th>
                                 <th class="py-3.5 px-3 text-left whitespace-nowrap">Tanggal Pengajuan</th>
                                 <th class="py-3.5 px-3 text-center whitespace-nowrap">Status</th>
                                 <th class="py-3.5 px-6 text-center whitespace-nowrap">Aksi</th>
@@ -602,7 +602,7 @@
                                         </td>
                                     </tr>
 
-                                    <!-- Dropdown Sub-Table Daftar Mahasiswa Anggota -->
+                                    {{-- Dropdown Sub-Table Daftar Mahasiswa Anggota --}}
                                     <tr x-show="expanded" x-cloak class="bg-indigo-50/20 border-t border-indigo-100">
                                         <td colspan="6" class="p-3 sm:p-5">
                                             <div class="rounded-2xl bg-white border border-indigo-100 p-3 sm:p-4 shadow-xs space-y-3">
@@ -624,8 +624,8 @@
                                                         <thead>
                                                             <tr class="text-[10px] uppercase font-bold text-slate-400 border-b border-slate-100 bg-slate-50/60">
                                                                 <th class="py-2 px-3">Peran</th>
-                                                                <th class="py-2 px-3">Nama Peserta Magang &amp; NIM/NIS</th>
-                                                                <th class="py-2 px-3">Jurusan &amp; Kampus</th>
+                                                                <th class="py-2 px-3">Nama Peserta Magang dan NIM/NIS</th>
+                                                                <th class="py-2 px-3">Jurusan dan Kampus</th>
                                                                 <th class="py-2 px-3 text-center">Status Peserta Magang</th>
                                                                 <th class="py-2 px-3 text-center">Aksi</th>
                                                             </tr>
@@ -666,7 +666,7 @@
                                                                     <td class="py-2.5 px-3 text-center whitespace-nowrap">
                                                                         <a href="{{ route('admin.applications.show', $memberApp->id) }}" 
                                                                            class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-1 px-3 py-1 text-[11px] font-bold rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white border border-blue-200 transition"
-                                                                           title="Lihat Detail &amp; Kelola Keputusan">
+                                                                           title="Lihat Detail dan Kelola Keputusan">
                                                                             Detail
                                                                         </a>
                                                                     </td>
@@ -910,7 +910,7 @@
 
                                 <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
                                     <div class="flex items-start justify-between text-slate-600 gap-2">
-                                        <span class="text-slate-400 shrink-0">Bidang &amp; Mentor:</span>
+                                        <span class="text-slate-400 shrink-0">Bidang dan Mentor:</span>
                                         <div class="text-right">
                                             <div class="font-bold text-slate-900">{{ $app->unit->name ?? '-' }}</div>
                                             @if($app->placement?->mentor)

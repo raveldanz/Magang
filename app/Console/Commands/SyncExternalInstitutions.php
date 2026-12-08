@@ -6,6 +6,7 @@ use App\Exceptions\SyncAlreadyRunning;
 use App\Services\Directory\CollegeDirectoryClient;
 use App\Services\Directory\SchoolDirectoryClient;
 use App\Services\Institutions\InstitutionSyncService;
+use App\Support\Setting;
 use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -46,8 +47,14 @@ class SyncExternalInstitutions extends Command
      * Sinkron dianggap jatuh tempo bila belum pernah sinkron penuh atau sudah lewat $days hari.
      * Penjadwal memeriksanya tiap jam, sehingga laptop yang mati pada jadwal mingguan tetap menyusul.
      */
-    public static function isDue(int $days = 7, string $kind = 'school'): bool
+    public static function isDue(?int $days = null, string $kind = 'school'): bool
     {
+        $client = $kind === 'college' ? app(CollegeDirectoryClient::class) : app(SchoolDirectoryClient::class);
+        if (! $client->enabled()) {
+            return false;
+        }
+
+        $days ??= (int) Setting::get($kind === 'college' ? 'institusi.kampus.interval_hari' : 'institusi.sekolah.interval_hari');
         $last = self::lastFullSync($kind);
 
         return $last === null || $last->lte(now()->subDays($days));

@@ -4,24 +4,16 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
-        {{-- Dibaca penjaga unggah & simpan-isian otomatis di resources/js/app.js --}}
+        {{-- Dibaca penjaga unggah dan simpan-isian otomatis di resources/js/app.js --}}
         <meta name="upload-file-max-kb" content="{{ \App\Support\UploadLimits::phpFileMaxKb() }}">
         <meta name="upload-post-max-kb" content="{{ \App\Support\UploadLimits::phpPostMaxKb() }}">
         @if (session('success') || session('status'))
             <meta name="flash-success" content="1">
         @endif
 
-        <title>@hasSection('title')@yield('title') - @endif{{ config('app.name', 'Portal Magang Dispusip — Dinas Perpustakaan dan Kearsipan Kota Surabaya') }}</title>
+        <title>@hasSection('title')@yield('title') - @endif{{ \App\Support\SiteIdentity::name((string) config('app.name', 'Portal Magang Dispusip — Dinas Perpustakaan dan Kearsipan Kota Surabaya')) }}</title>
 
-        <!-- Favicon Portal Magang (Official Dispusip) -->
-        <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
-        <link rel="shortcut icon" href="data:image/png;base64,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">
-        <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32x32.png') }}?v=6">
-        <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('favicon-16x16.png') }}?v=6">
-        <link rel="shortcut icon" href="{{ asset('favicon.ico') }}?v=6">
-        <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('apple-touch-icon.png') }}?v=6">
-        <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('android-chrome-192x192.png') }}?v=6">
-        <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+        @include('layouts.partials.portal-favicons', ['faviconVariant' => 'app'])
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">
@@ -29,6 +21,7 @@
 
         <!-- Scripts -->
         @vite(['resources/css/app.css', 'resources/js/app.js'])
+        @include('layouts.partials.site-theme')
 
         <style>
             [x-cloak] { display: none !important; }
@@ -46,6 +39,7 @@
           @auth
           data-chat-summary-url="{{ route('chat.api.summary', [], false) }}"
           data-chat-user="{{ auth()->id() }}"
+          data-browser-push="{{ \App\Support\Setting::get('komunikasi.push.aktif') ? 'on' : 'off' }}"
           data-chat-unread="{{ $chatUnread }}"
           data-chat-poll-visible="{{ config('chat.poll.summary_visible') }}"
           data-chat-poll-hidden="{{ config('chat.poll.summary_hidden') }}"
@@ -53,6 +47,14 @@
         <div class="min-h-screen bg-[#F5F8FC] w-full overflow-x-clip flex flex-col">
             
             <header class="sticky top-0 z-50 bg-white w-full border-b border-slate-200/80">
+                @if(auth()->user()?->isSuperAdmin() && \App\Support\SecurityPolicy::maintenanceEnabled())
+                    <aside aria-label="Mode pemeliharaan" class="bg-amber-100 text-amber-900 border-b border-amber-300 w-full">
+                        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 min-h-[44px] text-xs sm:text-sm font-semibold">
+                            <span>Mode pemeliharaan menyala. Hanya Super Admin yang bisa memakai aplikasi.</span>
+                            <a href="{{ route('admin.system_settings.show', ['category' => 'keamanan', 'section' => 'pemeliharaan']) }}" class="underline font-bold min-h-[44px] sm:min-h-0 inline-flex items-center">Matikan di Pengaturan Sistem</a>
+                        </div>
+                    </aside>
+                @endif
                 @if(session()->has('impersonator_id'))
                     <aside aria-label="Impersonation Alert" class="bg-gradient-to-r from-amber-600 via-rose-600 to-red-600 text-white shadow-md border-b border-rose-700/60 w-full overflow-hidden">
                         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row items-center justify-between gap-2 min-h-[44px]">
@@ -81,9 +83,14 @@
                     </aside>
                 @endif
 
+                @php
+                    $guideRole = auth()->user() ? \App\Support\PortalAssets::guideSlot(auth()->user()) : null;
+                    $portalGuideAvailable = $guideRole && app(\App\Support\PortalAssets::class)->file($guideRole);
+                @endphp
                 @if (auth()->user()?->role === 'universitas' && ! \App\Support\RoleWorkflow::institutionAdminEnabled())
                     <nav class="mx-auto flex max-w-7xl items-center justify-end gap-4 px-4" aria-label="Akun">
                         <a href="{{ route('profile.edit') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-slate-800">Profil saya</a>
+                        @include('layouts.partials.portal-guide-link', ['classes' => 'inline-flex min-h-[44px] items-center text-sm font-semibold text-blue-700'])
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <button class="min-h-[44px] text-sm font-semibold text-slate-800">Keluar</button>
@@ -93,6 +100,7 @@
                     @include('layouts.navigation')
                 @endif
             </header>
+            @include('partials.site-announcements', ['announcementViewer' => auth()->user()])
 
             @include('layouts.partials.temporary-credentials')
 
@@ -250,7 +258,7 @@
                     });
                 }
 
-                if ('serviceWorker' in navigator && 'PushManager' in window) {
+                if (document.body.dataset.browserPush === 'on' && 'serviceWorker' in navigator && 'PushManager' in window) {
                     navigator.serviceWorker.register('/sw.js').then(function(registration) {
                         console.log('Service Worker registered with scope:', registration.scope);
 

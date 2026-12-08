@@ -40,7 +40,7 @@
                 </nav>
             </div>
 
-            <!-- Filter & Search Bar (Clean Minimalist Form) -->
+            <!-- Filter dan Search Bar (Clean Minimalist Form) -->
             @php $filterAktif = request()->filled('search') || request()->filled('unit_id'); @endphp
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80" x-data="{ buka: {{ $filterAktif ? 'true' : 'false' }} }">
                 <button type="button" @click="buka = !buka" :aria-expanded="buka.toString()" class="sm:hidden w-full min-h-[48px] inline-flex items-center justify-between gap-2 text-base font-bold text-slate-900"><span>Cari atau saring peserta</span><svg class="w-5 h-5 transition" :class="buka && 'rotate-180'" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/></svg></button>
@@ -60,7 +60,7 @@
                     <div class="w-full sm:w-64 sm:max-w-xs shrink-0">
                         <select name="unit_id" onchange="this.form.submit()"
                                 class="w-full min-h-[44px] text-xs sm:text-sm bg-white border border-slate-300 focus:border-blue-600 focus:ring-1 focus:ring-blue-600 rounded-xl py-2.5 pl-3.5 pr-9 font-medium transition shadow-2xs truncate">
-                            <option value="">Semua Bidang / Divisi</option>
+                            <option value="">Semua Unit Bidang</option>
                             @foreach ($units ?? [] as $u)
                                 <option value="{{ $u->id }}" {{ request('unit_id') == $u->id ? 'selected' : '' }}>{{ $u->name }}</option>
                             @endforeach
@@ -78,10 +78,10 @@
                 </form>
             </div>
 
-            <!-- Daftar Mahasiswa Monitoring (Clean Surface) -->
+            {{-- Daftar Mahasiswa Monitoring (Clean Surface) --}}
             <div class="bg-white rounded-2xl shadow-xs overflow-hidden">
                 
-                <!-- 1. TAMPILAN MOBILE & TABLET (< 1024px) -->
+                <!-- 1. TAMPILAN MOBILE dan TABLET (< 1024px) -->
                 <div class="block lg:hidden divide-y divide-slate-100">
                     @forelse ($placements as $placement)
                         @php
@@ -202,7 +202,7 @@
                         <thead>
                             <tr class="bg-slate-50/75 text-xs font-bold text-slate-600 uppercase tracking-wider">
                                 <th class="py-3.5 px-4 w-[24%]">Peserta Magang</th>
-                                <th class="py-3.5 px-4 w-[22%]">Instansi & Unit</th>
+                                <th class="py-3.5 px-4 w-[22%]">Instansi dan Unit</th>
                                 <th class="py-3.5 px-3 w-[10%] text-center">Status</th>
                                 <th class="py-3.5 px-3 w-[11%] text-center">Logbook</th>
                                 <th class="py-3.5 px-3 w-[11%] text-center">Laporan Akhir</th>

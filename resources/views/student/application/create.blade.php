@@ -66,7 +66,7 @@
                 </div>
             @endif
 
-            <!-- Kartu Khusus: Perbaikan Berkas Anggota Kelompok & Kembali ke Kelompok Semula -->
+            <!-- Kartu Khusus: Perbaikan Berkas Anggota Kelompok dan Kembali ke Kelompok Semula -->
             @if (!empty($rejectedGroupApplication) && $rejectedGroupApplication->group)
                 @php
                     $rejGroup = $rejectedGroupApplication->group;
@@ -137,7 +137,7 @@
                         </div>
                     </div>
 
-                    <!-- Form Upload Ulang Berkas & Resubmit ke Kelompok -->
+                    <!-- Form Upload Ulang Berkas dan Resubmit ke Kelompok -->
                     <form action="{{ route('student.group.resubmit') }}"
                         data-autosave="perbaikan-kelompok-{{ auth()->id() }}" method="POST" enctype="multipart/form-data"
                         class="space-y-4">
@@ -177,7 +177,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                                 </svg>
-                                <span>Kirim Perbaikan &amp; Kembali ke Kelompok</span>
+                                <span>Kirim Perbaikan dan Kembali ke Kelompok</span>
                             </button>
                         </div>
                     </form>
@@ -227,7 +227,7 @@
                 </div>
             @endif
 
-            <!-- 1. FORM PENGAJUAN BARU / STATUS BANNER (Disembunyikan jika mahasiswa masih berada dalam mode perbaikan berkas kelompok) -->
+            {{-- 1. FORM PENGAJUAN BARU / STATUS BANNER (Disembunyikan jika mahasiswa masih berada dalam mode perbaikan berkas kelompok) --}}
             @php
                 $individualRevision = $applicationHistory->first()?->statusValue() === 'rejected' && ! $applicationHistory->first()->group_id;
             @endphp
@@ -276,13 +276,13 @@
                                 @if(in_array($actSt, ['pending', 'waiting_approval']))
                                     Berkas pengajuan magang Anda di
                                     <strong>{{ $activeApplication->unit->agencyProfile->agency_name ?? 'Pemerintah Kota Surabaya' }}</strong>
-                                    (Divisi: {{ $activeApplication->unit->name ?? '-' }}) saat ini sedang dalam tahap seleksi &
+                                    (Unit Bidang: {{ $activeApplication->unit->name ?? '-' }}) saat ini sedang dalam tahap seleksi &
                                     verifikasi oleh Tim Admin Dinas. Anda belum dapat mengajukan magang baru sampai proses ini
                                     selesai.
                                 @elseif(in_array($actSt, ['accepted', 'active']))
                                     Selamat! Anda telah resmi diterima magang di
                                     <strong>{{ $activeApplication->unit->agencyProfile->agency_name ?? 'Pemerintah Kota Surabaya' }}</strong>
-                                    (Divisi: {{ $activeApplication->unit->name ?? '-' }}). Silakan fokus pada pelaksanaan kegiatan
+                                    (Unit Bidang: {{ $activeApplication->unit->name ?? '-' }}). Silakan fokus pada pelaksanaan kegiatan
                                     magang harian Anda.
                                 @elseif($actSt === 'completed')
                                     Anda telah menyelesaikan seluruh rangkaian kegiatan magang serta menerima penilaian akhir resmi.
@@ -769,7 +769,7 @@
                                     @csrf
                                     <input type="hidden" name="_application_mode" value="individual">
 
-                                    <!-- Bagian A: Pilihan Instansi & Unit Kerja / Divisi Magang Dispusip -->
+                                    {{-- Bagian A: Pilihan Instansi dan Unit Kerja / Divisi Magang Dispusip --}}
                                     @php
                                         $selectedUnitId = old('unit_id', '');
                                         $selectedUnit = $units->firstWhere('id', (int) $selectedUnitId);
@@ -843,7 +843,7 @@
                                     <!-- 2. Pemilihan Bidang Resmi Dispusip -->
                                     <div>
                                         <x-searchable-select name="unit_id" :items="$unitItems" :selected="$selectedUnitId"
-                                            label="Pilihan Bidang / Divisi Resmi Dispusip Surabaya"
+                                            label="Pilihan Unit Bidang Dispusip Surabaya"
                                             placeholder="-- Cari atau Pilih Bidang Resmi Dispusip Surabaya --" :required="true"
                                             :show-asterisk="true" />
                                         @error('unit_id')
@@ -900,7 +900,7 @@
 
                                             $cvDisplayName = $hasCv ? ('CV_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . pathinfo($studentProfile->cv_path, PATHINFO_EXTENSION)) : '';
                                             $idCardExt = $hasIdCard ? pathinfo($studentProfile->id_card_path, PATHINFO_EXTENSION) : 'pdf';
-                                            $idCardDisplayName = $hasIdCard ? ('KTM_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . $idCardExt) : '';
+                                            $idCardDisplayName = $hasIdCard ? ('Identitas_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . $idCardExt) : '';
                                         @endphp
 
                                         <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
@@ -968,7 +968,7 @@
                                                             <a href="{{ route('student.document', ['userId' => Auth::id(), 'type' => 'id_card']) }}"
                                                                 target="_blank"
                                                                 class="text-blue-600 hover:text-blue-800 hover:underline font-semibold text-xs truncate block cursor-pointer"
-                                                                title="Buka KTM">
+                                                                title="Buka kartu identitas">
                                                                 {{ $idCardDisplayName }}
                                                             </a>
                                                         @else
@@ -1128,7 +1128,7 @@
 
                                                 <button type="submit"
                                                     class="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-xs transition flex items-center justify-center gap-2 cursor-pointer">
-                                                    <span>Buat Kelompok & Dapatkan Kode</span>
+                                                    <span>Buat Kelompok dan Dapatkan Kode</span>
                                                     <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                             d="M14 5l7 7m0 0l-7 7m7-7H3" />
@@ -1286,7 +1286,7 @@
                     @forelse ($applicationHistory as $app)
                         @php $st = $app->statusValue(); @endphp
                         <div class="p-5 space-y-3 hover:bg-slate-50/70 transition-colors duration-150">
-                            <!-- Header: Tanggal & Status -->
+                            <!-- Header: Tanggal dan Status -->
                             <div class="flex flex-wrap items-center justify-between gap-2">
                                 <div class="text-xs text-slate-400 font-mono">
                                     {{ $app->created_at->translatedFormat('d M Y, H:i') }}
@@ -1324,7 +1324,7 @@
                                     - {{ \Carbon\Carbon::parse($app->end_date)->translatedFormat('d M Y') }}</span>
                             </div>
 
-                            <!-- Footer: Catatan & Surat -->
+                            <!-- Footer: Catatan dan Surat -->
                             @if ($st === 'rejected')
                                 <div class="text-xs">
                                     <span class="font-semibold block text-slate-700 mb-1">Catatan Admin:</span>

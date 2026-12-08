@@ -39,7 +39,7 @@
         $stepState = collect($checklist)->pluck('state', 'key');
         $openStep = fn (string $key) => ($stepState[$key] ?? 'waiting') === 'todo';
 
-        // Nomor Telepon & Tautan WhatsApp
+        // Nomor Telepon dan Tautan WhatsApp
         $rawPhone = $profile?->phone ?? $student?->phone;
         $waLink = null;
         if ($rawPhone) {
@@ -73,7 +73,7 @@
                 </div>
             </div>
 
-            <!-- Tombol Komunikasi & Koordinasi Lapangan -->
+            <!-- Tombol Komunikasi dan Koordinasi Lapangan -->
             <div class="flex flex-wrap items-center gap-2">
                 @if ($student)
                     <x-chat-button :user="$student" label="Chat Peserta Magang" class="min-h-[44px] sm:min-h-0" />
@@ -103,7 +103,7 @@
                 </div>
             @endunless
 
-            <!-- 1. Daftar Periksa: 3 langkah wajib mentor untuk mahasiswa ini -->
+            {{-- 1. Daftar Periksa: 3 langkah wajib mentor untuk mahasiswa ini --}}
             <section class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-xs space-y-5" aria-labelledby="judul-langkah">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
@@ -154,9 +154,9 @@
                 @endif
             </section>
 
-            <!-- 2. Data Magang & Penugasan -->
+            <!-- 2. Data Magang dan Penugasan -->
             <section class="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200 shadow-xs space-y-4" aria-labelledby="judul-data" x-data="{ buka: false }">
-                <h3 id="judul-data" class="text-xl font-bold text-slate-900">Data Magang &amp; Penugasan</h3>
+                <h3 id="judul-data" class="text-xl font-bold text-slate-900">Data Magang dan Penugasan</h3>
                 <button type="button" @click="buka = !buka" :aria-expanded="buka.toString()"
                         class="sm:hidden w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 rounded-xl border-2 border-slate-300 bg-white text-base font-bold text-slate-800">
                     <span x-text="buka ? 'Sembunyikan' : 'Lihat isi'">Lihat isi</span>
@@ -172,7 +172,7 @@
                         <dd class="font-semibold text-slate-900 mt-0.5">{{ $profile->jurusan ?? '-' }}</dd>
                     </div>
                     <div>
-                        <dt class="text-sm text-slate-700 font-semibold">Instansi &amp; Bidang</dt>
+                        <dt class="text-sm text-slate-700 font-semibold">Instansi dan Bidang</dt>
                         <dd class="font-semibold text-slate-900 mt-0.5">{{ $agency->agency_name ?? '-' }} &mdash; {{ $unit->name ?? '-' }}</dd>
                     </div>
                     <div>
@@ -239,9 +239,9 @@
                 </div>
             </section>
 
-            <!-- 4. Laporan Akhir & Proyek Inovasi -->
+            <!-- 4. Laporan Akhir dan Proyek Inovasi -->
             <section id="bagian-laporan" class="scroll-mt-24 space-y-3" aria-label="Langkah 2 Laporan Akhir" x-data="{ buka: @js($openStep('report')) }" x-init="if (location.hash === '#bagian-laporan') buka = true" @buka-langkah.window="if ($event.detail === 'report') buka = true">
-                <h3 class="text-xl font-bold text-slate-900 px-1">Langkah 2 &mdash; Laporan Akhir &amp; Proyek</h3>
+                <h3 class="text-xl font-bold text-slate-900 px-1">Langkah 2 &mdash; Laporan Akhir dan Proyek</h3>
                 <button type="button" @click="buka = !buka" :aria-expanded="buka.toString()"
                         class="sm:hidden w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 rounded-xl border-2 border-slate-300 bg-white text-base font-bold text-slate-800">
                     <span x-text="buka ? 'Sembunyikan' : 'Lihat isi'">Lihat isi</span>

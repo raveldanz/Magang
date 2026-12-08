@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <x-page-header 
-            title="Detail Berkas & Usulan Penempatan Magang" 
+            title="Detail Berkas dan Usulan Penempatan Magang" 
             description="Tinjau kesesuaian berkas peserta magang, kuota bidang, dan mentor pembimbing untuk pengajuan #{{ $application->id }}.">
             <x-slot name="actions">
                 <a href="{{ route('supervisor.applications.index') }}" 
@@ -41,7 +41,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-                {{-- KOLOM KIRI (2 KOLOM): DETAIL MAHASISWA, PENEMPATAN, & BERKAS --}}
+                {{-- KOLOM KIRI (2 KOLOM): DETAIL MAHASISWA, PENEMPATAN, dan BERKAS --}}
                 <div class="lg:col-span-2 space-y-6">
 
                     {{-- 1. Kartu Data Mahasiswa --}}
@@ -96,7 +96,7 @@
                                             <a href="{{ route('admin.groups.documents', [$application->group_id, 'identitas']) }}" data-group-bundle
                                                class="w-full sm:w-auto min-h-[48px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 px-3 py-2 bg-white hover:bg-indigo-50 border-2 border-indigo-600 text-indigo-800 text-base sm:text-xs font-bold rounded-xl sm:rounded-lg transition">
                                                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                                <span>Unduh KTP/KTM seluruh anggota (PDF)</span>
+                                                <span>Unduh kartu identitas seluruh anggota (PDF)</span>
                                             </a>
                                         </div>
                                     </div>
@@ -156,11 +156,11 @@
                         </div>
                     </div>
 
-                    {{-- 2. Usulan Penempatan & Mentor --}}
+                    {{-- 2. Usulan Penempatan dan Mentor --}}
                     <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-xs space-y-4">
                         <div class="border-b border-slate-200 pb-3">
                             <h3 class="text-lg font-black text-slate-900">
-                                Usulan Penempatan Bidang & Pembimbing
+                                Usulan Penempatan Bidang dan Pembimbing
                             </h3>
                         </div>
 
@@ -253,7 +253,7 @@
                              x-data="{ openReject: false }">
                             <div class="border-b border-slate-200 pb-3">
                                 <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tindakan Eksekutif Atasan</span>
-                                <h3 class="text-lg font-black text-slate-900 mt-0.5">Persetujuan & Pengesahan</h3>
+                                <h3 class="text-lg font-black text-slate-900 mt-0.5">Persetujuan dan Pengesahan</h3>
                                 <p class="text-xs text-slate-500 mt-1">
                                     Klik tombol di bawah ini untuk menyetujui pengajuan magang ini dan langsung menerbitkan Surat Balasan resmi Dispusip.
                                 </p>
@@ -271,7 +271,7 @@
                                 <button type="submit" 
                                         class="w-full py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black text-base shadow-lg shadow-emerald-600/30 transition flex items-center justify-center gap-3 cursor-pointer">
                                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                                    <span>Setujui & Terbitkan Surat</span>
+                                    <span>Setujui dan Terbitkan Surat</span>
                                 </button>
                                 @if($application->group_id && $application->group)
                                     @php

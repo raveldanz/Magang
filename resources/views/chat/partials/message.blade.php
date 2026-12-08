@@ -100,7 +100,7 @@
                     </div>
                 </template>
 
-                {{-- Status baca & waktu (non-channel) --}}
+                {{-- Status baca dan waktu (non-channel) --}}
                 <div x-show="!isChannelChat" class="flex items-center justify-end gap-1 mt-0.5 text-xs" :class="item.m.deleted ? 'text-slate-400' : (item.m.is_mine ? 'text-blue-100' : 'text-slate-400')">
                     <span x-text="item.time"></span>
                     <template x-if="item.m.is_mine && item.m.pending">

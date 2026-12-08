@@ -9,7 +9,7 @@ class SystemHealthCheck extends Command
 {
     protected $signature = 'app:health';
 
-    protected $description = 'Periksa apakah scheduler & queue worker berjalan (heartbeat)';
+    protected $description = 'Periksa apakah scheduler dan queue worker berjalan (heartbeat)';
 
     public function handle(SystemHealth $health): int
     {

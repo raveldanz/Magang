@@ -3,10 +3,10 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="font-black text-xl sm:text-2xl text-gray-900 tracking-tight flex items-center gap-2">
-                    <span>Master Kampus & Sekolah Mitra</span>
+                    <span>Master Mitra Akademik</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">
-                    Kelola profil kampus, PIC Rektorat/Fakultas, data logo, dan statistik peserta magang
+                    Kelola profil kampus dan sekolah mitra, PIC, data logo, serta statistik peserta magang.
                 </p>
             </div>
 
@@ -16,7 +16,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
                 </svg>
-                <span>Tambah Kampus/Sekolah Baru</span>
+                <span>Tambah Mitra Baru</span>
             </a>
             @endif
         </div>
@@ -96,6 +96,7 @@
                             </button>
 
                             @if($isSuperAdmin && !empty($cred['user_id']))
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $cred['user_id']) }}" method="POST"
                                     class="inline-block m-0">
                                     @csrf
@@ -109,6 +110,7 @@
                                         <span>Login As Admin Kampus</span>
                                     </button>
                                 </form>
+                                @endloginAs
                             @endif
                         </div>
                     </div>
@@ -167,11 +169,11 @@
             @if(isset($macroStats))
                 <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs hover:shadow-xs transition">
-                        <div class="text-xs font-semibold text-slate-500">Total Kampus Mitra</div>
+                        <div class="text-xs font-semibold text-slate-500">Total Mitra Akademik</div>
                         <div class="mt-2 text-3xl font-black text-slate-900 tracking-tight">
                             {{ $macroStats['total_universities'] }}
                         </div>
-                        <div class="mt-1 text-xs text-slate-400">Perguruan tinggi mitra</div>
+                        <div class="mt-1 text-xs text-slate-400">Kampus dan sekolah mitra</div>
                     </div>
 
                     <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs hover:shadow-xs transition">
@@ -243,7 +245,7 @@
                 </form>
             </div>
 
-            <!-- Rekomendasi Hasil dari Direktori Nasional (API & Master Kemendikbud) jika dicari -->
+            <!-- Rekomendasi Hasil dari Direktori Nasional (API dan Master Kemendikbud) jika dicari -->
             @if(isset($externalSuggestions) && $externalSuggestions->isNotEmpty())
                 <div class="bg-gradient-to-r from-blue-50/90 to-indigo-50/70 border border-blue-200/90 rounded-3xl p-5 shadow-xs space-y-3">
                     <div class="flex items-center justify-between gap-3">
@@ -305,7 +307,7 @@
                 </div>
             @endif
 
-            <!-- List Universities Grid (Struktur Presisi & Konsisten Penuh dengan Agencies) -->
+            <!-- List Universities Grid (Struktur Presisi dan Konsisten Penuh dengan Agencies) -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 @forelse($universities as $univ)
                     @php
@@ -315,7 +317,7 @@
                     <div
                         class="bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition p-6 flex flex-col justify-between">
                         <div>
-                            <!-- Header: Logo, Kode Kampus & Status Badge (Zero Overflow Protection) -->
+                            <!-- Header: Logo, Kode Kampus dan Status Badge (Zero Overflow Protection) -->
                             <div class="flex items-start justify-between gap-3 mb-4">
                                 <a href="{{ route('admin.universities.show', $univ->id) }}"
                                     class="w-14 h-14 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-2 shrink-0 overflow-hidden shadow-2xs hover:bg-slate-100 transition"
@@ -380,25 +382,25 @@
                                 @endif
                             </div>
 
-                            <!-- Metrik Ringkas & Seragam (3 Kolom Berlatar Lembut) -->
+                            <!-- Metrik Ringkas dan Seragam (3 Kolom Berlatar Lembut) -->
                             <div
-                                class="grid grid-cols-3 gap-2 p-3 bg-slate-50/80 rounded-2xl border border-slate-100 text-center mb-5 select-none">
-                                <div>
-                                    <div class="text-sm font-black text-slate-900">{{ $univ->students_count }}</div>
-                                    <div class="text-[10px] font-medium text-slate-500 mt-0.5">Peserta Magang</div>
+                                class="grid grid-cols-3 items-center py-3 px-1 bg-slate-50/80 rounded-2xl border border-slate-100 text-center mb-5 select-none">
+                                <div class="flex flex-col items-center justify-center min-w-0 px-1">
+                                    <div class="text-sm font-black text-slate-900 leading-tight">{{ $univ->students_count }}</div>
+                                    <div class="text-[10px] font-medium text-slate-500 mt-0.5 whitespace-nowrap">Peserta</div>
                                 </div>
-                                <div class="border-x border-slate-200/60">
-                                    <div class="text-sm font-black text-slate-900">{{ $univ->dosens_count }}</div>
-                                    <div class="text-[10px] font-medium text-slate-500 mt-0.5">Pembimbing</div>
+                                <div class="flex flex-col items-center justify-center min-w-0 border-x border-slate-200/60 px-1">
+                                    <div class="text-sm font-black text-slate-900 leading-tight">{{ $univ->dosens_count }}</div>
+                                    <div class="text-[10px] font-medium text-slate-500 mt-0.5 whitespace-nowrap">Pembimbing</div>
                                 </div>
-                                <div>
-                                    <div class="text-sm font-black text-slate-900">{{ $univ->users_count }}</div>
-                                    <div class="text-[10px] font-medium text-slate-500 mt-0.5">Total Akun</div>
+                                <div class="flex flex-col items-center justify-center min-w-0 px-1">
+                                    <div class="text-sm font-black text-slate-900 leading-tight">{{ $univ->users_count }}</div>
+                                    <div class="text-[10px] font-medium text-slate-500 mt-0.5 whitespace-nowrap">Total Akun</div>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Action Footer Sejajar (Format Baku: Tombol Sekunder & Tombol Primer) -->
+                        <!-- Action Footer Sejajar (Format Baku: Tombol Sekunder dan Tombol Primer) -->
                         @if($isSuperAdmin && !($univ->is_verified ?? true))
                             <form method="POST" action="{{ route('admin.universities.verify', $univ->id) }}" class="m-0 mb-2">
                                 @csrf
@@ -470,6 +472,7 @@
                                     </button>
                                 </form>
                             @elseif($isSuperAdmin && $univ->universityAdmin)
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $univ->universityAdmin->id) }}" method="POST"
                                     class="shrink-0 m-0">
                                     @csrf
@@ -479,11 +482,12 @@
                                         Login As
                                     </button>
                                 </form>
+                                @endloginAs
                             @endif
 
                             <a href="{{ route('admin.universities.show', $univ->id) }}"
                                 class="flex-1 min-w-0 inline-flex items-center justify-center min-h-[44px] sm:min-h-0 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-xs text-center shadow-xs transition cursor-pointer whitespace-nowrap truncate">
-                                Kelola Kampus
+                                Kelola Mitra
                             </a>
                         </div>
                     </div>
@@ -499,14 +503,14 @@
                                 @if(isset($externalSuggestions) && $externalSuggestions->isNotEmpty())
                                     Silakan gunakan tombol <strong>+ Tambahkan ke Mitra</strong> pada rekomendasi direktori nasional di atas.
                                 @else
-                                    Anda dapat mendaftarkannya secara manual melalui tombol "Tambah Kampus/Sekolah Baru".
+                                    Anda dapat mendaftarkannya secara manual melalui tombol "Tambah Mitra Baru".
                                 @endif
                             </p>
                         </div>
                     @else
                         <div class="col-span-full py-12 text-center text-gray-400 bg-white rounded-2xl border border-gray-100">
                             <p class="font-bold text-gray-600">Belum ada universitas terdaftar</p>
-                            <p class="text-xs mt-1">Gunakan tombol "Tambah Kampus/Sekolah Baru" untuk mendaftarkan perguruan tinggi.</p>
+                            <p class="text-xs mt-1">Gunakan tombol "Tambah Mitra Baru" untuk mendaftarkan kampus atau sekolah.</p>
                         </div>
                     @endif
                 @endforelse

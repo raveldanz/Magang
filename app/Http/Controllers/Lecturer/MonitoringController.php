@@ -149,7 +149,7 @@ class MonitoringController extends Controller
 
         $placements = $query->latest()->get();
 
-        $filename = 'Rekap_Bimbingan_DPL_'.Str::slug($lecturer->name, '_').'_'.date('Ymd_His').'.csv';
+        $filename = 'Rekap_Bimbingan_Pembimbing_'.Str::slug($lecturer->name, '_').'_'.date('Ymd_His').'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -173,7 +173,7 @@ class MonitoringController extends Controller
                 'Tipe Pendaftaran',
                 'Kelompok Magang',
                 'Instansi Mitra',
-                'Unit Kerja / Divisi',
+                'Unit Bidang',
                 'Mentor Lapangan',
                 'Status Magang',
                 'Periode Mulai',

@@ -376,8 +376,8 @@ class AdminWorkflowSelectionTest extends TestCase
         // 1. Verifikasi show page: form tunggal hadir, form redundan tidak ada
         $responseShow = $this->actingAs($admin)->get(route('admin.applications.show', $app->id));
         $responseShow->assertOk();
-        $responseShow->assertSee('Data Penempatan, Surat &amp; Penugasan Pembimbing', false);
-        $responseShow->assertSee('Simpan Keputusan &amp; Penugasan', false);
+        $responseShow->assertSee('Data Penempatan, Surat dan Penugasan Pembimbing', false);
+        $responseShow->assertSee('Simpan Keputusan dan Penugasan', false);
         $responseShow->assertDontSee('Simpan Penugasan Pembimbing');
 
         // 2. Kirim update penugasan melalui form tunggal updateStatus
@@ -418,7 +418,7 @@ class AdminWorkflowSelectionTest extends TestCase
         $responsePending = $this->actingAs($adminQa)->get(route('admin.applications.show', $app->id));
         $responsePending->assertOk();
         $responsePending->assertSee('Kunci ACC');
-        $responsePending->assertSee('Persetujuan akhir disahkan oleh Atasan (Supervisor)');
+        $responsePending->assertSee('Persetujuan akhir disahkan oleh Atasan');
         $responsePending->assertDontSee('Usulkan pengesahan penerimaan ke Atasan');
 
         // 2. Saat status WAITING_APPROVAL: Admin staf juga melihat tombol ACCEPTED terkunci

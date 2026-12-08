@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <x-page-header 
-            title="Pusat Perbaikan & Revisi Sertifikat Magang" 
+            title="Pusat Perbaikan dan Revisi Sertifikat Magang" 
             description="Lakukan koreksi terpadu pada nilai evaluasi, biodata peserta magang, dan periode magang sesuai catatan dari Atasan.">
             <x-slot name="actions">
                 <a href="{{ route('admin.certificates.index') }}" 
@@ -107,7 +107,7 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-                    {{-- ASPEK 1 (KIRI - 7 KOLOM): NILAI EVALUASI & KALKULATOR TRANSKRIP REAL-TIME --}}
+                    {{-- ASPEK 1 (KIRI - 7 KOLOM): NILAI EVALUASI dan KALKULATOR TRANSKRIP REAL-TIME --}}
                     <div class="lg:col-span-7 space-y-6">
 
                         {{-- Card 1: Nilai Evaluasi Lapangan (Dinas) --}}
@@ -116,7 +116,7 @@
                                 <div>
                                     <span class="text-[11px] font-black uppercase tracking-wider text-blue-600">Aspek 1</span>
                                     <h3 class="text-base sm:text-lg font-black text-slate-900 mt-0.5">
-                                        Koreksi Nilai Evaluasi & Transkrip
+                                        Koreksi Nilai Evaluasi dan Transkrip
                                     </h3>
                                 </div>
                                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
@@ -150,9 +150,9 @@
                                     {{-- Disiplin / Kehadiran (logbook) --}}
                                     <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 focus-within:border-blue-600 transition">
                                         <label class="block text-xs font-black text-slate-700 uppercase tracking-wider">
-                                            1. Disiplin & Kehadiran
+                                            1. Disiplin dan Kehadiran
                                         </label>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">Skor kehadiran & ketepatan waktu</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Skor kehadiran dan ketepatan waktu</p>
                                         <input type="number" step="0.5" min="0" max="100" name="nilai_disiplin" required
                                                x-model.number="disiplin" @input="calculate()"
                                                class="w-full mt-2 text-xl font-black text-slate-900 border-0 border-b-2 border-slate-200 focus:border-blue-600 focus:ring-0 p-1">
@@ -161,9 +161,9 @@
                                     {{-- Kinerja / Penguasaan Tugas --}}
                                     <div class="p-4 rounded-2xl bg-white border-2 border-slate-200 focus-within:border-blue-600 transition">
                                         <label class="block text-xs font-black text-slate-700 uppercase tracking-wider">
-                                            2. Kinerja & Tugas
+                                            2. Kinerja dan Tugas
                                         </label>
-                                        <p class="text-[11px] text-slate-500 mt-0.5">Kualitas output & inisiatif kerja</p>
+                                        <p class="text-[11px] text-slate-500 mt-0.5">Kualitas output dan inisiatif kerja</p>
                                         <input type="number" step="0.5" min="0" max="100" name="nilai_kinerja" required
                                                x-model.number="kinerja" @input="calculate()"
                                                class="w-full mt-2 text-xl font-black text-slate-900 border-0 border-b-2 border-slate-200 focus:border-blue-600 focus:ring-0 p-1">
@@ -209,13 +209,13 @@
                             </div>
                         </div>
 
-                        {{-- Card 2: Monitoring Logbook & Laporan Akhir --}}
+                        {{-- Card 2: Monitoring Logbook dan Laporan Akhir --}}
                         <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-xs space-y-4">
                             <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
                                 <div>
                                     <span class="text-[11px] font-black uppercase tracking-wider text-emerald-600">Aspek 3</span>
                                     <h3 class="text-base sm:text-lg font-black text-slate-900 mt-0.5">
-                                        Validasi Logbook & Naskah Laporan
+                                        Validasi Logbook dan Naskah Laporan
                                     </h3>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full text-xs font-bold {{ $verifiedLogbookCount > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600' }}">
@@ -245,7 +245,7 @@
                                         $finalReport = $placement->finalreport;
                                     @endphp
                                     @if($finalReport && ($finalReport->file_path || $finalReport->file_laporan))
-                                        <p class="text-slate-600">Status Laporan: <strong class="text-emerald-700">Telah Diunggah & Disetujui</strong></p>
+                                        <p class="text-slate-600">Status Laporan: <strong class="text-emerald-700">Telah Diunggah dan Disetujui</strong></p>
                                         <a href="{{ asset('storage/' . ($finalReport->file_path ?: $finalReport->file_laporan)) }}" target="_blank"
                                            class="inline-flex items-center min-h-[44px] sm:min-h-0 gap-1 font-bold text-blue-700 hover:text-blue-800 mt-1">
                                             Unduh Naskah Laporan (PDF) &rarr;
@@ -259,15 +259,15 @@
 
                     </div>
 
-                    {{-- ASPEK 2 (KANAN - 5 KOLOM): BIODATA MAHASISWA & PERIODE MAGANG --}}
+                    {{-- ASPEK 2 (KANAN - 5 KOLOM): BIODATA MAHASISWA dan PERIODE MAGANG --}}
                     <div class="lg:col-span-5 space-y-6">
 
-                        {{-- Card 3: Biodata Mahasiswa & Kampus --}}
+                        {{-- Card 3: Biodata Mahasiswa dan Kampus --}}
                         <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-xs space-y-4">
                             <div class="border-b border-slate-200 pb-3">
                                 <span class="text-[11px] font-black uppercase tracking-wider text-purple-600">Aspek 2</span>
                                 <h3 class="text-base sm:text-lg font-black text-slate-900 mt-0.5">
-                                    Data Peserta & Magang
+                                    Data Peserta dan Magang
                                 </h3>
                                 <p class="text-xs text-slate-500 mt-0.5">
                                     Data ini tercetak langsung pada lembar depan Sertifikat resmi.
@@ -388,7 +388,7 @@
                                 <button type="submit" name="action" value="resubmit"
                                         class="w-full min-h-[44px] sm:min-h-0 py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black text-sm shadow-md shadow-emerald-600/30 transition flex items-center justify-center gap-2 cursor-pointer">
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
-                                    <span>Simpan & Ajukan Ulang ke Atasan</span>
+                                    <span>Simpan dan Ajukan Ulang ke Atasan</span>
                                 </button>
 
                                 <button type="submit" name="action" value="save_draft"
@@ -406,7 +406,7 @@
         </div>
     </div>
 
-    {{-- Script Alpine untuk Live Kalkulasi Nilai & Mutu Grade --}}
+    {{-- Script Alpine untuk Live Kalkulasi Nilai dan Mutu Grade --}}
     @push('scripts')
     <script>
         function revisionCalculator(config) {

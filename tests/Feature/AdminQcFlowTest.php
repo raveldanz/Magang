@@ -133,7 +133,7 @@ class AdminQcFlowTest extends TestCase
             ->assertOk()
             ->assertSee('Lulusan Tanpa Sertifikat')
             ->assertSee(route('admin.certificates.generate', $placement->id), false)
-            ->assertSee('Terbitkan &amp; Ajukan ke Atasan', false);
+            ->assertSee('Terbitkan dan Ajukan ke Atasan', false);
     }
 
     public function test_mentor_bernama_sama_dibedakan_dengan_email_saat_dipilih(): void

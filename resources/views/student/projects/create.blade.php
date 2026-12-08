@@ -24,7 +24,7 @@
             </div>
 
             <a href="{{ route('student.final_report.index') }}" class="inline-flex items-center gap-1.5 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
-                <span>Batal & Kembali</span>
+                <span>Batal dan Kembali</span>
             </a>
         </div>
     </x-slot>
@@ -64,13 +64,7 @@
                       projectType: @js(old('project_type', 'individual')),
                       roleRecommendations: @js($roleRecommendations),
                       categoryKeywords: @js($categoryKeywords),
-                      categoryLabels: {
-                          'teknologi': 'Sistem Digital',
-                          'buku': 'Karya Literasi',
-                          'media': 'Media Kreatif',
-                          'preservasi': 'Preservasi Kearsipan',
-                          'tata_kelola': 'Tata Kelola Layanan'
-                      },
+                      categoryLabels: @js(array_map(fn ($c) => $c['label'], array_diff_key($categories, ['lainnya' => true]))),
                       get detectedCategory() {
                           if (this.category !== 'lainnya' || !this.customCategory) return null;
                           const text = this.customCategory.toLowerCase().trim();
@@ -117,18 +111,18 @@
                           if (!val) {
                               input.value = chipRole;
                           } else if (!val.includes(chipRole)) {
-                              input.value = val + ' & ' + chipRole;
+                              input.value = val + ' dan ' + chipRole;
                           }
                           input.dispatchEvent(new Event('input'));
                       }
                   }">
                 @csrf
 
-                <!-- BAGIAN 1: IDENTITAS & DESKRIPSI KARYA -->
+                <!-- BAGIAN 1: IDENTITAS dan DESKRIPSI KARYA -->
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-xs space-y-5">
                     <div class="pb-3 border-b border-slate-100">
                         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Bagian 1</span>
-                        <h3 class="font-bold text-base text-slate-900 mt-0.5">Identitas & Narasi Proyek</h3>
+                        <h3 class="font-bold text-base text-slate-900 mt-0.5">Identitas dan Narasi Proyek</h3>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -147,12 +141,9 @@
                             </label>
                             <select name="category" x-model="category" required class="w-full text-xs sm:text-sm border-slate-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 bg-white">
                                 <option value="" disabled {{ old('category') ? '' : 'selected' }}>Pilih Kategori Karya...</option>
-                                <option value="teknologi">Sistem Digital</option>
-                                <option value="buku">Karya Literasi</option>
-                                <option value="media">Media Kreatif</option>
-                                <option value="preservasi">Preservasi Kearsipan</option>
-                                <option value="tata_kelola">Tata Kelola Layanan</option>
-                                <option value="lainnya">Inovasi Lainnya</option>
+                                @foreach ($categories as $categoryKey => $categoryItem)
+                                    <option value="{{ $categoryKey }}">{{ $categoryItem['label'] }}</option>
+                                @endforeach
                             </select>
                         </div>
                     </div>
@@ -178,11 +169,14 @@
                         </template>
                     </div>
 
-                    <!-- Status Visibilitas & Privasi Proyek -->
+                    <!-- Status Visibilitas dan Privasi Proyek -->
                     <div class="pt-2 border-t border-slate-100">
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                             Status Visibilitas Karya di Galeri Publik Dinas
                         </label>
+                        @if (\App\Support\GalleryPolicy::requiresApproval())
+                            <p class="mb-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">{{ \App\Support\GalleryPolicy::APPROVAL_MESSAGE }}</p>
+                        @endif
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label class="relative flex items-start gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition"
                                    :class="visibility === 'public' ? 'border-blue-600 bg-blue-50/40 ring-1 ring-blue-500/20' : 'border-slate-200 bg-slate-50/50 hover:bg-slate-50'">
@@ -216,7 +210,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Deskripsi Lengkap & Latar Belakang Proyek <span class="text-rose-500">*</span>
+                            Deskripsi Lengkap dan Latar Belakang Proyek <span class="text-rose-500">*</span>
                         </label>
                         <textarea name="description" rows="4" required 
                                   placeholder="Jelaskan ruang lingkup inovasi, masalah yang diatasi, metodologi/teknologi/media yang digunakan, serta kontribusi peserta magang selama masa magang..." 
@@ -224,12 +218,12 @@
                     </div>
                 </div>
 
-                <!-- BAGIAN 2: PENGERJAAN PROYEK & ANGGOTA TIM -->
+                <!-- BAGIAN 2: PENGERJAAN PROYEK dan ANGGOTA TIM -->
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-xs space-y-6">
                     <div class="pb-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Bagian 2</span>
-                            <h3 class="font-bold text-base text-slate-900 mt-0.5">Pengerjaan Proyek & Anggota Tim</h3>
+                            <h3 class="font-bold text-base text-slate-900 mt-0.5">Pengerjaan Proyek dan Anggota Tim</h3>
                         </div>
                         <span class="text-[11px] text-slate-500">
                             Tentukan apakah karya dikerjakan individu atau kelompok
@@ -268,7 +262,7 @@
                         <div>
                             <input type="text" name="creator_role" id="creator_role_input"
                                    value="{{ old('creator_role', 'Koordinator Proyek') }}" 
-                                   placeholder="Contoh: Koordinator Proyek & Desain Grafis" 
+                                   placeholder="Contoh: Koordinator Proyek dan Desain Grafis" 
                                    class="w-full text-xs sm:text-sm border-slate-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 bg-white">
                         </div>
                         <div class="flex items-center gap-1.5 flex-wrap pt-1 text-[11px] text-slate-500">
@@ -331,7 +325,7 @@
                                                                id="peer_role_input_{{ $peer->id }}"
                                                                name="members[{{ $pIdx }}][role]" 
                                                                value="{{ old('members.'.$pIdx.'.role', 'Anggota Tim') }}" 
-                                                               placeholder="Misal: Desain Grafis & Konten" 
+                                                               placeholder="Misal: Desain Grafis dan Konten" 
                                                                :disabled="!checked"
                                                                class="w-full text-xs border-slate-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 bg-white">
                                                     </div>
@@ -356,7 +350,7 @@
                     </div>
                 </div>
 
-                <!-- BAGIAN 3: PUSAT AKSES & TAUTAN PROYEK -->
+                <!-- BAGIAN 3: PUSAT AKSES dan TAUTAN PROYEK -->
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-xs space-y-6">
                     <div class="pb-3 border-b border-slate-100">
                         <div class="flex items-center gap-2">
@@ -453,11 +447,11 @@
                     </div>
                 </div>
 
-                <!-- BAGIAN 4: MEDIA VISUAL & SAMPUL PROYEK -->
+                <!-- BAGIAN 4: MEDIA VISUAL dan SAMPUL PROYEK -->
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-xs space-y-6">
                     <div class="pb-3 border-b border-slate-100">
                         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Bagian 4</span>
-                        <h3 class="font-bold text-base text-slate-900 mt-0.5">Dokumentasi Visual & Tangkapan Layar</h3>
+                        <h3 class="font-bold text-base text-slate-900 mt-0.5">Dokumentasi Visual dan Tangkapan Layar</h3>
                     </div>
 
                     <!-- Foto Sampul Utama (Choose File Rapi) -->
@@ -542,20 +536,20 @@
                     </div>
                 </div>
 
-                <!-- BAGIAN 5: MANFAAT MASYARAKAT, DOKUMENTASI DESA & VIDEO -->
+                <!-- BAGIAN 5: MANFAAT MASYARAKAT, DOKUMENTASI DESA dan VIDEO -->
                 <div class="bg-gradient-to-br from-emerald-50/50 via-white to-teal-50/30 rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-emerald-200/80 shadow-xs space-y-6">
                     <div class="pb-3 border-b border-emerald-100">
                         <div class="flex items-center gap-2">
                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white uppercase tracking-wider">
                                 Bagian 5
                             </span>
-                            <h3 class="font-bold text-base text-emerald-950">Dampak Sosial & Dokumentasi Lapangan</h3>
+                            <h3 class="font-bold text-base text-emerald-950">Dampak Sosial dan Dokumentasi Lapangan</h3>
                         </div>
                     </div>
 
                     <div>
                         <label class="block text-xs font-bold text-emerald-950 uppercase tracking-wider mb-1.5">
-                            Uraian Manfaat untuk Masyarakat & Pelayanan Dinas <span class="text-rose-500">*</span>
+                            Uraian Manfaat untuk Masyarakat dan Pelayanan Dinas <span class="text-rose-500">*</span>
                         </label>
                         <textarea name="community_benefit" rows="3" required 
                                   placeholder="Jelaskan dampak konkret yang dirasakan warga, efisiensi pelayanan yang tercapai, atau kelompok masyarakat sasaran program..." 
@@ -611,11 +605,11 @@
                     </div>
                 </div>
 
-                <!-- BAGIAN 6: DOKUMEN PENDUKUNG & BUKU PANDUAN TEKNIS -->
+                <!-- BAGIAN 6: DOKUMEN PENDUKUNG dan BUKU PANDUAN TEKNIS -->
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-200/80 shadow-xs space-y-4">
                     <div class="pb-3 border-b border-slate-100">
                         <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Bagian 6</span>
-                        <h3 class="font-bold text-base text-slate-900 mt-0.5">Buku Panduan Teknis & Dokumen Lampiran</h3>
+                        <h3 class="font-bold text-base text-slate-900 mt-0.5">Buku Panduan Teknis dan Dokumen Lampiran</h3>
                     </div>
 
                     <div class="space-y-2" x-data="{ docCountText: '' }">
@@ -653,7 +647,7 @@
                     </div>
                 </div>
 
-                <!-- Tombol Aksi Simpan & Batal -->
+                <!-- Tombol Aksi Simpan dan Batal -->
                 <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2">
                     <a href="{{ route('student.final_report.index') }}" 
                        class="w-full sm:w-auto px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition text-center">
@@ -661,7 +655,7 @@
                     </a>
                     <button type="submit" 
                             class="w-full sm:w-auto px-8 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer">
-                        Simpan & Publikasikan Proyek
+                        Simpan dan Publikasikan Proyek
                     </button>
                 </div>
             </form>

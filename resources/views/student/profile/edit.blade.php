@@ -101,7 +101,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-                <!-- SISI KIRI (4 Col): KHUSUS PREVIEW IDENTITAS & AKADEMIK -->
+                <!-- SISI KIRI (4 Col): KHUSUS PREVIEW IDENTITAS dan AKADEMIK -->
                 <div class="lg:col-span-4 space-y-6">
                     <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-xs space-y-5">
                         <div class="flex items-start gap-4">
@@ -133,7 +133,7 @@
                                 </div>
                             </div>
 
-                            <!-- Identitas Mahasiswa -->
+                            {{-- Identitas Mahasiswa --}}
                             <div class="min-w-0 flex-1">
                                 <h3 class="font-bold text-base text-slate-900 truncate">{{ $user->name }}</h3>
                                 <p class="text-xs text-slate-500 truncate">{{ $user->email }}</p>
@@ -191,7 +191,7 @@
                     <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
 
                         <div class="border-b border-slate-100 pb-4">
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Data Akademik, Pribadi & Kontak Darurat</h3>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-900">Data Akademik, Pribadi dan Kontak Darurat</h3>
                             <p class="text-xs text-slate-500 mt-0.5">Lengkapi informasi foto, akademik, dan kontak Anda untuk keperluan administrasi magang</p>
                         </div>
 
@@ -207,13 +207,13 @@
                               data-autosave="profil-{{ auth()->id() }}" method="POST" enctype="multipart/form-data" class="space-y-6">
                             @csrf
 
-                            <!-- Section 1: Identitas Akun, Foto & NIM -->
+                            <!-- Section 1: Identitas Akun, Foto dan NIM -->
                             <div class="space-y-4">
                                 <h4 class="text-xs font-black uppercase text-blue-700 tracking-wider flex items-center gap-2">
-                                    <span>Identitas Akun & Peserta Magang</span>
+                                    <span>Identitas Akun dan Peserta Magang</span>
                                 </h4>
 
-                                <!-- Input Berkas Foto Profil Mahasiswa (Konsisten dengan Dokumen Lain) -->
+                                {{-- Input Berkas Foto Profil Mahasiswa (Konsisten dengan Dokumen Lain) --}}
 @php
     $hasPhoto = !empty($profile?->photo ?? $user?->studentProfile?->photo);
     $photoRawPath = $profile?->photo ?? $user?->studentProfile?->photo;
@@ -290,10 +290,10 @@
                                 </div>
                             </div>
 
-                            <!-- Section 2: Data Perguruan Tinggi & Akademik -->
+                            <!-- Section 2: Data Perguruan Tinggi dan Akademik -->
                             <div class="space-y-4 pt-2 border-t border-slate-100">
                                 <h4 class="text-xs font-black uppercase text-blue-700 tracking-wider flex items-center gap-2">
-                                    <span>Data Kampus / Sekolah & Akademik</span>
+                                    <span>Data Kampus / Sekolah dan Akademik</span>
                                 </h4>
 
                                 <!-- Pilihan Jenjang: Perguruan Tinggi atau Sekolah (revisi 16 Nov 2026) -->
@@ -343,7 +343,7 @@
 
                                     @if (session('university_suggestions'))
                                         <div class="mt-2 p-3 rounded-xl bg-blue-50 border border-blue-200 space-y-2">
-                                            <p class="text-[11px] font-bold text-blue-900">Apakah maksud Anda salah satu sekolah/kampus ini? Klik untuk memakai &amp; menyimpan:</p>
+                                            <p class="text-[11px] font-bold text-blue-900">Apakah maksud Anda salah satu sekolah/kampus ini? Klik untuk memakai dan menyimpan:</p>
                                             <div class="flex flex-wrap gap-1.5">
                                                 @foreach (session('university_suggestions') as $suggestion)
                                                     <button type="submit" name="university_id" value="{{ $suggestion['id'] }}"
@@ -393,10 +393,10 @@
                                 </div>
                             </div>
 
-                            <!-- Section 3: Kontak Pribadi & Domisili -->
+                            <!-- Section 3: Kontak Pribadi dan Domisili -->
                             <div class="space-y-4 pt-2 border-t border-slate-100">
                                 <h4 class="text-xs font-black uppercase text-blue-700 tracking-wider flex items-center gap-2">
-                                    <span>Kontak Pribadi & Domisili</span>
+                                    <span>Kontak Pribadi dan Domisili</span>
                                 </h4>
 
                                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -436,7 +436,7 @@
                                 <p class="text-xs text-slate-400 italic">Kolom kontak darurat bersifat opsional.</p>
                             </div>
 
-                            <!-- Section 5: Dokumen Berkas Personal Mahasiswa -->
+                            {{-- Section 5: Dokumen Berkas Personal Mahasiswa --}}
 <div class="space-y-4 pt-2 border-t border-slate-100">
     <div class="flex items-center justify-between">
         <h4 class="text-xs font-black uppercase text-blue-700 tracking-wider flex items-center gap-2">
@@ -488,7 +488,7 @@
                             <span class="text-slate-700 font-medium block break-words sm:truncate" x-text="selectedName"></span>
                         </template>
 
-                        <!-- Jika file sudah tersimpan di database: nama bersih & bisa diklik -->
+                        <!-- Jika file sudah tersimpan di database: nama bersih dan bisa diklik -->
                         @if($hasCv)
                             <template x-if="!selectedName">
                                 <a href="{{ route('student.document', ['userId' => $user->id, 'type' => 'cv']) }}"
@@ -511,11 +511,11 @@
             </div>
         </div>
 
-        <!-- 2. Kartu Tanda Mahasiswa (KTM) -->
+        {{-- 2. Kartu Tanda Mahasiswa (KTM) --}}
         @php
             $hasIdCard = !empty($profile?->id_card_path);
             $idCardExt = $hasIdCard ? pathinfo($profile->id_card_path, PATHINFO_EXTENSION) : 'pdf';
-            $idCardDisplayName = $hasIdCard ? ('KTM_' . ($profile?->nim ?? 'Peserta') . '.' . $idCardExt) : '';
+            $idCardDisplayName = $hasIdCard ? ('Identitas_' . ($profile?->nim ?? 'Peserta') . '.' . $idCardExt) : '';
         @endphp
         <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5 flex flex-col justify-between"
              x-data="{ selectedName: '' }">

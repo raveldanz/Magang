@@ -104,7 +104,7 @@ class InternshipProjectAndSupervisorReportTest extends TestCase
         $responseIndex->assertStatus(200);
         $responseIndex->assertDontSee('Informasi Penempatan Magang');
         $responseIndex->assertSee('Panduan dan Ketentuan Laporan Akhir Magang');
-        $responseIndex->assertSee('Fleksibel & Bisa Dicicil', false);
+        $responseIndex->assertSee('Fleksibel dan Bisa Dicicil', false);
         $responseIndex->assertSee('Evaluasi 2 Pihak');
         $responseIndex->assertSee('Penerbitan E-Sertifikat');
 

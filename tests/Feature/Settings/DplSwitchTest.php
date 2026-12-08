@@ -206,7 +206,7 @@ class DplSwitchTest extends TestCase
         $this->actingAs($this->superAdmin)
             ->get(route('admin.universities.show', $this->university->id))
             ->assertOk()
-            ->assertSee('Penilaian DPL sedang dimatikan di Pengaturan Sistem; kebijakan di bawah berlaku lagi saat dinyalakan.')
+            ->assertSee('Penilaian Pembimbing Kampus/Sekolah sedang dimatikan di Pengaturan Sistem; kebijakan di bawah berlaku lagi saat dinyalakan.')
             ->assertSee('Penilaian Kolaboratif Ganda');
 
         $this->university->refresh();
@@ -224,8 +224,8 @@ class DplSwitchTest extends TestCase
                 'expected' => ['alur.dpl_menilai' => '1'],
             ])
             ->assertOk()
-            ->assertSee('1 akun DPL tidak lagi bisa memasukkan nilai; akunnya tidak dihapus.')
-            ->assertSee('1 peserta yang menunggu nilai DPL dinilai mentor saja, nilai akhir mengikuti nilai mentor.')
+            ->assertSee('1 akun Pembimbing Kampus/Sekolah tidak lagi bisa memasukkan nilai; akunnya tidak dihapus.')
+            ->assertSee('1 peserta yang menunggu nilai Pembimbing Kampus/Sekolah dinilai Mentor Lapangan saja, nilai akhir mengikuti nilai Mentor Lapangan.')
             ->assertSee('Nilai yang sudah final tidak dihitung ulang.');
     }
 

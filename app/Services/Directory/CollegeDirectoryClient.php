@@ -2,6 +2,7 @@
 
 namespace App\Services\Directory;
 
+use App\Support\Setting;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Http;
@@ -19,7 +20,7 @@ class CollegeDirectoryClient
 {
     public function enabled(): bool
     {
-        return (bool) config('services.college_directory.enabled', true)
+        return (bool) Setting::get('institusi.kampus.aktif')
             && (string) config('services.college_directory.base_url') !== '';
     }
 
@@ -35,7 +36,7 @@ class CollegeDirectoryClient
         $payload = $this->get(
             '/dashboard/kelembagaan',
             ['type' => 'pt', 'draw' => 1, 'start' => 0, 'length' => 10000],
-            timeout: (int) config('services.college_directory.bulk_timeout', 30),
+            timeout: (int) Setting::get('institusi.kampus.timeout_sinkron'),
             retries: 1,
         );
         $data = $payload['data'] ?? null;
@@ -58,6 +59,13 @@ class CollegeDirectoryClient
         }
 
         return $rows;
+    }
+
+    public function probe(): bool
+    {
+        $payload = $this->get('/dashboard/kelembagaan', ['type' => 'pt', 'draw' => 1, 'start' => 0, 'length' => 1], retries: 1);
+
+        return is_numeric($payload['recordsFiltered'] ?? null) && is_array($payload['data'] ?? null);
     }
 
     /**
@@ -119,7 +127,7 @@ class CollegeDirectoryClient
 
             $response = Http::acceptJson()->withHeaders(['X-Requested-With' => 'XMLHttpRequest'])
                 ->when($ca, fn ($http) => $http->withOptions(['verify' => $ca]))
-                ->timeout($timeout ?? (int) config('services.college_directory.timeout', 5))
+                ->timeout($timeout ?? (int) Setting::get('institusi.kampus.timeout'))
                 ->retry($retries, 300, fn ($e) => $e instanceof ConnectionException || ($e instanceof RequestException && $e->response->serverError()), throw: false)
                 ->get(rtrim((string) config('services.college_directory.base_url'), '/').$path, $query);
 

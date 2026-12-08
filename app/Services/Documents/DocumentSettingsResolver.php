@@ -172,6 +172,8 @@ class DocumentSettingsResolver
             verifyDetail: $overrides['dokumen.cek_keaslian.rincian'] ?? Setting::get('dokumen.cek_keaslian.rincian'),
             legacy: false,
             gradeScale: $gradeScale,
+            showPhoto: filter_var($overrides['dokumen.sertifikat.tampil_foto'] ?? Setting::get('dokumen.sertifikat.tampil_foto'), FILTER_VALIDATE_BOOLEAN),
+            showProject: filter_var($overrides['dokumen.sertifikat.tampil_proyek'] ?? Setting::get('dokumen.sertifikat.tampil_proyek'), FILTER_VALIDATE_BOOLEAN),
         );
     }
 

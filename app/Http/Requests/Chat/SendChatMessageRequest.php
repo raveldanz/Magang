@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Chat;
 
 use App\Services\Chat\ChatAttachmentStorage;
+use App\Support\Setting;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Validator;
@@ -22,9 +23,9 @@ class SendChatMessageRequest extends FormRequest
             'body' => ['nullable', 'string', 'max:'.(int) config('chat.max_body_length', 5000)],
             'reply_to_id' => ['nullable', 'integer', 'min:1'],
             'voice' => ['nullable', 'boolean'],
-            'files' => ['nullable', 'array', 'max:'.(int) config('chat.max_files_per_message', 5)],
+            'files' => $extensions === '' ? ['prohibited'] : ['nullable', 'array', 'max:'.(int) Setting::get('komunikasi.chat.max_files_per_message')],
             // `mimes` memeriksa jenis isi file (bukan sekadar nama), `extensions` memeriksa nama unggahan
-            'files.*' => ['file', 'max:'.ChatAttachmentStorage::maxUploadKb(), "mimes:$extensions", "extensions:$extensions"],
+            'files.*' => $extensions === '' ? ['prohibited'] : ['file', 'max:'.ChatAttachmentStorage::maxUploadKb(), "mimes:$extensions", "extensions:$extensions"],
         ];
     }
 
@@ -32,6 +33,9 @@ class SendChatMessageRequest extends FormRequest
     {
         return [
             function (Validator $validator) {
+                if ($this->boolean('voice') && ! Setting::get('komunikasi.chat.voice')) {
+                    $validator->errors()->add('voice', 'Pesan suara sedang dinonaktifkan.');
+                }
                 if (trim((string) $this->input('body')) === '' && empty($this->file('files'))) {
                     $validator->errors()->add('body', 'Tulis pesan atau lampirkan file terlebih dahulu.');
                 }
@@ -42,7 +46,7 @@ class SendChatMessageRequest extends FormRequest
     public function messages(): array
     {
         $maxMb = number_format(ChatAttachmentStorage::maxUploadKb() / 1024, 1, ',', '.');
-        $unsupported = 'Jenis file tidak didukung. Gunakan foto, video, audio, PDF, dokumen Office, TXT/CSV, atau ZIP/RAR.';
+        $unsupported = 'Jenis file tidak didukung. Periksa format lampiran yang diizinkan.';
 
         return [
             'body.max' => 'Pesan terlalu panjang (maksimal :max karakter).',

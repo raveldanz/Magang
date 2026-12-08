@@ -1,4 +1,4 @@
-{{-- Panel info percakapan: anggota, pengaturan, media & file --}}
+{{-- Panel info percakapan: anggota, pengaturan, media dan file --}}
 <aside x-show="infoOpen && active" x-cloak
        class="absolute inset-y-0 right-0 z-30 w-full sm:w-96 xl:w-80 bg-white border-l border-slate-200/80 flex flex-col shadow-2xl xl:shadow-none xl:static xl:z-auto shrink-0">
     <template x-if="active">
@@ -148,9 +148,9 @@
                     </div>
                 </template>
 
-                {{-- Media & dokumen --}}
+                {{-- Media dan dokumen --}}
                 <div class="space-y-2">
-                    <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Foto & Video</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-400">Foto dan Video</p>
                     <div x-show="mediaLoading" class="flex justify-center py-4"><span class="w-5 h-5 border-2 border-blue-600 border-t-transparent rounded-full animate-spin"></span></div>
                     <p x-show="!mediaLoading && mediaVisual.length === 0" class="text-xs text-slate-500">Belum ada foto atau video.</p>
                     <div class="grid grid-cols-3 gap-1.5">
@@ -163,7 +163,7 @@
                         </template>
                     </div>
 
-                    <p class="text-xs font-bold uppercase tracking-wide text-slate-400 pt-2">Dokumen & Audio</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-slate-400 pt-2">Dokumen dan Audio</p>
                     <p x-show="!mediaLoading && mediaFiles.length === 0" class="text-xs text-slate-500">Belum ada dokumen atau audio.</p>
                     <div class="space-y-1">
                         <template x-for="file in mediaFiles" :key="file.id">

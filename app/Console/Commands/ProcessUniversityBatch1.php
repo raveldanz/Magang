@@ -23,7 +23,7 @@ class ProcessUniversityBatch1 extends Command
      *
      * @var string
      */
-    protected $description = 'Memproses Batch 1 (50 Universitas Pertama): Sinkronisasi profil resmi, Rektor/Penandatangan, Logo, Akun Admin, dan Dosen Pembimbing Asli';
+    protected $description = 'Memproses Batch 1 (50 Universitas Pertama): Sinkronisasi profil resmi, Rektor/Penandatangan, Logo, Akun Admin, dan Pembimbing Asli';
 
     /**
      * Execute the console command.
@@ -35,7 +35,7 @@ class ProcessUniversityBatch1 extends Command
         }
 
         $this->info('======================================================================');
-        $this->info('MEMPROSES BATCH 1: 50 PERGURUAN TINGGI SE-INDONESIA (SURABAYA & JABODETABEK)');
+        $this->info('MEMPROSES BATCH 1: 50 PERGURUAN TINGGI SE-INDONESIA (SURABAYA dan JABODETABEK)');
         $this->info('======================================================================');
 
         $dataPath = database_path('data/universities_batch1.json');
@@ -134,7 +134,7 @@ class ProcessUniversityBatch1 extends Command
         }
 
         $this->table(
-            ['No', 'Kode', 'Universitas', 'Penandatangan (Rektor/Direktur)', 'Dosen Pembimbing (DPL)', 'Akun Admin'],
+            ['No', 'Kode', 'Universitas', 'Penandatangan (Rektor/Direktur)', 'Pembimbing', 'Akun Admin'],
             $tableRows
         );
 

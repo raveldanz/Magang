@@ -37,7 +37,7 @@
                         <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <div>
                             <p class="text-sm font-bold text-amber-900">{{ $pendingAdvisorsCount }} pembimbing menunggu persetujuan Anda</p>
-                            <p class="text-xs text-amber-800 mt-0.5">Akun ini didaftarkan sendiri oleh dosen/guru. Peserta magang baru bisa memilihnya setelah Anda setujui.</p>
+                            <p class="text-xs text-amber-800 mt-0.5">Akun ini didaftarkan sendiri oleh pemiliknya. Peserta magang baru bisa memilihnya setelah Anda setujui.</p>
                         </div>
                     </div>
                     <a href="{{ route('university.lecturers.index') }}" class="inline-flex items-center justify-center min-h-[40px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-sm font-bold transition shrink-0">
@@ -94,11 +94,11 @@
                      style="background-color: #ffffff !important; border: 1px solid #f1f5f9 !important;">
                     <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2">Menunggu Seleksi / ACC</span>
                     <div class="text-2xl font-black text-slate-800">{{ $stats['total_pending'] ?? 0 }}</div>
-                    <div class="text-[11px] text-slate-500 mt-1">Verifikasi Admin &amp; ACC Atasan</div>
+                    <div class="text-[11px] text-slate-500 mt-1">Verifikasi Admin dan ACC Atasan</div>
                 </div>
             </div>
 
-            <!-- Card Sebaran Mahasiswa per Bidang Dispusip (Simpel, seperti dashboard admin) -->
+            {{-- Card Sebaran Mahasiswa per Bidang Dispusip (Simpel, seperti dashboard admin) --}}
             <div class="bg-white p-5 sm:p-6 rounded-3xl border border-slate-100 shadow-sm space-y-4"
                  style="background-color: #ffffff !important; border: 1px solid #f1f5f9 !important;"
                  x-data="{ showAll: {{ ($activeUnitsCount ?? 0) > 0 ? 'false' : 'true' }} }">
@@ -139,7 +139,7 @@
                 </div>
             </div>
 
-            <!-- Filter & Search Panel -->
+            <!-- Filter dan Search Panel -->
             <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-xs">
                 <form method="GET" action="{{ route('university.dashboard') }}" class="flex flex-col sm:flex-row gap-3">
                     <div class="flex-1">
@@ -149,7 +149,7 @@
                     </div>
                     <div class="w-full sm:w-64">
                         <select name="unit_id" class="w-full min-h-[44px] sm:min-h-0 text-xs sm:text-sm border-slate-200 bg-slate-50 focus:bg-white rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-xs">
-                            <option value="">-- Semua Bidang / Divisi Dispusip --</option>
+                            <option value="">-- Semua Unit Bidang Dispusip --</option>
                             @foreach ($units ?? [] as $u)
                                 <option value="{{ $u->id }}" {{ request('unit_id') == $u->id ? 'selected' : '' }}>
                                     {{ $u->name }}
@@ -170,7 +170,7 @@
                 </form>
             </div>
 
-            <!-- Daftar Mahasiswa Magang -->
+            {{-- Daftar Mahasiswa Magang --}}
 <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
     <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
@@ -191,14 +191,14 @@
         </a>
     </div>
 
-    <!-- 1. TAMPILAN KHUSUS MOBILE (Clean & Ringkas: Nama, NIM, Tombol Detail) -->
+    <!-- 1. TAMPILAN KHUSUS MOBILE (Clean dan Ringkas: Nama, NIM, Tombol Detail) -->
     <div class="block sm:hidden divide-y divide-slate-100">
         @forelse ($allApplications as $app)
             @php
                 $student = $app->user;
             @endphp
             <div class="px-4 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/60 transition">
-                <!-- Info Kiri: Nama & NIM -->
+                <!-- Info Kiri: Nama dan NIM -->
                 <div class="min-w-0 flex-1">
                     <p class="font-bold text-xs text-slate-800 truncate leading-snug">
                         {{ $student->name }}
@@ -237,7 +237,7 @@
                 <tr>
                     <th class="px-4 py-3.5 whitespace-nowrap">Peserta Magang</th>
                     <th class="px-4 py-3.5 whitespace-nowrap">Jurusan / NIM/NIS</th>
-                    <th class="px-4 py-3.5 whitespace-nowrap">Instansi & Unit Kerja</th>
+                    <th class="px-4 py-3.5 whitespace-nowrap">Instansi dan Unit Kerja</th>
                     <th class="px-4 py-3.5 whitespace-nowrap text-center">Status Magang</th>
                     <th class="px-4 py-3.5 whitespace-nowrap">Pembimbing</th>
                     <th class="px-4 py-3.5 whitespace-nowrap">Mentor Dinas</th>

@@ -6,7 +6,7 @@
                     <span>Master Pengguna Sistem</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-gray-600 mt-1">
-                    Kelola akun seluruh role: Peserta Magang, Admin Bidang, Mentor Lapangan, Pembimbing, &amp; Admin Kampus/Sekolah
+                    Kelola akun seluruh role: Peserta Magang, Admin Bidang, Mentor Lapangan, Pembimbing, dan Admin Kampus/Sekolah
                 </p>
             </div>
 
@@ -128,7 +128,7 @@
                 </div>
             @endif
 
-            <!-- Search & Filter Card -->
+            <!-- Search dan Filter Card -->
             <div class="bg-white rounded-2xl border border-gray-100 p-3.5 sm:p-4 shadow-xs">
                 <form method="GET" action="{{ route('admin.users.index') }}" x-data="{ role: @js(request('role', '')) }" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
                     <!-- Search Input -->
@@ -156,7 +156,7 @@
 
                     <!-- Filter Afiliasi / Bidang Dinas / Universitas Dinamis -->
                     <div>
-                        <!-- Case 1: Universitas / Mahasiswa / Dosen -->
+                        {{-- Case 1: Universitas / Mahasiswa / Dosen --}}
                         <div x-show="['universitas', 'dosen', 'mahasiswa'].includes(role)">
                             <select name="university_id" :disabled="!['universitas', 'dosen', 'mahasiswa'].includes(role)" class="w-full min-h-[44px] sm:min-h-0 py-2.5 text-xs border-gray-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs font-medium"
                                 <option value="">Semua Kampus / Sekolah</option>
@@ -183,7 +183,7 @@
                         </div>
                     </div>
 
-                    <!-- Submit & Reset -->
+                    <!-- Submit dan Reset -->
                     <div class="flex items-center gap-2">
                         <button type="submit" class="flex-1 inline-flex items-center justify-center min-h-[44px] sm:min-h-0 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer text-center">
                             Terapkan Filter
@@ -200,7 +200,7 @@
             <!-- Users Presentation Card (Desktop Table + Mobile Card View) -->
             <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
                 
-                <!-- 1. Tampilan Tabel Desktop & Tablet (>= 768px) -->
+                <!-- 1. Tampilan Tabel Desktop dan Tablet (>= 768px) -->
                 <div class="hidden md:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-100 text-left text-xs">
                         <thead class="bg-gray-50/75 text-gray-500 font-bold uppercase tracking-wider text-[11px] select-none">
@@ -241,7 +241,7 @@
                                         @endif
                                     </td>
 
-                                    <!-- User Info (Nama Dikebawahkan Rapi, Tidak Makan Banyak Tempat & Email & NIM) -->
+                                    <!-- User Info (Nama Dikebawahkan Rapi, Tidak Makan Banyak Tempat dan Email dan NIM) -->
                                     <td class="py-4 px-4 min-w-[220px] max-w-[240px]">
                                         <div>
                                             <div class="font-bold text-gray-900 text-xs sm:text-sm leading-snug break-words">{{ $u->name }}</div>
@@ -252,7 +252,7 @@
                                         </div>
                                     </td>
 
-                                    <!-- Role Badge (Kompak & Elegan, tidak bertumpuk/bertabrakan) -->
+                                    <!-- Role Badge (Kompak dan Elegan, tidak bertumpuk/bertabrakan) -->
                                     <td class="py-4 px-4 max-w-[220px]">
                                         @if($isSuperAdminUser)
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-blue-900 border border-blue-300 whitespace-nowrap">
@@ -307,7 +307,7 @@
                                         @endif
                                     </td>
 
-                                    <!-- Instansi (Ringkas & Proporsional, teks membungkus rapi) -->
+                                    <!-- Instansi (Ringkas dan Proporsional, teks membungkus rapi) -->
                                     <td class="py-4 px-4 text-xs text-slate-600 min-w-[200px] max-w-[260px]">
                                         @if($u->agencyProfile || in_array($u->role, ['admin', 'supervisor', 'mentor', 'pembimbing']))
                                             <div class="font-semibold text-gray-800 text-xs">Dispusip Surabaya</div>
@@ -341,6 +341,7 @@
 
                                             <!-- Tombol Impersonate / Login As -->
                                             @if($isSuperAdmin && $u->id !== $currentUser->id && !$isSuperAdminUser)
+                                                @loginAs
                                                 <form action="{{ route('admin.impersonate', $u->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle">
                                                     @csrf
                                                     <button type="submit" title="Masuk sebagai {{ $u->name }} (Login As)"
@@ -348,6 +349,7 @@
                                                         Login As
                                                     </button>
                                                 </form>
+                                                @endloginAs
                                             @endif
 
                                             @if($isSuperAdmin && $u->isAdvisor() && $u->isPendingApproval())
@@ -434,7 +436,7 @@
                             <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs transition-all space-y-3"
                                  :class="isSelected({{ $u->id }}) ? 'ring-2 ring-blue-500 bg-blue-50/20' : 'hover:border-slate-300'">
                                 
-                                <!-- 1. Identitas Atas & Status Badge -->
+                                <!-- 1. Identitas Atas dan Status Badge -->
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="flex items-start gap-2.5 min-w-0">
                                         <div class="pt-0.5 shrink-0">
@@ -467,7 +469,7 @@
                                     </div>
                                 </div>
 
-                                <!-- 2. Meta Strip: Role & Instansi -->
+                                <!-- 2. Meta Strip: Role dan Instansi -->
                                 <div class="pt-2 border-t border-slate-100/80 flex flex-col gap-1.5 text-xs">
                                     <!-- Role Pill -->
                                     <div class="flex items-center gap-1.5 flex-wrap">
@@ -548,6 +550,7 @@
                                         <!-- Format 4 Tombol: 2x2 Grid Simetris Sempurna -->
                                         <div class="grid grid-cols-2 gap-2">
                                             <!-- Login As -->
+                                            @loginAs
                                             <form action="{{ route('admin.impersonate', $u->id) }}" method="POST" class="m-0">
                                                 @csrf
                                                 <button type="submit" 
@@ -557,6 +560,7 @@
                                                     <span>Login As</span>
                                                 </button>
                                             </form>
+                                            @endloginAs
 
                                             <!-- Edit -->
                                             <a href="{{ route('admin.users.edit', $u->id) }}" 
@@ -670,7 +674,7 @@
              class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] bg-slate-900/95 backdrop-blur-md text-white border border-slate-700/60 shadow-2xl rounded-2xl px-5 py-3 flex items-center justify-between w-max max-w-full gap-4 sm:gap-6"
              x-cloak style="display: none;">
             
-            <!-- Left: Info & Cancel -->
+            <!-- Left: Info dan Cancel -->
             <div class="flex items-center gap-3">
                 <div class="flex items-center gap-2">
                     <span class="inline-flex items-center justify-center bg-blue-600 text-white text-xs font-semibold px-2.5 py-1 rounded-full" x-text="selectedCount"></span>

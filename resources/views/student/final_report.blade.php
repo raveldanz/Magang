@@ -42,7 +42,7 @@
                     <div class="flex items-start justify-between flex-wrap gap-4">
                         <div class="flex items-center gap-3">
                             <div>
-                                <h4 class="font-bold text-amber-900 text-sm">Belum Ada Pengajuan Magang Aktif</h4>
+                                <h4 class="font-bold text-amber-900 text-sm">Belum Ada Magang yang Berjalan</h4>
                                 <p class="text-xs text-amber-700 mt-0.5">Anda belum mengajukan permohonan magang. Silakan lakukan pendaftaran magang terlebih dahulu untuk membuka fitur laporan akhir.</p>
                             </div>
                         </div>
@@ -77,7 +77,7 @@
                     <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                         <div class="flex items-center gap-3">
                             <div>
-                                <h3 class="font-black text-base text-gray-900">Alur Proses & Informasi Pengajuan Magang</h3>
+                                <h3 class="font-black text-base text-gray-900">Alur Proses dan Informasi Pengajuan Magang</h3>
                             </div>
                         </div>
                         <a href="{{ route('dashboard') }}" class="text-xs font-bold text-blue-600 hover:text-blue-800">
@@ -92,7 +92,7 @@
                                 <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">✓</span>
                                 <h4 class="font-bold text-xs text-emerald-900">Berkas Dikirim</h4>
                             </div>
-                            <p class="text-[11px] text-emerald-700">Formulir, CV, & Transkrip terkirim ke sistem.</p>
+                            <p class="text-[11px] text-emerald-700">Formulir, CV, dan Transkrip terkirim ke sistem.</p>
                         </div>
 
                         <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-400 shadow-xs space-y-1">
@@ -100,7 +100,7 @@
                                 <span class="w-6 h-6 rounded-full bg-amber-500 text-white text-xs font-bold flex items-center justify-center animate-pulse">2</span>
                                 <h4 class="font-bold text-xs text-amber-900">Verifikasi Dinas</h4>
                             </div>
-                            <p class="text-[11px] text-amber-700">Pemeriksaan berkas & kualifikasi oleh admin dinas.</p>
+                            <p class="text-[11px] text-amber-700">Pemeriksaan berkas dan kualifikasi oleh admin dinas.</p>
                         </div>
 
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 opacity-60 space-y-1">
@@ -108,7 +108,7 @@
                                 <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center">3</span>
                                 <h4 class="font-bold text-xs text-slate-700">Penugasan Pembimbing</h4>
                             </div>
-                            <p class="text-[11px] text-slate-500">Penetapan Mentor Dinas & Pembimbing.</p>
+                            <p class="text-[11px] text-slate-500">Penetapan Mentor Dinas dan Pembimbing.</p>
                         </div>
 
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 opacity-60 space-y-1">
@@ -116,11 +116,11 @@
                                 <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center">4</span>
                                 <h4 class="font-bold text-xs text-slate-700">Laporan Akhir Magang</h4>
                             </div>
-                            <p class="text-[11px] text-slate-500">Pengunggahan naskah laporan & penilaian akhir magang.</p>
+                            <p class="text-[11px] text-slate-500">Pengunggahan naskah laporan dan penilaian akhir magang.</p>
                         </div>
                     </div>
 
-                    <!-- Detail Pendaftaran Mahasiswa -->
+                    {{-- Detail Pendaftaran Mahasiswa --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs pt-2">
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                             <span class="text-slate-400 uppercase font-semibold text-[10px] block mb-1">Instansi Penempatan</span>
@@ -161,7 +161,7 @@
 
                 <a href="#naskah-laporan-akhir" class="btn-primary w-full min-h-[44px] justify-center sm:hidden">Ke Naskah Laporan Akhir</a>
 
-                <!-- Informational Banner: Panduan & Ketentuan Laporan Akhir -->
+                <!-- Informational Banner: Panduan dan Ketentuan Laporan Akhir -->
                 <div class="p-4 sm:p-5 bg-gradient-to-r from-blue-50/90 via-indigo-50/40 to-blue-50/90 border border-blue-200/90 rounded-2xl shadow-2xs space-y-3">
                     <div class="flex items-start gap-3">
                         <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
@@ -184,7 +184,7 @@
                         <div class="p-3 bg-white/80 rounded-xl border border-blue-100/80 space-y-1">
                             <div class="flex items-center gap-1.5 font-bold text-blue-950 text-xs">
                                 <span class="w-5 h-5 rounded-md bg-blue-100 text-blue-700 flex items-center justify-center text-[10px] font-bold">1</span>
-                                <span>Fleksibel & Bisa Dicicil</span>
+                                <span>Fleksibel dan Bisa Dicicil</span>
                             </div>
                             <p class="text-[11px] text-slate-600 leading-relaxed">
                                 Draf naskah laporan dan karya proyek inovasi dapat diunggah atau diperbarui kapan saja selama masa magang tanpa menunggu hari terakhir.
@@ -266,9 +266,9 @@
                                 @endphp
                                 <div @if($index >= 3) x-show="showAllProjects" x-cloak x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" @endif 
                                      class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs hover:shadow-md hover:border-blue-200 transition-all duration-200 flex flex-col justify-between overflow-hidden group">
-                                    <!-- Bagian Atas: Gambar & Informasi Utama -->
+                                    <!-- Bagian Atas: Gambar dan Informasi Utama -->
                                     <div>
-                                        <!-- Foto Sampul Proyek (Proporsional & Anti-Pecah) -->
+                                        <!-- Foto Sampul Proyek (Proporsional dan Anti-Pecah) -->
                                         <div class="relative w-full h-44 overflow-hidden bg-slate-100 shrink-0">
                                             <a href="{{ route('projects.show', $project->id) }}" class="block w-full h-full" title="Klik untuk melihat detail lengkap karya ini">
                                                 <img src="{{ $project->photo_url }}" alt="{{ $project->title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
@@ -297,7 +297,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- Konten Judul & Deskripsi Singkat -->
+                                        <!-- Konten Judul dan Deskripsi Singkat -->
                                         <div class="p-4 sm:p-5 space-y-2.5">
                                             <div class="space-y-1.5">
                                                 <span class="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold border {{ $project->category_badge_class }}">
@@ -405,7 +405,7 @@
                             </div>
                         </div>
 
-                        <!-- Detail & Unduh File -->
+                        <!-- Detail dan Unduh File -->
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 bg-slate-50 rounded-xl sm:rounded-2xl border border-slate-100">
                             <div class="text-xs text-slate-600">
                                 Terakhir diunggah: <strong>{{ $finalReport->updated_at ? $finalReport->updated_at->translatedFormat('d F Y, H:i') : '-' }}</strong>
@@ -503,7 +503,7 @@
                                 </div>
                             </div>
 
-                            <!-- Interactive Drag & Drop Dropzone -->
+                            <!-- Interactive Drag dan Drop Dropzone -->
                             <div>
                                 <div class="flex items-center justify-between mb-1.5 gap-2">
                                     <label for="file_laporan" class="block text-xs font-bold text-slate-700 uppercase tracking-wider break-words sm:truncate">
@@ -538,7 +538,7 @@
                                     </div>
                                     <div class="space-y-1">
                                         <p class="text-xs sm:text-sm font-bold text-slate-800">
-                                            <span class="text-blue-600 underline">Pilih berkas</span> atau tarik & lepas di sini
+                                            <span class="text-blue-600 underline">Pilih berkas</span> atau tarik dan lepas di sini
                                         </p>
                                         <p class="text-[10px] sm:text-[11px] text-slate-400">
                                             Format: <strong>{{ $policy->formatLabel() }}</strong> (Maksimal {{ $policy->maxMb() }} MB)
@@ -616,7 +616,7 @@
                                 <div class="flex items-center justify-between border-b border-gray-100 pb-3 gap-2">
                                     <div>
                                         <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-indigo-600 block">Hasil Evaluasi Magang</span>
-                                        <h4 class="font-black text-sm sm:text-base text-gray-900">Rekapitulasi Nilai Kelulusan & Prestasi</h4>
+                                        <h4 class="font-black text-sm sm:text-base text-gray-900">Rekapitulasi Nilai Kelulusan dan Prestasi</h4>
                                     </div>
                                     <span class="px-2.5 py-1 bg-emerald-100 text-emerald-800 font-bold text-[11px] sm:text-xs rounded-full border border-emerald-200 shrink-0">
                                         Lulus Magang
@@ -663,6 +663,7 @@
                                 @php
                                     $certBlockers = $application ? $application->certificateBlockers() : ['Belum ada pengajuan magang.'];
                                     $certRecord = $placement?->certificate;
+                                    $certHoldGuide = ($application && ! $certRecord) ? $application->certificateHoldGuide() : [];
                                     if ($certRecord && $certRecord->approval_status !== 'approved') {
                                         if ($certRecord->approval_status === 'revision') {
                                             $certBlockers[] = 'Sertifikat magang Anda sedang dalam proses revisi atau perbaikan data oleh Admin Dinas.';
@@ -682,10 +683,13 @@
                                     <a href="{{ route('student.certificate.download', $placement->id) }}" target="_blank"
                                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-md shadow-emerald-600/20 active:scale-95 cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                        <span>Unduh E-Sertifikat & Transkrip</span>
+                                        <span>Unduh E-Sertifikat dan Transkrip</span>
                                     </a>
                                 @else
                                     <div class="pt-3 border-t border-gray-100">
+                                        @if ($certHoldGuide !== [])
+                                            @include('student.partials.certificate-hold-guide', ['guide' => $certHoldGuide])
+                                        @else
                                         <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
                                             <p class="font-bold">Sertifikat belum dapat diunduh.</p>
                                             <ul class="list-disc list-inside">
@@ -694,6 +698,7 @@
                                                 @endforeach
                                             </ul>
                                         </div>
+                                        @endif
                                 @endif
                                 </div>
                             </div>
@@ -705,7 +710,7 @@
                                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                                 </div>
                                 <div>
-                                    <span class="text-xs sm:text-sm font-bold text-amber-950 block">Menunggu Kelengkapan Syarat Kelulusan & Lembar Penilaian</span>
+                                    <span class="text-xs sm:text-sm font-bold text-amber-950 block">Menunggu Kelengkapan Syarat Kelulusan dan Lembar Penilaian</span>
                                     <p class="text-xs text-amber-800 leading-relaxed">
                                         Sertifikat dapat diproses setelah syarat kelulusan di bawah terpenuhi.
                                     </p>
@@ -761,7 +766,7 @@
                                     </p>
                                 </div>
 
-                                <!-- 3. Dosen Pembimbing Kampus -->
+                                {{-- 3. Dosen Pembimbing Kampus --}}
                                 <div class="p-3 rounded-xl border {{ ($hasDosenScore || $isMentorOnly) ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-white border-amber-200 text-slate-700' }} space-y-1">
                                     <div class="flex items-center gap-1.5 font-bold">
                                         @if($hasDosenScore || $isMentorOnly)

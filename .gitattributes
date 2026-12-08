@@ -10,13 +10,10 @@
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
 
-# GitHub Linguist Overrides (Ignore scripts & any python files from language stats)
+# Statistik bahasa GitHub: abaikan skrip pendukung dan berkas Python
 *.py linguist-detectable=false
 *.py linguist-vendored
 scripts/** linguist-vendored
-
-# Institutional Memory Git Merge Strategy (Auto-union append without conflict)
-.antigravity/memory/learnings.md merge=union
 
 # Berkas batch Windows harus CRLF agar label goto terbaca
 *.bat text eol=crlf

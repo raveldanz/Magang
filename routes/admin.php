@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\MentorController as AdminMentorController;
 use App\Http\Controllers\Admin\PlacementAssignmentController;
 use App\Http\Controllers\Admin\Settings\DocumentLogoController;
 use App\Http\Controllers\Admin\Settings\DocumentPreviewController;
+use App\Http\Controllers\Admin\Settings\InstitutionProbeController;
 use App\Http\Controllers\Admin\Settings\SettingsTransferController;
 use App\Http\Controllers\Admin\Settings\SignatoryController;
 use App\Http\Controllers\Admin\Settings\SystemSettingsController;
@@ -135,6 +136,8 @@ Route::middleware(['auth', 'super_admin'])
     ->group(function () {
         Route::get('/', [SystemSettingsController::class, 'index'])->name('index');
         Route::get('/riwayat', [SystemSettingsController::class, 'history'])->name('history');
+        Route::post('/data-institusi/uji-koneksi/{source}', InstitutionProbeController::class)
+            ->whereIn('source', ['school', 'college'])->middleware('throttle:10,1')->name('institutions.probe');
         Route::post('/riwayat/{revision}/kembalikan', [SystemSettingsController::class, 'revert'])->name('revert');
         Route::post('/riwayat/{revision}/batal', [SystemSettingsController::class, 'cancel'])->name('cancel');
         Route::post('/tinjau', [SystemSettingsController::class, 'review'])->name('review');

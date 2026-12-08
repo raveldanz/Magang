@@ -92,6 +92,7 @@
                             </button>
 
                             @if($isSuperAdmin && !empty($cred['user_id']))
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $cred['user_id']) }}" method="POST"
                                     class="inline-block m-0">
                                     @csrf
@@ -105,6 +106,7 @@
                                         <span>Login As Admin Dinas</span>
                                     </button>
                                 </form>
+                                @endloginAs
                             @endif
                         </div>
                     </div>
@@ -184,7 +186,7 @@
                         <div class="text-xs font-semibold text-slate-500">Total Personel</div>
                         <div class="mt-2 text-3xl font-black text-slate-900 tracking-tight">{{ $macroStats['total_staff'] }}
                         </div>
-                        <div class="mt-1 text-xs text-slate-400">Admin dinas & mentor</div>
+                        <div class="mt-1 text-xs text-slate-400">Admin dinas dan mentor</div>
                     </div>
                 </div>
             @endif
@@ -218,7 +220,7 @@
                 </form>
             </div>
 
-            <!-- List Instansi Grid (Struktur Bersih, Konsisten & Tanpa Redundan) -->
+            <!-- List Instansi Grid (Struktur Bersih, Konsisten dan Tanpa Redundan) -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 @forelse($agencies as $agency)
                     @php
@@ -231,7 +233,7 @@
                     <div
                         class="bg-white rounded-3xl border border-slate-200/90 shadow-xs hover:shadow-md transition p-6 flex flex-col justify-between">
                         <div>
-                            <!-- Header: Logo, Status Badge, & Menu Opsi Kanan Atas -->
+                            <!-- Header: Logo, Status Badge, dan Menu Opsi Kanan Atas -->
                             <div class="flex items-start justify-between gap-3 mb-4">
                                 <a href="{{ route('admin.agencies.show', $agency->id) }}"
                                     class="rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center p-2 shrink-0 overflow-hidden shadow-2xs"
@@ -277,7 +279,7 @@
                                 @endif
                             </div>
 
-                            <!-- Metrik Ringkas & Seragam (3 Kolom Berlatar Lembut) -->
+                            <!-- Metrik Ringkas dan Seragam (3 Kolom Berlatar Lembut) -->
                             <div
                                 class="grid grid-cols-3 gap-2 p-3 bg-slate-50/80 rounded-2xl border border-slate-100 text-center mb-5 select-none">
                                 <div>
@@ -297,7 +299,7 @@
                             </div>
                         </div>
 
-                        <!-- Action Footer Sejajar (Format Baku: Tombol Sekunder & Tombol Primer) -->
+                        <!-- Action Footer Sejajar (Format Baku: Tombol Sekunder dan Tombol Primer) -->
                         <div class="flex items-center gap-2 pt-2">
                             @if($isSuperAdmin && ($agency->total_admins ?? 0) === 0)
                                 <form method="POST" action="{{ route('admin.agencies.create_account', $agency->id) }}"
@@ -319,6 +321,7 @@
                                     </button>
                                 </form>
                             @elseif($isSuperAdmin && $firstAdmin)
+                                @loginAs
                                 <form action="{{ route('admin.impersonate', $firstAdmin->id) }}" method="POST"
                                     class="shrink-0 m-0">
                                     @csrf
@@ -328,6 +331,7 @@
                                         Login As
                                     </button>
                                 </form>
+                                @endloginAs
                             @endif
 
                             <a href="{{ route('admin.agencies.show', $agency->id) }}"

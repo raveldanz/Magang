@@ -37,7 +37,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                            Nama Lengkap & Gelar <span class="text-rose-500">*</span>
+                            Nama Lengkap dan Gelar <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" name="name" value="{{ old('name', $user->name) }}" required class="w-full min-h-[44px] sm:min-h-0 text-xs sm:text-sm border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs">
                     </div>
@@ -103,7 +103,7 @@
                         />
                     </div>
 
-                    <!-- Input Universitas jika Role Universitas / Dosen / Mahasiswa -->
+                    {{-- Input Universitas jika Role Universitas / Dosen / Mahasiswa --}}
                     <div x-show="selectedRole === 'universitas' || selectedRole === 'dosen' || selectedRole === 'mahasiswa'" x-cloak class="p-4 rounded-xl bg-sky-50/60 border border-sky-100 space-y-2">
                         <label class="block text-xs font-bold text-sky-900 uppercase tracking-wider">
                             Pilih Kampus/Sekolah Terkait

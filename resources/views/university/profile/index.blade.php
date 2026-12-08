@@ -3,7 +3,7 @@
         <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <h2 class="font-bold text-2xl text-gray-800 leading-tight flex items-center gap-2">
-                    {{ __('Pengaturan Profil & Kop Surat Kampus') }}
+                    {{ __('Pengaturan Profil dan Kop Surat Kampus') }}
                 </h2>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">
                     Kelola data identitas resmi, alamat, pejabat penandatangan, dan logo untuk Kop Surat Tugas Magang
@@ -54,7 +54,7 @@
                 @csrf
                 @method('PUT')
 
-                <!-- Card 1: Identitas & Logo Perguruan Tinggi -->
+                <!-- Card 1: Identitas dan Logo Perguruan Tinggi -->
                 <div class="bg-white rounded-2xl shadow-xs border border-gray-200 p-6 space-y-5">
                     <div class="border-b border-gray-100 pb-3 flex items-center gap-2">
                         <div>
@@ -65,7 +65,7 @@
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
                         
-                        <!-- Preview & Upload Logo Kampus -->
+                        <!-- Preview dan Upload Logo Kampus -->
                         <div class="flex flex-col items-center p-4 bg-slate-50 rounded-2xl border border-dashed border-gray-300 text-center">
                             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">
                                 Logo Resmi Kampus
@@ -85,7 +85,7 @@
                             <p class="text-[10px] text-gray-400 mt-1.5">Format: PNG, JPG, WEBP, SVG. Maks 2MB.</p>
                         </div>
 
-                        <!-- Nama & Singkatan Kampus -->
+                        <!-- Nama dan Singkatan Kampus -->
                         <div class="md:col-span-2 space-y-4">
                             <div>
                                 <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
@@ -142,7 +142,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                                Nama Lengkap & Gelar Pejabat
+                                Nama Lengkap dan Gelar Pejabat
                             </label>
                             <input type="text" name="pic_name" value="{{ old('pic_name', $university->pic_name) }}" placeholder="Dr. Siti Marwiyah, S.H., M.H." class="w-full min-h-[44px] sm:min-h-0 text-sm border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs">
                         </div>
@@ -163,7 +163,7 @@
                     </div>
                 </div>
 
-                <!-- Card 3: Skema Kebijakan & Pembobotan Nilai Kampus Adaptif -->
+                <!-- Card 3: Skema Kebijakan dan Pembobotan Nilai Kampus Adaptif -->
                 <div x-data="{ 
                         scheme: @js(old('evaluation_scheme', match ($university->evaluation_scheme) {
                             'both' => 'dual_evaluation',
@@ -207,7 +207,7 @@
                     <div class="border-b border-gray-100 pb-3 flex items-center justify-between flex-wrap gap-2">
                         <div class="flex items-center gap-2">
                             <div>
-                                <h3 class="font-bold text-base text-gray-900">Skema Kebijakan Evaluasi & Pengawasan Magang</h3>
+                                <h3 class="font-bold text-base text-gray-900">Skema Kebijakan Evaluasi dan Pengawasan Magang</h3>
                                 <p class="text-xs text-gray-400">Atur porsi pembobotan nilai akhir dan mekanisme persetujuan logbook peserta magang</p>
                             </div>
                         </div>
@@ -219,7 +219,7 @@
                     <!-- Pilihan 2 Model Skema Evaluasi -->
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         
-                        <!-- Option 1: Mentor Only (Penilaian Penuh Dinas 100%) - DEFAULT & STANDAR -->
+                        <!-- Option 1: Mentor Only (Penilaian Penuh Dinas 100%) - DEFAULT dan STANDAR -->
                         <label class="relative flex flex-col p-4 rounded-2xl border-2 cursor-pointer transition select-none"
                                :class="scheme === 'mentor_only' ? 'border-blue-600 bg-blue-50/40 shadow-xs' : 'border-gray-200 hover:border-gray-300 bg-white'">
                             <div class="flex items-start gap-3">
@@ -250,7 +250,7 @@
                                         <span class="font-bold text-xs sm:text-sm text-gray-900">Kemitraan Terpadu (Dua Pihak / Kustom)</span>
                                     </div>
                                     <p class="text-xs text-gray-500 mt-1 leading-relaxed">
-                                        Peserta Magang dibimbing & dinilai secara fleksibel antara <strong>Mentor Dinas</strong> dan/atau <strong>Pembimbing</strong> (termasuk opsi 100% Pembimbing).
+                                        Peserta Magang dibimbing dan dinilai secara fleksibel antara <strong>Mentor Dinas</strong> dan/atau <strong>Pembimbing</strong> (termasuk opsi 100% Pembimbing).
                                     </p>
                                     <div class="mt-2.5 pt-2 border-t border-gray-100/80 flex items-center gap-3 text-[11px] text-gray-600">
                                         <span>✓ Bobot Pembagian Nilai Dinamis</span>
@@ -293,7 +293,7 @@
                                 <p class="text-[11px] text-gray-400">Atur 0% jika evaluasi murni diserahkan 100% ke Pembimbing Kampus/Sekolah.</p>
                             </div>
 
-                            <!-- Bobot DPL Kampus -->
+                            {{-- Bobot DPL Kampus --}}
                             <div class="space-y-1.5">
                                 <div class="flex justify-between items-center text-xs">
                                     <label class="font-bold text-slate-700">Bobot Pembimbing</label>
@@ -306,7 +306,7 @@
 
                         </div>
 
-                        <!-- Checkbox Wajib DPL -->
+                        {{-- Checkbox Wajib DPL --}}
                         <div class="pt-2 border-t border-slate-200 flex items-center gap-2">
                             <input type="checkbox" name="require_dpl" value="1" id="require_dpl" {{ old('require_dpl', $university->require_dpl ?? false) ? 'checked' : '' }} class="rounded border-gray-300 text-blue-600 focus:ring-blue-500">
                             <label for="require_dpl" class="text-xs text-gray-700 font-medium">
@@ -334,7 +334,7 @@
                                 <p class="text-xs text-gray-400">Ubah penamaan aspek kompetensi penilaian agar selaras dengan kurikulum atau format transkrip kampus</p>
                             </div>
                             <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200">
-                                Fleksibel & Dinamis
+                                Fleksibel dan Dinamis
                             </span>
                         </div>
 
@@ -375,7 +375,7 @@
                                 </div>
                             </div>
 
-                            <!-- Kolom 2: Komponen DPL Kampus -->
+                            {{-- Kolom 2: Komponen DPL Kampus --}}
                             <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
                                 <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                                     <div class="flex items-center gap-1.5">
@@ -418,7 +418,7 @@
                 <!-- Submit Button -->
                 <div class="flex items-center justify-end gap-3 pt-2">
                     <button type="submit" class="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-6 py-3 sm:py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-bold rounded-xl shadow-md transition active:scale-95 cursor-pointer text-center justify-center flex items-center">
-                        Simpan Perubahan Profil & Kebijakan Kampus
+                        Simpan Perubahan Profil dan Kebijakan Kampus
                     </button>
                 </div>
 

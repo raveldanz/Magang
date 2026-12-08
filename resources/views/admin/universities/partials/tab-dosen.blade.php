@@ -8,7 +8,7 @@
         <h3 class="text-sm font-black text-slate-900">Pembimbing Terdaftar</h3>
     </div>
 
-    <!-- Tombol Tambah Dosen (Mengarah ke form create & otomatis kembali ke sini) -->
+    {{-- Tombol Tambah Dosen (Mengarah ke form create dan otomatis kembali ke sini) --}}
     @if($isSuperAdmin)
     <a href="{{ route('admin.users.create', ['university_id' => $university->id, 'role' => 'dosen', 'return_to' => url()->current()]) }}" 
        class="cc-head-actions inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer">
@@ -24,7 +24,7 @@
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-xs whitespace-nowrap">
                                     <th class="p-3.5 pl-4">Pembimbing</th>
-                                    <th class="p-3.5">Email & Kontak</th>
+                                    <th class="p-3.5">Email dan Kontak</th>
                                     <th class="p-3.5 text-center">Bimbingan Aktif</th>
                                     <th class="p-3.5 text-center">Bimbingan Selesai</th>
                                     <th class="p-3.5 text-center">Total Peserta Magang</th>
@@ -47,7 +47,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td class="p-3.5" data-label="Email &amp; Kontak">
+                                        <td class="p-3.5" data-label="Email dan Kontak">
                                             <div class="font-mono text-slate-800">{{ $dosen->email }}</div>
                                             <div class="text-xs text-slate-400">{{ $dosen->phone ?? 'Nomor telp belum diisi' }}</div>
                                         </td>
@@ -68,12 +68,14 @@
                                         <td class="rt-actions p-3.5 pr-4 text-right" data-label="Aksi">
                                             <div class="inline-flex items-center justify-end gap-1.5 align-middle">
                                                 @if($isSuperAdmin)
+                                                    @loginAs
                                                     <form action="{{ route('admin.impersonate', $dosen->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle">
                                                         @csrf
                                                         <button type="submit" class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-800 hover:text-white hover:border-slate-800 cursor-pointer" title="Login As sebagai Pembimbing ini">
                                                             Login As
                                                         </button>
                                                     </form>
+                                                    @endloginAs
 
                                                     <a href="{{ route('admin.users.edit', ['user' => $dosen->id, 'return_to' => url()->current() . '?tab=dosen']) }}" class="inline-flex items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-blue-50 border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white hover:border-blue-600 cursor-pointer" title="Edit Akun Pembimbing">
                                                         Edit
@@ -122,7 +124,7 @@
                     </div>
                 </div>
 
-                <!-- Versi HP: kartu dosen DPL -->
+                {{-- Versi HP: kartu dosen DPL --}}
                 <div class="m-only mlist">
                     @forelse($dosens as $dosen)
                         <div class="mcard">
@@ -143,10 +145,12 @@
                             @if($isSuperAdmin)
                                 <div class="mcard-foot">
                                     <div class="cc-actions">
+                                        @loginAs
                                         <form action="{{ route('admin.impersonate', $dosen->id) }}" method="POST">
                                             @csrf
                                             <button type="submit" class="mbtn mbtn-login">Login As</button>
                                         </form>
+                                        @endloginAs
                                         <a href="{{ route('admin.users.edit', ['user' => $dosen->id, 'return_to' => url()->current() . '?tab=dosen']) }}" class="mbtn mbtn-soft">Edit</a>
                                         <button type="button" class="mbtn mbtn-amber"
                                                 @click="$dispatch('open-reset-modal', {

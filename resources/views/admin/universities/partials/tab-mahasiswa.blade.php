@@ -1,10 +1,10 @@
-{{-- Halaman detail kampus (admin): Tab Mahasiswa & status magang. Di-include dari admin/universities/show.blade.php. --}}
+{{-- Halaman detail kampus (admin): Tab Mahasiswa dan status magang. Di-include dari admin/universities/show.blade.php. --}}
 @php $dplEnabled = \App\Support\EvaluationPolicy::dplEnabled(); @endphp
             <!-- ============================================================== -->
-            <!-- TAB 2: MAHASISWA KAMPUS TERDAFTAR & STATUS MAGANG              -->
+            <!-- TAB 2: MAHASISWA KAMPUS TERDAFTAR dan STATUS MAGANG              -->
             <!-- ============================================================== -->
             <div x-show="activeTab === 'mahasiswa'" class="cc-card bg-white rounded-2xl border border-slate-100 shadow-2xs overflow-hidden" style="display: none;">
-                <!-- Filter Status Mahasiswa & Bilah Pencarian -->
+                {{-- Filter Status Mahasiswa dan Bilah Pencarian --}}
                 <div class="cc-panel-head p-4 space-y-3 border-b border-slate-100">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
@@ -54,7 +54,7 @@
                     </form>
                 </div>
 
-                <!-- Table Mahasiswa (layar lebar >= 1200px) -->
+                {{-- Table Mahasiswa (layar lebar >= 1200px) --}}
                 <div class="stt-wide">
                     <div class="overflow-x-auto">
                         <table class="stt w-full text-left border-collapse text-[13px]">
@@ -122,7 +122,7 @@
                                             @endif
                                         </td>
 
-                                        {{-- 3. Instansi & divisi --}}
+                                        {{-- 3. Instansi dan divisi --}}
                                         <td class="p-3.5">
                                             @if($latestApp)
                                                 @php $agencyName = $latestApp->unit?->agencyProfile?->agency_name ?? 'Pemerintah Kota Surabaya'; @endphp
@@ -135,7 +135,7 @@
                                             @endif
                                         </td>
 
-                                        {{-- 4. Pembimbing: dosen DPL & mentor dinas dalam satu kolom --}}
+                                        {{-- 4. Pembimbing: dosen DPL dan mentor dinas dalam satu kolom --}}
                                         <td class="p-3.5">
                                             <div class="stt-people">
                                                 <div class="stt-person">
@@ -214,7 +214,7 @@
                     </div>
                 </div>
 
-                <!-- Versi kartu: HP (1 kolom) & tablet/laptop kecil < 1200px (2 kolom) -->
+                <!-- Versi kartu: HP (1 kolom) dan tablet/laptop kecil < 1200px (2 kolom) -->
                 <div class="stt-cards mlist">
                     @forelse($students as $student)
                         @php
@@ -258,7 +258,7 @@
                                     @endif
                                     @if($latestApp)
                                         <div class="mfield-value" style="margin-top:6px">{{ $latestApp->unit?->agencyProfile?->agency_name ?? 'Pemerintah Kota Surabaya' }}</div>
-                                        <div class="text-xs text-slate-400">Divisi: {{ $latestApp->unit?->name ?? '-' }}</div>
+                                        <div class="text-xs text-slate-400">Unit Bidang: {{ $latestApp->unit?->name ?? '-' }}</div>
                                     @endif
                                 </div>
                                 <div>

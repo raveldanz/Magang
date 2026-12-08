@@ -2,9 +2,11 @@
 
 namespace App\Settings;
 
+use App\Models\SystemFeedback;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\ContentModeration\ProfanityFilterService;
 use App\Support\ApplicationApprovalPolicy;
 use App\Support\EvaluationAspects;
 use App\Support\EvaluationPolicy;
@@ -13,6 +15,8 @@ use App\Support\Grade;
 use App\Support\LogbookCompletionPolicy;
 use App\Support\ParticipantDocumentPolicy;
 use App\Support\RoleWorkflow;
+use App\Support\SiteHome;
+use App\Support\SiteIdentity;
 use Illuminate\Validation\Rule;
 
 final class SettingRegistry
@@ -26,7 +30,15 @@ final class SettingRegistry
     public function categories(): array
     {
         return [
-            ['slug' => 'identitas', 'label' => 'Identitas', 'group' => 'Tampilan', 'sections' => []],
+            ['slug' => 'identitas', 'label' => 'Identitas', 'group' => 'Tampilan', 'sections' => [
+                'aplikasi' => 'Nama dan warna',
+                'media' => 'Logo dan favicon',
+                'instansi' => 'Kontak dan profil instansi',
+                'beranda' => 'Beranda',
+                'pengumuman' => 'Pengumuman',
+                'kaki-halaman' => 'Kaki halaman',
+                'panduan' => 'Panduan',
+            ]],
             ['slug' => 'dokumen', 'label' => 'Dokumen', 'group' => 'Tampilan', 'sections' => [
                 'pengesahan' => 'Pengesahan',
                 'pejabat' => 'Pejabat',
@@ -36,7 +48,7 @@ final class SettingRegistry
                 'isi-kertas' => 'Isi dan kertas',
                 'cek-keaslian' => 'Cek keaslian',
             ]],
-            ['slug' => 'galeri-proyek', 'label' => 'Galeri Proyek', 'group' => 'Tampilan', 'sections' => []],
+            ['slug' => 'galeri-proyek', 'label' => 'Galeri Proyek', 'group' => 'Tampilan', 'sections' => ['tampil' => 'Tampilan publik', 'kategori' => 'Kategori']],
             ['slug' => 'alur-peran', 'label' => 'Alur Peran', 'group' => 'Alur', 'sections' => [
                 'peran' => 'Peran',
                 'tenggat' => 'Tenggat',
@@ -50,14 +62,15 @@ final class SettingRegistry
                 'bidang-durasi' => 'Bidang dan durasi',
                 'profil' => 'Profil peserta',
                 'petunjuk' => 'Petunjuk pengajuan',
-                'berkas-mahasiswa' => 'Berkas mahasiswa',
-                'berkas-siswa' => 'Berkas siswa',
+                'berkas-mahasiswa' => 'Berkas perguruan tinggi',
+                'berkas-siswa' => 'Berkas sekolah',
             ]],
             ['slug' => 'penilaian', 'label' => 'Penilaian', 'group' => 'Alur', 'sections' => [
                 'aspek' => 'Aspek penilaian',
                 'bobot' => 'Bobot bawaan',
                 'huruf-mutu' => 'Huruf mutu',
                 'predikat' => 'Predikat',
+                'kelulusan' => 'Nilai minimum',
             ]],
             ['slug' => 'laporan', 'label' => 'Laporan', 'group' => 'Alur', 'sections' => [
                 'kelulusan' => 'Syarat kelulusan',
@@ -65,9 +78,9 @@ final class SettingRegistry
                 'akhir' => 'Laporan akhir',
                 'kalender' => 'Kalender hari kerja',
             ]],
-            ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => []],
-            ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => []],
-            ['slug' => 'keamanan', 'label' => 'Keamanan', 'group' => 'Sistem', 'sections' => []],
+            ['slug' => 'data-institusi', 'label' => 'Data Institusi', 'group' => 'Sistem', 'sections' => ['sekolah' => 'Sekolah', 'kampus' => 'Kampus']],
+            ['slug' => 'komunikasi', 'label' => 'Komunikasi', 'group' => 'Sistem', 'sections' => ['email' => 'Email', 'chat' => 'Chat', 'pengingat' => 'Pengingat', 'tiket' => 'Tiket bantuan', 'saringan' => 'Saringan konten', 'push' => 'Push browser']],
+            ['slug' => 'keamanan', 'label' => 'Keamanan', 'group' => 'Sistem', 'sections' => ['akun' => 'Akun dan sesi', 'pemeliharaan' => 'Pemeliharaan', 'data-pribadi' => 'Data pribadi', 'cadangan' => 'Cadangan database']],
         ];
     }
 
@@ -272,6 +285,32 @@ final class SettingRegistry
             keywords: ['nilai', 'angka', 'skor', 'transkrip'],
         );
 
+        $list[] = new SettingDefinition(
+            key: 'dokumen.sertifikat.tampil_foto',
+            category: 'dokumen',
+            section: 'isi-kertas',
+            label: 'Tampilkan foto peserta',
+            help: 'Menampilkan foto profil peserta di samping biodata transkrip. Peserta tanpa foto tetap dicetak tanpa foto.',
+            type: 'bool',
+            default: false,
+            rules: ['required', 'boolean'],
+            usedIn: 'Transkrip',
+            keywords: ['foto', 'peserta', 'transkrip', 'sertifikat'],
+        );
+
+        $list[] = new SettingDefinition(
+            key: 'dokumen.sertifikat.tampil_proyek',
+            category: 'dokumen',
+            section: 'isi-kertas',
+            label: 'Tampilkan judul proyek',
+            help: 'Menambahkan baris Judul Proyek pada biodata transkrip (paling banyak tiga proyek, termasuk proyek kelompok).',
+            type: 'bool',
+            default: false,
+            rules: ['required', 'boolean'],
+            usedIn: 'Transkrip',
+            keywords: ['proyek', 'inovasi', 'judul', 'transkrip', 'sertifikat'],
+        );
+
         $kertasOptions = ['A4' => 'A4', 'F4' => 'F4'];
 
         $list[] = new SettingDefinition(
@@ -356,8 +395,8 @@ final class SettingRegistry
             key: 'alur.dpl_menilai',
             category: 'alur-peran',
             section: 'peran',
-            label: 'DPL menilai mahasiswa',
-            help: 'Dosen Pembimbing Lapangan ikut memberi nilai akhir mahasiswa.',
+            label: 'Pembimbing Kampus/Sekolah ikut menilai',
+            help: 'Pembimbing Kampus/Sekolah ikut memberi nilai akhir Peserta Magang.',
             type: 'bool',
             default: true,
             rules: ['required', 'boolean'],
@@ -371,8 +410,8 @@ final class SettingRegistry
             key: 'alur.tanpa_dpl.aktif',
             category: 'alur-peran',
             section: 'peran',
-            label: 'Aktifkan alur tanpa DPL',
-            help: 'Mengizinkan penempatan magang berjalan tanpa Dosen Pembimbing Lapangan.',
+            label: 'Aktifkan alur tanpa Pembimbing Kampus/Sekolah',
+            help: 'Mengizinkan penempatan magang berjalan tanpa Pembimbing Kampus/Sekolah.',
             type: 'bool',
             default: false,
             rules: ['required', 'boolean'],
@@ -385,8 +424,8 @@ final class SettingRegistry
             key: 'alur.tanpa_dpl.tenggat_hari',
             category: 'alur-peran',
             section: 'tenggat',
-            label: 'Tenggat nilai DPL (hari)',
-            help: 'Jumlah hari setelah tanggal selesai magang sebelum admin boleh menilai peserta tanpa nilai DPL.',
+            label: 'Tenggat nilai Pembimbing Kampus/Sekolah (hari)',
+            help: 'Jumlah hari setelah tanggal selesai magang sebelum admin boleh menilai peserta tanpa nilai Pembimbing Kampus/Sekolah.',
             type: 'int',
             default: 14,
             rules: ['required', 'integer', 'min:1', 'max:180'],
@@ -549,6 +588,19 @@ final class SettingRegistry
         );
 
         $list[] = new SettingDefinition(
+            key: 'penilaian.nilai_minimum',
+            category: 'penilaian',
+            section: 'kelulusan',
+            label: 'Nilai minimum untuk mendapat sertifikat',
+            help: 'Isi 0 untuk menonaktifkan. Sertifikat peserta dengan nilai akhir di bawah angka ini ditahan, dan peserta mendapat pemberitahuan berisi alasan serta langkah perbaikannya. Peserta dengan nilai cukup dan sertifikat yang sudah terbit tidak terpengaruh.',
+            type: 'int',
+            default: 0,
+            rules: ['required', 'integer', 'between:0,100'],
+            usedIn: 'Syarat terbit sertifikat dan dasbor peserta',
+            keywords: ['nilai minimum', 'lulus', 'kelulusan', 'sertifikat', 'tahan sertifikat'],
+        );
+
+        $list[] = new SettingDefinition(
             key: Grade::SETTING_KEY,
             category: 'penilaian',
             section: 'huruf-mutu',
@@ -660,6 +712,61 @@ final class SettingRegistry
             ],
             risky: true, impact: 'completion-policy',
         );
+
+        $list[] = new SettingDefinition(
+            key: SiteIdentity::NAME, category: 'identitas', section: 'aplikasi',
+            label: 'Nama aplikasi', help: 'Dipakai pada judul tab, header dan email portal. Kosongkan untuk memakai nama bawaan.',
+            type: 'text', default: '', rules: ['nullable', 'string', 'max:100'],
+        );
+        $list[] = new SettingDefinition(
+            key: SiteIdentity::COLOR, category: 'identitas', section: 'aplikasi',
+            label: 'Palet warna utama', help: 'Mengubah warna aksen di portal.',
+            type: 'select', default: 'bawaan', rules: ['required', Rule::in(array_keys(SiteIdentity::PALETTES))],
+            options: SiteIdentity::PALETTES,
+        );
+        foreach ([
+            'alamat' => ['Alamat layanan magang', ['required', 'string', 'max:250']],
+            'telepon' => ['Telepon layanan magang', ['required', 'string', 'max:45']],
+            'email' => ['Email layanan magang', ['nullable', 'email', 'max:255']],
+            'situs' => ['Situs layanan magang', ['nullable', 'url:http,https', 'max:255']],
+        ] as $field => [$label, $rules]) {
+            $list[] = new SettingDefinition(
+                key: 'identitas.kontak.'.$field, category: 'identitas', section: 'instansi',
+                label: $label, help: 'Ditampilkan di beranda publik.',
+                type: 'text', default: SiteIdentity::CONTACT[$field], rules: $rules,
+            );
+        }
+
+        array_push($list, ...SiteHome::definitions());
+
+        $categories = SystemFeedback::DEFAULT_CATEGORIES;
+        $list[] = new SettingDefinition(
+            key: 'komunikasi.tiket.kategori', category: 'komunikasi', section: 'tiket', label: 'Kategori tiket bantuan',
+            help: 'Satu kategori per baris dengan format kode|Nama kategori. Pertahankan kode untuk mengganti nama.',
+            type: 'textarea', default: implode("\n", array_map(fn ($key, $label) => $key.'|'.$label, array_keys($categories), $categories)),
+            rules: ['required', 'string', 'max:4000', function ($attribute, $value, $fail) {
+                $seen = [];
+                foreach (preg_split('/\R/', (string) $value) as $line) {
+                    if (! preg_match('/^([a-z][a-z0-9_]{0,49})\|([^|\r\n]{1,100})$/u', trim($line), $match)
+                        || trim($match[2]) === '' || $match[1] === 'laporan_chat' || isset($seen[$match[1]])) {
+                        $fail('Periksa kode dan nama setiap kategori. Kode harus unik dan laporan_chat khusus untuk laporan pesan.');
+
+                        return;
+                    }
+                    $seen[$match[1]] = true;
+                }
+            }],
+        );
+        foreach (['terlarang' => ProfanityFilterService::BAD_WORDS, 'pengecualian' => ProfanityFilterService::EXCEPTIONS] as $key => $words) {
+            $list[] = new SettingDefinition(
+                key: 'komunikasi.saringan.'.$key, category: 'komunikasi', section: 'saringan',
+                label: $key === 'terlarang' ? 'Kata terlarang' : 'Pengecualian kata',
+                help: 'Pisahkan kata dengan spasi, koma, atau baris baru.', type: 'textarea', default: implode("\n", $words),
+                rules: ['nullable', 'string', 'max:12000', 'regex:/^[a-zA-Z0-9,\s-]*$/D'],
+            );
+        }
+
+        array_push($list, ...InstitutionSyncDefinitions::all(), ...SecurityDefinitions::all(), ...GalleryDefinitions::all(), ...CommunicationDeliveryDefinitions::all(), ...CommunicationChatDefinitions::all(), ...CommunicationReminderDefinitions::all());
 
         $definitions = [];
         foreach ($list as $definition) {

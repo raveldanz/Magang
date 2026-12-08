@@ -69,7 +69,7 @@
                 </dl>
             </div>
 
-            <!-- Card 1: Ganti Password (Bisa diakses SEMUA ROLE: Mahasiswa, Dosen, Mentor, Univ, Admin) -->
+            {{-- Card 1: Ganti Password (Bisa diakses SEMUA ROLE: Mahasiswa, Dosen, Mentor, Univ, Admin) --}}
             <div class="p-5 sm:p-7 bg-white border border-slate-200/80 shadow-xs rounded-2xl sm:rounded-3xl">
                 <div class="max-w-xl">
                     <div class="border-b border-slate-100 pb-3 mb-5">
@@ -90,7 +90,7 @@
                 </div>
             </div>
 
-            <!-- Card: Nomor kontak untuk fitur Chat (staf; mahasiswa memakai nomor di Profil Saya) -->
+            {{-- Card: Nomor kontak untuk fitur Chat (staf; mahasiswa memakai nomor di Profil Saya) --}}
             @if(auth()->user()->role !== 'mahasiswa')
                 <div class="p-5 sm:p-7 bg-white border border-slate-200/80 shadow-xs rounded-2xl sm:rounded-3xl">
                     <div class="max-w-xl">
@@ -124,7 +124,7 @@
                 </div>
             @endif
 
-            <!-- Card 2: Hapus Akun (Disederhanakan & dilipat agar tidak membingungkan pengguna baru) -->
+            <!-- Card 2: Hapus Akun (Disederhanakan dan dilipat agar tidak membingungkan pengguna baru) -->
             @if(!in_array(auth()->user()->role, ['admin', 'super_admin']))
                 <div class="p-5 sm:p-7 bg-white border border-slate-200 shadow-xs rounded-2xl sm:rounded-3xl"
                      x-data="{ openDanger: {{ $errors->userDeletion->isNotEmpty() ? 'true' : 'false' }} }">

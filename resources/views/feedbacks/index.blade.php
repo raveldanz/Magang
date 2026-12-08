@@ -4,7 +4,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="font-black text-xl sm:text-2xl text-gray-900 tracking-tight flex items-center gap-2">
-                    <span>Pusat Feedback & Tiket Kendala Sistem</span>
+                    <span>Pusat Feedback dan Tiket Kendala Sistem</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">
                     Kelola dan tanggapi laporan bug, saran fitur, dan koordinasi dari seluruh pengguna sistem
@@ -126,7 +126,7 @@
                 </nav>
             </div>
 
-            <!-- 3. Form Pencarian & Kategori Tiket (Sleek Minimalist Form) -->
+            <!-- 3. Form Pencarian dan Kategori Tiket (Sleek Minimalist Form) -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
                 <form method="GET" action="{{ route('admin.feedbacks.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
                     @if(request('status'))
@@ -147,11 +147,9 @@
                     <select name="category" onchange="this.form.submit()"
                             class="min-h-[44px] sm:min-h-0 text-xs sm:text-sm bg-slate-50 focus:bg-white border-0 ring-1 ring-slate-200 focus:ring-2 focus:ring-blue-600 rounded-xl py-2.5 px-3.5 font-medium w-full sm:w-56 transition">
                         <option value="">Semua Kategori</option>
-                        <option value="error_bug" {{ request('category') === 'error_bug' ? 'selected' : '' }}>Bug / Kendala Teknis</option>
-                        <option value="saran_fitur" {{ request('category') === 'saran_fitur' ? 'selected' : '' }}>Saran Fitur</option>
-                        <option value="pertanyaan" {{ request('category') === 'pertanyaan' ? 'selected' : '' }}>Pertanyaan</option>
-                        <option value="koordinasi" {{ request('category') === 'koordinasi' ? 'selected' : '' }}>Koordinasi Magang</option>
-                        <option value="laporan_chat" {{ request('category') === 'laporan_chat' ? 'selected' : '' }}>Laporan Pesan Chat</option>
+                        @foreach ($categories as $key => $label)
+                            <option value="{{ $key }}" @selected(request('category') === $key)>{{ $label }}</option>
+                        @endforeach
                     </select>
 
                     <div class="flex items-center gap-2">
@@ -167,7 +165,7 @@
                 </form>
             </div>
 
-            <!-- 4. Daftar Tiket & Umpan Balik (Clean Unified List Container) -->
+            <!-- 4. Daftar Tiket dan Umpan Balik (Clean Unified List Container) -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden">
                 @forelse($feedbacks as $fb)
                     @php
@@ -179,14 +177,7 @@
                             default => 'bg-slate-100 text-slate-700 border-slate-200/60',
                         };
 
-                        $catLabel = match($fb->category) {
-                            'error_bug' => 'Bug / Error',
-                            'saran_fitur' => 'Saran Fitur',
-                            'pertanyaan' => 'Pertanyaan',
-                            'koordinasi' => 'Koordinasi',
-                            'laporan_chat' => 'Laporan Chat',
-                            default => 'Masukan',
-                        };
+                        $catLabel = ($categories ?? \App\Models\SystemFeedback::categories())[$fb->category] ?? \Illuminate\Support\Str::headline($fb->category);
                     @endphp
 
                     <div class="group p-4 sm:p-5 hover:bg-slate-50/70 transition flex flex-col sm:flex-row sm:items-start justify-between gap-4">

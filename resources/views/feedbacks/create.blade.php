@@ -33,7 +33,7 @@
                         <p class="text-xs text-gray-400">Pilih kategori dan tujuan penerima laporan Anda</p>
                     </div>
 
-                    <!-- Kategori & Target Role (Alpine.js Dynamic Form) -->
+                    <!-- Kategori dan Target Role (Alpine.js Dynamic Form) -->
                     <div x-data="{ targetRole: @js(old('target_role', 'super_admin')) }" class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
@@ -41,11 +41,9 @@
                                     Kategori Laporan <span class="text-rose-500">*</span>
                                 </label>
                                 <select name="category" required class="w-full min-h-[44px] sm:min-h-0 text-xs sm:text-sm border-slate-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs">
-                                    <option value="error_bug" {{ old('category') == 'error_bug' ? 'selected' : '' }}>Kendala / Error / Bug Sistem</option>
-                                    <option value="saran_fitur" {{ old('category') == 'saran_fitur' ? 'selected' : '' }}>Usulan / Saran Perbaikan Fitur</option>
-                                    <option value="pertanyaan" {{ old('category') == 'pertanyaan' ? 'selected' : '' }}>Pertanyaan Seputar Alur Magang</option>
-                                    <option value="koordinasi" {{ old('category') == 'koordinasi' ? 'selected' : '' }}>Koordinasi Kampus / Instansi</option>
-                                    <option value="lainnya" {{ old('category') == 'lainnya' ? 'selected' : '' }}>Lain-lain</option>
+                                    @foreach (\App\Models\SystemFeedback::categories() as $key => $label)
+                            <option value="{{ $key }}" @selected(old('category') === $key)>{{ $label }}</option>
+                        @endforeach
                                 </select>
                             </div>
 
@@ -61,7 +59,7 @@
                             </div>
                         </div>
 
-                        <!-- Dynamic Specific Target & Priority -->
+                        <!-- Dynamic Specific Target dan Priority -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <!-- Case 1: Super Admin -->
                             <div x-show="targetRole === 'super_admin'" class="p-3.5 rounded-2xl bg-blue-50 border border-blue-100 flex items-center gap-3">

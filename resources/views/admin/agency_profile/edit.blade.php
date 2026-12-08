@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-bold text-xl text-slate-800 leading-tight">
-            {{ __('Pengaturan Profil Instansi & TTD Surat Balasan') }}
+            {{ __('Pengaturan Profil Instansi dan TTD Surat Balasan') }}
         </h2>
     </x-slot>
 
@@ -46,11 +46,11 @@
                 @method('PUT')
                 <input type="hidden" name="agency_id" value="{{ $agencyProfile->id ?? $profile->id }}">
 
-                <!-- 1. KARTU INFORMASI INSTANSI & KOP SURAT -->
+                <!-- 1. KARTU INFORMASI INSTANSI dan KOP SURAT -->
                 <div class="bg-white shadow-sm rounded-3xl p-6 sm:p-8 border border-slate-100 space-y-4">
                     <h3 class="text-base font-bold text-slate-800 border-b border-slate-100 pb-3 flex items-center space-x-2">
                         <span></span>
-                        <span>Identitas Pemerintah & Instansi Kerja</span>
+                        <span>Identitas Pemerintah dan Instansi Kerja</span>
                     </h3>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -70,6 +70,12 @@
                             <x-input-label for="city" value="Kota Tempat Penerbitan Surat" class="text-xs font-bold text-slate-700 uppercase" />
                             <x-text-input id="city" name="city" type="text" class="min-h-[44px] sm:min-h-0 mt-1 block w-full rounded-xl border-slate-200 focus:border-blue-600 focus:ring-blue-600 text-xs sm:text-sm" 
                                 value="{{ old('city', $agencyProfile->city ?? $profile->city ?? 'Surabaya') }}" required />
+                        </div>
+
+                        <div>
+                            <x-input-label for="acronym" value="Singkatan Instansi" class="text-xs font-bold text-slate-700 uppercase" />
+                            <x-text-input id="acronym" name="acronym" type="text" maxlength="32" class="min-h-[44px] sm:min-h-0 mt-1 block w-full rounded-xl border-slate-200 focus:border-blue-600 focus:ring-blue-600 text-xs sm:text-sm"
+                                value="{{ old('acronym', $agencyProfile->acronym) }}" required />
                         </div>
 
                         <div>

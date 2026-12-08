@@ -9,9 +9,11 @@ use App\Models\Evaluation;
 use App\Models\FinalReport;
 use App\Models\Logbook;
 use App\Models\Placement;
+use App\Models\SystemNotification;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Settings\SystemSettings;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -184,6 +186,57 @@ class SyncInternshipStatusTest extends TestCase
             'user_id' => $this->mentor->id,
             'title' => 'Peserta Magang Melewati Masa Magang',
         ]);
+    }
+
+    public function test_upcoming_reminders_are_opt_in_and_retry_safe(): void
+    {
+        $this->univ->update(['weight_mentor' => 40, 'weight_lecturer' => 60]);
+        $this->travelTo(Carbon::parse('2027-01-05 09:00:00', 'Asia/Jakarta'));
+        $app = Application::create([
+            'user_id' => $this->student->id, 'unit_id' => $this->unit->id, 'status' => ApplicationStatus::ACTIVE,
+            'start_date' => '2027-01-01', 'end_date' => '2027-01-08',
+        ]);
+        $placement = Placement::create(['application_id' => $app->id, 'mentor_id' => $this->mentor->id, 'academic_advisor_id' => $this->dosen->id]);
+        $this->artisan('app:sync-internship-status')->assertSuccessful();
+        $this->assertDatabaseCount('internship_reminder_deliveries', 0);
+
+        app(SystemSettings::class)->save([
+            'komunikasi.pengingat.logbook_hari' => 2,
+            'komunikasi.pengingat.penilaian_hari' => 3,
+        ], User::factory()->create(['role' => 'super_admin']));
+        $this->artisan('app:sync-internship-status')->assertSuccessful();
+        $this->artisan('app:sync-internship-status')->assertSuccessful();
+        $this->assertDatabaseCount('internship_reminder_deliveries', 3);
+        foreach ([$this->mentor, $this->dosen] as $evaluator) {
+            $this->assertSame(1, SystemNotification::where('user_id', $evaluator->id)->where('title', 'Pengingat Penilaian Magang')->count());
+        }
+        $this->assertSame(1, SystemNotification::where('user_id', $this->student->id)->where('title', 'Logbook Magang Belum Diisi')->count());
+        Logbook::create(['placement_id' => $placement->id, 'date' => '2027-01-05', 'activity' => 'Orientasi', 'status' => 'approved']);
+        $this->travel(2)->days();
+        $this->artisan('app:sync-internship-status')->assertSuccessful();
+        $this->assertDatabaseCount('internship_reminder_deliveries', 3);
+    }
+
+    public function test_overdue_reminders_follow_the_configured_interval_and_can_be_disabled(): void
+    {
+        $this->travelTo(Carbon::parse('2027-02-04 09:00:00', 'Asia/Jakarta'));
+        $app = Application::create([
+            'user_id' => $this->student->id, 'unit_id' => $this->unit->id, 'status' => ApplicationStatus::ACTIVE,
+            'start_date' => '2027-01-01', 'end_date' => '2027-02-01',
+        ]);
+        Placement::create(['application_id' => $app->id, 'mentor_id' => $this->mentor->id]);
+        $admin = User::factory()->create(['role' => 'super_admin']);
+        app(SystemSettings::class)->save(['komunikasi.pengingat.lewat_hari' => 2], $admin);
+        $this->artisan('app:sync-internship-status')->assertSuccessful();
+        $this->artisan('app:sync-internship-status')->assertSuccessful();
+        $this->assertDatabaseCount('internship_reminder_deliveries', 2);
+        $this->travel(1)->days();
+        $this->artisan('app:sync-internship-status')->assertSuccessful();
+        $this->assertDatabaseCount('internship_reminder_deliveries', 2);
+        app(SystemSettings::class)->save(['komunikasi.pengingat.lewat_hari' => 0], $admin);
+        $this->travel(1)->days();
+        $this->artisan('app:sync-internship-status')->assertSuccessful();
+        $this->assertDatabaseCount('internship_reminder_deliveries', 2);
     }
 
     public function test_admin_can_manually_sync_status_via_button(): void

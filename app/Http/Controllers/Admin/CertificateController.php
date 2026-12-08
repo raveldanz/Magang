@@ -384,7 +384,7 @@ class CertificateController extends Controller
     {
         $user = Auth::user();
         // Tema berlaku untuk sertifikat SEMUA instansi, jadi hanya penerbitnya yang boleh mengubah
-        abort_unless($this->canManageCertificateTheme(), 403, 'Tema & penandatangan sertifikat hanya dapat diubah oleh Super Admin atau Admin Utama Dispusip.');
+        abort_unless($this->canManageCertificateTheme(), 403, 'Tema dan penandatangan sertifikat hanya dapat diubah oleh Super Admin atau Admin Utama Dispusip.');
 
         $isDesignOnly = $request->input('save_mode') === 'design_only';
 
@@ -487,7 +487,7 @@ class CertificateController extends Controller
         ]);
 
         return redirect()->route('admin.certificates.index', ['tab' => 'settings'])
-            ->with('success', "Tema Desain & Data TTE Sertifikat Tahun {$theme->year} ({$theme->theme_name}) berhasil disimpan!");
+            ->with('success', "Tema Desain dan Data TTE Sertifikat Tahun {$theme->year} ({$theme->theme_name}) berhasil disimpan!");
     }
 
     /**
@@ -573,7 +573,7 @@ class CertificateController extends Controller
     {
         $user = Auth::user();
         // Tema berlaku untuk sertifikat SEMUA instansi, jadi hanya penerbitnya yang boleh mengubah
-        abort_unless($this->canManageCertificateTheme(), 403, 'Tema & penandatangan sertifikat hanya dapat diubah oleh Super Admin atau Admin Utama Dispusip.');
+        abort_unless($this->canManageCertificateTheme(), 403, 'Tema dan penandatangan sertifikat hanya dapat diubah oleh Super Admin atau Admin Utama Dispusip.');
 
         $theme = CertificateTheme::findOrFail($id);
         CertificateTheme::where('id', '!=', $theme->id)->update(['is_active' => false]);

@@ -8,7 +8,7 @@
             </a>
             <div>
                 <h2 class="font-bold text-2xl text-gray-800 leading-tight">
-                    Edit Pengaturan {{ auth()->user()->unit_id && !auth()->user()->isSuperAdmin() ? 'Bidang' : 'Divisi / Unit Kerja' }}
+                    Edit Pengaturan {{ auth()->user()->unit_id && !auth()->user()->isSuperAdmin() ? 'Bidang' : 'Unit Bidang' }}
                 </h2>
                 <p class="text-xs text-gray-500 mt-0.5">Ubah informasi lingkup tugas, kualifikasi, atau kuota penerimaan {{ auth()->user()->unit_id && !auth()->user()->isSuperAdmin() ? $unit->name : '' }}</p>
             </div>
@@ -49,9 +49,9 @@
                         </div>
                     @endif
 
-                    <!-- Nama Divisi / Bidang -->
+                    {{-- Nama Divisi / Bidang --}}
                     <div>
-                        <x-input-label for="name" value="Nama Bidang / Divisi / Unit Kerja" />
+                        <x-input-label for="name" value="Nama Unit Bidang" />
                         <input 
                             type="text" 
                             id="name" 
@@ -101,9 +101,9 @@
                         @enderror
                     </div>
 
-                    <!-- Deskripsi & Kualifikasi Tugas -->
+                    <!-- Deskripsi dan Kualifikasi Tugas -->
                     <div>
-                        <x-input-label for="description" value="Deskripsi Tugas & Kualifikasi Divisi" />
+                        <x-input-label for="description" value="Deskripsi Tugas dan Kualifikasi Unit Bidang" />
                         <textarea 
                             id="description" 
                             name="description" 

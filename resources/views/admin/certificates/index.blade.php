@@ -57,7 +57,7 @@
                         :class="activeTab === 'students' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
                         class="min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>Daftar Peserta Magang & Cetak</span>
+                    <span>Daftar Peserta Magang dan Cetak</span>
                     <span class="ml-1.5 px-2 py-0.5 text-[10px] rounded-full" :class="activeTab === 'students' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'">
                         {{ $applications->total() ?? 0 }}
                     </span>
@@ -68,17 +68,17 @@
                         :class="activeTab === 'settings' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
                         class="min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span>Desain & TTE Tahunan</span>
+                    <span>Desain dan TTE Tahunan</span>
                     <span class="inline-flex w-2 h-2 rounded-full bg-emerald-400"></span>
                 </button>
             </div>
 
             <!-- ================================================================= -->
-            <!-- TAB 1: DAFTAR MAHASISWA & PENERBITAN SERTIFIKAT                   -->
+            <!-- TAB 1: DAFTAR MAHASISWA dan PENERBITAN SERTIFIKAT                   -->
             <!-- ================================================================= -->
             <div x-show="activeTab === 'students'" x-cloak class="space-y-4">
                 
-                <!-- Filter & Pencarian Cepat Mahasiswa -->
+                {{-- Filter dan Pencarian Cepat Mahasiswa --}}
                 <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
                     <form method="GET" action="{{ route('admin.certificates.index') }}" class="w-full sm:w-auto flex-1 flex items-center gap-2">
                         <input type="hidden" name="tab" value="students">
@@ -103,7 +103,7 @@
                     </div>
                 </div>
 
-                <!-- Kontainer Tabel Mahasiswa -->
+                {{-- Kontainer Tabel Mahasiswa --}}
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
                     <div class="p-6 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
@@ -150,7 +150,7 @@
                                         <div class="mfield-value">{{ $app->unit->name ?? '-' }}</div>
                                     </div>
                                     <div>
-                                        <div class="mfield-label">Status ACC Atasan (Supervisor)</div>
+                                        <div class="mfield-label">Status ACC Atasan</div>
                                         <div class="mfield-value mt-1">
                                             @if(!$mCert)
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">
@@ -180,7 +180,7 @@
                                 <div class="mcard-foot">
                                     @if(!$mCert)
                                         <a href="{{ route('admin.certificates.generate', $app->placement->id) }}" class="mbtn mbtn-primary mbtn-block">
-                                            Terbitkan &amp; Ajukan ke Atasan
+                                            Terbitkan dan Ajukan ke Atasan
                                         </a>
                                     @endif
                                     @if(!$mCert || $mCert->approval_status === 'waiting_approval')
@@ -272,7 +272,7 @@
                                         <td class="py-4 px-4 text-right whitespace-nowrap">
                                             @if(!$cert)
                                                 <a href="{{ route('admin.certificates.generate', $app->placement->id) }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg transition mr-1">
-                                                    <span>Terbitkan &amp; Ajukan ke Atasan</span>
+                                                    <span>Terbitkan dan Ajukan ke Atasan</span>
                                                 </a>
                                             @endif
                                             @if(!$cert || $cert->approval_status === 'waiting_approval')
@@ -316,7 +316,7 @@
             </div>
 
             <!-- ================================================================= -->
-            <!-- TAB 2: PENGATURAN DESAIN & TTE RESMI TAHUNAN                      -->
+            <!-- TAB 2: PENGATURAN DESAIN dan TTE RESMI TAHUNAN                      -->
             <!-- ================================================================= -->
             <div x-show="activeTab === 'settings'" x-cloak class="space-y-6">
                 @unless($canManageTheme ?? true)
@@ -330,10 +330,10 @@
                     
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                         
-                        <!-- Kolom Kiri & Tengah: Form Konfigurasi Tema & Pejabat (2 Kolom) -->
+                        <!-- Kolom Kiri dan Tengah: Form Konfigurasi Tema dan Pejabat (2 Kolom) -->
                         <div class="lg:col-span-2 space-y-6">
                             
-                            <!-- 1. KARTU IDENTITAS TEMA & WARNA TAHUNAN -->
+                            <!-- 1. KARTU IDENTITAS TEMA dan WARNA TAHUNAN -->
                             <div class="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-sm space-y-5">
                                 <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
                                     <div class="flex items-center gap-2.5">
@@ -343,7 +343,7 @@
                                             </svg>
                                         </div>
                                         <div>
-                                            <h3 class="text-base font-bold text-slate-800">Tema Desain & Palet Warna Tahunan</h3>
+                                            <h3 class="text-base font-bold text-slate-800">Tema Desain dan Palet Warna Tahunan</h3>
                                             <p class="text-[11px] text-slate-500">Atur tahun angkatan dan warna ornamen sertifikat yang berganti tiap periode</p>
                                         </div>
                                     </div>
@@ -355,16 +355,16 @@
                                     </label>
                                 </div>
 
-                                <!-- Preset Pilihan Cepat (cerah & kontras tinggi) -->
+                                <!-- Preset Pilihan Cepat (cerah dan kontras tinggi) -->
                                 @php
                                     $colorPresets = [
-                                        ['name' => 'Tema Dispusip Cerah', 'label' => 'Dispusip Cerah', 'desc' => 'Cyan & Jingga', 'c' => ['#00B4E6', '#FF7A1A', '#FFB800']],
-                                        ['name' => 'Tema Biru Samudra', 'label' => 'Biru Samudra', 'desc' => 'Biru & Aqua', 'c' => ['#2F80ED', '#00C2D1', '#FFC53D']],
-                                        ['name' => 'Tema Hijau Zamrud', 'label' => 'Hijau Zamrud', 'desc' => 'Hijau & Emas', 'c' => ['#10B981', '#FBBF24', '#F59E0B']],
-                                        ['name' => 'Tema Segar Lime', 'label' => 'Segar Lime', 'desc' => 'Lime & Langit', 'c' => ['#84CC16', '#0EA5E9', '#FACC15']],
-                                        ['name' => 'Tema Magenta Surya', 'label' => 'Magenta Surya', 'desc' => 'Pink & Jingga', 'c' => ['#EC4899', '#FF8A3D', '#FFC53D']],
-                                        ['name' => 'Tema Ungu Senja', 'label' => 'Ungu Senja', 'desc' => 'Ungu & Rose', 'c' => ['#8B5CF6', '#F472B6', '#FBBF24']],
-                                        ['name' => 'Tema Merah Berani', 'label' => 'Merah Berani', 'desc' => 'Merah & Kuning', 'c' => ['#F43F5E', '#FF8A00', '#FFCB2E']],
+                                        ['name' => 'Tema Dispusip Cerah', 'label' => 'Dispusip Cerah', 'desc' => 'Cyan dan Jingga', 'c' => ['#00B4E6', '#FF7A1A', '#FFB800']],
+                                        ['name' => 'Tema Biru Samudra', 'label' => 'Biru Samudra', 'desc' => 'Biru dan Aqua', 'c' => ['#2F80ED', '#00C2D1', '#FFC53D']],
+                                        ['name' => 'Tema Hijau Zamrud', 'label' => 'Hijau Zamrud', 'desc' => 'Hijau dan Emas', 'c' => ['#10B981', '#FBBF24', '#F59E0B']],
+                                        ['name' => 'Tema Segar Lime', 'label' => 'Segar Lime', 'desc' => 'Lime dan Langit', 'c' => ['#84CC16', '#0EA5E9', '#FACC15']],
+                                        ['name' => 'Tema Magenta Surya', 'label' => 'Magenta Surya', 'desc' => 'Pink dan Jingga', 'c' => ['#EC4899', '#FF8A3D', '#FFC53D']],
+                                        ['name' => 'Tema Ungu Senja', 'label' => 'Ungu Senja', 'desc' => 'Ungu dan Rose', 'c' => ['#8B5CF6', '#F472B6', '#FBBF24']],
+                                        ['name' => 'Tema Merah Berani', 'label' => 'Merah Berani', 'desc' => 'Merah dan Kuning', 'c' => ['#F43F5E', '#FF8A00', '#FFCB2E']],
                                         ['name' => 'Tema Resmi Dispusip 2026', 'label' => 'Dispusip 2026', 'desc' => 'Versi resmi (klasik)', 'c' => ['#00A3C4', '#F36F21', '#D97706']],
                                     ];
                                 @endphp
@@ -398,7 +398,7 @@
                                     <div>
                                         <label for="theme_name" class="text-xs font-bold text-slate-700 uppercase">Nama Label Tema</label>
                                         <input type="text" id="theme_name" name="theme_name" 
-                                               value="{{ old('theme_name', $activeTheme->theme_name ?? 'Tema Resmi Dispusip 2026 — Cyan & Orange') }}" 
+                                               value="{{ old('theme_name', $activeTheme->theme_name ?? 'Tema Resmi Dispusip 2026 — Cyan dan Orange') }}" 
                                                class="mt-1 block w-full rounded-xl border-slate-200 focus:border-blue-600 focus:ring-blue-600 text-xs sm:text-sm" required>
                                     </div>
                                 </div>
@@ -536,13 +536,13 @@
                                         value="full" 
                                         class="w-full sm:w-auto px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md transition transform active:scale-95 cursor-pointer flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Simpan Pengaturan Tema & TTE</span>
+                                    <span>Simpan Pengaturan Tema dan TTE</span>
                                 </button>
                             </div>
 
                         </div>
 
-                        <!-- Kolom Kanan: Live Interactive Preview & Riwayat Tema (1 Kolom) -->
+                        <!-- Kolom Kanan: Live Interactive Preview dan Riwayat Tema (1 Kolom) -->
                         <div class="space-y-6">
                             
                             <!-- LIVE MINI PREVIEW SERTIFIKAT HALAMAN 1 -->

@@ -4,7 +4,7 @@
             <div>
                 <h2 class="font-black text-xl sm:text-2xl text-gray-900 tracking-tight flex items-center gap-2.5">
                     
-                    <span>Pusat Pemberitahuan & Tindakan Sistem</span>
+                    <span>Pusat Pemberitahuan dan Tindakan Sistem</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">
                     Pantau seluruh pembaruan sistem, notifikasi aktivitas terkini, dan tugas yang memerlukan tindakan segera
@@ -64,7 +64,7 @@
 
                 <a href="{{ route('notifications.index', ['category' => 'evaluation']) }}"
                    class="inline-flex items-center min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 {{ ($category ?? '') === 'evaluation' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50' }}">
-                    Evaluasi & Sertifikat
+                    Evaluasi dan Sertifikat
                 </a>
 
                 <a href="{{ route('notifications.index', ['category' => 'application']) }}" 
@@ -74,7 +74,7 @@
 
                 <a href="{{ route('notifications.index', ['category' => 'university']) }}" 
                    class="inline-flex items-center min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl text-xs font-bold transition shrink-0 {{ ($category ?? '') === 'university' ? 'bg-blue-600 text-white shadow-xs' : 'text-slate-600 hover:bg-slate-50' }}">
-                    Kampus & Sekolah
+                    Kampus dan Sekolah
                 </a>
 
                 <a href="{{ route('notifications.index', ['category' => 'feedback']) }}" 

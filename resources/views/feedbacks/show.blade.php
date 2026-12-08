@@ -35,7 +35,7 @@
                     <div class="space-y-1">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="px-3 py-1 rounded-full text-xs font-black bg-blue-50 text-blue-700 border border-blue-200">
-                                {{ $feedback->category === \App\Models\SystemFeedback::CATEGORY_CHAT_REPORT ? 'LAPORAN PESAN CHAT' : strtoupper(str_replace('_', ' ', $feedback->category)) }}
+                                {{ $feedback->category === \App\Models\SystemFeedback::CATEGORY_CHAT_REPORT ? 'LAPORAN PESAN CHAT' : (\App\Models\SystemFeedback::categories()[$feedback->category] ?? \Illuminate\Support\Str::headline($feedback->category)) }}
                             </span>
                             <x-status-badge type="feedback" :status="$feedback->status" />
                             <span class="text-xs text-slate-400">
@@ -165,7 +165,7 @@
                     @csrf
 
                     <div class="border-b border-slate-100 pb-3">
-                        <h4 class="font-extrabold text-base text-gray-900">Form Tindak Lanjut & Tanggapan Admin</h4>
+                        <h4 class="font-extrabold text-base text-gray-900">Form Tindak Lanjut dan Tanggapan Admin</h4>
                         <p class="text-xs text-gray-400">Tuliskan solusi, tindak lanjut, atau jawaban resmi untuk pengirim</p>
                     </div>
 
@@ -193,7 +193,7 @@
                     <div class="flex justify-end">
                         <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-2xl shadow-md transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span>Simpan & Kirim Tanggapan</span>
+                            <span>Simpan dan Kirim Tanggapan</span>
                         </button>
                     </div>
                 </form>

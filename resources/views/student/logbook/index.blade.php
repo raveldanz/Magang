@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-bold text-xl sm:text-2xl text-slate-800 leading-tight">
-            {{ __('Logbook & Aktivitas Magang') }}
+            {{ __('Logbook dan Aktivitas Magang') }}
         </h2>
         @if($placement)
         <a href="{{ route('student.logbook.index', array_merge(request()->except('page'), ['export' => 'csv'])) }}" class="inline-flex rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Ekspor logbook (CSV)</a>
@@ -42,7 +42,7 @@
                     <div class="flex items-start justify-between flex-wrap gap-4">
                         <div class="flex items-center gap-3">
                             <div>
-                                <h4 class="font-bold text-amber-900 text-sm">Belum Ada Pengajuan Magang Aktif</h4>
+                                <h4 class="font-bold text-amber-900 text-sm">Belum Ada Magang yang Berjalan</h4>
                                 <p class="text-xs text-amber-700 mt-0.5">Anda belum mengajukan permohonan magang. Silakan lakukan pendaftaran magang terlebih dahulu untuk membuka fitur logbook.</p>
                             </div>
                         </div>
@@ -62,7 +62,7 @@
                                 </h4>
                                 <p class="text-xs sm:text-sm {{ $lifecycle === 'WAITING_APPROVAL' ? 'text-purple-700' : 'text-amber-700' }} mt-0.5">
                                     @if ($lifecycle === 'WAITING_APPROVAL')
-                                        Berkas dan usulan mentor penempatan Anda telah diverifikasi oleh Admin. Saat ini pengajuan Anda sedang dalam tahap pengesahan akhir (ACC) oleh Atasan (Tim Kerja Umum &amp; Kepegawaian Dispusip Surabaya).
+                                        Berkas dan usulan mentor penempatan Anda telah diverifikasi oleh Admin. Saat ini pengajuan Anda sedang dalam tahap pengesahan akhir (ACC) oleh Atasan (Tim Kerja Umum dan Kepegawaian Dispusip Surabaya).
                                     @else
                                         Pengajuan magang Anda saat ini sedang dalam proses verifikasi dan seleksi oleh <strong>{{ $application->unit->agencyProfile->agency_name ?? 'Dinas Perpustakaan dan Kearsipan Kota Surabaya' }}</strong>.
                                     @endif
@@ -75,12 +75,12 @@
                     </div>
                 </div>
 
-                <!-- Status Alur & Detail Pengajuan -->
+                <!-- Status Alur dan Detail Pengajuan -->
                 <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-sm space-y-6">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                         <div class="flex items-center gap-3">
                             <div>
-                                <h3 class="font-black text-base text-gray-900">Alur Proses & Informasi Pengajuan Magang</h3>
+                                <h3 class="font-black text-base text-gray-900">Alur Proses dan Informasi Pengajuan Magang</h3>
                             </div>
                         </div>
                         <a href="{{ route('dashboard') }}" class="text-xs font-bold text-blue-600 hover:text-blue-800">
@@ -95,7 +95,7 @@
                                 <span class="w-6 h-6 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">✓</span>
                                 <h4 class="font-bold text-xs text-emerald-900">Berkas Dikirim</h4>
                             </div>
-                            <p class="text-[11px] text-emerald-700">Formulir, CV, & Transkrip terkirim ke sistem.</p>
+                            <p class="text-[11px] text-emerald-700">Formulir, CV, dan Transkrip terkirim ke sistem.</p>
                         </div>
                         <div class="p-4 rounded-2xl {{ $lifecycle === 'WAITING_APPROVAL' ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border-2 border-amber-400 shadow-xs' }} space-y-1">
                             <div class="flex items-center gap-2">
@@ -104,7 +104,7 @@
                                 </span>
                                 <h4 class="font-bold text-xs {{ $lifecycle === 'WAITING_APPROVAL' ? 'text-emerald-900' : 'text-amber-900' }}">Verifikasi Admin</h4>
                             </div>
-                            <p class="text-[11px] {{ $lifecycle === 'WAITING_APPROVAL' ? 'text-emerald-700' : 'text-amber-700' }}">Pemeriksaan berkas & usulan mentor pembimbing.</p>
+                            <p class="text-[11px] {{ $lifecycle === 'WAITING_APPROVAL' ? 'text-emerald-700' : 'text-amber-700' }}">Pemeriksaan berkas dan usulan mentor pembimbing.</p>
                         </div>
                         <div class="p-4 rounded-2xl {{ $lifecycle === 'WAITING_APPROVAL' ? 'bg-purple-50 border-2 border-purple-400 shadow-xs' : 'bg-slate-50 border border-slate-200 opacity-60' }} space-y-1">
                             <div class="flex items-center gap-2">
@@ -116,13 +116,13 @@
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 opacity-60 space-y-1">
                             <div class="flex items-center gap-2">
                                 <span class="w-6 h-6 rounded-full bg-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center">4</span>
-                                <h4 class="font-bold text-xs text-slate-700">Logbook & Magang Aktif</h4>
+                                <h4 class="font-bold text-xs text-slate-700">Logbook Harian</h4>
                             </div>
                             <p class="text-[11px] text-slate-500">Pengisian logbook harian dibuka saat masa magang aktif.</p>
                         </div>
                     </div>
 
-                    <!-- Detail Pendaftaran Mahasiswa -->
+                    {{-- Detail Pendaftaran Mahasiswa --}}
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs pt-2">
                         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                             <span class="text-slate-400 uppercase font-semibold text-[10px] block mb-1">Instansi Penempatan</span>
@@ -219,7 +219,7 @@
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                                     </svg>
-                                    Unduh E-Sertifikat & Nilai (PDF)
+                                    Unduh E-Sertifikat dan Nilai (PDF)
                                 </a>
                             </div>
                         @endif
@@ -246,7 +246,7 @@
             @endif
 
             {{-- ========================================================================= --}}
-            {{-- 2. INFORMASI PENEMPATAN & STATISTIK JIKA APPLICATION SUDAH ACCEPTED / SELESAI --}}
+            {{-- 2. INFORMASI PENEMPATAN dan STATISTIK JIKA APPLICATION SUDAH ACCEPTED / SELESAI --}}
             {{-- ========================================================================= --}}
             @if ($application && in_array($lifecycle, ['ACTIVE', 'ACCEPTED', 'COMPLETED']))
 
@@ -254,7 +254,7 @@
                 @if ($application->isPastEndDate())
                     <div class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-2xl shadow-xs text-xs text-rose-900">
                         <p class="font-bold">Masa magang Anda telah berakhir {{ $application->daysPastEndDate() }} hari lalu.</p>
-                        <p class="mt-0.5">Segera lengkapi laporan akhir dan pastikan penilaian pembimbing sudah masuk agar status kelulusan &amp; sertifikat dapat diterbitkan.
+                        <p class="mt-0.5">Segera lengkapi laporan akhir dan pastikan penilaian pembimbing sudah masuk agar status kelulusan dan sertifikat dapat diterbitkan.
                             <a href="{{ route('student.final_report.index') }}" class="underline font-semibold">Buka Laporan Akhir</a></p>
                     </div>
                 @endif
@@ -286,7 +286,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                         <div class="p-3 bg-white/10 rounded-xl">
-                            <p class="text-blue-200 uppercase tracking-wider mb-0.5">Instansi & Unit Kerja</p>
+                            <p class="text-blue-200 uppercase tracking-wider mb-0.5">Instansi dan Unit Kerja</p>
                             <p class="font-bold text-sm text-white">{{ $application->unit->agencyProfile->agency_name ?? '-' }}</p>
                             <p class="text-blue-200 font-medium">{{ $application->unit->name ?? '-' }}</p>
                         </div>
@@ -335,7 +335,7 @@
                             <h3 class="text-base font-bold text-gray-800 flex items-center gap-2">
                                 Daftar Logbook Harian
                             </h3>
-                            <p class="text-xs text-gray-400 mt-0.5">Catatan aktivitas dan verifikasi dua arah (Mentor Dinas & Pembimbing Kampus/Sekolah)</p>
+                            <p class="text-xs text-gray-400 mt-0.5">Catatan aktivitas dan verifikasi dua arah (Mentor Dinas dan Pembimbing Kampus/Sekolah)</p>
                         </div>
 
                         {{-- Tombol Tambah Logbook (Hanya Tampil Jika Status ACTIVE) --}}
@@ -370,7 +370,7 @@
                         @endif
                     </div>
 
-                    {{-- Desktop & Tablet Table Layout --}}
+                    {{-- Desktop dan Tablet Table Layout --}}
                     <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left border-collapse">
                             <thead>
@@ -580,7 +580,7 @@
         </div>
     </div>
 
-    <!-- Lightbox Image Viewer Modal (Diperbaiki: deteksi gambar akurat & pas proporsi tanpa scrollbar) -->
+    <!-- Lightbox Image Viewer Modal (Diperbaiki: deteksi gambar akurat dan pas proporsi tanpa scrollbar) -->
     <div x-data="{ openLightbox: false, lightboxUrl: '', lightboxTitle: '', isImage: true }"
          @open-lightbox.window="openLightbox = true; lightboxUrl = $event.detail.url; isImage = $event.detail.isImage; lightboxTitle = $event.detail.title || 'Lampiran Dokumen Logbook'">
         <div x-show="openLightbox" x-cloak class="fixed inset-0 z-[9999] overflow-y-auto">

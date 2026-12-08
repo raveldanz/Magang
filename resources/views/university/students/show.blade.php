@@ -54,9 +54,9 @@
                 </div>
             @endif
 
-            <!-- 1. Header Ringkasan Profil & Penempatan -->
+            <!-- 1. Header Ringkasan Profil dan Penempatan -->
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-                <!-- Card Mahasiswa -->
+                {{-- Card Mahasiswa --}}
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs space-y-3">
                     <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
                         <div class="w-10 h-10 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm border border-blue-100 shrink-0">
@@ -120,12 +120,12 @@
                     </div>
                 </div>
 
-                <!-- Card Pembimbing & Plotting DPL -->
+                {{-- Card Pembimbing dan Plotting DPL --}}
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs space-y-3">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div>
                             <h3 class="font-bold text-sm text-slate-900 leading-tight">Pembimbing</h3>
-                            <p class="text-[11px] text-slate-400 mt-0.5">Pembimbing & Mentor Dinas</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Pembimbing dan Mentor Dinas</p>
                         </div>
                         @if ($dplEnabled && ! in_array($application->statusValue(), ['rejected', 'resigned', 'draft'], true))
                         <button type="button"
@@ -155,7 +155,7 @@
                 </div>
             </div>
 
-            <!-- 2. Ringkasan Nilai & Evaluasi Akademik (Mobile 2 Kolom) -->
+            <!-- 2. Ringkasan Nilai dan Evaluasi Akademik (Mobile 2 Kolom) -->
             <div class="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs space-y-4">
                 <div class="border-b border-slate-100 pb-3">
                     <h4 class="font-bold text-slate-900 text-sm sm:text-base">Rekapitulasi Nilai Magang</h4>
@@ -256,7 +256,7 @@
                 @endif
             </div>
 
-            <!-- 4. Riwayat Logbook Harian Mahasiswa -->
+            {{-- 4. Riwayat Logbook Harian Mahasiswa --}}
             <div class="bg-white rounded-2xl sm:rounded-3xl border border-slate-100 shadow-xs overflow-hidden">
                 <div class="p-4 sm:p-6 border-b border-slate-100">
                     <h4 class="font-bold text-slate-900 text-sm sm:text-base">
@@ -275,7 +275,7 @@
                             $lSt = strtolower($log->lecturer_status ?? 'pending');
                         @endphp
                         <div class="p-4 space-y-2.5">
-                            <!-- Tanggal & No Log -->
+                            <!-- Tanggal dan No Log -->
                             <div class="flex items-center justify-between">
                                 <span class="text-xs font-bold text-slate-800">
                                     {{ date('d M Y', strtotime($log->date)) }}
@@ -306,7 +306,7 @@
                                 </div>
                             @endif
 
-                            <!-- Status Mentor & Dosen dalam 1 Baris Grid -->
+                            {{-- Status Mentor dan Dosen dalam 1 Baris Grid --}}
                             <div class="grid grid-cols-2 gap-2 pt-1">
                                 <div class="p-2 rounded-lg bg-slate-50 border border-slate-100 text-center">
                                     <span class="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Mentor Dinas</span>

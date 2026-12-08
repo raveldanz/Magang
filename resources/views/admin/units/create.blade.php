@@ -51,9 +51,9 @@
                         <input type="hidden" name="agency_profile_id" value="{{ $defaultAgencyId }}">
                     @endif
 
-                    <!-- Nama Divisi / Bidang -->
+                    {{-- Nama Divisi / Bidang --}}
                     <div>
-                        <x-input-label for="name" value="Nama Bidang / Divisi / Unit Kerja" />
+                        <x-input-label for="name" value="Nama Unit Bidang" />
                         <input type="text" id="name" name="name" value="{{ old('name') }}"
                             placeholder="Contoh: Bidang Pembinaan dan Pengelolaan Perpustakaan"
                             class="mt-1 block w-full border-gray-300 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm"
@@ -78,9 +78,9 @@
 
                     @include('admin.units.admission-field', ['accepting' => true])
 
-                    <!-- Deskripsi & Kualifikasi Tugas -->
+                    <!-- Deskripsi dan Kualifikasi Tugas -->
                     <div>
-                        <x-input-label for="description" value="Deskripsi Tugas & Kualifikasi Divisi" />
+                        <x-input-label for="description" value="Deskripsi Tugas dan Kualifikasi Unit Bidang" />
                         <textarea id="description" name="description" rows="4"
                             placeholder="Jelaskan ruang lingkup pekerjaan, teknologi/keahlian yang dibutuhkan, atau deskripsi umum divisi..."
                             class="mt-1 block w-full border-gray-300 rounded-xl shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm">{{ old('description') }}</textarea>
@@ -96,7 +96,7 @@
                         </a>
                         <button type="submit"
                             class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 w-full sm:w-auto px-7 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-md transition cursor-pointer">
-                            Simpan & Buka Lowongan
+                            Simpan Unit Bidang
                         </button>
                     </div>
 

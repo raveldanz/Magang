@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Support\Setting;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -27,7 +28,12 @@ class WebPushMessageNotification extends Notification implements ShouldQueue
 
     public function via($notifiable)
     {
-        return [WebPushChannel::class];
+        return Setting::get('komunikasi.push.aktif') ? [WebPushChannel::class] : [];
+    }
+
+    public function shouldSend($notifiable, string $channel): bool
+    {
+        return (bool) Setting::get('komunikasi.push.aktif');
     }
 
     public function toWebPush($notifiable, $notification)

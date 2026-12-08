@@ -25,6 +25,18 @@ class InstitutionSyncRun extends Model
         return in_array($this->status, self::ACTIVE_STATUSES, true);
     }
 
+    /** @return array<string, self|null> */
+    public static function lastFinishedBySource(): array
+    {
+        $runs = [];
+        foreach (['school', 'college'] as $source) {
+            $runs[$source] = self::where('kind', $source)->whereNotNull('finished_at')
+                ->latest('finished_at')->latest('id')->first(['status', 'finished_at']);
+        }
+
+        return $runs;
+    }
+
     public function isStalled(): bool
     {
         return $this->isActive() && $this->updated_at->lt(now()->subMinutes(self::STALL_MINUTES));

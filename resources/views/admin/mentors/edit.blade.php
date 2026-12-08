@@ -42,7 +42,7 @@
 
                     <div>
                         <label class="block text-xs font-bold text-gray-700 uppercase tracking-wider mb-1">
-                            Nama Lengkap & Gelar <span class="text-rose-500">*</span>
+                            Nama Lengkap dan Gelar <span class="text-rose-500">*</span>
                         </label>
                         <input type="text" name="name" value="{{ old('name', $mentor->name) }}" required class="w-full min-h-[44px] sm:min-h-0 text-xs sm:text-sm border-gray-300 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs">
                     </div>

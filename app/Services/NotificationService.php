@@ -16,6 +16,7 @@ use App\Models\University;
 use App\Models\User;
 use App\Support\ApplicationApprovalPolicy;
 use App\Support\EvaluationPolicy;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class NotificationService
@@ -78,7 +79,7 @@ class NotificationService
                     'type' => 'warning',
                     'category' => 'account',
                     'title' => "{$pendingAdvisorCount} Pembimbing Menunggu Persetujuan",
-                    'message' => 'Dosen/guru mendaftar sendiri dari institusi yang belum punya Admin Kampus/Sekolah. Periksa lalu setujui agar peserta magang dapat memilihnya.',
+                    'message' => 'Pembimbing (dosen/guru) mendaftar sendiri dari institusi yang belum punya Admin Kampus/Sekolah. Periksa lalu setujui agar peserta magang dapat memilihnya.',
                     'time' => 'Perlu persetujuan',
                     'action_url' => route('admin.users.index', ['role' => 'dosen', 'account_status' => 'pending']),
                     'action_label' => 'Periksa Pembimbing',
@@ -183,7 +184,7 @@ class NotificationService
                     'message' => 'Admin telah memverifikasi berkas peserta magang dan menentukan pembimbing lapangan. Silakan periksa dan berikan pengesahan (Double ACC).',
                     'time' => 'Menunggu ACC',
                     'action_url' => route('supervisor.applications.index'),
-                    'action_label' => 'Periksa & Sahkan',
+                    'action_label' => 'Periksa dan Sahkan',
                     'is_action_required' => true,
                 ];
             }
@@ -208,7 +209,7 @@ class NotificationService
                     'id' => 'supervisor_all_good',
                     'type' => 'info',
                     'category' => 'general',
-                    'title' => 'Seluruh Pengajuan & Sertifikat Telah Disahkan',
+                    'title' => 'Seluruh Pengajuan dan Sertifikat Telah Disahkan',
                     'message' => 'Tidak ada pengajuan magang atau e-sertifikat yang tertunda saat ini. Anda dapat memantau sebaran pembimbing di menu Monitoring.',
                     'time' => 'Terbarui',
                     'action_url' => route('supervisor.dashboard'),
@@ -387,7 +388,7 @@ class NotificationService
                         'type' => 'warning',
                         'category' => 'application',
                         'title' => 'Pengajuan Magang Menunggu ACC Atasan Dispusip',
-                        'message' => 'Berkas dan pembimbing lapangan Anda telah diverifikasi oleh Admin Dinas dan saat ini sedang menunggu pengesahan akhir oleh Atasan (Tim Kerja Umum & Kepegawaian).',
+                        'message' => 'Berkas dan pembimbing lapangan Anda telah diverifikasi oleh Admin Dinas dan saat ini sedang menunggu pengesahan akhir oleh Atasan (Tim Kerja Umum dan Kepegawaian).',
                         'time' => 'Menunggu ACC',
                         'action_url' => route('dashboard'),
                         'action_label' => 'Lihat Status',
@@ -413,9 +414,9 @@ class NotificationService
                             'id' => 'student_ready',
                             'type' => 'success',
                             'category' => 'academic',
-                            'title' => 'Data Pembimbing Lengkap & Magang Siap Dilaksanakan',
+                            'title' => 'Data Pembimbing Lengkap dan Magang Siap Dilaksanakan',
                             'message' => $requiresAdvisor
-                                ? 'Mentor Dinas & Pembimbing telah terhubung. Jangan lupa untuk mengisi logbook harian secara berkala.'
+                                ? 'Mentor Dinas dan Pembimbing telah terhubung. Jangan lupa untuk mengisi logbook harian secara berkala.'
                                 : 'Mentor Dinas telah terhubung. Jangan lupa untuk mengisi logbook harian secara berkala.',
                             'time' => 'Aktif',
                             'action_url' => route('student.logbook.index'),
@@ -423,7 +424,26 @@ class NotificationService
                             'is_action_required' => false,
                         ];
                     }
-                } elseif ($status === 'rejected') {
+                }
+
+                if (($status === 'completed' || ($status === 'active' && $latestApp->end_date && Carbon::parse($latestApp->end_date)->startOfDay()->isPast()))
+                    && ! $latestApp->placement?->certificate()->exists()
+                    && ($hold = $latestApp->certificateHoldGuide()) !== []) {
+                    $first = $hold[0];
+                    $actionable[] = [
+                        'id' => 'student_certificate_held',
+                        'type' => 'urgent',
+                        'category' => 'certificate',
+                        'title' => 'Sertifikat Magang Ditahan',
+                        'message' => $first['reason'].' '.$first['action'].(count($hold) > 1 ? ' Masih ada '.(count($hold) - 1).' syarat lain; lihat rinciannya di Dasbor.' : ''),
+                        'time' => 'Tindakan diperlukan',
+                        'action_url' => $first['url'] ?? route('dashboard'),
+                        'action_label' => $first['label'] ?? 'Lihat Dasbor',
+                        'is_action_required' => true,
+                    ];
+                }
+
+                if ($status === 'rejected') {
                     $actionable[] = [
                         'id' => 'student_rejected',
                         'type' => 'urgent',
@@ -487,7 +507,7 @@ class NotificationService
                         'type' => 'urgent',
                         'category' => 'account',
                         'title' => "{$pendingAdvisorCount} Pembimbing Menunggu Persetujuan Anda",
-                        'message' => 'Dosen/guru dari institusi Anda mendaftar sendiri. Setujui agar peserta magang dapat memilihnya sebagai pembimbing.',
+                        'message' => 'Pembimbing (dosen/guru) dari institusi Anda mendaftar sendiri. Setujui agar peserta magang dapat memilihnya.',
                         'time' => 'Perlu persetujuan',
                         'action_url' => route('university.lecturers.index'),
                         'action_label' => 'Periksa Pembimbing',
@@ -514,7 +534,7 @@ class NotificationService
                         'id' => 'univ_profile_incomplete',
                         'type' => 'info',
                         'category' => 'university',
-                        'title' => 'Lengkapi Data Profil & Kop Surat Kampus',
+                        'title' => 'Lengkapi Data Profil dan Kop Surat Kampus',
                         'message' => 'Lengkapi data PIC Rektorat/Dekanat dan format kop surat resmi untuk penerbitan surat pengantar peserta magang.',
                         'time' => 'Profil instansi',
                         'action_url' => route('university.profile.index'),

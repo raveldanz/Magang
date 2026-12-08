@@ -216,7 +216,7 @@
                 </div>
             </div>
 
-            {{-- 4. TAB STATUS & PENCARIAN --}}
+            {{-- 4. TAB STATUS dan PENCARIAN --}}
             <div class="space-y-3">
                 @php
                     $activeTab = $tab ?: 'all';
@@ -402,7 +402,7 @@
                         <thead class="bg-slate-50 text-slate-800 font-bold text-sm">
                             <tr>
                                 <th scope="col" class="py-3.5 px-5">Peserta Magang</th>
-                                <th scope="col" class="py-3.5 px-4">Kampus/Sekolah &amp; Unit</th>
+                                <th scope="col" class="py-3.5 px-4">Kampus/Sekolah dan Unit</th>
                                 <th scope="col" class="py-3.5 px-4">Status</th>
                                 <th scope="col" class="py-3.5 px-4">Logbook</th>
                                 <th scope="col" class="py-3.5 px-4">Laporan Akhir</th>

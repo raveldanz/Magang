@@ -40,7 +40,7 @@
                 </div>
             @endif
 
-            <!-- Filter & Pencarian Mentor (Bidang Dispusip & Kata Kunci) -->
+            <!-- Filter dan Pencarian Mentor (Bidang Dispusip dan Kata Kunci) -->
             <div class="bg-white rounded-2xl border border-gray-100 p-3.5 sm:p-4 shadow-xs">
                 <form method="GET" action="{{ route('admin.mentors.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
                     @if($isSuperAdmin && isset($agencies) && count($agencies) > 1)
@@ -61,7 +61,7 @@
                         </div>
                     @elseif(isset($units) && $units->count() > 0)
                         <select name="unit_id" onchange="this.form.submit()" class="w-full sm:w-auto min-h-[44px] sm:min-h-0 text-xs py-2.5 rounded-xl border-gray-200 shadow-2xs font-semibold focus:ring-blue-500 focus:border-blue-500">
-                            <option value="">-- Semua Bidang / Divisi Dispusip --</option>
+                            <option value="">-- Semua Unit Bidang Dispusip --</option>
                             @foreach($units as $u)
                                 <option value="{{ $u->id }}" {{ request('unit_id') == $u->id ? 'selected' : '' }}>
                                     {{ $u->name }}
@@ -96,7 +96,7 @@
             <!-- Mentors Presentation Card (Desktop Table + Mobile Card View) -->
             <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
 
-                <!-- 1. Tampilan Tabel Desktop & Tablet (>= 768px) -->
+                <!-- 1. Tampilan Tabel Desktop dan Tablet (>= 768px) -->
                 <div class="hidden md:block overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-100 text-left text-xs">
                         <thead class="bg-gray-50/75 text-gray-500 font-bold uppercase tracking-wider text-[11px]">
@@ -141,6 +141,7 @@
                                             
                                             <!-- Login As -->
                                             @if($isSuperAdmin && $m->id !== auth()->id())
+                                                @loginAs
                                                 <form action="{{ route('admin.impersonate', $m->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle">
                                                     @csrf
                                                     <button type="submit" title="Masuk sebagai {{ $m->name }} (Login As)"
@@ -148,6 +149,7 @@
                                                         Login As
                                                     </button>
                                                 </form>
+                                                @endloginAs
                                             @endif
 
                                             <!-- Edit -->
@@ -224,7 +226,7 @@
                                 </div>
                             </div>
 
-                            <!-- Info Box: Bidang Dispusip & Beban Bimbingan -->
+                            <!-- Info Box: Bidang Dispusip dan Beban Bimbingan -->
                             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1.5">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Bidang Dispusip:</span>
@@ -247,6 +249,7 @@
                             <div class="pt-2 border-t border-gray-100 flex flex-wrap items-center gap-2 justify-end">
                                 <!-- Login As -->
                                 @if($isSuperAdmin && $m->id !== auth()->id())
+                                    @loginAs
                                     <form action="{{ route('admin.impersonate', $m->id) }}" method="POST" class="inline-block m-0">
                                         @csrf
                                         <button type="submit" title="Masuk sebagai {{ $m->name }} (Login As)"
@@ -255,6 +258,7 @@
                                             <span>Login As</span>
                                         </button>
                                     </form>
+                                    @endloginAs
                                 @endif
 
                                 <!-- Edit -->

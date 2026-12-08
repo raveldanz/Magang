@@ -131,7 +131,7 @@ class UnitController extends Controller
             'accepting_applications' => $request->boolean('accepting_applications', true),
         ]);
 
-        $successMsg = "Divisi '{$unit->name}' berhasil ditambahkan!";
+        $successMsg = "Unit bidang '{$unit->name}' berhasil ditambahkan!";
 
         // 1. Prioritas return_to dari pemanggil
         if (($safeReturn = $this->safeReturnTo($request->return_to)) && ! str_contains($safeReturn, 'units/create')) {
@@ -459,11 +459,11 @@ class UnitController extends Controller
         }
 
         if ($unit->applications_count > 0) {
-            return redirect()->back()->with('error', "Divisi '{$unit->name}' tidak dapat dihapus karena menyimpan {$unit->applications_count} riwayat pengajuan magang (termasuk arsip alumni & sertifikat). Untuk menutup pengajuan baru, ubah penerimaan pengajuan di formulir edit bidang.");
+            return redirect()->back()->with('error', "Unit bidang '{$unit->name}' tidak dapat dihapus karena menyimpan {$unit->applications_count} riwayat pengajuan magang (termasuk arsip alumni dan sertifikat). Untuk menutup pengajuan baru, ubah penerimaan pengajuan di formulir edit bidang.");
         }
 
         $unit->delete();
-        $successMsg = "Divisi / unit magang '{$unit->name}' berhasil dihapus.";
+        $successMsg = "Unit bidang '{$unit->name}' berhasil dihapus.";
 
         if ($safeReturn = $this->safeReturnTo($request->return_to)) {
             return redirect($safeReturn)->with('success', $successMsg);
