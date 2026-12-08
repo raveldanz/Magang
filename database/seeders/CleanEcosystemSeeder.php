@@ -53,7 +53,7 @@ class CleanEcosystemSeeder extends Seeder
                 'mahasiswa@gmail.com',
             ];
 
-            // Dapatkan user target berdasarkan daftar email dan pola regex Hermes dimas.e2e.%
+            // Dapatkan user target berdasarkan daftar email dan pola akun uji otomatis dimas.e2e.%
             $targetUsers = User::whereIn('email', $emailsToDelete)
                 ->orWhere('email', 'like', 'dimas.e2e.%')
                 ->get();
