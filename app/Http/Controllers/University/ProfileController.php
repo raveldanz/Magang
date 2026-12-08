@@ -188,6 +188,6 @@ class ProfileController extends Controller
         ]);
 
         return redirect()->route('university.profile.index')
-            ->with('success', 'Profil Resmi Kampus/Sekolah & Kop Surat berhasil diperbarui!');
+            ->with('success', 'Profil Resmi Kampus/Sekolah dan Kop Surat berhasil diperbarui!');
     }
 }

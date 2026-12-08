@@ -379,7 +379,7 @@ class ApplicationController extends Controller
                     $missing[] = 'Laporan Akhir belum disetujui';
                 }
                 if (! $completionCandidate->has_complete_evaluation) {
-                    $missing[] = 'Penilaian (Mentor & Pembimbing) belum tuntas diisi';
+                    $missing[] = 'Penilaian (Mentor dan Pembimbing) belum tuntas diisi';
                 }
                 $missingStr = implode(' dan ', $missing);
 
@@ -686,10 +686,10 @@ class ApplicationController extends Controller
         }
 
         if ($safeReturn = $this->safeReturnTo($request->input('return_to'))) {
-            return redirect()->to($safeReturn)->with('success', 'Status pengajuan & penempatan berhasil diperbarui!');
+            return redirect()->to($safeReturn)->with('success', 'Status pengajuan dan penempatan berhasil diperbarui!');
         }
 
-        return redirect()->route('admin.applications.index')->with('success', 'Status pengajuan & penempatan berhasil diperbarui!');
+        return redirect()->route('admin.applications.index')->with('success', 'Status pengajuan dan penempatan berhasil diperbarui!');
     }
 
     /**

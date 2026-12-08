@@ -165,7 +165,7 @@
                     @csrf
 
                     <div class="border-b border-slate-100 pb-3">
-                        <h4 class="font-extrabold text-base text-gray-900">Form Tindak Lanjut & Tanggapan Admin</h4>
+                        <h4 class="font-extrabold text-base text-gray-900">Form Tindak Lanjut dan Tanggapan Admin</h4>
                         <p class="text-xs text-gray-400">Tuliskan solusi, tindak lanjut, atau jawaban resmi untuk pengirim</p>
                     </div>
 
@@ -193,7 +193,7 @@
                     <div class="flex justify-end">
                         <button type="submit" class="inline-flex items-center gap-2 px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-2xl shadow-md transition cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                            <span>Simpan & Kirim Tanggapan</span>
+                            <span>Simpan dan Kirim Tanggapan</span>
                         </button>
                     </div>
                 </form>

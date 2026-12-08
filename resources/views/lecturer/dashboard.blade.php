@@ -37,7 +37,7 @@
                 </div>
             @endif
 
-            {{-- PUSAT TINDAKAN DPL (Clean & Simple Alert Center) --}}
+            {{-- PUSAT TINDAKAN DPL (Clean dan Simple Alert Center) --}}
             @php
                 $hasUrgent = ($actionAlerts['pending_reports']->count() > 0) || 
                              ($actionAlerts['urgent_ending']->count() > 0) || 
@@ -84,7 +84,7 @@
                             @endif
                         </div>
 
-                        {{-- Alert 2: Mahasiswa Mendekati Akhir Magang & Belum Dinilai --}}
+                        {{-- Alert 2: Mahasiswa Mendekati Akhir Magang dan Belum Dinilai --}}
                         <div class="p-4 rounded-xl bg-slate-50 {{ $actionAlerts['urgent_ending']->count() > 0 ? 'flex' : 'hidden sm:flex' }} flex-col justify-between">
                             <div>
                                 <div class="flex items-center justify-between gap-2 text-base sm:text-xs font-bold sm:font-semibold text-slate-800 sm:text-slate-700">
@@ -188,7 +188,7 @@
 
             </div>
 
-            <!-- 2. FILTER & SEARCH (Clean Minimalist Form) -->
+            <!-- 2. FILTER dan SEARCH (Clean Minimalist Form) -->
             @php $hasDashFilter = request()->hasAny(['search', 'unit_id', 'agency_id', 'report_status']); @endphp
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs" x-data="{ cari: @js($hasDashFilter) }">
                 <button type="button" @click="cari = !cari" :aria-expanded="cari.toString()"
@@ -249,7 +249,7 @@
                     <span class="text-xs text-slate-600 font-semibold bg-slate-100 px-3 py-1 rounded-full">{{ $placements->count() }} Peserta Magang</span>
                 </div>
 
-                <!-- 1. TAMPILAN MOBILE & TABLET (< 1024px) -->
+                <!-- 1. TAMPILAN MOBILE dan TABLET (< 1024px) -->
                 <div class="block lg:hidden divide-y divide-slate-100">
                     @forelse($placements as $p)
                         @php
@@ -334,7 +334,7 @@
                             <div>
                                 <a href="{{ route('lecturer.students.show', $p->id) }}" 
                                    class="inline-flex items-center justify-center w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white text-base sm:text-xs font-bold rounded-xl transition shadow-xs text-center min-h-[52px] sm:min-h-[38px]">
-                                    {{ $isMentorOnly ? 'Detail Peserta Magang' : 'Detail & Nilai' }}
+                                    {{ $isMentorOnly ? 'Detail Peserta Magang' : 'Detail dan Nilai' }}
                                 </a>
                             </div>
                         </div>
@@ -351,7 +351,7 @@
                         <thead class="bg-slate-50/75 text-slate-500 font-bold uppercase tracking-wider text-[11px]">
                             <tr>
                                 <th class="py-3.5 px-4 w-[23%]">Peserta Magang</th>
-                                <th class="py-3.5 px-4 w-[21%]">Instansi & Unit Kerja</th>
+                                <th class="py-3.5 px-4 w-[21%]">Instansi dan Unit Kerja</th>
                                 <th class="py-3.5 px-4 w-[18%]">Mentor Dinas</th>
                                 <th class="py-3.5 px-3 w-[9%] text-center">Logbook</th>
                                 <th class="py-3.5 px-3 w-[10%] text-center">Laporan Akhir</th>
@@ -431,7 +431,7 @@
                                         @endif
                                     </td>
 
-                                    {{-- Dual-Status Nilai (Dinas & DPL) & Kumulatif --}}
+                                    {{-- Dual-Status Nilai (Dinas dan DPL) dan Kumulatif --}}
                                     <td class="py-3 px-3 text-center">
                                         <div class="flex flex-col items-center gap-1">
                                             @if($isMentorOnly)

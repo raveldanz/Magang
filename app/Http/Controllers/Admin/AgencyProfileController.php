@@ -115,6 +115,6 @@ class AgencyProfileController extends Controller
 
         $profile->update($data);
 
-        return redirect()->back()->with('success', 'Profil Instansi & Pengaturan TTD Surat berhasil diperbarui!');
+        return redirect()->back()->with('success', 'Profil Instansi dan Pengaturan TTD Surat berhasil diperbarui!');
     }
 }

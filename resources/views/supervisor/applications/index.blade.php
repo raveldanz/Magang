@@ -51,7 +51,7 @@
                 </a>
             </div>
 
-            {{-- FORM PENCARIAN & FILTER BIDANG --}}
+            {{-- FORM PENCARIAN dan FILTER BIDANG --}}
             <form method="GET" action="{{ route('supervisor.applications.index') }}" class="bg-white p-4 sm:p-5 rounded-3xl border-2 border-slate-200 shadow-xs flex flex-col md:flex-row gap-3">
                 <input type="hidden" name="status" value="{{ $statusFilter }}">
 
@@ -86,13 +86,13 @@
 
             {{-- DAFTAR APLIKASI (DUAL-VIEW: TABEL DESKTOP + KARTU MOBILE ERGONOMIS) --}}
             <div class="bg-white rounded-3xl border-2 border-slate-200 shadow-sm overflow-hidden">
-                {{-- 1. Tabel Desktop & Tablet (>= 768px) --}}
+                {{-- 1. Tabel Desktop dan Tablet (>= 768px) --}}
                 <div class="hidden md:block overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
                             <tr class="border-b-2 border-slate-200 bg-slate-100/70 text-slate-700 text-xs font-bold uppercase tracking-wider">
-                                <th class="py-4 px-6">Peserta Magang & Kampus/Sekolah</th>
-                                <th class="py-4 px-6">Bidang & Mentor Dispusip</th>
+                                <th class="py-4 px-6">Peserta Magang dan Kampus/Sekolah</th>
+                                <th class="py-4 px-6">Bidang dan Mentor Dispusip</th>
                                 <th class="py-4 px-4">Periode Magang</th>
                                 <th class="py-4 px-4 text-center">Status</th>
                                 <th class="py-4 px-6 text-center">Tindakan Atasan</th>
@@ -101,7 +101,7 @@
                         <tbody class="divide-y divide-slate-200 text-sm">
                             @forelse($applications as $app)
                                 <tr class="hover:bg-slate-50 transition">
-                                    {{-- Mahasiswa & Kampus (Tanpa NIM, Univ Teratur Truncate) --}}
+                                    {{-- Mahasiswa dan Kampus (Tanpa NIM, Univ Teratur Truncate) --}}
                                     <td class="py-4 px-6">
                                         @if($app->group_id && $app->group)
                                             <div class="space-y-0.5">
@@ -131,7 +131,7 @@
                                         </div>
                                     </td>
 
-                                    {{-- Bidang & Mentor Dispusip --}}
+                                    {{-- Bidang dan Mentor Dispusip --}}
                                     <td class="py-4 px-6">
                                         <div class="font-bold text-slate-900">{{ $app->unit?->name ?? 'Belum Ditentukan' }}</div>
                                         <div class="text-xs text-slate-600 mt-1 flex items-center gap-1.5">
@@ -185,7 +185,7 @@
                             $majorName = $app->user?->studentProfile?->jurusan ?? '-';
                         @endphp
                         <div class="p-4 rounded-2xl bg-white border border-slate-200/90 shadow-2xs space-y-3 hover:border-blue-300 transition">
-                            {{-- Header Kartu: Status Badge & Periode --}}
+                            {{-- Header Kartu: Status Badge dan Periode --}}
                             <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
                                 <x-status-badge :status="$app->status" />
                                 <span class="text-xs font-mono text-slate-600">
@@ -193,7 +193,7 @@
                                 </span>
                             </div>
 
-                            {{-- Nama Mahasiswa & Kampus (Full Width, Tidak Terpotong) --}}
+                            {{-- Nama Mahasiswa dan Kampus (Full Width, Tidak Terpotong) --}}
                             <div>
                                 <h3 class="font-extrabold text-sm sm:text-base text-slate-900 leading-snug">
                                     {{ preg_replace('/\s*\(.*?\)\s*/', '', $app->user?->name ?? '-') }}
@@ -213,7 +213,7 @@
                                 </p>
                             </div>
 
-                            {{-- Bidang & Mentor Mini Box --}}
+                            {{-- Bidang dan Mentor Mini Box --}}
                             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-xs space-y-1">
                                 <div class="flex items-start justify-between gap-2">
                                     <span class="text-xs font-bold text-slate-600 uppercase tracking-wider shrink-0">Bidang:</span>
@@ -229,7 +229,7 @@
                             <a href="{{ route('supervisor.applications.show', $app->id) }}"
                                class="w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl {{ $isWaiting ? 'bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-xs active:scale-95' : 'bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold' }} text-xs transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
-                                <span>{{ $isWaiting ? 'Tinjau Berkas & Usulan Penempatan' : 'Lihat Detail Pengajuan' }}</span>
+                                <span>{{ $isWaiting ? 'Tinjau Berkas dan Usulan Penempatan' : 'Lihat Detail Pengajuan' }}</span>
                             </a>
                         </div>
                     @empty

@@ -226,9 +226,9 @@ class EvaluationController extends Controller
 
                 $univ = $placement->application?->user ? app(UniversityResolver::class)->forUser($placement->application->user) : null;
                 $evaluation->dosen_aspects = [
-                    ['name' => $univ ? $univ->getDplComponent(1) : 'Penguasaan Materi & Relevansi CPL', 'score' => $mastery],
+                    ['name' => $univ ? $univ->getDplComponent(1) : 'Penguasaan Materi dan Relevansi CPL', 'score' => $mastery],
                     ['name' => $univ ? $univ->getDplComponent(2) : 'Kualitas Laporan Akhir Magang', 'score' => $report],
-                    ['name' => $univ ? $univ->getDplComponent(3) : 'Sikap, Komunikasi & Etika Bimbingan', 'score' => $attitude],
+                    ['name' => $univ ? $univ->getDplComponent(3) : 'Sikap, Komunikasi dan Etika Bimbingan', 'score' => $attitude],
                 ];
                 $evaluation->score_mastery = $mastery;
                 $evaluation->score_report = $report;

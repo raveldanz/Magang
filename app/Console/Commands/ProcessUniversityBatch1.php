@@ -35,7 +35,7 @@ class ProcessUniversityBatch1 extends Command
         }
 
         $this->info('======================================================================');
-        $this->info('MEMPROSES BATCH 1: 50 PERGURUAN TINGGI SE-INDONESIA (SURABAYA & JABODETABEK)');
+        $this->info('MEMPROSES BATCH 1: 50 PERGURUAN TINGGI SE-INDONESIA (SURABAYA dan JABODETABEK)');
         $this->info('======================================================================');
 
         $dataPath = database_path('data/universities_batch1.json');

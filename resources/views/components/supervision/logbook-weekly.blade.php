@@ -182,7 +182,7 @@
                 </div>
             </div>
 
-            <!-- Rincian & Formulir Pemeriksaan -->
+            <!-- Rincian dan Formulir Pemeriksaan -->
             <div x-show="open" x-collapse x-cloak class="border-t border-slate-100 bg-slate-50/70 p-4 sm:p-6"
                  x-data="{
                      revise: @js($initialRevise),
@@ -352,7 +352,7 @@
                                         <button type="button" @click="note = (note ? note + ' ' : '') + 'Lampirkan foto bukti kegiatan.'; showNoteError = false"
                                                 class="min-h-[40px] px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-sm font-semibold rounded-xl transition cursor-pointer">+ Tambah foto bukti</button>
                                         <button type="button" @click="note = (note ? note + ' ' : '') + 'Tuliskan kendala dan cara Anda mengatasinya.'; showNoteError = false"
-                                                class="min-h-[40px] px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-sm font-semibold rounded-xl transition cursor-pointer">+ Kendala &amp; solusi</button>
+                                                class="min-h-[40px] px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-sm font-semibold rounded-xl transition cursor-pointer">+ Kendala dan solusi</button>
                                     </span>
                                 </template>
                                 <template x-if="revise.length === 0">

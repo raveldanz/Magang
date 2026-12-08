@@ -141,10 +141,10 @@
     }
 }">
 
-    {{-- 1. Info Singkat Mahasiswa (Grid 2x2 Lapang & Terstruktur) --}}
+    {{-- 1. Info Singkat Mahasiswa (Grid 2x2 Lapang dan Terstruktur) --}}
     <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-xs space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
-            <h3 class="font-bold text-base text-slate-900">Data Peserta Magang &amp; Penempatan</h3>
+            <h3 class="font-bold text-base text-slate-900">Data Peserta Magang dan Penempatan</h3>
             @if ($placement?->application?->status)
                 <x-status-badge :status="$placement->application->status" />
             @endif
@@ -156,12 +156,12 @@
                 <div class="text-xs sm:text-sm text-slate-700 font-mono">NIM/NIS: {{ $profile->nim ?? '-' }}</div>
             </div>
             <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-1">
-                <span class="text-xs text-slate-600 font-bold uppercase tracking-wider block">Kampus/Sekolah &amp; Jurusan</span>
+                <span class="text-xs text-slate-600 font-bold uppercase tracking-wider block">Kampus/Sekolah dan Jurusan</span>
                 <div class="text-sm sm:text-base font-bold text-slate-900 leading-snug">{{ $profile->universitas ?? ($univ->name ?? '-') }}</div>
                 <div class="text-xs sm:text-sm text-slate-700">{{ $profile->jurusan ?? '-' }}</div>
             </div>
             <div class="p-4 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-1">
-                <span class="text-xs text-slate-600 font-bold uppercase tracking-wider block">Lokasi &amp; Unit Kerja</span>
+                <span class="text-xs text-slate-600 font-bold uppercase tracking-wider block">Lokasi dan Unit Kerja</span>
                 <div class="text-sm sm:text-base font-bold text-slate-900 leading-snug">{{ $agencyProfile->agency_name ?? '-' }}</div>
                 <div class="text-xs sm:text-sm text-slate-700">{{ $unit->name ?? '-' }}</div>
             </div>
@@ -234,12 +234,12 @@
                     @endforelse
                 </div>
             @else
-                <!-- Header Aspek Penilaian & Tombol Opsi Sesuaikan Kriteria -->
+                <!-- Header Aspek Penilaian dan Tombol Opsi Sesuaikan Kriteria -->
                 <div class="space-y-3">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h3 class="text-base font-bold text-slate-900">
-                                {{ $role === 'mentor' ? 'Aspek & Kriteria Penilaian Mentor Lapangan' : 'Aspek & Kriteria Penilaian Akademik Pembimbing' }}
+                                {{ $role === 'mentor' ? 'Aspek dan Kriteria Penilaian Mentor Lapangan' : 'Aspek dan Kriteria Penilaian Akademik Pembimbing' }}
                             </h3>
                             <p class="text-base text-slate-700 mt-0.5">
                                 Ketik nilai 0 sampai 100 pada setiap kriteria (boleh desimal, misalnya 85.5). Rata-rata dan predikat dihitung otomatis.
@@ -265,17 +265,17 @@
                         </div>
                         <div class="flex flex-wrap items-center gap-1.5">
                             @if ($role === 'mentor')
-                                <button type="button" @click="addAspect('Kedisiplinan & Kehadiran (Logbook)')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Kehadiran</button>
-                                <button type="button" @click="addAspect('Kualitas Output & Ketepatan Tugas')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Kualitas Tugas</button>
-                                <button type="button" @click="addAspect('Inisiatif, Problem Solving & Kerja Tim')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Kerjasama Tim</button>
-                                <button type="button" @click="addAspect('Etika Kerja & Komunikasi Kedinasan')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Etika Kerja</button>
+                                <button type="button" @click="addAspect('Kedisiplinan dan Kehadiran (Logbook)')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Kehadiran</button>
+                                <button type="button" @click="addAspect('Kualitas Output dan Ketepatan Tugas')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Kualitas Tugas</button>
+                                <button type="button" @click="addAspect('Inisiatif, Problem Solving dan Kerja Tim')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Kerjasama Tim</button>
+                                <button type="button" @click="addAspect('Etika Kerja dan Komunikasi Kedinasan')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Etika Kerja</button>
                                 <button type="button" @click="addAspect('Sistematika Laporan Magang Instansi')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Laporan Dinas</button>
                             @else
-                                <button type="button" @click="addAspect('Penguasaan Teori & Relevansi CPL')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Relevansi CPL</button>
-                                <button type="button" @click="addAspect('Sistematika & Mutu Laporan Akhir')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Mutu Laporan</button>
+                                <button type="button" @click="addAspect('Penguasaan Teori dan Relevansi CPL')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Relevansi CPL</button>
+                                <button type="button" @click="addAspect('Sistematika dan Mutu Laporan Akhir')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Mutu Laporan</button>
                                 <button type="button" @click="addAspect('Ujian Presentasi / Sidang Magang')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Ujian Presentasi</button>
-                                <button type="button" @click="addAspect('Sikap, Etika & Responsivitas Bimbingan')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Etika Bimbingan</button>
-                                <button type="button" @click="addAspect('Inovasi & Penyelesaian Kasus Industri')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Inovasi Kasus</button>
+                                <button type="button" @click="addAspect('Sikap, Etika dan Responsivitas Bimbingan')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Etika Bimbingan</button>
+                                <button type="button" @click="addAspect('Inovasi dan Penyelesaian Kasus Industri')" class="min-h-[44px] sm:min-h-[36px] px-3 py-1 bg-white hover:bg-slate-100 text-slate-800 text-xs font-medium rounded-lg border border-slate-300 transition cursor-pointer">+ Inovasi Kasus</button>
                             @endif
                         </div>
                     </div>
@@ -286,7 +286,7 @@
                     <template x-for="(aspect, index) in aspects" :key="index">
                         <div class="p-4 sm:p-5 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 transition hover:border-slate-300">
                             
-                            <!-- 1. Nomor & Nama Aspek Kriteria -->
+                            <!-- 1. Nomor dan Nama Aspek Kriteria -->
                             <div class="flex items-center gap-3.5 min-w-0 flex-1">
                                 <div class="w-9 h-9 rounded-xl bg-white border border-slate-300 text-slate-800 font-bold text-sm flex items-center justify-center shrink-0"
                                      x-text="index + 1">
@@ -305,14 +305,14 @@
                                                 Nama Aspek / Kriteria <span class="text-rose-600">*</span>
                                             </label>
                                             <input type="text" :name="'aspects[' + index + '][name]'" x-model="aspect.name" required
-                                                   placeholder="Contoh: Penguasaan Materi / Sikap & Komunikasi"
+                                                   placeholder="Contoh: Penguasaan Materi / Sikap dan Komunikasi"
                                                    class="w-full min-h-[44px] text-sm font-semibold bg-white border border-slate-300 rounded-xl px-3.5 py-2 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition text-slate-900">
                                         </div>
                                     </template>
                                 </div>
                             </div>
 
-                            <!-- 2. Input Skor Nilai Numerik (0 - 100) & Tombol Hapus -->
+                            <!-- 2. Input Skor Nilai Numerik (0 - 100) dan Tombol Hapus -->
                             <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0">
                                 <div>
                                     <label :for="'nilai-aspek-' + index" class="block text-sm font-bold text-slate-800 mb-1 text-left sm:text-right">
@@ -376,7 +376,7 @@
                     </div>
                 </div>
                 <div class="mt-4 pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-sm text-slate-800">
-                    <span class="font-bold text-slate-800">Panduan Nilai &amp; Predikat:</span>
+                    <span class="font-bold text-slate-800">Panduan Nilai dan Predikat:</span>
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-medium">
                         @foreach ($gradeRanges as $letter => $range)
                             <span><strong>{{ $letter }}</strong> ({{ $range }})</span>

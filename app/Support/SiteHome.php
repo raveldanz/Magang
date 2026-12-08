@@ -10,7 +10,7 @@ final class SiteHome
 
     private const FOOTER_PREFIX = 'identitas.kaki_halaman.';
 
-    private const REQUIREMENTS = 'Terbuka bagi mahasiswa D3/D4/S1 semua jurusan & siswa SMK yang bermitra dengan Dinas Perpustakaan dan Kearsipan Kota Surabaya.';
+    private const REQUIREMENTS = 'Terbuka bagi mahasiswa D3/D4/S1 semua jurusan dan siswa SMK yang bermitra dengan Dinas Perpustakaan dan Kearsipan Kota Surabaya.';
 
     private const TITLE = 'Wujudkan Pengalaman Kerja Nyata di';
 
@@ -45,7 +45,7 @@ final class SiteHome
                 label: 'Tahun hak cipta', help: 'Isi 0 untuk memakai tahun berjalan secara otomatis.',
                 type: 'int', default: 0, rules: ['required', 'integer', 'between:0,9999'],
             ),
-            self::text(self::FOOTER_PREFIX.'deskripsi', 'kaki-halaman', 'Keterangan kaki halaman', 'Teks pendamping hak cipta.', 'Sistem Informasi Penerimaan, Logbook, Evaluasi & Monitoring Magang Dispusip', 180, required: false),
+            self::text(self::FOOTER_PREFIX.'deskripsi', 'kaki-halaman', 'Keterangan kaki halaman', 'Teks pendamping hak cipta.', 'Sistem Informasi Penerimaan, Logbook, Evaluasi dan Monitoring Magang Dispusip', 180, required: false),
             self::text(self::FOOTER_PREFIX.'tautan_label', 'kaki-halaman', 'Nama tautan', 'Teks tombol atau tautan di kaki beranda.', 'Informasi lebih lanjut', 80),
             new SettingDefinition(
                 key: self::FOOTER_PREFIX.'tautan_url', category: 'identitas', section: 'kaki-halaman',

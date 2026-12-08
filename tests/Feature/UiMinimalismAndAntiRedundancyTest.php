@@ -123,7 +123,7 @@ class UiMinimalismAndAntiRedundancyTest extends TestCase
 
         // 1. Menampilkan kartu perbaikan berkas kelompok dan opsi keluar dari kelompok
         $response->assertSee('Kembalikan Pengajuan ke Kelompok: Tim Pengembangan Literasi Komunitas');
-        $response->assertSee('Kirim Perbaikan & Kembali ke Kelompok');
+        $response->assertSee('Kirim Perbaikan dan Kembali ke Kelompok');
         $response->assertSee('Ingin keluar dari kelompok ini?');
         $response->assertSee('Keluar dari Kelompok');
 
@@ -135,7 +135,7 @@ class UiMinimalismAndAntiRedundancyTest extends TestCase
         // 3. Bebas dari teks redundan & tombol tidak mengulang nama kelompok di dalam kurung
         $response->assertDontSee('Anda dapat memperbaiki/mengunggah ulang berkas yang salah pada kartu');
         $response->assertDontSee('tanpa perlu membuat kelompok baru');
-        $response->assertDontSee('Kirim Perbaikan & Kembali ke Kelompok (Tim Pengembangan Literasi Komunitas)');
+        $response->assertDontSee('Kirim Perbaikan dan Kembali ke Kelompok (Tim Pengembangan Literasi Komunitas)');
 
         // 4. Ketika mahasiswa memilih Keluar dari Kelompok, ia dilepas dari kelompok dan barulah opsi Individu & Kelompok muncul
         $leaveResponse = $this->actingAs($this->member)->post(route('student.group.leave'));

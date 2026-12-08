@@ -38,7 +38,7 @@
                 </div>
             @endif
 
-            {{-- KARTU KONTEKS MAHASISWA & SERTIFIKAT --}}
+            {{-- KARTU KONTEKS MAHASISWA dan SERTIFIKAT --}}
             <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                     <div class="flex items-start gap-4 min-w-0">
@@ -75,7 +75,7 @@
                 </div>
             </div>
 
-            {{-- FORMULIR PEMILIHAN ASPEK & CATATAN REVISI --}}
+            {{-- FORMULIR PEMILIHAN ASPEK dan CATATAN REVISI --}}
             <form method="POST" action="{{ route('supervisor.certificates.submitRevision', $placement->id) }}"
                   x-data="{
                       selectedAspects: {{ json_encode(old('aspects', ['nilai'])) }},
@@ -116,7 +116,7 @@
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                    {{-- ASPEK 1: NILAI EVALUASI & TRANSKRIP --}}
+                    {{-- ASPEK 1: NILAI EVALUASI dan TRANSKRIP --}}
                     <div class="rounded-3xl border-2 transition p-6 space-y-4"
                          :class="selectedAspects.includes('nilai') ? 'bg-amber-50/40 border-amber-400 shadow-sm' : 'bg-white border-slate-200'">
                         <div class="flex items-start justify-between gap-3 border-b pb-3"
@@ -129,7 +129,7 @@
                                        :class="selectedAspects.includes('nilai') ? 'border-amber-500' : 'border-slate-300'">
                                 <div>
                                     <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 block">Aspek 1</span>
-                                    <h4 class="text-base font-black text-slate-900">Koreksi Nilai Evaluasi & Transkrip</h4>
+                                    <h4 class="text-base font-black text-slate-900">Koreksi Nilai Evaluasi dan Transkrip</h4>
                                 </div>
                             </label>
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
@@ -186,7 +186,7 @@
                         </div>
                     </div>
 
-                    {{-- ASPEK 2: DATA MAHASISWA & MAGANG --}}
+                    {{-- ASPEK 2: DATA MAHASISWA dan MAGANG --}}
                     <div class="rounded-3xl border-2 transition p-6 space-y-4"
                          :class="selectedAspects.includes('identitas') ? 'bg-amber-50/40 border-amber-400 shadow-sm' : 'bg-white border-slate-200'">
                         <div class="flex items-start justify-between gap-3 border-b pb-3"
@@ -199,7 +199,7 @@
                                        :class="selectedAspects.includes('identitas') ? 'border-amber-500' : 'border-slate-300'">
                                 <div>
                                     <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 block">Aspek 2</span>
-                                    <h4 class="text-base font-black text-slate-900">Data Peserta & Magang</h4>
+                                    <h4 class="text-base font-black text-slate-900">Data Peserta dan Magang</h4>
                                 </div>
                             </label>
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
@@ -209,7 +209,7 @@
                             </span>
                         </div>
 
-                        {{-- Ringkasan Biodata & Periode Magang --}}
+                        {{-- Ringkasan Biodata dan Periode Magang --}}
                         <div class="p-3.5 bg-white/90 rounded-2xl border border-slate-200/80 space-y-2 text-xs">
                             <div class="flex justify-between items-center py-1 border-b border-slate-100">
                                 <span class="text-slate-500">Nama Peserta Magang:</span>
@@ -246,7 +246,7 @@
                         </div>
                     </div>
 
-                    {{-- ASPEK 3: VALIDASI LOGBOOK & NASKAH LAPORAN --}}
+                    {{-- ASPEK 3: VALIDASI LOGBOOK dan NASKAH LAPORAN --}}
                     <div class="rounded-3xl border-2 transition p-6 space-y-4"
                          :class="selectedAspects.includes('laporan') ? 'bg-amber-50/40 border-amber-400 shadow-sm' : 'bg-white border-slate-200'">
                         <div class="flex items-start justify-between gap-3 border-b pb-3"
@@ -259,7 +259,7 @@
                                        :class="selectedAspects.includes('laporan') ? 'border-amber-500' : 'border-slate-300'">
                                 <div>
                                     <span class="text-[10px] font-black uppercase tracking-wider text-amber-700 block">Aspek 3</span>
-                                    <h4 class="text-base font-black text-slate-900">Validasi Logbook & Laporan Akhir</h4>
+                                    <h4 class="text-base font-black text-slate-900">Validasi Logbook dan Laporan Akhir</h4>
                                 </div>
                             </label>
                             <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
@@ -269,7 +269,7 @@
                             </span>
                         </div>
 
-                        {{-- Ringkasan Status Logbook & Naskah Laporan --}}
+                        {{-- Ringkasan Status Logbook dan Naskah Laporan --}}
                         <div class="p-3.5 bg-white/90 rounded-2xl border border-slate-200/80 space-y-2.5 text-xs">
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-500">Logbook Aktivitas Harian:</span>
@@ -295,7 +295,7 @@
                         {{-- Catatan Spesifik Aspek Laporan --}}
                         <div x-show="selectedAspects.includes('laporan')" x-transition class="space-y-1.5 pt-1">
                             <label class="block text-xs font-bold text-slate-800">
-                                Catatan Khusus Logbook & Laporan:
+                                Catatan Khusus Logbook dan Laporan:
                             </label>
                             <textarea name="aspect_notes[laporan]" rows="2" 
                                       placeholder="Contoh: Naskah laporan akhir belum dilengkapi lembar persetujuan pembimbing..."
@@ -316,7 +316,7 @@
                                        :class="selectedAspects.includes('lainnya') ? 'border-amber-500' : 'border-slate-300'">
                                 <div>
                                     <span class="text-xs font-black uppercase tracking-wider text-amber-800 block">Aspek 4</span>
-                                    <h4 class="text-base font-black text-slate-900">Aspek Lainnya & Tata Persuratan</h4>
+                                    <h4 class="text-base font-black text-slate-900">Aspek Lainnya dan Tata Persuratan</h4>
                                 </div>
                             </label>
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-bold"
@@ -343,7 +343,7 @@
 
                 </div>
 
-                {{-- INSTRUKSI & CATATAN UTAMA (WAJIB) --}}
+                {{-- INSTRUKSI dan CATATAN UTAMA (WAJIB) --}}
                 <div class="bg-white rounded-3xl border-2 border-slate-200 p-6 shadow-xs space-y-4">
                     <div>
                         <span class="text-xs font-black uppercase tracking-wider text-amber-700">Instruksi Eksekutif</span>

@@ -43,7 +43,7 @@
                         <p class="text-xs text-gray-400 mt-1">Minimal 10 karakter</p>
                     </div>
 
-                    {{-- Lampiran Logbook (Konsisten dengan Gaya Profil & Pengajuan) --}}
+                    {{-- Lampiran Logbook (Konsisten dengan Gaya Profil dan Pengajuan) --}}
                     <div class="space-y-2" x-data="{ selectedName: '', previewUrl: null }">
                         <label for="attachment" class="block font-semibold text-xs sm:text-sm text-gray-700">
                             Lampiran ({{ $attachmentRequired ? 'Wajib' : 'Opsional' }})

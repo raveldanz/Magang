@@ -4,7 +4,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <h2 class="font-black text-xl sm:text-2xl text-gray-900 tracking-tight flex items-center gap-2">
-                    <span>Pusat Feedback & Tiket Kendala Sistem</span>
+                    <span>Pusat Feedback dan Tiket Kendala Sistem</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">
                     Kelola dan tanggapi laporan bug, saran fitur, dan koordinasi dari seluruh pengguna sistem
@@ -126,7 +126,7 @@
                 </nav>
             </div>
 
-            <!-- 3. Form Pencarian & Kategori Tiket (Sleek Minimalist Form) -->
+            <!-- 3. Form Pencarian dan Kategori Tiket (Sleek Minimalist Form) -->
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-xs border border-slate-200/80">
                 <form method="GET" action="{{ route('admin.feedbacks.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
                     @if(request('status'))
@@ -165,7 +165,7 @@
                 </form>
             </div>
 
-            <!-- 4. Daftar Tiket & Umpan Balik (Clean Unified List Container) -->
+            <!-- 4. Daftar Tiket dan Umpan Balik (Clean Unified List Container) -->
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden">
                 @forelse($feedbacks as $fb)
                     @php

@@ -336,7 +336,7 @@ class AgencyController extends Controller
         $historyCount = Application::whereIn('unit_id', $agency->units->pluck('id'))->count();
 
         if ($historyCount > 0) {
-            return redirect()->back()->with('error', "Gagal menghapus: Instansi '{$agency->agency_name}' menyimpan {$historyCount} riwayat pengajuan magang (termasuk arsip alumni & sertifikat) yang wajib dipertahankan.");
+            return redirect()->back()->with('error', "Gagal menghapus: Instansi '{$agency->agency_name}' menyimpan {$historyCount} riwayat pengajuan magang (termasuk arsip alumni dan sertifikat) yang wajib dipertahankan.");
         }
 
         // 2. Proteksi Mentor dengan Bimbingan Aktif

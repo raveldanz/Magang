@@ -8,7 +8,7 @@
         <h3 class="text-sm font-black text-slate-900">Pembimbing Terdaftar</h3>
     </div>
 
-    {{-- Tombol Tambah Dosen (Mengarah ke form create & otomatis kembali ke sini) --}}
+    {{-- Tombol Tambah Dosen (Mengarah ke form create dan otomatis kembali ke sini) --}}
     @if($isSuperAdmin)
     <a href="{{ route('admin.users.create', ['university_id' => $university->id, 'role' => 'dosen', 'return_to' => url()->current()]) }}" 
        class="cc-head-actions inline-flex items-center justify-center gap-2 px-3.5 py-2 min-h-[44px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer">
@@ -24,7 +24,7 @@
                             <thead>
                                 <tr class="bg-slate-50 border-b border-slate-100 text-slate-400 font-bold uppercase tracking-wider text-xs whitespace-nowrap">
                                     <th class="p-3.5 pl-4">Pembimbing</th>
-                                    <th class="p-3.5">Email & Kontak</th>
+                                    <th class="p-3.5">Email dan Kontak</th>
                                     <th class="p-3.5 text-center">Bimbingan Aktif</th>
                                     <th class="p-3.5 text-center">Bimbingan Selesai</th>
                                     <th class="p-3.5 text-center">Total Peserta Magang</th>
@@ -47,7 +47,7 @@
                                                 </div>
                                             </div>
                                         </td>
-                                        <td class="p-3.5" data-label="Email &amp; Kontak">
+                                        <td class="p-3.5" data-label="Email dan Kontak">
                                             <div class="font-mono text-slate-800">{{ $dosen->email }}</div>
                                             <div class="text-xs text-slate-400">{{ $dosen->phone ?? 'Nomor telp belum diisi' }}</div>
                                         </td>

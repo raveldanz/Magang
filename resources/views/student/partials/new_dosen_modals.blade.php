@@ -72,7 +72,7 @@
                     </button>
                     <button type="submit"
                         class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer">
-                        Daftarkan & Pilih Sebagai Pembimbing
+                        Daftarkan dan Pilih Sebagai Pembimbing
                     </button>
                 </div>
             </form>

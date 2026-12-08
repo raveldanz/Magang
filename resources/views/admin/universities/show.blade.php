@@ -27,7 +27,7 @@
                 @if($isSuperAdmin)
                 <a href="{{ route('admin.universities.edit', $university->id) }}" class="inline-flex items-center gap-2 px-3.5 py-2 min-h-[44px] sm:min-h-0 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition active:scale-95 cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
-                    <span>Edit Profil & Kebijakan</span>
+                    <span>Edit Profil dan Kebijakan</span>
                 </a>
                 @endif
             </div>
@@ -62,14 +62,14 @@
                 </div>
             @endif
 
-            <!-- Hero Section: Identitas Resmi Kampus, PIC Rektorat, & Kebijakan Penilaian -->
+            <!-- Hero Section: Identitas Resmi Kampus, PIC Rektorat, dan Kebijakan Penilaian -->
             @php
                 $univLogoUrl = $university->logo_url;
             @endphp
 
             <div class="cc-hero bg-white rounded-2xl border border-slate-200/80 p-6 md:p-8 shadow-xs">
                 <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
-                    <!-- Sisi Kiri: Logo Resmi, Nama & Informasi Kontak -->
+                    <!-- Sisi Kiri: Logo Resmi, Nama dan Informasi Kontak -->
                     <div class="cc-hero-main flex items-start gap-4 sm:gap-6 flex-1 min-w-0">
                         <div class="cc-logo border border-slate-200 rounded-xl p-2 bg-white shadow-2xs flex items-center justify-center shrink-0 overflow-hidden"
                              style="height: 88px; min-width: 88px; max-width: 180px;">
@@ -121,7 +121,7 @@
                                 @endif
                             </div>
 
-                            <!-- Ringkasan Kebijakan & Akun Portal -->
+                            <!-- Ringkasan Kebijakan dan Akun Portal -->
                             <dl class="cc-facts grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 mt-3 border-t border-slate-100">
                                 <div class="min-w-0">
                                     <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Skema Penilaian</dt>
@@ -149,7 +149,7 @@
                         </div>
                     </div>
 
-                    <!-- Sisi Kanan: Kartu PIC Rektorat & Quick Action Login As -->
+                    <!-- Sisi Kanan: Kartu PIC Rektorat dan Quick Action Login As -->
                     <div class="cc-side w-full lg:w-80 bg-slate-50 border border-slate-200/80 rounded-xl p-5 space-y-3 shrink-0">
                         <div class="flex items-center gap-1.5 border-b border-slate-200/80 pb-2 text-slate-500 font-semibold text-xs uppercase tracking-wider">
                             <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
@@ -258,7 +258,7 @@
                         <span>Pembimbing</span>
                     </button>
 
-                    {{-- Tab 2: Mahasiswa Terdaftar & Status Magang --}}
+                    {{-- Tab 2: Mahasiswa Terdaftar dan Status Magang --}}
                     <button type="button" 
                             @click="activeTab = 'mahasiswa'" 
                             :class="activeTab === 'mahasiswa' ? 'cc-active border-blue-600 text-blue-600 font-black' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'"
@@ -276,7 +276,7 @@
                         <span>Akun Admin Kampus</span>
                     </button>
 
-                    <!-- Tab 4: Kebijakan Penilaian & Dokumen -->
+                    <!-- Tab 4: Kebijakan Penilaian dan Dokumen -->
                     <button type="button" 
                             @click="activeTab = 'policy'" 
                             :class="activeTab === 'policy' ? 'cc-active border-blue-600 text-blue-600 font-black' : 'border-transparent text-slate-500 hover:text-slate-700 hover:border-slate-300 font-semibold'"

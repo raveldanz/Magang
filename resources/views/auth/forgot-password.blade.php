@@ -1,6 +1,6 @@
 <x-guest-layout>
     <div class="sm:mx-auto sm:w-full sm:max-w-md text-center mb-6">
-        <!-- Logo Pemkot Surabaya & Dispusip -->
+        <!-- Logo Pemkot Surabaya dan Dispusip -->
         <div class="flex items-center justify-center gap-3 mb-4">
             <a href="/" class="group transition-transform duration-300 hover:scale-105 inline-block focus:outline-none" title="Pemerintah Kota Surabaya">
                 <img src="{{ \App\Support\PortalAssets::imageUrl('logo-pemkot') ?? asset('images/logos/surabaya.png') }}" alt="Logo Pemkot Surabaya"

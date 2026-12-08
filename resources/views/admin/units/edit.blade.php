@@ -101,7 +101,7 @@
                         @enderror
                     </div>
 
-                    <!-- Deskripsi & Kualifikasi Tugas -->
+                    <!-- Deskripsi dan Kualifikasi Tugas -->
                     <div>
                         <x-input-label for="description" value="Deskripsi Tugas dan Kualifikasi Unit Bidang" />
                         <textarea 

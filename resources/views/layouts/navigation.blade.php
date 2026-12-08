@@ -93,7 +93,7 @@
                     
                 </a>
 
-                {{-- 2. DESKTOP NAVIGATION BAR (>= 1024px agar lega & proporsional) --}}
+                {{-- 2. DESKTOP NAVIGATION BAR (>= 1024px agar lega dan proporsional) --}}
                 <div class="hidden lg:flex items-center space-x-5 xl:space-x-7 text-sm font-semibold text-slate-600">
 
                     @if ($isSuperAdmin)
@@ -111,7 +111,7 @@
                         </a>
                         <a href="{{ route('admin.universities.index') }}" 
                            class="transition py-1 {{ request()->routeIs('admin.universities.*') ? 'text-blue-600 font-bold border-b-2 border-blue-600' : 'text-slate-600 hover:text-blue-600' }}">
-                            Kampus & Sekolah
+                            Akademik
                         </a>
 
                         <a href="{{ route('public.projects.index') }}" 
@@ -150,7 +150,7 @@
                                     </div>
                                     <div>
                                         <div class="text-xs font-bold text-slate-800 group-hover:text-blue-600">Semua Pengguna</div>
-                                        <div class="text-[11px] text-slate-400">Akun, role & impersonasi</div>
+                                        <div class="text-[11px] text-slate-400">Akun, role dan impersonasi</div>
                                     </div>
                                 </a>
 
@@ -271,7 +271,7 @@
                     @elseif ($isMentor)
                         <a href="{{ route('mentor.dashboard') }}"
                            class="transition py-1 text-base {{ request()->routeIs('mentor.dashboard', 'mentor.students.*', 'mentor.evaluations.*') ? 'text-blue-700 font-bold border-b-2 border-blue-600' : 'text-slate-700 hover:text-blue-700' }}">
-                            Beranda &amp; Tugas
+                            Beranda dan Tugas
                         </a>
                         <a href="{{ route('mentor.logbooks.index') }}"
                            class="transition py-1 text-base {{ request()->routeIs('mentor.logbooks.*') ? 'text-blue-700 font-bold border-b-2 border-blue-600' : 'text-slate-700 hover:text-blue-700' }}">
@@ -295,7 +295,7 @@
                 </div>
             </div>
 
-            {{-- 3. RIGHT SECTION: NOTIFICATION & USER PROFILE (DESKTOP >= 1024px) --}}
+            {{-- 3. RIGHT SECTION: NOTIFICATION dan USER PROFILE (DESKTOP >= 1024px) --}}
             @auth
                 @php
                     $navAllNotifs = Auth::user() ? \App\Services\NotificationService::getNotificationsForUser(Auth::user()) : [];
@@ -525,7 +525,7 @@
                             </a>
                         @elseif ($isMentor)
                             <a href="{{ route('mentor.dashboard') }}" class="flex items-center gap-2.5 px-3 py-2 text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition">
-                                Beranda &amp; Tugas
+                                Beranda dan Tugas
                             </a>
                             <a href="{{ route('mentor.logbooks.index') }}" class="flex items-center gap-2.5 px-3 py-2 text-sm font-semibold text-slate-700 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition">
                                 Periksa Logbook
@@ -596,7 +596,7 @@
             </div>
             @endauth
 
-            {{-- 4. MOBILE & TABLET QUICK ACTIONS + HAMBURGER (< 1024px, touch target >= 44x44px) --}}
+            {{-- 4. MOBILE dan TABLET QUICK ACTIONS + HAMBURGER (< 1024px, touch target >= 44x44px) --}}
             <div class="flex items-center gap-1.5 lg:hidden shrink-0">
                 @auth
                 <a href="{{ route('chat.index') }}"
@@ -632,7 +632,7 @@
         </div>
     </div>
 
-    {{-- 5. OFF-CANVAS SLIDE-OVER DRAWER (< 1024px) DENGAN BACKDROP & TOMBOL CLOSE JELAS --}}
+    {{-- 5. OFF-CANVAS SLIDE-OVER DRAWER (< 1024px) DENGAN BACKDROP dan TOMBOL CLOSE JELAS --}}
     <div x-show="mobileMenuOpen"
          x-cloak
          class="lg:hidden fixed inset-0 z-[70]"
@@ -733,7 +733,7 @@
                             <span>Instansi Dinas</span>
                         </a>
                         <a href="{{ route('admin.universities.index') }}" class="{{ $mLinkBase }} {{ request()->routeIs('admin.universities.*') ? $mLinkActive : $mLinkIdle }}">
-                            <span>Kampus & Sekolah</span>
+                            <span>Akademik</span>
                         </a>
                         <a href="{{ route('admin.users.index') }}" class="{{ $mLinkBase }} {{ request()->routeIs('admin.users.*') ? $mLinkActive : $mLinkIdle }}">
                             <span>Semua Pengguna</span>
@@ -838,7 +838,7 @@
 
                     @elseif ($isMentor)
                         <a href="{{ route('mentor.dashboard') }}" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-base font-semibold transition min-h-[48px] {{ request()->routeIs('mentor.dashboard', 'mentor.students.*', 'mentor.evaluations.*') ? $mLinkActive : 'text-slate-800 hover:bg-slate-50' }}">
-                            <span>Beranda &amp; Tugas</span>
+                            <span>Beranda dan Tugas</span>
                         </a>
                         <a href="{{ route('mentor.logbooks.index') }}" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-base font-semibold transition min-h-[48px] {{ request()->routeIs('mentor.logbooks.*') ? $mLinkActive : 'text-slate-800 hover:bg-slate-50' }}">
                             <span>Periksa Logbook</span>
@@ -863,9 +863,9 @@
                     @endif
                 </div>
 
-                {{-- Komunikasi & Bantuan --}}
+                {{-- Komunikasi dan Bantuan --}}
                 <div class="pt-3 border-t border-slate-100 space-y-1">
-                    <p class="px-3.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Komunikasi &amp; Bantuan</p>
+                    <p class="px-3.5 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">Komunikasi dan Bantuan</p>
                     @include('layouts.partials.portal-guide-link', ['classes' => $mLinkBase.' '.$mLinkIdle])
                     <a href="{{ route('chat.index') }}" class="{{ $mLinkBase }} {{ request()->routeIs('chat.*') ? $mLinkActive : $mLinkIdle }}">
                         <span class="flex-1">Pesan</span>
@@ -881,7 +881,7 @@
                     </a>
                     @if($isSuperAdmin || $isAdminDinas)
                         <a href="{{ route('admin.feedbacks.index') }}" class="{{ $mLinkBase }} {{ request()->routeIs('admin.feedbacks.*') ? $mLinkActive : $mLinkIdle }}">
-                            <span>Feedback & Masukan</span>
+                            <span>Feedback dan Masukan</span>
                         </a>
                     @else
                         <a href="{{ route('feedbacks.create') }}" class="{{ $mLinkBase }} {{ request()->routeIs('feedbacks.create') ? $mLinkActive : $mLinkIdle }}">

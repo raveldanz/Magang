@@ -86,7 +86,7 @@
             </a>
             <div class="hidden sm:block border-l border-slate-700 pl-3">
                 <span class="text-xs text-slate-400 block">Dokumen Resmi Akademik</span>
-                <span class="text-xs font-bold text-white">Berita Acara &amp; Lembar Penilaian Pembimbing</span>
+                <span class="text-xs font-bold text-white">Berita Acara dan Lembar Penilaian Pembimbing</span>
             </div>
         </div>
 
@@ -134,7 +134,7 @@
         <!-- JUDUL DAN NOMOR BERITA ACARA -->
         <div class="text-center my-3">
             <h2 class="text-base font-bold uppercase tracking-wider underline text-slate-950">
-                BERITA ACARA &amp; LEMBAR PENILAIAN PEMBIMBING
+                BERITA ACARA dan LEMBAR PENILAIAN PEMBIMBING
             </h2>
             <p class="text-xs text-slate-600 font-sans mt-1">
                 Nomor Dokumen: <span class="font-mono font-semibold">BAP-DP/{{ date('Y') }}/{{ str_pad($placement->id, 4, '0', STR_PAD_LEFT) }}/{{ $profile->nim ?? 'MHS' }}</span>
@@ -146,7 +146,7 @@
             Pada hari ini telah dilakukan rekapitulasi, telaah karya naskah laporan, dan evaluasi hasil kegiatan program Praktik Kerja Lapangan / Magang Mandiri Berdampak bagi peserta magang berikut:
         </p>
 
-        <!-- 1. IDENTITAS MAHASISWA & PENEMPATAN -->
+        <!-- 1. IDENTITAS MAHASISWA dan PENEMPATAN -->
         <div class="mt-2.5 bg-slate-50/60 p-3 rounded-lg border border-slate-200 text-xs font-sans">
             <table class="w-full text-left border-collapse">
                 <tbody>
@@ -198,9 +198,9 @@
             </table>
         </div>
 
-        <!-- 2. REKAPITULASI BOBOT & NILAI AKHIR (DUAL-EVALUATION) -->
+        <!-- 2. REKAPITULASI BOBOT dan NILAI AKHIR (DUAL-EVALUATION) -->
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-950 mt-4 mb-1.5 font-sans border-b border-slate-300 pb-1">
-            I. Rincian Komponen Penilaian Akademik & Lapangan
+            I. Rincian Komponen Penilaian Akademik dan Lapangan
         </h3>
 
         @php
@@ -208,9 +208,9 @@
             $dosenAspects = $evaluation?->dosen_aspects_list ?? [];
             if (empty($dosenAspects)) {
                 $dosenAspects = [
-                    ['name' => 'Penguasaan Materi & Pemecahan Masalah', 'score' => $evaluation?->dosenAspectScore('score_mastery') ?? 0],
-                    ['name' => 'Sistematika & Mutu Naskah Laporan Akhir', 'score' => $evaluation?->dosenAspectScore('score_report') ?? 0],
-                    ['name' => 'Sikap, Komunikasi, & Etika Akademik', 'score' => $evaluation?->dosenAspectScore('score_attitude') ?? 0],
+                    ['name' => 'Penguasaan Materi dan Pemecahan Masalah', 'score' => $evaluation?->dosenAspectScore('score_mastery') ?? 0],
+                    ['name' => 'Sistematika dan Mutu Naskah Laporan Akhir', 'score' => $evaluation?->dosenAspectScore('score_report') ?? 0],
+                    ['name' => 'Sikap, Komunikasi, dan Etika Akademik', 'score' => $evaluation?->dosenAspectScore('score_attitude') ?? 0],
                 ];
             }
             $totalDosenAspects = count($dosenAspects);
@@ -297,10 +297,10 @@
             </tbody>
         </table>
 
-        {{-- 3. KETERANGAN & CATATAN EVALUASI AKADEMIK DPL --}}
+        {{-- 3. KETERANGAN dan CATATAN EVALUASI AKADEMIK DPL --}}
         <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-sans">
             <div class="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1">
-                <span class="font-bold text-slate-800 block uppercase tracking-wider text-[11px]">Status Dokumen & Verifikasi:</span>
+                <span class="font-bold text-slate-800 block uppercase tracking-wider text-[11px]">Status Dokumen dan Verifikasi:</span>
                 <p class="text-slate-700">
                     &bull; Status Naskah Laporan: <strong class="{{ optional($finalReport)->status === 'approved' ? 'text-emerald-700' : 'text-amber-700' }} uppercase">{{ \App\Enums\ReviewStatus::resolve(optional($finalReport)->status)?->localizedLabel() ?? 'Belum Lengkap' }}</strong>
                 </p>
@@ -363,7 +363,7 @@
                         @if (!empty($qrSvg))
                             <div class="w-[68px] h-[68px] flex items-center justify-center [&>svg]:w-full [&>svg]:h-full" aria-label="QR Verifikasi Dokumen">{!! $qrSvg !!}</div>
                         @else
-                            {{-- QR lokal tidak tersedia: verifikasi tetap bisa lewat tautan & kode di bawah --}}
+                            {{-- QR lokal tidak tersedia: verifikasi tetap bisa lewat tautan dan kode di bawah --}}
                             <div class="w-[68px] h-[68px] flex items-center justify-center text-[7px] text-slate-500 text-center leading-tight">QR tidak tersedia</div>
                         @endif
                     </div>

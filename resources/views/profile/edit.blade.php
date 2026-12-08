@@ -124,7 +124,7 @@
                 </div>
             @endif
 
-            <!-- Card 2: Hapus Akun (Disederhanakan & dilipat agar tidak membingungkan pengguna baru) -->
+            <!-- Card 2: Hapus Akun (Disederhanakan dan dilipat agar tidak membingungkan pengguna baru) -->
             @if(!in_array(auth()->user()->role, ['admin', 'super_admin']))
                 <div class="p-5 sm:p-7 bg-white border border-slate-200 shadow-xs rounded-2xl sm:rounded-3xl"
                      x-data="{ openDanger: {{ $errors->userDeletion->isNotEmpty() ? 'true' : 'false' }} }">

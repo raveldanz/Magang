@@ -5,7 +5,7 @@
             <div>
                 <h2 class="font-black text-xl sm:text-2xl text-gray-900 tracking-tight flex items-center gap-2">
                     <span></span>
-                    <span>Audit Trail & Log Riwayat Aktivitas Sistem</span>
+                    <span>Audit Trail dan Log Riwayat Aktivitas Sistem</span>
                 </h2>
                 <p class="text-xs sm:text-sm text-gray-500 mt-1">
                     Pencatatan real-time seluruh aksi mutasi status, impersonasi, reset password, dan manipulasi data
@@ -17,7 +17,7 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
 
-            <!-- Filter & Search Card -->
+            <!-- Filter dan Search Card -->
             <div class="bg-white rounded-2xl border border-gray-100 p-4 shadow-xs">
                 <form method="GET" action="{{ route('admin.audit_logs.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="relative sm:col-span-2">

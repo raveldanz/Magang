@@ -66,7 +66,7 @@
                         <span class="text-xs text-slate-600">NIM/NIS: {{ $profile->nim ?? '-' }} &bull; {{ $profile->universitas ?? '-' }}</span>
                     </div>
                     <div>
-                        <span class="text-xs text-slate-600 font-semibold uppercase tracking-wider block">Instansi & Unit Kerja</span>
+                        <span class="text-xs text-slate-600 font-semibold uppercase tracking-wider block">Instansi dan Unit Kerja</span>
                         <span class="font-medium text-slate-800 block mt-0.5">{{ $agency->agency_name ?? '-' }}</span>
                         <span class="text-xs text-slate-600">{{ $unit->name ?? '-' }}</span>
                     </div>
@@ -81,7 +81,7 @@
                 </div>
             </div>
 
-            <!-- 2. Kegiatan & Bukti -->
+            <!-- 2. Kegiatan dan Bukti -->
             <div class="bg-white rounded-2xl p-6 border border-slate-200 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                     <h3 class="font-bold text-base text-slate-900">Kegiatan</h3>
@@ -130,7 +130,7 @@
                 </div>
             </div>
 
-            {{-- 3. Status Verifikasi Mentor & Dosen --}}
+            {{-- 3. Status Verifikasi Mentor dan Dosen --}}
             <div class="bg-white rounded-2xl p-6 border border-slate-200 space-y-4">
                 <h3 class="font-bold text-base text-slate-900 pb-3 border-b border-slate-100">Status Verifikasi</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -155,7 +155,7 @@
                 </div>
             </div>
 
-            <!-- 4. Form Verifikasi sesuai peran (urutan & tombol sama dengan halaman logbook mingguan) -->
+            <!-- 4. Form Verifikasi sesuai peran (urutan dan tombol sama dengan halaman logbook mingguan) -->
             @php
                 $reviewForm = null;
                 if ($isMentor) {

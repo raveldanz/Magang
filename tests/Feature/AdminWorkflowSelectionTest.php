@@ -376,8 +376,8 @@ class AdminWorkflowSelectionTest extends TestCase
         // 1. Verifikasi show page: form tunggal hadir, form redundan tidak ada
         $responseShow = $this->actingAs($admin)->get(route('admin.applications.show', $app->id));
         $responseShow->assertOk();
-        $responseShow->assertSee('Data Penempatan, Surat &amp; Penugasan Pembimbing', false);
-        $responseShow->assertSee('Simpan Keputusan &amp; Penugasan', false);
+        $responseShow->assertSee('Data Penempatan, Surat dan Penugasan Pembimbing', false);
+        $responseShow->assertSee('Simpan Keputusan dan Penugasan', false);
         $responseShow->assertDontSee('Simpan Penugasan Pembimbing');
 
         // 2. Kirim update penugasan melalui form tunggal updateStatus

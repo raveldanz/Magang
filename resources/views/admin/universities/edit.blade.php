@@ -85,7 +85,7 @@
                         </div>
                     </div>
 
-                    <!-- Skema Kebijakan & Pembobotan Nilai Kampus Adaptif -->
+                    <!-- Skema Kebijakan dan Pembobotan Nilai Kampus Adaptif -->
                     <div x-data="{ 
                             scheme: @js(old('evaluation_scheme', match ($university->evaluation_scheme) {
                                 'both' => 'dual_evaluation',
@@ -120,7 +120,7 @@
                         
                         <div class="border-b border-slate-200 pb-2.5 flex items-center justify-between">
                             <h4 class="font-bold text-xs sm:text-sm text-gray-900 flex items-center gap-1.5">
-                                <span>Skema Kebijakan Evaluasi & Pembobotan Kampus</span>
+                                <span>Skema Kebijakan Evaluasi dan Pembobotan Kampus</span>
                             </h4>
                             <span class="text-[11px] font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-lg border border-blue-200">
                                 Fleksibel Multi-Kampus
@@ -146,7 +146,7 @@
                                 <input type="radio" name="evaluation_scheme" value="dual_evaluation" x-model="scheme" class="mt-0.5 text-blue-600">
                                 <div>
                                     <strong class="text-gray-900 block">Kemitraan Dua Pihak / Kustom</strong>
-                                    <span class="text-gray-500 text-[11px] block mt-0.5">Dinilai Mentor Dinas & Pembimbing (atau opsi 100% Pembimbing).</span>
+                                    <span class="text-gray-500 text-[11px] block mt-0.5">Dinilai Mentor Dinas dan Pembimbing (atau opsi 100% Pembimbing).</span>
                                 </div>
                             </label>
                         </div>
@@ -200,15 +200,15 @@
                                     </div>
                                     <div>
                                         <label class="block text-[10px] text-slate-500 mb-0.5">Aspek 1 (Disiplin)</label>
-                                        <input type="text" name="dinas_components[1]" x-model="dinas1" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Disiplin, Kehadiran, & Ketaatan Tata Tertib Kedinasan">
+                                        <input type="text" name="dinas_components[1]" x-model="dinas1" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Disiplin, Kehadiran, dan Ketaatan Tata Tertib Kedinasan">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] text-slate-500 mb-0.5">Aspek 2 (Kinerja)</label>
-                                        <input type="text" name="dinas_components[2]" x-model="dinas2" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Kinerja Teknis, Kualitas Output Proyek, & Tanggung Jawab Kerja">
+                                        <input type="text" name="dinas_components[2]" x-model="dinas2" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Kinerja Teknis, Kualitas Output Proyek, dan Tanggung Jawab Kerja">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] text-slate-500 mb-0.5">Aspek 3 (Laporan/Inisiatif)</label>
-                                        <input type="text" name="dinas_components[3]" x-model="dinas3" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Inisiatif, Komunikasi Lapangan, & Penyusunan Laporan Dinas">
+                                        <input type="text" name="dinas_components[3]" x-model="dinas3" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Inisiatif, Komunikasi Lapangan, dan Penyusunan Laporan Dinas">
                                     </div>
                                 </div>
 
@@ -219,16 +219,16 @@
                                         <button type="button" @click="resetDpl()" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-4 sm:px-0 text-[10px] font-semibold text-purple-600 hover:underline">Reset</button>
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] text-slate-500 mb-0.5">Aspek 1 (Materi & Teori)</label>
-                                        <input type="text" name="dpl_components[1]" x-model="dpl1" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Penguasaan Materi, Teori Ilmiah, & Solusi Teknis Magang">
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Aspek 1 (Materi dan Teori)</label>
+                                        <input type="text" name="dpl_components[1]" x-model="dpl1" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Penguasaan Materi, Teori Ilmiah, dan Solusi Teknis Magang">
                                     </div>
                                     <div>
                                         <label class="block text-[10px] text-slate-500 mb-0.5">Aspek 2 (Kualitas Laporan)</label>
-                                        <input type="text" name="dpl_components[2]" x-model="dpl2" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Kualitas, Sistematika Penulisan, & Ketajaman Analisis Laporan Akhir">
+                                        <input type="text" name="dpl_components[2]" x-model="dpl2" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Kualitas, Sistematika Penulisan, dan Ketajaman Analisis Laporan Akhir">
                                     </div>
                                     <div>
-                                        <label class="block text-[10px] text-slate-500 mb-0.5">Aspek 3 (Sikap & Etika)</label>
-                                        <input type="text" name="dpl_components[3]" x-model="dpl3" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Sikap, Komunikasi, & Keaktifan Konsultasi Bimbingan">
+                                        <label class="block text-[10px] text-slate-500 mb-0.5">Aspek 3 (Sikap dan Etika)</label>
+                                        <input type="text" name="dpl_components[3]" x-model="dpl3" class="w-full min-h-[44px] sm:min-h-0 text-xs border-gray-300 rounded-lg" placeholder="Sikap, Komunikasi, dan Keaktifan Konsultasi Bimbingan">
                                     </div>
                                 </div>
                             </div>

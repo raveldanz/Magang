@@ -8,6 +8,7 @@ use App\Models\InternshipProject;
 use App\Models\User;
 use App\Services\CertificateIssuance;
 use App\Services\Documents\DocumentSettingsResolver;
+use App\Services\NotificationService;
 use App\Services\Settings\SystemSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -54,6 +55,39 @@ class CertificateCompletionSettingsTest extends TestCase
         $this->save(['penilaian.nilai_minimum' => 60]);
         $this->assertNull($placement->application->fresh()->minimumScoreBlocker());
         $this->assertNotNull(app(CertificateIssuance::class)->issue($placement->id));
+    }
+
+    public function test_peserta_diberi_tahu_alasan_sertifikat_ditahan_dan_cara_mengatasinya(): void
+    {
+        $placement = Certificate::withoutEvents(fn () => $this->makeCompletedPlacement());
+        $placement->certificate()->delete();
+        $placement->evaluation->recordFinalScore(62);
+        $placement->evaluation->save();
+        $student = $placement->application->user;
+
+        // Nilai cukup (bawaan nonaktif): tidak ada panduan, tidak ada notifikasi tahan.
+        $this->assertSame([], $placement->application->fresh()->certificateHoldGuide());
+        $this->assertNotContains('student_certificate_held', array_column(NotificationService::getNotificationsForUser($student), 'id'));
+
+        $this->save(['penilaian.nilai_minimum' => 70]);
+        $guide = $placement->application->fresh()->certificateHoldGuide();
+        $this->assertCount(1, $guide);
+        $this->assertStringContainsString('sehingga sertifikat ditahan', $guide[0]['reason']);
+        $this->assertStringContainsString('dinilai ulang', $guide[0]['action']);
+
+        $held = collect(NotificationService::getNotificationsForUser($student))->firstWhere('id', 'student_certificate_held');
+        $this->assertNotNull($held);
+        $this->assertStringContainsString('Nilai akhir 62', $held['message']);
+
+        $this->actingAs($student)->get(route('dashboard'))->assertOk()
+            ->assertSee('Sertifikat ditahan. Alasan dan cara mengatasinya:')
+            ->assertSee('Nilai akhir 62 di bawah nilai minimum kelulusan 70')
+            ->assertDontSee('surat keterangan');
+
+        // Nilai mencapai batas setelah dinilai ulang: panduan hilang.
+        $placement->evaluation->recordFinalScore(75);
+        $placement->evaluation->save();
+        $this->assertSame([], $placement->application->fresh()->certificateHoldGuide());
     }
 
     public function test_bawaan_nilai_minimum_nonaktif(): void

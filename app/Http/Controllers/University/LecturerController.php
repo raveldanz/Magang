@@ -186,7 +186,7 @@ class LecturerController extends Controller
         ]);
 
         return redirect()->route('university.lecturers.index')
-            ->with('success', "Data & Status Pembimbing '{$dosenName}' berhasil diperbarui!");
+            ->with('success', "Data dan Status Pembimbing '{$dosenName}' berhasil diperbarui!");
     }
 
     /**
