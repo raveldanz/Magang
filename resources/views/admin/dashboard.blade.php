@@ -287,7 +287,7 @@
                     </div>
                     <div class="text-2xl font-black text-slate-800">{{ $stats['total_students'] ?? 0 }}</div>
                 </div>
-                <div class="text-[10px] text-slate-500 mt-2 leading-tight truncate">
+                <div class="text-[10px] text-slate-500 mt-2 leading-tight [overflow-wrap:anywhere]">
                     {{ $isSuperAdmin ? 'Peserta Magang kota' : 'Pendaftar dinas' }}
                 </div>
             </div>
@@ -313,7 +313,7 @@
                     </div>
                     <div class="text-2xl font-black text-slate-800">{{ $stats['total_accepted'] ?? 0 }}</div>
                 </div>
-                <div class="text-[10px] text-slate-500 mt-2 leading-tight truncate" title="Diterima, Belum Mulai">Diterima, Belum Mulai</div>
+                <div class="text-[10px] text-slate-500 mt-2 leading-tight [overflow-wrap:anywhere]" title="Diterima, Belum Mulai">Diterima, Belum Mulai</div>
             </div>
 
             {{-- Aktif --}}
@@ -325,7 +325,7 @@
                     </div>
                     <div class="text-2xl font-black text-slate-800">{{ $stats['total_active'] ?? 0 }}</div>
                 </div>
-                <div class="text-[10px] text-slate-500 mt-2 leading-tight truncate">{{ \App\Enums\ApplicationStatus::ACTIVE->description() }}</div>
+                <div class="text-[10px] text-slate-500 mt-2 leading-tight [overflow-wrap:anywhere]">{{ \App\Enums\ApplicationStatus::ACTIVE->description() }}</div>
             </div>
 
             {{-- Lulus --}}
@@ -337,7 +337,7 @@
                     </div>
                     <div class="text-2xl font-black text-slate-800">{{ $stats['total_completed'] ?? 0 }}</div>
                 </div>
-                <div class="text-[10px] text-slate-500 mt-2 leading-tight truncate">{{ \App\Enums\ApplicationStatus::COMPLETED->description() }}</div>
+                <div class="text-[10px] text-slate-500 mt-2 leading-tight [overflow-wrap:anywhere]">{{ \App\Enums\ApplicationStatus::COMPLETED->description() }}</div>
             </div>
 
             {{-- Sisa Kuota --}}
@@ -349,7 +349,7 @@
                     </div>
                     <div class="text-2xl font-black text-slate-800">{{ $stats['total_quota_available'] ?? 0 }}</div>
                 </div>
-                <div class="text-[10px] text-slate-500 mt-2 leading-tight truncate">
+                <div class="text-[10px] text-slate-500 mt-2 leading-tight [overflow-wrap:anywhere]">
                     {{ $isSuperAdmin ? 'Slot kuota kota' : 'Slot kuota dinas' }}
                 </div>
             </div>
@@ -456,8 +456,8 @@
                                 @forelse($myUnit->mentors ?? [] as $mentor)
                                     <div class="p-3.5 rounded-2xl bg-white border border-slate-200 shadow-2xs flex items-start justify-between gap-2.5 hover:border-blue-200 transition">
                                         <div class="min-w-0">
-                                            <h4 class="font-bold text-xs sm:text-sm text-slate-900 truncate" title="{{ $mentor->name }}">{{ $mentor->name }}</h4>
-                                            <p class="text-[11px] text-slate-500 truncate mt-0.5" title="{{ $mentor->email }}">{{ $mentor->email }}</p>
+                                            <h4 class="font-bold text-xs sm:text-sm text-slate-900 [overflow-wrap:anywhere]" title="{{ $mentor->name }}">{{ $mentor->name }}</h4>
+                                            <p class="text-[11px] text-slate-500 [overflow-wrap:anywhere] mt-0.5" title="{{ $mentor->email }}">{{ $mentor->email }}</p>
                                         </div>
                                         <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-bold bg-blue-100 text-blue-800 shrink-0">
                                             {{ $mentor->active_students_count ?? 0 }} Peserta
@@ -628,14 +628,14 @@
                             <div class="p-3.5 rounded-2xl bg-slate-50/80 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 hover:bg-slate-100/70 transition">
                                 <div class="min-w-0 flex-1">
                                     <div class="flex items-center justify-between gap-2">
-                                        <span class="font-bold text-xs sm:text-sm text-slate-900 truncate">
+                                        <span class="font-bold text-xs sm:text-sm text-slate-900 [overflow-wrap:anywhere]">
                                             {{ $recentApp->user?->name ?? 'Peserta Magang' }}
                                         </span>
                                         <div class="sm:hidden shrink-0">
                                             <x-status-badge :status="$recentApp->status" />
                                         </div>
                                     </div>
-                                    <div class="text-[11px] text-slate-500 truncate mt-0.5">
+                                    <div class="text-[11px] text-slate-500 [overflow-wrap:anywhere] mt-0.5">
                                         {{ $recentApp->user?->studentProfile?->universitas ?? '-' }} &bull; {{ $recentApp->user?->studentProfile?->jurusan ?? '-' }}
                                     </div>
                                 </div>
@@ -687,7 +687,7 @@
                             @endphp
                             <div @if($loop->index >= 10) x-show="expanded" x-cloak @endif>
                                 <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs font-semibold mb-1.5 gap-0.5 sm:gap-2">
-                                    <span class="text-slate-700 font-medium sm:truncate sm:flex-1 min-w-0" title="{{ $itemName }}">
+                                    <span class="text-slate-700 font-medium sm:[overflow-wrap:anywhere] sm:flex-1 min-w-0" title="{{ $itemName }}">
                                         {{ $itemName }}
                                     </span>
                                     <span class="text-blue-700 font-bold sm:shrink-0">
@@ -757,7 +757,7 @@
                         @endphp
                         <div @if($loop->index >= 10) x-show="expanded" x-cloak @endif>
                             <div class="flex flex-col sm:flex-row sm:items-center justify-between text-xs font-semibold mb-1.5 gap-0.5 sm:gap-2">
-                                <span class="text-slate-700 font-medium min-w-0 sm:truncate sm:max-w-[240px]" title="{{ $campName }}">{{ $campName }}</span>
+                                <span class="text-slate-700 font-medium min-w-0 sm:[overflow-wrap:anywhere] sm:max-w-[240px]" title="{{ $campName }}">{{ $campName }}</span>
                                 <span class="text-sky-700 font-bold sm:shrink-0">{{ $campCount }} Peserta Magang <span
                                         class="text-slate-400 font-normal">({{ $campPercentage }}%)</span></span>
                             </div>

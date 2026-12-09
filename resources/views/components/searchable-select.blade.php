@@ -364,11 +364,11 @@
         <div class="flex items-center gap-2 min-w-0 pr-2">
             <!-- Mode Custom / Manual Terpilih -->
             <template x-if="isCustom">
-                <div class="flex items-center gap-2 truncate">
+                <div class="flex items-center gap-2 min-w-0">
                     <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase tracking-wider shrink-0">
                         Input Bebas
                     </span>
-                    <span class="font-bold text-slate-800 truncate" x-text="customValue ? customValue : 'Ketik nama manual...'"></span>
+                    <span class="font-bold text-slate-800 min-w-0 leading-snug line-clamp-2 [overflow-wrap:anywhere]" x-text="customValue ? customValue : 'Ketik nama manual...'"></span>
                 </div>
             </template>
 
@@ -376,9 +376,9 @@
             <template x-if="!isCustom && selectedItem">
                 <div class="flex items-center gap-2 min-w-0">
                     <template x-if="selectedItem.acronym">
-                        <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200/60 uppercase tracking-wider shrink-0 max-w-[40%] truncate" x-text="selectedItem.acronym" :title="selectedItem.acronym"></span>
+                        <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200/60 uppercase tracking-wider shrink-0 whitespace-nowrap" x-text="selectedItem.acronym" :title="selectedItem.acronym"></span>
                     </template>
-                    <span class="font-semibold text-slate-900 truncate min-w-0" x-text="selectedItem.name" :title="selectedItem.name"></span>
+                    <span class="font-semibold text-slate-900 min-w-0 leading-snug line-clamp-3 [overflow-wrap:anywhere]" x-text="selectedItem.name" :title="selectedItem.name"></span>
                 </div>
             </template>
 

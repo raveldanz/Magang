@@ -25,6 +25,7 @@ class GroupDocumentBundleController extends Controller
     private const TYPES = [
         'cv' => ['column' => 'cv_path', 'label' => 'CV', 'field' => 'cv'],
         'identitas' => ['column' => 'id_card_path', 'label' => 'Kartu identitas', 'field' => 'id_card'],
+        'transkrip' => ['column' => 'transcript_path', 'label' => 'Transkrip', 'field' => 'transkrip'],
     ];
 
     public function __invoke(Request $request, InternshipGroup $group, string $type): JsonResponse|RedirectResponse
@@ -40,8 +41,10 @@ class GroupDocumentBundleController extends Controller
             abort_if($member->unit_id !== $group->unit_id, 403);
             $profile = $member->user?->studentProfile;
             $column = $config['column'];
-            if (! $member->$column && ! $profile?->$column
-                && ! (new ParticipantDocumentPolicy($profile?->isSchoolStudent() ?? false))->required($config['field'])) {
+            $policy = new ParticipantDocumentPolicy($profile?->isSchoolStudent() ?? false);
+            // Berkas tambahan (mis. transkrip) yang tidak ditampilkan untuk jalur anggota tidak ikut digabung.
+            if (! $policy->enabled($config['field'])
+                || (! $member->$column && ! $profile?->$column && ! $policy->required($config['field']))) {
                 continue;
             }
             $resolved = $this->resolveMemberFile($member, $config);

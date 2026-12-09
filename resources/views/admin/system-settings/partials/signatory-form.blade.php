@@ -19,11 +19,11 @@
         </div>
         <div>
             <label for="{{ $formId }}-position" class="{{ $label }}">Jabatan</label>
-            <input id="{{ $formId }}-position" type="text" name="position" value="{{ old('position', $row['position'] ?? '') }}" maxlength="150" required class="{{ $input }}">
+            <input id="{{ $formId }}-position" type="text" name="position" value="{{ old('position', $row['position'] ?? '') }}" maxlength="150" required placeholder="Contoh: Kepala Dinas Perpustakaan dan Kearsipan" class="{{ $input }}">
         </div>
         <div>
             <label for="{{ $formId }}-rank" class="{{ $label }}">Pangkat (opsional)</label>
-            <input id="{{ $formId }}-rank" type="text" name="rank" value="{{ old('rank', $row['rank'] ?? '') }}" maxlength="100" class="{{ $input }}">
+            <input id="{{ $formId }}-rank" type="text" name="rank" value="{{ old('rank', $row['rank'] ?? '') }}" maxlength="100" placeholder="Contoh: Pembina Utama Muda (IV/c)" class="{{ $input }}">
         </div>
         <div>
             <label for="{{ $formId }}-nip" class="{{ $label }}">NIP (opsional)</label>
@@ -31,7 +31,8 @@
         </div>
         <div class="sm:col-span-2">
             <label for="{{ $formId }}-mandate" class="{{ $label }}">Teks atas nama (opsional)</label>
-            <input id="{{ $formId }}-mandate" type="text" name="mandate_text" value="{{ old('mandate_text', $row['mandate_text'] ?? '') }}" maxlength="200" class="{{ $input }}">
+            <input id="{{ $formId }}-mandate" type="text" name="mandate_text" value="{{ old('mandate_text', $row['mandate_text'] ?? '') }}" maxlength="200" placeholder="Contoh: a.n. Kepala Dinas Perpustakaan dan Kearsipan Kota Surabaya" aria-describedby="{{ $formId }}-mandate-hint" class="{{ $input }}">
+            <p id="{{ $formId }}-mandate-hint" class="mt-1 text-xs text-slate-500">Ditulis di atas jabatan. Isi dengan kalimat atas nama, bukan nama pejabat.</p>
         </div>
         <div>
             <label for="{{ $formId }}-starts" class="{{ $label }}">Mulai bertugas</label>

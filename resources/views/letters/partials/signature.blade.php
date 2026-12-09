@@ -10,13 +10,19 @@
         'nip' => $signeeNip,
         'mandate' => null,
     ]);
-    $signatureUri = null;
-    $stampUri = null;
+    // Gambar dirapikan (latar transparan, tepi kosong dipangkas) lalu ukuran dan letaknya dihitung
+    // dari rasio aslinya, supaya tanda tangan utuh dan rapat dengan stempel.
+    $sigLayout = null;
     if ($sigMode !== 'tte_qr') {
         try {
             $signatureStore = app(\App\Services\Documents\SignatureImageStore::class);
-            $signatureUri = $signatureStore->dataUri($signer['signature_path']);
-            $stampUri = $signatureStore->dataUri($signer['stamp_path']);
+            $sigLayout = \App\Services\Documents\SignatureBlockLayout::compute(
+                $signatureStore->prepared($signer['signature_path']),
+                $signatureStore->prepared($signer['stamp_path']),
+                stampHeight: 76,
+                signatureHeight: 64,
+                maxSignatureWidth: 180,
+            );
         } catch (\Throwable $e) {
             report($e);
         }
@@ -65,12 +71,12 @@
             <div>{{ $signer['mandate'] }}</div>
 @endif
             <div style="font-weight: bold; text-transform: uppercase;">{{ $signer['position'] }},</div>
-            <div style="position: relative; width: 240px; height: 80px; margin: 0 auto;">
-@if ($signatureUri)
-                <img src="{{ $signatureUri }}" alt="Tanda tangan" style="position: absolute; left: 80px; top: 0; width: 150px; height: 80px; object-fit: contain;">
+            <div style="position: relative; width: {{ $sigLayout['width'] ?? 240 }}px; height: {{ max($sigLayout['height'] ?? 0, 40) }}px; margin: 2px auto;">
+@if (! empty($sigLayout['signature']))
+                <img src="{{ $sigLayout['signature']['uri'] }}" alt="Tanda tangan" style="position: absolute; left: {{ $sigLayout['signature']['left'] }}px; top: {{ $sigLayout['signature']['top'] }}px; width: {{ $sigLayout['signature']['width'] }}px; height: {{ $sigLayout['signature']['height'] }}px;">
 @endif
-@if ($stampUri)
-                <img src="{{ $stampUri }}" alt="Stempel" style="position: absolute; left: 20px; top: 0; width: 100px; height: 80px; object-fit: contain;">
+@if (! empty($sigLayout['stamp']))
+                <img src="{{ $sigLayout['stamp']['uri'] }}" alt="Stempel" style="position: absolute; left: {{ $sigLayout['stamp']['left'] }}px; top: {{ $sigLayout['stamp']['top'] }}px; width: {{ $sigLayout['stamp']['width'] }}px; height: {{ $sigLayout['stamp']['height'] }}px;">
 @endif
             </div>
             <div style="font-weight: bold; text-decoration: underline;">{{ $signer['name'] }}</div>

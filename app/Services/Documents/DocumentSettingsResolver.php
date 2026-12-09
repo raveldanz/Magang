@@ -108,7 +108,9 @@ class DocumentSettingsResolver
         $modeKey = $kind === 'sertifikat' ? 'dokumen.pengesahan.sertifikat' : 'dokumen.pengesahan.surat';
         $mode = $overrides[$modeKey] ?? Setting::get($modeKey);
 
-        $signatoryModel = Signatory::activeFor($kind, $date);
+        // Tanggal terbit lama (mis. sertifikat revisi) bisa jatuh sebelum pejabat saat ini mulai menjabat:
+        // pakai pejabat yang aktif hari ini agar dokumen yang belum sah tidak kehilangan tanda tangan dan stempel.
+        $signatoryModel = Signatory::activeFor($kind, $date) ?? Signatory::activeFor($kind, now());
         $signatory = $signatoryModel ? [
             'name' => $signatoryModel->name,
             'position' => $signatoryModel->position,

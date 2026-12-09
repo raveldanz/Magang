@@ -278,7 +278,7 @@
                                         {{ strtoupper(substr($student->name ?? 'M', 0, 2)) }}
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="font-bold text-base sm:text-sm text-slate-900 leading-snug break-words sm:truncate" title="{{ $student->name ?? '-' }}">{{ $student->name ?? '-' }}</p>
+                                        <p class="font-bold text-base sm:text-sm text-slate-900 leading-snug break-words sm:[overflow-wrap:anywhere]" title="{{ $student->name ?? '-' }}">{{ $student->name ?? '-' }}</p>
                                         @if($p->application?->group_id && $p->application?->group)
                                             <div class="mt-0.5">
                                                 <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
@@ -383,27 +383,27 @@
                                     
                                     <!-- Student Info -->
                                     <td class="py-4 px-4">
-                                        <div class="font-bold text-slate-900 text-xs sm:text-sm truncate" title="{{ $student->name ?? '-' }}">{{ $student->name ?? '-' }}</div>
+                                        <div class="font-bold text-slate-900 text-xs sm:text-sm [overflow-wrap:anywhere]" title="{{ $student->name ?? '-' }}">{{ $student->name ?? '-' }}</div>
                                         @if($p->application?->group_id && $p->application?->group)
-                                            <div class="mt-0.5 truncate">
+                                            <div class="mt-0.5 [overflow-wrap:anywhere]">
                                                 <span class="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                                                     Kelompok: {{ $p->application->group->name }} ({{ $p->application->role_in_group === 'leader' ? 'Ketua' : 'Anggota' }})
                                                 </span>
                                             </div>
                                         @endif
-                                        <div class="text-[11px] text-slate-500 font-medium truncate">NIM/NIS: {{ $profile?->nim ?? '-' }}</div>
-                                        <div class="text-[11px] text-slate-600 truncate">{{ $profile?->jurusan ?? '-' }}</div>
+                                        <div class="text-[11px] text-slate-500 font-medium [overflow-wrap:anywhere]">NIM/NIS: {{ $profile?->nim ?? '-' }}</div>
+                                        <div class="text-[11px] text-slate-600 [overflow-wrap:anywhere]">{{ $profile?->jurusan ?? '-' }}</div>
                                     </td>
 
                                     <!-- Placement Location -->
                                     <td class="py-4 px-4">
-                                        <div class="font-semibold text-slate-800 text-xs truncate" title="{{ $agency->agency_name ?? '-' }}">{{ $agency->agency_name ?? '-' }}</div>
-                                        <div class="text-[11px] text-slate-500 mt-0.5 truncate" title="{{ $unit->name ?? '-' }}">{{ $unit->name ?? '-' }}</div>
+                                        <div class="font-semibold text-slate-800 text-xs [overflow-wrap:anywhere]" title="{{ $agency->agency_name ?? '-' }}">{{ $agency->agency_name ?? '-' }}</div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5 [overflow-wrap:anywhere]" title="{{ $unit->name ?? '-' }}">{{ $unit->name ?? '-' }}</div>
                                     </td>
 
                                     <!-- Mentor Info -->
                                     <td class="py-4 px-4">
-                                        <div class="font-medium text-slate-800 text-xs truncate" title="{{ $mentor->name ?? 'Belum Ditugaskan' }}">{{ $mentor->name ?? 'Belum Ditugaskan' }}</div>
+                                        <div class="font-medium text-slate-800 text-xs [overflow-wrap:anywhere]" title="{{ $mentor->name ?? 'Belum Ditugaskan' }}">{{ $mentor->name ?? 'Belum Ditugaskan' }}</div>
                                         <div class="text-[11px] text-slate-500 mt-0.5">
                                             @if($nilaiDinas > 0)
                                                 <span class="text-emerald-700 font-semibold">Dinas: {{ number_format($nilaiDinas, 1) }}</span>

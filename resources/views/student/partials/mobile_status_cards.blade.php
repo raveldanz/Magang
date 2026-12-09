@@ -63,8 +63,8 @@
                             @if ($academicAdvisor)
                                 <p class="text-sm font-bold text-slate-800">{{ $academicAdvisor->name }}</p>
                                 <div class="text-xs text-slate-500 mt-0.5 space-y-0.5">
-                                    <p class="truncate font-mono">{{ $academicAdvisor->email }}</p>
-                                    <p class="truncate">{{ is_string($academicAdvisor->university) ? $academicAdvisor->university : ($academicAdvisor->universityRelation?->name ?? $academicAdvisor->university?->name ?? $univName ?? $profile->universitas) }}</p>
+                                    <p class="[overflow-wrap:anywhere] font-mono">{{ $academicAdvisor->email }}</p>
+                                    <p class="[overflow-wrap:anywhere]">{{ is_string($academicAdvisor->university) ? $academicAdvisor->university : ($academicAdvisor->universityRelation?->name ?? $academicAdvisor->university?->name ?? $univName ?? $profile->universitas) }}</p>
                                 </div>
                             @elseif ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                                 <p class="text-xs text-slate-600">Belum memilih pembimbing</p>
@@ -195,7 +195,7 @@
                                     <div class="flex items-center justify-between gap-1">
                                         <div class="flex items-center gap-1.5 min-w-0">
                                             <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-indigo-600 text-white shrink-0">Kelompok</span>
-                                            <span class="font-extrabold text-slate-900 truncate">{{ $application->group->name }}</span>
+                                            <span class="font-extrabold text-slate-900 [overflow-wrap:anywhere]">{{ $application->group->name }}</span>
                                         </div>
                                         <span class="text-[10px] font-bold text-indigo-800 shrink-0">{{ $application->role_in_group === 'leader' ? 'Ketua' : 'Anggota' }}</span>
                                     </div>

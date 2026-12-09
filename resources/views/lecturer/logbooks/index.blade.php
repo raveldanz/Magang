@@ -26,30 +26,30 @@
                 <div class="border-b border-slate-200">
                     <nav class="flex items-center w-full sm:space-x-6 sm:w-auto overflow-x-auto" aria-label="Tabs">
                         <a href="{{ route('lecturer.logbooks.index', array_merge(request()->except('status'), ['status' => ''])) }}"
-                           class="flex-1 sm:flex-initial min-h-[44px] py-3 px-1 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === '' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold' }}">
+                           class="shrink-0 whitespace-nowrap min-h-[44px] py-3 px-3 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === '' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold' }}">
                             <span class="sm:hidden">Semua</span>
                             <span class="hidden sm:inline">Semua Status</span>
                         </a>
                         <a href="{{ route('lecturer.logbooks.index', array_merge(request()->except('status'), ['status' => 'pending'])) }}"
-                           class="flex-1 sm:flex-initial min-h-[44px] py-3 px-1 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === 'pending' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold' }}">
+                           class="shrink-0 whitespace-nowrap min-h-[44px] py-3 px-3 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === 'pending' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold' }}">
                             <span class="sm:hidden">Menunggu</span>
                             <span class="hidden sm:inline">{{ \App\Enums\ReviewStatus::PENDING->description() }}</span>
                             <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $currStatus === 'pending' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600' }}">{{ $pendingCount }}</span>
                         </a>
                         <a href="{{ route('lecturer.logbooks.index', array_merge(request()->except('status'), ['status' => 'approved'])) }}"
-                           class="flex-1 sm:flex-initial min-h-[44px] py-3 px-1 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === 'approved' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold' }}">
+                           class="shrink-0 whitespace-nowrap min-h-[44px] py-3 px-3 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === 'approved' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold' }}">
                             <span>{{ \App\Enums\ReviewStatus::APPROVED->description() }}</span>
                             <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $currStatus === 'approved' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600' }}">{{ $approvedCount }}</span>
                         </a>
                         <a href="{{ route('lecturer.logbooks.index', array_merge(request()->except('status'), ['status' => 'rejected'])) }}"
-                           class="flex-1 sm:flex-initial min-h-[44px] py-3 px-1 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === 'rejected' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold' }}">
+                           class="shrink-0 whitespace-nowrap min-h-[44px] py-3 px-3 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === 'rejected' ? 'border-blue-600 text-blue-600 font-bold' : 'border-transparent text-slate-600 hover:text-slate-800 hover:border-slate-300 font-semibold' }}">
                             <span class="sm:hidden">Revisi</span> {{-- status-guard:ignore --}}
                             <span class="hidden sm:inline">{{ \App\Enums\ReviewStatus::REVISION->description() }}</span>
                             <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $currStatus === 'rejected' ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-600' }}">{{ $rejectedCount }}</span>
                         </a>
                         @if ($mentorApprovedPendingCount > 0 || $currStatus === 'mentor_approved')
                             <a href="{{ route('lecturer.logbooks.index', array_merge(request()->except('status'), ['status' => 'mentor_approved'])) }}"
-                               class="flex-1 sm:flex-initial min-h-[44px] py-3 px-1 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === 'mentor_approved' ? 'border-emerald-600 text-emerald-700 font-bold' : 'border-transparent text-emerald-700 hover:text-emerald-800 hover:border-emerald-300 font-semibold' }}">
+                               class="shrink-0 whitespace-nowrap min-h-[44px] py-3 px-3 border-b-2 text-xs sm:text-sm text-center flex items-center justify-center gap-1 sm:gap-2 transition cursor-pointer {{ $currStatus === 'mentor_approved' ? 'border-emerald-600 text-emerald-700 font-bold' : 'border-transparent text-emerald-700 hover:text-emerald-800 hover:border-emerald-300 font-semibold' }}">
                                 <span class="sm:hidden">Siap Setujui</span>
                                 <span class="hidden sm:inline">Siap Disetujui Pembimbing</span>
                                 <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $currStatus === 'mentor_approved' ? 'bg-emerald-200 text-emerald-800' : 'bg-emerald-100 text-emerald-700' }}">{{ $mentorApprovedPendingCount }}</span>

@@ -367,7 +367,7 @@
                                         {{-- Konten Informasi Kartu --}}
                                         <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
                                             <div class="space-y-2">
-                                                <div class="text-[11px] text-blue-600 font-bold uppercase tracking-wider line-clamp-1">
+                                                <div class="text-[11px] text-blue-600 font-bold uppercase tracking-wider leading-snug">
                                                     {{ $unit }}
                                                 </div>
                                                 {{-- Judul Proyek (Klik Langsung ke Detail) --}}
@@ -383,10 +383,10 @@
 
                                             <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2.5">
                                                 <div class="min-w-0">
-                                                    <div class="text-xs font-bold text-slate-800 truncate">
+                                                    <div class="text-xs font-bold text-slate-800 [overflow-wrap:anywhere]">
                                                         {{ $mhs->name ?? 'Peserta Magang' }}
                                                     </div>
-                                                    <div class="text-[11px] text-slate-500 font-medium truncate">
+                                                    <div class="text-[11px] text-slate-500 font-medium [overflow-wrap:anywhere]">
                                                         {{ $univ }}
                                                     </div>
                                                 </div>

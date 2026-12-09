@@ -43,10 +43,10 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::get('/admin/applications/{id}', [AdminApplicationController::class, 'show'])->name('admin.applications.show')->withoutMiddleware(['role:admin,super_admin'])->middleware('role:admin,super_admin,supervisor');
     Route::match(['put', 'patch'], '/admin/applications/{id}', [AdminApplicationController::class, 'updateStatus'])->name('admin.applications.updateStatus')->withoutMiddleware(['role:admin,super_admin'])->middleware('role:admin,super_admin,supervisor');
     Route::get('/admin/groups/{group}/documents/{type}', GroupDocumentBundleController::class)
-        ->whereIn('type', ['cv', 'identitas'])->name('admin.groups.documents')
+        ->whereIn('type', ['cv', 'identitas', 'transkrip'])->name('admin.groups.documents')
         ->withoutMiddleware(['role:admin,super_admin'])->middleware('role:admin,super_admin,supervisor');
     Route::get('/admin/groups/{group}/documents/{type}/{application}', [GroupDocumentBundleController::class, 'file'])
-        ->whereIn('type', ['cv', 'identitas'])->whereNumber('application')->name('admin.groups.documents.file')
+        ->whereIn('type', ['cv', 'identitas', 'transkrip'])->whereNumber('application')->name('admin.groups.documents.file')
         ->withoutMiddleware(['role:admin,super_admin'])->middleware('role:admin,super_admin,supervisor');
     Route::match(['put', 'patch'], '/admin/groups/{id}/status', [AdminApplicationController::class, 'updateGroupStatus'])->name('admin.groups.update_status');
     Route::get('/admin/applications/{id}/letter', [AdminApplicationController::class, 'downloadLetter'])->name('admin.applications.letter');

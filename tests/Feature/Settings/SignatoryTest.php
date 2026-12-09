@@ -84,6 +84,15 @@ class SignatoryTest extends TestCase
         $this->assertSame(0, Signatory::count());
     }
 
+    public function test_teks_atas_nama_tidak_boleh_berisi_nama_pejabat(): void
+    {
+        $this->actingAs($this->admin())->post(route('admin.system_settings.signatories.store'), $this->payload([
+            'mandate_text' => 'Dr. Contoh Pejabat, M.Si.',
+        ]))->assertSessionHasErrors('mandate_text');
+
+        $this->assertSame(0, Signatory::count());
+    }
+
     public function test_gambar_hanya_bisa_dibuka_super_admin(): void
     {
         Storage::fake('local');

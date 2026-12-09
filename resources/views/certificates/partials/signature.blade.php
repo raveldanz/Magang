@@ -11,13 +11,19 @@
         'mandate' => $theme->mandate_text ?? 'a.n. Kepala Dinas Perpustakaan dan Kearsipan Kota Surabaya',
     ]);
     $verifyUrl = $verifyUrl ?? null;
-    $signatureUri = null;
-    $stampUri = null;
+    // Gambar dirapikan (latar transparan, tepi kosong dipangkas) lalu ukuran dan letaknya dihitung
+    // dari rasio aslinya, supaya tanda tangan utuh dan rapat dengan stempel.
+    $sigLayout = null;
     if ($sigMode !== 'tte_qr') {
         try {
             $signatureStore = app(\App\Services\Documents\SignatureImageStore::class);
-            $signatureUri = $signatureStore->dataUri($signer['signature_path']);
-            $stampUri = $signatureStore->dataUri($signer['stamp_path']);
+            $sigLayout = \App\Services\Documents\SignatureBlockLayout::compute(
+                $signatureStore->prepared($signer['signature_path']),
+                $signatureStore->prepared($signer['stamp_path']),
+                stampHeight: 84,
+                signatureHeight: 72,
+                maxSignatureWidth: 210,
+            );
         } catch (\Throwable $e) {
             report($e);
         }
@@ -75,15 +81,20 @@
                 <!-- Pengesahan tanda tangan basah: stempel di kiri menimpa sebagian tanda tangan -->
                 <div class="font-cert-body text-black" data-signature-mode="{{ $sigMode }}" style="width: 480px; max-width: 95%; margin-top: 2px; text-align: center; line-height: 1.25;">
                     <div style="font-size: 15px; font-weight: bold;">{{ $signer['position'] }},</div>
-                    <div style="position: relative; width: 340px; height: 80px; margin: 0 auto;">
-@if ($signatureUri)
-                        <img src="{{ $signatureUri }}" alt="Tanda tangan" style="position: absolute; left: 130px; top: 0; width: 150px; height: 80px; object-fit: contain;">
+@php
+    $sigQr = $sigMode === 'gabungan' && ! empty($qrSvg);
+    $sigBoxWidth = ($sigLayout['width'] ?? 0) + ($sigQr ? 60 : 0);
+    $sigBoxHeight = max($sigLayout['height'] ?? 0, $sigQr ? 48 : 0, 40);
+@endphp
+                    <div style="position: relative; width: {{ $sigBoxWidth }}px; height: {{ $sigBoxHeight }}px; margin: 2px auto;">
+@if (! empty($sigLayout['signature']))
+                        <img src="{{ $sigLayout['signature']['uri'] }}" alt="Tanda tangan" style="position: absolute; left: {{ $sigLayout['signature']['left'] }}px; top: {{ $sigLayout['signature']['top'] + intdiv($sigBoxHeight - $sigLayout['height'], 2) }}px; width: {{ $sigLayout['signature']['width'] }}px; height: {{ $sigLayout['signature']['height'] }}px;">
 @endif
-@if ($stampUri)
-                        <img src="{{ $stampUri }}" alt="Stempel" style="position: absolute; left: 70px; top: 0; width: 100px; height: 80px; object-fit: contain;">
+@if (! empty($sigLayout['stamp']))
+                        <img src="{{ $sigLayout['stamp']['uri'] }}" alt="Stempel" style="position: absolute; left: {{ $sigLayout['stamp']['left'] }}px; top: {{ $sigLayout['stamp']['top'] + intdiv($sigBoxHeight - $sigLayout['height'], 2) }}px; width: {{ $sigLayout['stamp']['width'] }}px; height: {{ $sigLayout['stamp']['height'] }}px;">
 @endif
-@if ($sigMode === 'gabungan' && ! empty($qrSvg))
-                        <div class="qr-wrap" aria-label="QR Cek Keaslian" style="position: absolute; right: 0; top: 16px; width: 48px; height: 48px; background: #ffffff;">{!! $qrSvg !!}</div>
+@if ($sigQr)
+                        <div class="qr-wrap" aria-label="QR Cek Keaslian" style="position: absolute; right: 0; top: {{ intdiv($sigBoxHeight - 48, 2) }}px; width: 48px; height: 48px; background: #ffffff;">{!! $qrSvg !!}</div>
 @endif
                     </div>
                     <div style="font-size: 16px; font-weight: bold; text-decoration: underline;">{{ $signer['name'] }}</div>

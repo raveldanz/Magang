@@ -126,10 +126,10 @@
                                                 {{ strtoupper(substr($student?->name ?? 'M', 0, 1)) }}
                                             </div>
                                             <div class="min-w-0 max-w-[200px] lg:max-w-[240px]">
-                                                <div class="font-bold text-slate-900 text-sm leading-tight truncate" title="{{ $student?->name ?? '-' }}">
+                                                <div class="font-bold text-slate-900 text-sm leading-tight [overflow-wrap:anywhere]" title="{{ $student?->name ?? '-' }}">
                                                     {{ $student?->name ?? '-' }}
                                                 </div>
-                                                <div class="text-xs text-slate-600 font-mono mt-0.5 truncate" title="NIM/NIS: {{ $profile?->nim ?? '-' }} &bull; {{ $profile?->universitas ?? '-' }}">
+                                                <div class="text-xs text-slate-600 font-mono mt-0.5 [overflow-wrap:anywhere]" title="NIM/NIS: {{ $profile?->nim ?? '-' }} &bull; {{ $profile?->universitas ?? '-' }}">
                                                     NIM/NIS: {{ $profile?->nim ?? '-' }} &bull; {{ $profile?->universitas ?? '-' }}
                                                 </div>
                                             </div>
@@ -147,7 +147,7 @@
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200/80">
                                                     {{ $projectsCount }} Proyek
                                                 </span>
-                                                <span class="block text-xs text-slate-600 font-medium truncate max-w-[190px] mt-0.5" title="{{ $item->internshipProjects->first()->title ?? '' }}">
+                                                <span class="block text-xs text-slate-600 font-medium [overflow-wrap:anywhere] max-w-[190px] mt-0.5" title="{{ $item->internshipProjects->first()->title ?? '' }}">
                                                     {{ $item->internshipProjects->first()->title ?? '' }}
                                                 </span>
                                             </div>

@@ -55,9 +55,9 @@
                 <button type="button" 
                         @click="activeTab = 'students'; const u = new URL(window.location); u.searchParams.delete('tab'); window.history.replaceState({}, '', u);" 
                         :class="activeTab === 'students' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
-                        class="min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+                        class="min-h-[44px] sm:min-h-0 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                    <span>Daftar Peserta Magang dan Cetak</span>
+                    <span class="sm:hidden">Daftar Cetak</span><span class="hidden sm:inline">Daftar Peserta Magang dan Cetak</span>
                     <span class="ml-1.5 px-2 py-0.5 text-[10px] rounded-full" :class="activeTab === 'students' ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-600'">
                         {{ $applications->total() ?? 0 }}
                     </span>
@@ -66,9 +66,9 @@
                 <button type="button" 
                         @click="activeTab = 'settings'; const u = new URL(window.location); u.searchParams.set('tab', 'settings'); window.history.replaceState({}, '', u);" 
                         :class="activeTab === 'settings' ? 'bg-blue-600 text-white shadow-sm' : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'"
-                        class="min-h-[44px] sm:min-h-0 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 cursor-pointer">
+                        class="min-h-[44px] sm:min-h-0 px-4 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                    <span>Desain dan TTE Tahunan</span>
+                    <span class="sm:hidden">Desain Tahunan</span><span class="hidden sm:inline">Desain Sertifikat Tahunan</span>
                     <span class="inline-flex w-2 h-2 rounded-full bg-emerald-400"></span>
                 </button>
             </div>
@@ -259,7 +259,7 @@
                                                     Perlu Revisi
                                                 </span>
                                                 @if($cert->notes)
-                                                    <div class="text-[11px] text-rose-600 mt-1 max-w-[180px] mx-auto truncate font-medium" title="{{ $cert->notes }}">
+                                                    <div class="text-[11px] text-rose-600 mt-1 max-w-[220px] mx-auto [overflow-wrap:anywhere] font-medium" title="{{ $cert->notes }}">
                                                         "{{ $cert->notes }}"
                                                     </div>
                                                 @endif
@@ -380,8 +380,8 @@
                                                         <span class="flex-1" style="background-color: {{ $hex }};"></span>
                                                     @endforeach
                                                 </div>
-                                                <div class="text-[11px] font-bold text-slate-800 truncate">{{ $pr['label'] }}</div>
-                                                <div class="text-[9.5px] text-slate-500 truncate">{{ $pr['desc'] }}</div>
+                                                <div class="text-[11px] font-bold text-slate-800 [overflow-wrap:anywhere]">{{ $pr['label'] }}</div>
+                                                <div class="text-[9.5px] text-slate-500 [overflow-wrap:anywhere]">{{ $pr['desc'] }}</div>
                                             </button>
                                         @endforeach
                                     </div>
@@ -458,8 +458,8 @@
                                         </svg>
                                     </div>
                                     <div>
-                                        <h3 class="text-base font-bold text-slate-800">Pejabat Penandatangan TTE Resmi (BSrE/Dispusip)</h3>
-                                        <p class="text-[11px] text-slate-500">Tercetak otomatis di dalam kotak tanda tangan elektronik ber-QR Code di Halaman 1</p>
+                                        <h3 class="text-base font-bold text-slate-800">Pejabat Penandatangan Cadangan</h3>
+                                        <p class="text-[11px] text-slate-500">Dipakai bila belum ada pejabat aktif di Pengaturan Sistem, menu Dokumen, bagian Pejabat</p>
                                     </div>
                                 </div>
 
@@ -536,7 +536,7 @@
                                         value="full" 
                                         class="w-full sm:w-auto px-7 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-md transition transform active:scale-95 cursor-pointer flex items-center justify-center gap-2">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                                    <span>Simpan Pengaturan Tema dan TTE</span>
+                                    <span>Simpan Pengaturan Tema</span>
                                 </button>
                             </div>
 
@@ -605,18 +605,38 @@
                                         <div class="text-[6px] text-black italic pt-0.5">10 Agustus {{ $activeTheme->year ?? date('Y') }} s.d. 10 Oktober {{ $activeTheme->year ?? date('Y') }}</div>
                                     </div>
 
-                                    <!-- Mini TTE Box -->
-                                    <div class="relative z-10 flex flex-col items-center pb-0.5">
+                                    <!-- Mini blok pengesahan: pejabat dan mode mengikuti Pengaturan Sistem -->
+                                    @php
+                                        try {
+                                            $miniDoc = app(\App\Services\Documents\DocumentSettingsResolver::class)->current('sertifikat', now());
+                                        } catch (\Throwable $e) {
+                                            $miniDoc = \App\Services\Documents\DocumentSettings::legacy('sertifikat');
+                                        }
+                                        $miniSigner = $miniDoc->signer([
+                                            'name' => $activeTheme->signee_name ?? 'Dra. NOVELIJA, SH',
+                                            'position' => $activeTheme->signee_position ?? 'Sekretaris',
+                                            'rank' => null,
+                                            'nip' => null,
+                                            'mandate' => $activeTheme->mandate_text ?? 'a.n. Kepala Dinas Perpustakaan dan Kearsipan Kota Surabaya',
+                                        ]);
+                                        $miniMode = $miniDoc->signatureMode();
+                                        $miniCentral = $miniSigner['from_signatory'];
+                                    @endphp
+                                    <div class="relative z-10 flex flex-col items-center pb-0.5" data-central-signer="{{ $miniCentral ? '1' : '0' }}">
                                         <div class="text-[5.5px] text-black" id="prevCityDateText">{{ $activeTheme->city ?? 'Surabaya' }}, 27 Oktober {{ $activeTheme->year ?? date('Y') }}</div>
-                                        <div class="text-[5.5px] text-black" id="prevMandateText">{{ $activeTheme->mandate_text ?? 'a.n. Kepala Dinas Perpustakaan dan Kearsipan Kota Surabaya' }}</div>
-                                        <div class="mt-0.5 flex items-center gap-1.5 p-1 bg-white border border-black text-left w-48 shadow-2xs">
-                                            <div class="w-6 h-6 border border-slate-300 flex items-center justify-center shrink-0 bg-white">
-                                                <div class="w-2.5 h-2.5 bg-blue-600 rounded-2xs"></div>
-                                            </div>
+                                        <div class="text-[5.5px] text-black text-center" id="prevMandateText">{{ $miniSigner['mandate'] }}</div>
+                                        <div class="mt-0.5 flex items-center gap-1.5 p-1 bg-white text-left w-48 {{ $miniMode === 'basah' ? '' : 'border border-black shadow-2xs' }}">
+                                            @if ($miniMode === 'basah')
+                                                <div class="w-6 h-6 rounded-full border border-dashed border-violet-400 flex items-center justify-center shrink-0 text-[4px] text-violet-500 font-bold">CAP</div>
+                                            @else
+                                                <div class="w-6 h-6 border border-slate-300 flex items-center justify-center shrink-0 bg-white">
+                                                    <div class="w-2.5 h-2.5 bg-blue-600 rounded-2xs"></div>
+                                                </div>
+                                            @endif
                                             <div class="text-[5.5px] leading-tight text-black flex-1 font-sans">
-                                                <div class="text-[4.5px] text-slate-500">Ditandatangani secara elektronik:</div>
-                                                <div class="font-bold text-[6px] text-black" id="prevSigneeName">{{ $activeTheme->signee_name ?? 'Dra. NOVELIJA, SH' }}</div>
-                                                <div class="text-[4.5px] text-slate-600" id="prevSigneePos">{{ $activeTheme->signee_position ?? 'Sekretaris' }}</div>
+                                                <div class="text-[4.5px] text-slate-500">{{ match ($miniMode) { 'basah' => 'Tanda tangan dan stempel:', 'gabungan' => 'Tanda tangan basah dan TTE:', default => 'Ditandatangani secara elektronik:' } }}</div>
+                                                <div class="font-bold text-[6px] text-black" id="prevSigneeName">{{ $miniSigner['name'] }}</div>
+                                                <div class="text-[4.5px] text-slate-600" id="prevSigneePos">{{ $miniSigner['position'] }}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -681,7 +701,7 @@
                                                         <span class="px-1.5 py-0.5 rounded text-[9px] font-black bg-blue-600 text-white">AKTIF</span>
                                                     @endif
                                                 </div>
-                                                <div class="text-[10.5px] text-slate-500 mt-0.5 truncate">{{ $t->theme_name }}</div>
+                                                <div class="text-[10.5px] text-slate-500 mt-0.5 [overflow-wrap:anywhere]">{{ $t->theme_name }}</div>
                                             </div>
 
                                             <div class="flex items-center gap-1.5 shrink-0">
@@ -825,14 +845,18 @@
             var yr = document.getElementById('prevYearText');
             if (yr) yr.textContent = year;
 
-            var sn = document.getElementById('prevSigneeName');
-            if (sn) sn.textContent = signeeName;
+            // Pejabat aktif di Pengaturan Sistem dipakai lebih dulu; isian cadangan hanya tampil bila belum ada.
+            var central = document.querySelector('[data-central-signer="1"]');
+            if (!central) {
+                var sn = document.getElementById('prevSigneeName');
+                if (sn) sn.textContent = signeeName;
 
-            var sp = document.getElementById('prevSigneePos');
-            if (sp) sp.textContent = signeePos;
+                var sp = document.getElementById('prevSigneePos');
+                if (sp) sp.textContent = signeePos;
 
-            var md = document.getElementById('prevMandateText');
-            if (md) md.textContent = mandate;
+                var md = document.getElementById('prevMandateText');
+                if (md) md.textContent = mandate;
+            }
 
             var cd = document.getElementById('prevCityDateText');
             if (cd) cd.textContent = (city || 'Surabaya') + ', 27 Oktober ' + year;

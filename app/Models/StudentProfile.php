@@ -42,7 +42,8 @@ class StudentProfile extends Model
         $policy = new ParticipantDocumentPolicy($this->isSchoolStudent());
 
         return (! $policy->required('cv') || ! empty($this->cv_path))
-            && (! $policy->required('id_card') || ! empty($this->id_card_path));
+            && (! $policy->required('id_card') || ! empty($this->id_card_path))
+            && (! $policy->required('transkrip') || ! empty($this->transcript_path));
     }
 
     public function university()

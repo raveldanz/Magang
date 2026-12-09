@@ -491,7 +491,7 @@ class CertificateThemeWorkflowTest extends TestCase
         $response->assertSee('Unit Bidang Magang');
         $response->assertSee('Unit Bidang dan Kuota', false);
         $response->assertSee('Kelulusan dan Sertifikat', false);
-        $response->assertSee('Atur TTE dan Tema Sertifikat', false);
+        $response->assertSee('Atur Tema Sertifikat', false);
         $response->assertSee('Kelola Sertifikat');
     }
 }

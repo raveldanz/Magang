@@ -150,7 +150,7 @@
                                 @if($academicAdvisor)
                                     <div class="px-3 py-1.5 rounded-md font-medium flex items-center gap-1.5 bg-white/10 border border-white/20 text-white">
                                         <span class="text-blue-200">Pembimbing:</span>
-                                        <strong class="text-white truncate max-w-[200px]">{{ $academicAdvisor->name }}</strong>
+                                        <strong class="text-white [overflow-wrap:anywhere] max-w-[200px]">{{ $academicAdvisor->name }}</strong>
                                     </div>
                                 @endif
                             </div>
@@ -160,7 +160,7 @@
                         <div class="lg:col-span-4 w-full p-4 rounded-xl bg-white/10 border border-white/20 space-y-3">
                             <div class="flex items-center justify-between text-xs text-white">
                                 <span class="text-blue-200">Institusi</span>
-                                <span class="font-bold truncate max-w-[150px] text-right" title="{{ $univName ?? $profile->universitas ?? 'Kampus/Sekolah' }}">
+                                <span class="font-bold [overflow-wrap:anywhere] max-w-[150px] text-right" title="{{ $univName ?? $profile->universitas ?? 'Kampus/Sekolah' }}">
                                     {{ $univName ?? $profile->universitas ?? 'Kampus/Sekolah' }}
                                 </span>
                             </div>
@@ -609,7 +609,7 @@
                                         <div class="flex items-center gap-2">
                                             <x-status-badge :status="$application->status" />
                                         </div>
-                                        <p class="text-xs text-slate-500 mt-2 font-medium line-clamp-1">
+                                        <p class="text-xs text-slate-500 mt-2 font-medium line-clamp-2">
                                             {{ $application->unit->name ?? $application->unit->agencyProfile->agency_name ?? 'Program Magang' }}
                                         </p>
                                     @else
@@ -662,12 +662,12 @@
                                 </div>
                                 <div class="mt-2">
                                     @if ($academicAdvisor)
-                                        <p class="text-base font-bold text-slate-800 line-clamp-1" title="{{ $academicAdvisor->name }}">
+                                        <p class="text-base font-bold text-slate-800 line-clamp-2" title="{{ $academicAdvisor->name }}">
                                             {{ $academicAdvisor->name }}
                                         </p>
                                         <div class="text-xs text-slate-500 mt-1 space-y-0.5">
-                                            <p class="truncate"><span class="text-slate-400">Email:</span> <span class="font-mono text-slate-700">{{ $academicAdvisor->email }}</span></p>
-                                            <p class="truncate"><span class="text-slate-400">{{ $profile?->isSchoolStudent() ? 'Sekolah' : 'Kampus' }}:</span> <strong>{{ is_string($academicAdvisor->university) ? $academicAdvisor->university : ($academicAdvisor->universityRelation?->name ?? $academicAdvisor->university?->name ?? $univName ?? $profile->universitas) }}</strong></p>
+                                            <p class="[overflow-wrap:anywhere]"><span class="text-slate-400">Email:</span> <span class="font-mono text-slate-700">{{ $academicAdvisor->email }}</span></p>
+                                            <p class="[overflow-wrap:anywhere]"><span class="text-slate-400">{{ $profile?->isSchoolStudent() ? 'Sekolah' : 'Kampus' }}:</span> <strong>{{ is_string($academicAdvisor->university) ? $academicAdvisor->university : ($academicAdvisor->universityRelation?->name ?? $academicAdvisor->university?->name ?? $univName ?? $profile->universitas) }}</strong></p>
                                         </div>
                                     @elseif ($dplEnabled && $application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                                         <p class="text-sm font-semibold text-slate-700">Belum memilih pembimbing</p>
@@ -696,7 +696,7 @@
                             <div>
                                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Mentor Lapangan</p>
                                 <div class="mt-2">
-                                    <p class="text-base font-bold text-slate-800 line-clamp-1" title="{{ $mentor ? $mentor->name : 'Belum Diplot Dinas' }}">
+                                    <p class="text-base font-bold text-slate-800 line-clamp-2" title="{{ $mentor ? $mentor->name : 'Belum Diplot Dinas' }}">
                                         {{ $mentor ? $mentor->name : 'Belum Diplot Dinas' }}
                                     </p>
                                     <p class="text-xs text-slate-400 mt-1 leading-relaxed">
@@ -826,7 +826,7 @@
                                             @foreach($application->group->applications as $grpMember)
                                                 <div class="p-2 rounded-xl bg-white border border-indigo-100 flex items-center justify-between">
                                                     <div class="min-w-0">
-                                                        <div class="text-xs font-bold text-slate-900 truncate {{ $grpMember->id === $application->id ? 'text-indigo-700' : '' }}">
+                                                        <div class="text-xs font-bold text-slate-900 [overflow-wrap:anywhere] {{ $grpMember->id === $application->id ? 'text-indigo-700' : '' }}">
                                                             {{ $grpMember->user?->name }} {{ $grpMember->id === $application->id ? '(Anda)' : '' }}
                                                         </div>
                                                         <div class="text-[10px] text-slate-400 font-mono">{{ $grpMember->user?->studentProfile?->nim ?? '-' }}</div>
@@ -862,8 +862,6 @@
                 </div>
 
                 @include('student.partials.mobile_status_cards')
-
-            </div>
 
         </div>
     </div>

@@ -108,7 +108,7 @@
                         <div>
                             @if (auth()->user()->unit_id && ! auth()->user()->isSuperAdmin())
                                 <div class="w-full flex items-center px-3.5 h-10 bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold rounded-xl shadow-2xs">
-                                    <span class="truncate">Bidang: {{ auth()->user()->unit->name ?? 'Bidang Kerja' }}</span>
+                                    <span class="[overflow-wrap:anywhere]">Bidang: {{ auth()->user()->unit->name ?? 'Bidang Kerja' }}</span>
                                     <input type="hidden" name="unit_id" value="{{ auth()->user()->unit_id }}">
                                 </div>
                             @else
@@ -507,7 +507,7 @@
                                                     <!-- Baris 1: Nama Tim + Pill Button [👥 X Anggota ⌄] -->
                                                     <div class="flex items-center gap-1.5 min-w-0">
                                                         <a href="{{ route('admin.applications.show', $app->id) }}" 
-                                                           class="font-bold text-slate-900 text-xs sm:text-sm hover:text-indigo-600 transition leading-tight truncate" 
+                                                           class="font-bold text-slate-900 text-xs sm:text-sm hover:text-indigo-600 transition leading-tight [overflow-wrap:anywhere]" 
                                                            title="{{ $app->group->name }}">
                                                             {{ $app->group->name }}
                                                         </a>
@@ -527,7 +527,7 @@
                                                     </div>
 
                                                     <!-- Baris 2: Ketua: [Nama Ketua] • [Nama Universitas] -->
-                                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-tight truncate font-normal" 
+                                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-tight [overflow-wrap:anywhere] font-normal" 
                                                          title="Ketua: {{ $app->group->leader?->name ?? $app->user?->name ?? 'Peserta Magang' }} • {{ $app->user?->studentProfile?->universitas ?? '-' }}">
                                                         <span class="text-slate-600">Ketua: <span class="font-medium text-slate-700">{{ $app->group->leader?->name ?? $app->user?->name ?? 'Peserta Magang' }}</span></span>
                                                         <span class="text-slate-300 mx-1">•</span>
@@ -538,16 +538,16 @@
                                         </td>
                                         <td class="py-3.5 px-3 align-middle">
                                             <div class="space-y-0.5 max-w-[200px] sm:max-w-[240px]">
-                                                <div class="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate" title="{{ $app->unit->name ?? '-' }}">
+                                                <div class="font-bold text-slate-900 text-xs sm:text-sm leading-tight [overflow-wrap:anywhere]" title="{{ $app->unit->name ?? '-' }}">
                                                     {{ $app->unit->name ?? '-' }}
                                                 </div>
                                                 @if($app->placement?->mentor)
-                                                    <div class="text-[11px] text-slate-600 leading-tight truncate flex items-center gap-1" title="Mentor: {{ $app->placement->mentor->name }}">
+                                                    <div class="text-[11px] text-slate-600 leading-tight [overflow-wrap:anywhere] flex items-center gap-1" title="Mentor: {{ $app->placement->mentor->name }}">
                                                         <span class="text-slate-400 font-medium">Mentor:</span>
-                                                        <span class="text-slate-800 font-semibold truncate">{{ $app->placement->mentor->name }}</span>
+                                                        <span class="text-slate-800 font-semibold [overflow-wrap:anywhere]">{{ $app->placement->mentor->name }}</span>
                                                     </div>
                                                 @else
-                                                    <div class="text-[11px] text-amber-600 font-semibold italic leading-tight truncate">
+                                                    <div class="text-[11px] text-amber-600 font-semibold italic leading-tight [overflow-wrap:anywhere]">
                                                         Mentor belum ditetapkan
                                                     </div>
                                                 @endif
@@ -694,10 +694,10 @@
                                                     {{ strtoupper(substr($app->user?->name ?? 'M', 0, 1)) }}
                                                 </div>
                                                 <div class="min-w-0 max-w-[240px] sm:max-w-[280px]">
-                                                    <a href="{{ route('admin.applications.show', $app->id) }}" class="font-bold text-slate-900 text-xs sm:text-sm hover:text-blue-600 transition leading-tight truncate block" title="{{ $app->user?->name ?? 'Peserta Magang' }}">
+                                                    <a href="{{ route('admin.applications.show', $app->id) }}" class="font-bold text-slate-900 text-xs sm:text-sm hover:text-blue-600 transition leading-tight [overflow-wrap:anywhere] block" title="{{ $app->user?->name ?? 'Peserta Magang' }}">
                                                         {{ $app->user?->name ?? 'Peserta Magang' }}
                                                     </a>
-                                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-tight truncate" title="{{ $app->user?->studentProfile?->universitas ?? '-' }}{{ $app->user?->studentProfile?->jurusan ? ' • ' . $app->user?->studentProfile?->jurusan : '' }}">
+                                                    <div class="text-[11px] text-slate-500 mt-0.5 leading-tight [overflow-wrap:anywhere]" title="{{ $app->user?->studentProfile?->universitas ?? '-' }}{{ $app->user?->studentProfile?->jurusan ? ' • ' . $app->user?->studentProfile?->jurusan : '' }}">
                                                         <span class="font-medium text-slate-700">{{ $app->user?->studentProfile?->universitas ?? '-' }}</span>
                                                         @if($app->user?->studentProfile?->jurusan)
                                                             <span class="text-slate-300 mx-1">•</span>
@@ -709,16 +709,16 @@
                                         </td>
                                         <td class="py-3.5 px-3 align-middle">
                                             <div class="space-y-0.5 max-w-[200px] sm:max-w-[240px]">
-                                                <div class="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate" title="{{ $app->unit->name ?? '-' }}">
+                                                <div class="font-bold text-slate-900 text-xs sm:text-sm leading-tight [overflow-wrap:anywhere]" title="{{ $app->unit->name ?? '-' }}">
                                                     {{ $app->unit->name ?? '-' }}
                                                 </div>
                                                 @if($app->placement?->mentor)
-                                                    <div class="text-[11px] text-slate-600 leading-tight truncate flex items-center gap-1" title="Mentor: {{ $app->placement->mentor->name }}">
+                                                    <div class="text-[11px] text-slate-600 leading-tight [overflow-wrap:anywhere] flex items-center gap-1" title="Mentor: {{ $app->placement->mentor->name }}">
                                                         <span class="text-slate-400 font-medium">Mentor:</span>
-                                                        <span class="text-slate-800 font-semibold truncate">{{ $app->placement->mentor->name }}</span>
+                                                        <span class="text-slate-800 font-semibold [overflow-wrap:anywhere]">{{ $app->placement->mentor->name }}</span>
                                                     </div>
                                                 @else
-                                                    <div class="text-[11px] text-amber-600 font-semibold italic leading-tight truncate">
+                                                    <div class="text-[11px] text-amber-600 font-semibold italic leading-tight [overflow-wrap:anywhere]">
                                                         Mentor belum ditetapkan
                                                     </div>
                                                 @endif

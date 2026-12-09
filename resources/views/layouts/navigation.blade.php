@@ -396,7 +396,7 @@
                 <div x-data="{ profileOpen: false }" class="relative" @click.outside="profileOpen = false">
                     <button @click="profileOpen = !profileOpen" 
                             class="flex items-center gap-2.5 px-3 py-1.5 rounded-full border border-slate-200 hover:border-slate-300 bg-white transition cursor-pointer shadow-2xs">
-                        <span class="text-xs font-semibold text-slate-700 max-w-[140px] truncate">{{ Auth::user()->name ?? 'Pengguna' }}</span>
+                        <span class="text-xs font-semibold text-slate-700 max-w-[200px] leading-tight line-clamp-2 text-left" title="{{ Auth::user()->name ?? 'Pengguna' }}">{{ \Illuminate\Support\Str::before(Auth::user()->name ?? 'Pengguna', ',') }}</span>
                         @if($navAvatarLogo)
                             <div class="rounded-lg bg-white border border-slate-200 flex items-center justify-center shrink-0 overflow-hidden shadow-2xs" style="height: 28px; min-width: 28px; max-width: 52px; padding: 2px;">
                                 <img src="{{ $navAvatarLogo }}" alt="Logo" class="object-contain" style="height: 100%; width: auto; max-width: 100%;" onerror="this.onerror=null; this.src='{{ asset('images/logos/surabaya.png') }}';">
@@ -433,7 +433,7 @@
                                     </div>
                                 @endif
                                 <div class="overflow-hidden">
-                                    <div class="text-xs font-bold text-slate-900 truncate">{{ Auth::user()->name ?? 'User' }}</div>
+                                    <div class="text-xs font-bold text-slate-900 leading-snug [overflow-wrap:anywhere]">{{ Auth::user()->name ?? 'User' }}</div>
                                     <div class="text-[10px] font-semibold text-blue-600 tracking-wide">{{ Auth::user()->roleLabel() }}</div>
                                 </div>
                             </div>
@@ -706,7 +706,7 @@
                             </div>
                         @endif
                         <div class="min-w-0">
-                            <div class="text-xs font-bold text-slate-900 leading-tight truncate">{{ Auth::user()->name ?? 'Pengguna' }}</div>
+                            <div class="text-xs font-bold text-slate-900 leading-tight [overflow-wrap:anywhere]">{{ Auth::user()->name ?? 'Pengguna' }}</div>
                             <div class="text-[11px] font-semibold text-blue-600 truncate mt-0.5">{{ Auth::user()->roleLabel() }}</div>
                         </div>
                     </div>

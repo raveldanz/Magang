@@ -11,11 +11,11 @@
                 </p>
             </div>
 
-            <div class="flex items-center gap-3 shrink-0">
-                <form action="{{ route('notifications.mark_all_read') }}" method="POST" class="inline-flex items-center m-0 p-0">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 w-full sm:w-auto shrink-0">
+                <form action="{{ route('notifications.mark_all_read') }}" method="POST" class="flex sm:inline-flex items-center m-0 p-0 w-full sm:w-auto">
                     @csrf
                     <button type="submit" 
-                            class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold shadow-2xs transition cursor-pointer"
+                            class="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-2 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold shadow-2xs transition cursor-pointer"
                             style="height: 38px !important; min-height: 38px !important; max-height: 38px !important; line-height: 1 !important; box-sizing: border-box !important;">
                         <svg class="w-4 h-4 text-slate-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" /></svg>
                         <span>Tandai Semua Dibaca</span>
@@ -23,7 +23,7 @@
                 </form>
 
                 <a href="{{ route('feedbacks.create') }}" 
-                   class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md transition cursor-pointer"
+                   class="w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-md transition cursor-pointer"
                    style="height: 38px !important; min-height: 38px !important; max-height: 38px !important; line-height: 1 !important; box-sizing: border-box !important; background-color: #2563eb !important; color: #ffffff !important;">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
                     <span>Kirim Laporan Kendala</span>

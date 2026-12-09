@@ -680,7 +680,9 @@ class ApplicationController extends Controller
                     $sibCv = $sibProfile?->cv_path ?: $sibling->cv_path;
                     $sibIdCard = $sibProfile?->id_card_path ?: $sibling->id_card_path;
                     $siblingPolicy = new ParticipantDocumentPolicy($sibProfile?->isSchoolStudent() ?? false);
-                    if ((! $sibCv && $siblingPolicy->required('cv')) || (! $sibIdCard && $siblingPolicy->required('id_card'))) {
+                    $sibTranscript = $sibProfile?->transcript_path ?: $sibling->transcript_path;
+                    if ((! $sibCv && $siblingPolicy->required('cv')) || (! $sibIdCard && $siblingPolicy->required('id_card'))
+                        || (! $sibTranscript && $siblingPolicy->required('transkrip'))) {
                         throw ValidationException::withMessages(['anggota' => "Berkas pribadi wajib milik {$sibling->user->name} perlu dilengkapi di Profil Saya."]);
                     }
                     $sibProposal = $newProposalPath ?: ($sibling->proposal_letter_path ?: $finalProposalPath);
@@ -748,6 +750,30 @@ class ApplicationController extends Controller
         foreach (array_filter($documents) as $type => $path) {
             $application->documents()->updateOrCreate(['document_type' => $type], ['file_path' => $path]);
         }
+
+        $this->saveTranscript($application);
+    }
+
+    /**
+     * Transkrip ikut terlampir hanya bila ditampilkan untuk jalur peserta (Pengaturan Sistem). Berkas
+     * diambil dari profil peserta, sama seperti CV dan kartu identitas.
+     */
+    private function saveTranscript(Application $application): void
+    {
+        $profile = $application->user?->studentProfile;
+        if (! $profile || ! (new ParticipantDocumentPolicy($profile->isSchoolStudent()))->enabled('transkrip')) {
+            return;
+        }
+
+        $path = $profile->transcript_path ?: $application->transcript_path;
+        if (! $path) {
+            return;
+        }
+
+        if ($application->transcript_path !== $path) {
+            $application->update(['transcript_path' => $path]);
+        }
+        $application->documents()->updateOrCreate(['document_type' => Application::TRANSCRIPT_DOCUMENT], ['file_path' => $path]);
     }
 
     /** Simpan dua unggahan terpisah; bersihkan berkas baru jika transaksi batal. */

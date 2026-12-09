@@ -166,19 +166,37 @@
                     @php
                         $certYear = $placement->application?->end_date ? \Carbon\Carbon::parse($placement->application->end_date)->format('Y') : date('Y');
                         $certTheme = \App\Models\CertificateTheme::getActive((int)$certYear);
-                        $signeeName = $certTheme->signee_name ?: ($agency->signee_name ?? '-');
-                        $signeePos = $certTheme->signee_position ?: ($agency->signee_position ?? '-');
+                        // Pejabat dan cara pengesahan mengikuti salinan dokumen (Pengaturan Sistem), sama dengan sertifikatnya.
+                        $verifySigner = $doc->signer([
+                            'name' => $certTheme->signee_name ?: ($agency->signee_name ?? '-'),
+                            'position' => $certTheme->signee_position ?: ($agency->signee_position ?? '-'),
+                            'rank' => null,
+                            'nip' => null,
+                            'mandate' => null,
+                        ]);
+                        $signeeName = $verifySigner['name'] ?: '-';
+                        $signeePos = $verifySigner['position'] ?: '-';
+                        $verifyMode = $doc->signatureMode();
+                        $verifyModeLabel = match ($verifyMode) {
+                            'basah' => 'Tanda tangan dan stempel basah',
+                            'gabungan' => 'Tanda tangan basah dan TTE',
+                            default => 'TTE BSrE Terverifikasi',
+                        };
                     @endphp
                     <div class="vrow">
                         <dt class="vlabel">Pejabat Pengesah</dt>
-                        <dd class="vvalue">{{ $signeeName }}<span class="vsub">{{ $signeePos }} (TTE BSrE Terverifikasi)</span></dd>
+                        <dd class="vvalue">{{ $signeeName }}<span class="vsub">{{ $signeePos }} ({{ $verifyModeLabel }})</span></dd>
                     </div>
                 </dl>
             </div>
 
             <!-- Footer Keamanan -->
             <div class="mt-8 pt-4 border-t border-slate-100 text-center text-xs text-slate-500 space-y-2">
-                <p>Dokumen ini telah divalidasi secara elektronik menggunakan Tanda Tangan Elektronik Balai Sertifikasi Elektronik (BSrE).</p>
+                @if (($verifyMode ?? 'tte_qr') === 'basah')
+                    <p>Data di atas sesuai dengan arsip resmi. Sertifikat disahkan dengan tanda tangan dan stempel pejabat.</p>
+                @else
+                    <p>Dokumen ini telah divalidasi secara elektronik menggunakan Tanda Tangan Elektronik Balai Sertifikasi Elektronik (BSrE).</p>
+                @endif
                 <p class="font-semibold text-slate-600">© {{ date('Y') }} {{ $agencyName }} {{ $govName }}</p>
                 <div class="pt-1">
                     <a href="{{ url('/') }}" class="inline-flex items-center justify-center min-h-[40px] px-3 text-xs font-bold text-blue-600 hover:text-blue-800 rounded-xl hover:bg-blue-50/70 transition">

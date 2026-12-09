@@ -489,6 +489,9 @@ class Application extends Model
     /** Status pengajuan yang menempati kuota divisi */
     public const QUOTA_STATUSES = ['accepted', 'active'];
 
+    /** Jenis dokumen (application_documents.document_type) untuk transkrip nilai atau rapor. */
+    public const TRANSCRIPT_DOCUMENT = 'Transkrip Nilai';
+
     /**
      * Pengajuan yang sedang menempati kuota divisi: diterima/aktif dan masa magangnya belum berakhir.
      */

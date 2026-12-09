@@ -114,7 +114,7 @@
                                         {{ strtoupper(substr($student->name ?? 'M', 0, 2)) }}
                                     </div>
                                     <div class="min-w-0">
-                                        <p class="font-bold text-base sm:text-sm text-slate-900 leading-snug break-words sm:truncate" title="{{ $student->name ?? '-' }}">{{ $student->name ?? '-' }}</p>
+                                        <p class="font-bold text-base sm:text-sm text-slate-900 leading-snug break-words sm:[overflow-wrap:anywhere]" title="{{ $student->name ?? '-' }}">{{ $student->name ?? '-' }}</p>
                                         @if($placement->application?->group_id && $placement->application?->group)
                                             <div class="mt-0.5">
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
@@ -122,7 +122,7 @@
                                                 </span>
                                             </div>
                                         @endif
-                                        <p class="text-sm sm:text-xs text-slate-500 mt-0.5 break-words sm:truncate" title="{{ $profile->nim ?? '-' }} &bull; {{ $profile->major ?? $profile->jurusan ?? '-' }}">{{ $profile->nim ?? '-' }} &bull; {{ $profile->major ?? $profile->jurusan ?? '-' }}</p>
+                                        <p class="text-sm sm:text-xs text-slate-500 mt-0.5 break-words sm:[overflow-wrap:anywhere]" title="{{ $profile->nim ?? '-' }} &bull; {{ $profile->major ?? $profile->jurusan ?? '-' }}">{{ $profile->nim ?? '-' }} &bull; {{ $profile->major ?? $profile->jurusan ?? '-' }}</p>
                                     </div>
                                 </div>
                                 <div class="shrink-0">
@@ -237,20 +237,20 @@
                                 @endphp
                                 <tr class="hover:bg-slate-50/75 transition-colors">
                                     <td class="py-4 px-4">
-                                        <div class="font-bold text-slate-900 leading-snug truncate" title="{{ $student->name ?? '-' }}">{{ $student->name ?? '-' }}</div>
+                                        <div class="font-bold text-slate-900 leading-snug [overflow-wrap:anywhere]" title="{{ $student->name ?? '-' }}">{{ $student->name ?? '-' }}</div>
                                         @if($placement->application?->group_id && $placement->application?->group)
-                                            <div class="mt-0.5 truncate">
+                                            <div class="mt-0.5 [overflow-wrap:anywhere]">
                                                 <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
                                                     Kelompok: {{ $placement->application->group->name }} ({{ $placement->application->role_in_group === 'leader' ? 'Ketua' : 'Anggota' }})
                                                 </span>
                                             </div>
                                         @endif
-                                        <div class="text-xs text-slate-500 mt-0.5 truncate">NIM/NIS: {{ $profile->nim ?? '-' }} &bull; {{ $profile->major ?? $profile->jurusan ?? '-' }}</div>
+                                        <div class="text-xs text-slate-500 mt-0.5 [overflow-wrap:anywhere]">NIM/NIS: {{ $profile->nim ?? '-' }} &bull; {{ $profile->major ?? $profile->jurusan ?? '-' }}</div>
                                     </td>
 
                                     <td class="py-4 px-4">
-                                        <div class="text-xs font-semibold text-slate-800 truncate" title="{{ $agency->agency_name ?? '-' }}">{{ $agency->agency_name ?? '-' }}</div>
-                                        <div class="text-xs text-slate-600 mt-0.5 truncate" title="{{ $unit->name ?? '-' }}">{{ $unit->name ?? '-' }}</div>
+                                        <div class="text-xs font-semibold text-slate-800 [overflow-wrap:anywhere]" title="{{ $agency->agency_name ?? '-' }}">{{ $agency->agency_name ?? '-' }}</div>
+                                        <div class="text-xs text-slate-600 mt-0.5 [overflow-wrap:anywhere]" title="{{ $unit->name ?? '-' }}">{{ $unit->name ?? '-' }}</div>
                                     </td>
 
                                     <td class="py-4 px-3 text-center">
