@@ -11,6 +11,7 @@ use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
 use App\Rules\EducationEmail;
+use App\Services\Accounts\AccountSafety;
 use App\Services\AdvisorApprovalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -167,6 +168,11 @@ class UserController extends Controller
             $query->where('status', $accountStatus->value);
         }
 
+        // Filter akun penting (tanda Dilindungi)
+        if ($request->boolean('dilindungi')) {
+            $query->where('is_protected', true);
+        }
+
         // Filter Unit / Bidang Dinas
         $selectedUnit = null;
         if ($request->filled('unit_id')) {
@@ -252,7 +258,7 @@ class UserController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => ['required', 'email', 'max:255', 'unique:users,email', new EducationEmail((string) $request->input('role'))],
-            'role' => 'required|in:'.($this->currentUserIsSuperAdmin() ? 'admin,supervisor,mentor,dosen,universitas,mahasiswa' : 'admin,mentor,mahasiswa'),
+            'role' => 'required|in:'.($this->currentUserIsSuperAdmin() ? 'admin,supervisor,mentor,dosen,universitas,mahasiswa,super_admin' : 'admin,mentor,mahasiswa'),
             'password' => 'nullable|string|min:6',
             'agency_profile_id' => 'nullable|exists:agency_profiles,id',
             'university_id' => 'nullable|exists:universities,id',
@@ -375,6 +381,17 @@ class UserController extends Controller
 
         if (! $isSuperAdmin && Auth::user()->unit_id) {
             $updateData['unit_id'] = Auth::user()->unit_id;
+        }
+
+        // Pengaman akun penting: diri sendiri, akun Dilindungi, Super Admin terakhir,
+        // serta Admin Dinas/Atasan aktif terakhir per instansi.
+        $blocked = app(AccountSafety::class)->changeBlockReason($user, Auth::user(), [
+            'role' => $updateData['role'],
+            'agency_profile_id' => $updateData['agency_profile_id'],
+            'status' => $updateData['status'],
+        ]);
+        if ($blocked !== null) {
+            return redirect()->back()->withInput()->with('error', $blocked);
         }
 
         if ($request->filled('password')) {
@@ -505,14 +522,9 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $this->authorizeManageUser($user);
 
-        // Proteksi: tidak bisa hapus diri sendiri
-        if ($user->id === $currentUser->id) {
-            return redirect()->back()->with('error', 'Tidak dapat menghapus akun Anda sendiri.');
-        }
-
-        // Proteksi: tidak bisa hapus Super Admin
-        if ($user->role === 'super_admin') {
-            return redirect()->back()->with('error', 'Akun Super Admin tidak dapat dihapus.');
+        // Proteksi: diri sendiri, akun Dilindungi, Super Admin, serta Admin Dinas/Atasan aktif terakhir
+        if ($blocked = app(AccountSafety::class)->deleteBlockReason($user, $currentUser)) {
+            return redirect()->back()->with('error', $blocked);
         }
 
         // Proteksi: tidak bisa hapus Admin Sistem (admin tanpa agency_profile_id)
@@ -586,7 +598,17 @@ class UserController extends Controller
         $deletedNames = [];
         $skippedNames = [];
 
+        $safety = app(AccountSafety::class);
+
         foreach ($users as $user) {
+            // Proteksi akun penting: akun Dilindungi dan Admin Dinas/Atasan aktif terakhir dilewati
+            if ($safety->deleteBlockReason($user, $currentUser) !== null) {
+                $skippedCount++;
+                $skippedNames[] = $user->name;
+
+                continue;
+            }
+
             // Proteksi arsip: akun dengan riwayat magang (pengajuan, bimbingan mentor/pembimbing/dosen) dilewati
             if ($user->hasInternshipHistory()) {
                 $skippedCount++;
@@ -610,9 +632,36 @@ class UserController extends Controller
 
         $message = "Berhasil menghapus {$deletedCount} akun pengguna.";
         if ($skippedCount > 0) {
-            $message .= " Namun {$skippedCount} akun dilewati karena memiliki relasi data magang/penempatan aktif (".implode(', ', array_slice($skippedNames, 0, 3)).').';
+            $message .= " Namun {$skippedCount} akun dilewati karena dilindungi, merupakan akun kunci instansi, atau menyimpan riwayat magang (".implode(', ', array_slice($skippedNames, 0, 3)).').';
 
             return redirect()->back()->with('warning', $message);
+        }
+
+        return redirect()->back()->with('success', $message);
+    }
+
+    /**
+     * Pasang atau lepas tanda Dilindungi. Hanya Super Admin.
+     */
+    public function toggleProtection(Request $request, $id)
+    {
+        $this->ensureSuperAdmin('Hanya Super Admin yang dapat mengubah tanda Dilindungi.');
+
+        $user = User::findOrFail($id);
+        $protect = ! $user->is_protected;
+        $user->forceFill(['is_protected' => $protect])->save();
+
+        AuditLog::record($protect ? 'USER_PROTECT' : 'USER_UNPROTECT', 'User', $user->id, [
+            'name' => $user->name,
+            'role' => $user->role,
+        ]);
+
+        $message = $protect
+            ? "Akun '{$user->name}' sekarang Dilindungi: tidak bisa dihapus, diubah perannya, dipindah instansi, atau dinonaktifkan."
+            : "Tanda Dilindungi pada akun '{$user->name}' dilepas.";
+
+        if ($safeReturn = $this->safeReturnTo($request->return_to)) {
+            return redirect($safeReturn)->with('success', $message);
         }
 
         return redirect()->back()->with('success', $message);

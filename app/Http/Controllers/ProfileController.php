@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Services\Accounts\AccountSafety;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -72,6 +73,11 @@ class ProfileController extends Controller
         // Blokir jika yang mencoba menghapus akun adalah Admin
         if (in_array($user->role, ['admin', 'super_admin'])) {
             return back()->with('error', 'Akun Administrator tidak dapat dihapus secara mandiri demi keamanan sistem.');
+        }
+
+        // Akun Dilindungi dan Atasan/Admin Dinas aktif terakhir di instansinya tidak boleh hilang.
+        if (app(AccountSafety::class)->deleteBlockReason($user, null) !== null) {
+            return back()->with('error', 'Akun ini termasuk akun penting instansi sehingga tidak dapat dihapus secara mandiri. Hubungi Super Admin bila akun memang perlu ditutup.');
         }
 
         if ($user->hasInternshipHistory()) {

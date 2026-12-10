@@ -8,6 +8,8 @@ use App\Http\Requests\Admin\Settings\ReviewSettingsRequest;
 use App\Http\Requests\Admin\Settings\StoreSettingsRequest;
 use App\Models\InstitutionSyncRun;
 use App\Models\SystemSettingRevision;
+use App\Models\User;
+use App\Services\Accounts\SampleDataCleaner;
 use App\Services\Security\DatabaseBackups;
 use App\Services\Security\PersonalFileRetention;
 use App\Services\Settings\SettingsPage;
@@ -167,6 +169,8 @@ class SystemSettingsController extends Controller
             'retentionPreview' => $retention->preview($cutoff),
             'backupsEnabled' => $backups->enabled(),
             'backups' => array_slice($backups->all(), 0, 30),
+            'protectedCount' => User::where('is_protected', true)->count(),
+            'sampleCandidateCount' => app(SampleDataCleaner::class)->candidates(auth()->user())->count(),
         ];
     }
 

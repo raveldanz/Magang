@@ -10,6 +10,7 @@ use App\Models\Placement;
 use App\Models\University;
 use App\Models\User;
 use App\Rules\EducationEmail;
+use App\Services\Accounts\AccountSafety;
 use App\Services\Admin\UniversityManagementService;
 use App\Services\MasterUniversityService;
 use App\Services\UniversityHubService;
@@ -460,6 +461,11 @@ class UniversityController extends Controller
             return redirect()->back()->with('error', "Gagal menghapus: Terdapat {$activeDosenCount} pembimbing dari {$univ->name} yang sedang membimbing peserta magang aktif.");
         }
 
+        // Akun admin kampus ikut terhapus bersama data kampus: tolak bila ada yang Dilindungi.
+        if (User::where('university_id', $univ->id)->where('is_protected', true)->exists()) {
+            return redirect()->back()->with('error', "Gagal menghapus: {$univ->name} memiliki akun yang ditandai Dilindungi. Lepas tandanya lebih dulu bila kampus ini memang perlu dihapus.");
+        }
+
         $name = $univ->name;
 
         \DB::transaction(function () use ($univ) {
@@ -593,6 +599,11 @@ class UniversityController extends Controller
                     ->orWhere('university', $university->name);
             })
             ->findOrFail($dosenId);
+
+        if ($blocked = app(AccountSafety::class)->deleteBlockReason($dosen, auth()->user())) {
+            return redirect()->route('admin.universities.show', ['university' => $university->id, 'tab' => 'dosen'])
+                ->with('error', $blocked);
+        }
 
         // Periksa riwayat bimbingan (aktif maupun alumni): placements.academic_advisor_id ON DELETE SET NULL
         // akan mengosongkan nama DPL pada arsip nilai & sertifikat alumni.

@@ -66,6 +66,9 @@
                         @if ($category['slug'] === 'pendaftaran' && $tab['slug'] === 'bidang-durasi')
                             <a href="{{ route('admin.units.index') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-blue-700 underline">Kelola kuota dan penerimaan per bidang</a>
                         @endif
+                        @if ($category['slug'] === 'keamanan' && $tab['slug'] === 'akun')
+                            <a href="#akun-peran" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-blue-700 underline">Tambah akun per peran, lindungi akun penting, dan bersihkan data contoh</a>
+                        @endif
                         @if ($category['slug'] === 'identitas' && $tab['slug'] === 'instansi')
                             <a href="{{ route('admin.agency_profile.edit') }}" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-blue-700 underline">Buka profil instansi</a>
                         @endif

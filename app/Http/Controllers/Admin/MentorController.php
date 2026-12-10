@@ -9,6 +9,8 @@ use App\Models\AuditLog;
 use App\Models\Placement;
 use App\Models\Unit;
 use App\Models\User;
+use App\Services\Accounts\AccountSafety;
+use App\Services\Accounts\SupervisionTransfer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -147,7 +149,42 @@ class MentorController extends Controller
             ? Unit::where('id', $user->unit_id)->get()
             : Unit::when($currentAgency, fn ($q) => $q->where('agency_profile_id', $currentAgency->id))->orderBy('name')->get();
 
-        return view('admin.mentors.edit', compact('mentor', 'agencies', 'currentAgency', 'units', 'isSuperAdmin'));
+        $transfer = app(SupervisionTransfer::class);
+        $runningPlacements = $transfer->runningPlacements($mentor);
+        $transferCandidates = $runningPlacements->isNotEmpty() ? $transfer->candidates($mentor, $user) : collect();
+
+        return view('admin.mentors.edit', compact('mentor', 'agencies', 'currentAgency', 'units', 'isSuperAdmin', 'runningPlacements', 'transferCandidates'));
+    }
+
+    /**
+     * Pindahkan semua peserta yang masih berjalan ke mentor lain (mentor pindah tugas, pensiun, atau cuti).
+     */
+    public function transferStudents(Request $request, $id)
+    {
+        $user = Auth::user();
+        $mentor = User::whereIn('role', ['mentor', 'pembimbing'])->findOrFail($id);
+
+        if (! $user->isSuperAdmin() && $mentor->agency_profile_id !== $user->agency_profile_id) {
+            abort(403, 'Anda tidak memiliki hak akses memindahkan peserta mentor dinas lain.');
+        }
+        if (! $user->isSuperAdmin() && $user->unit_id && $mentor->unit_id !== $user->unit_id) {
+            abort(403, 'Anda tidak memiliki hak akses memindahkan peserta mentor bidang lain.');
+        }
+
+        $request->validate(['target_mentor_id' => ['required', 'integer']], [
+            'target_mentor_id.required' => 'Pilih mentor tujuan.',
+        ]);
+        $target = User::findOrFail((int) $request->input('target_mentor_id'));
+
+        try {
+            $moved = app(SupervisionTransfer::class)->transfer($mentor, $target, $user);
+        } catch (\InvalidArgumentException $e) {
+            return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        return redirect()->route('admin.mentors.edit', $mentor->id)->with('success', $moved > 0
+            ? "{$moved} peserta dipindahkan dari {$mentor->name} ke {$target->name}. Riwayat peserta yang sudah selesai tetap atas nama {$mentor->name}."
+            : 'Tidak ada peserta berjalan yang perlu dipindahkan.');
     }
 
     public function update(Request $request, $id)
@@ -228,6 +265,10 @@ class MentorController extends Controller
 
         if (! $isSuperAdmin && $user->unit_id && $mentor->unit_id !== $user->unit_id) {
             abort(403, 'Anda tidak memiliki hak akses menghapus mentor bidang lain.');
+        }
+
+        if ($blocked = app(AccountSafety::class)->deleteBlockReason($mentor, $user)) {
+            return redirect()->back()->with('error', $blocked);
         }
 
         // Cek riwayat bimbingan (aktif maupun alumni): placements.mentor_id ON DELETE SET NULL

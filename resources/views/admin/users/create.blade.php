@@ -84,8 +84,12 @@
                                 @if(auth()->user()->isSuperAdmin())
                                     <option value="dosen">Pembimbing</option>
                                     <option value="universitas">Admin Kampus/Sekolah</option>
+                                    <option value="super_admin">Super Admin (pengelola seluruh sistem)</option>
                                 @endif
                             </select>
+                            <p x-show="selectedRole === 'super_admin'" x-cloak class="mt-1.5 text-[11px] text-amber-700">
+                                Super Admin bisa mengubah semua data dan pengaturan. Sebaiknya ada minimal dua Super Admin supaya sistem tetap bisa dikelola bila satu akun lupa password.
+                            </p>
                         </div>
 
                         <div>

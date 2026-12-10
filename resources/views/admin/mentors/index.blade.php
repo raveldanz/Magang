@@ -167,7 +167,7 @@
                                                         role: 'MENTOR LAPANGAN'
                                                     })" 
                                                     class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-amber-50 border-amber-200 text-amber-600 hover:bg-amber-600 hover:text-white" 
-                                                    title="Reset password ke default: password">
+                                                    title="Atur ulang password (password sementara acak, tampil sekali)">
                                                 Reset
                                             </button>
 

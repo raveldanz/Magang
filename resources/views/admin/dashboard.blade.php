@@ -207,6 +207,33 @@
             </div>
         @endif
 
+        @if($isSuperAdmin && !empty($maintenanceItems))
+            @php
+                $maintenanceUrgent = collect($maintenanceItems)->where('level', '!=', 'info')->count();
+            @endphp
+            <details class="bg-white border-l-4 {{ $maintenanceUrgent ? 'border-amber-500' : 'border-slate-300' }} rounded-2xl shadow-xs" @if($maintenanceUrgent) open @endif>
+                <summary class="p-5 cursor-pointer min-h-[44px]">
+                    <span class="font-bold text-slate-900 text-sm">Perawatan sistem</span>
+                    <span class="ml-1 text-xs text-slate-500">{{ $maintenanceUrgent ? $maintenanceUrgent.' perlu ditindaklanjuti' : 'tidak ada yang mendesak' }}, {{ count($maintenanceItems) }} catatan</span>
+                </summary>
+                <ul class="px-5 pb-5 space-y-3">
+                    @foreach($maintenanceItems as $item)
+                        <li class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
+                            <span class="shrink-0 self-start px-2 py-0.5 rounded-md text-[11px] font-bold {{ ['bahaya' => 'bg-rose-100 text-rose-800', 'perhatian' => 'bg-amber-100 text-amber-800', 'info' => 'bg-slate-100 text-slate-700'][$item['level']] }}">{{ ['bahaya' => 'Segera', 'perhatian' => 'Perhatian', 'info' => 'Info'][$item['level']] }}</span>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-sm font-semibold text-slate-900 [overflow-wrap:anywhere]">{{ $item['title'] }}</p>
+                                <p class="text-xs text-slate-600 mt-0.5">{{ $item['detail'] }}</p>
+                            </div>
+                            @if($item['url'])
+                                <a href="{{ $item['url'] }}" class="shrink-0 inline-flex items-center justify-center min-h-[44px] sm:min-h-[36px] px-3 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50 whitespace-nowrap">{{ $item['action'] }}</a>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+                <p class="px-5 pb-4 text-[11px] text-slate-400">Panduan lengkap: <code>docs/SERAH-TERIMA.md</code></p>
+            </details>
+        @endif
+
         {{-- Alert Notifikasi Kampus Baru Tanpa Akun Portal (Super Admin) --}}
         @if($isSuperAdmin && isset($pendingUniversities) && $pendingUniversities->count() > 0)
             <div

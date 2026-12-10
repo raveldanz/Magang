@@ -85,6 +85,11 @@
                                     Reset
                                 </a>
                             @endif
+                            <a href="{{ route('admin.applications.export', request()->only(['status', 'unit_id', 'agency_id'])) }}"
+                               title="Unduh rekap peserta sesuai saringan status, bidang, dan instansi (bisa dibuka di Excel)"
+                               class="inline-flex items-center justify-center px-4 h-10 bg-white hover:bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-xl shadow-2xs transition duration-150 whitespace-nowrap">
+                                Unduh rekap
+                            </a>
                         </div>
                     </div>
 

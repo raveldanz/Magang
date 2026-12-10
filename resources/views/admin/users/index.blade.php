@@ -223,7 +223,7 @@
                             @forelse($users as $u)
                                 @php
                                     $isSuperAdminUser = $u->isSuperAdmin();
-                                    $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser);
+                                    $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected);
                                 @endphp
                                 <tr class="hover:bg-slate-50/80 transition" :class="isSelected({{ $u->id }}) ? 'bg-blue-50/40' : ''">
                                     
@@ -245,6 +245,12 @@
                                     <td class="py-4 px-4 min-w-[220px] max-w-[240px]">
                                         <div>
                                             <div class="font-bold text-gray-900 text-xs sm:text-sm leading-snug break-words">{{ $u->name }}</div>
+                                            @if($u->is_protected)
+                                                <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Tidak bisa dihapus, diubah perannya, dipindah instansi, atau dinonaktifkan">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                                    Dilindungi
+                                                </span>
+                                            @endif
                                             <div class="text-[11px] text-gray-500 font-mono mt-0.5 truncate" title="{{ $u->email }}">{{ $u->email }}</div>
                                             @if($u->studentProfile?->nim)
                                                 <div class="text-[10px] text-blue-600 font-mono mt-0.5">NIM/NIS: {{ $u->studentProfile?->nim }}</div>
@@ -374,14 +380,28 @@
                                                             role: @js((string) ($u->roleLabel()))
                                                         })"
                                                         class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-amber-50 border-amber-200 text-amber-600 hover:bg-amber-600 hover:text-white cursor-pointer"
-                                                        title="Reset password ke default: password">
+                                                        title="Atur ulang password (password sementara acak, tampil sekali)">
                                                     Reset
                                                 </button>
                                             @endif
                                             @endif
 
+
+                                            <!-- Tanda Dilindungi (hanya Super Admin) -->
+                                            @if($isSuperAdmin && !$u->isPendingApproval())
+                                                <form action="{{ route('admin.users.toggle_protection', $u->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle"
+                                                      onsubmit="return confirm(@js($u->is_protected ? 'Lepas tanda Dilindungi pada akun '.$u->name.'? Akun ini akan bisa dihapus dan diubah perannya lagi.' : 'Tandai akun '.$u->name.' sebagai Dilindungi?'))">
+                                                    @csrf
+                                                    <input type="hidden" name="return_to" value="{{ request()->fullUrl() }}">
+                                                    <button type="submit" title="{{ $u->is_protected ? 'Lepas tanda Dilindungi' : 'Lindungi akun penting ini dari hapus dan ubah peran' }}"
+                                                            class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 cursor-pointer whitespace-nowrap {{ $u->is_protected ? 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700' : 'bg-white border-emerald-200 text-emerald-700 hover:bg-emerald-50' }}">
+                                                        {{ $u->is_protected ? 'Dilindungi' : 'Lindungi' }}
+                                                    </button>
+                                                </form>
+                                            @endif
+
                                             <!-- Hapus User (Double Confirmation Modal) -->
-                                            @if($u->id !== $currentUser->id && !$isSuperAdminUser)
+                                            @if($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected)
                                                 <button type="button"
                                                         @click="$dispatch('open-delete-modal', {
                                                             action: '{{ route('admin.users.destroy', $u->id) }}',
@@ -431,11 +451,11 @@
                         @forelse($users as $u)
                             @php
                                 $isSuperAdminUser = $u->isSuperAdmin();
-                                $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser);
+                                $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected);
                                 $isPendingAccount = $u->isPendingApproval();
                                 $showLoginAs = (! $isPendingAccount && $isSuperAdmin && $u->id !== $currentUser->id && !$isSuperAdminUser);
                                 $showReset = (! $isPendingAccount && (!$isSuperAdminUser || $u->id !== $currentUser->id));
-                                $showDelete = ($u->id !== $currentUser->id && !$isSuperAdminUser);
+                                $showDelete = ($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected);
                             @endphp
                             <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs transition-all space-y-3"
                                  :class="isSelected({{ $u->id }}) ? 'ring-2 ring-blue-500 bg-blue-50/20' : 'hover:border-slate-300'">
@@ -458,6 +478,12 @@
 
                                         <div class="min-w-0">
                                             <div class="font-bold text-slate-900 text-sm leading-snug break-words">{{ $u->name }}</div>
+                                            @if($u->is_protected)
+                                                <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Tidak bisa dihapus, diubah perannya, dipindah instansi, atau dinonaktifkan">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                                    Dilindungi
+                                                </span>
+                                            @endif
                                             <div class="text-[11px] text-slate-500 font-mono mt-0.5 break-all">{{ $u->email }}</div>
                                             @if($u->studentProfile?->nim)
                                                 <div class="inline-flex items-center mt-1 text-[10px] font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
@@ -598,7 +624,7 @@
                                                             role: @js((string) ($u->roleLabel()))
                                                         })" 
                                                         class="w-full min-h-[44px] sm:min-h-0 py-2 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold text-xs rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer" 
-                                                        title="Reset password ke default: password">
+                                                        title="Atur ulang password (password sementara acak, tampil sekali)">
                                                     <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                                                     <span>Reset</span>
                                                 </button>
@@ -640,7 +666,7 @@
                                                             role: @js((string) ($u->roleLabel()))
                                                         })" 
                                                         class="w-full min-h-[44px] sm:min-h-0 py-2 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold text-xs rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer" 
-                                                        title="Reset password ke default: password">
+                                                        title="Atur ulang password (password sementara acak, tampil sekali)">
                                                     <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                                                     <span>Reset</span>
                                                 </button>
@@ -792,7 +818,7 @@
                     @foreach($users as $u)
                         @php
                             $isSuperAdminUser = $u->isSuperAdmin();
-                            $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser);
+                            $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected);
                         @endphp
                         {
                             id: {{ $u->id }},

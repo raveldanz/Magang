@@ -257,6 +257,11 @@ class LecturerController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk menghapus pembimbing kampus lain.');
         }
 
+        if ($lecturer->is_protected) {
+            return redirect()->route('university.lecturers.index')
+                ->with('error', "Pembimbing '{$lecturer->name}' ditandai Dilindungi oleh Super Admin sehingga tidak dapat dihapus.");
+        }
+
         // Periksa riwayat bimbingan (aktif maupun alumni): placements.academic_advisor_id ON DELETE SET NULL
         // akan mengosongkan nama DPL pada arsip nilai & sertifikat alumni.
         $historyCount = $lecturer->academicPlacements()->count();

@@ -148,6 +148,8 @@ $envPath = Join-Path $dest '.env'
 $envText = [System.IO.File]::ReadAllText($envPath)
 $envText = [regex]::Replace($envText, '(?m)^APP_DEBUG=.*$', 'APP_DEBUG=false')
 $envText = [regex]::Replace($envText, '(?m)^LOG_LEVEL=.*$', 'LOG_LEVEL=warning')
+# Log harian (dibuang otomatis setelah LOG_DAILY_DAYS hari, bawaan 14) agar laravel.log tidak membesar tanpa batas.
+$envText = [regex]::Replace($envText, '(?m)^LOG_STACK=.*$', 'LOG_STACK=daily')
 # Zip demo selalu SQLite: .env kerja bisa saja sedang menunjuk PostgreSQL (start_demo_kantor.bat --pgsql),
 # padahal laptop tujuan tidak punya server database. .env di folder kerja tidak diubah.
 if ($envText -notmatch '(?m)^DB_CONNECTION=sqlite') {

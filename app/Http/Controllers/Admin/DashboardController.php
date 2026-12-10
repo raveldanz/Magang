@@ -9,6 +9,7 @@ use App\Models\AuditLog;
 use App\Models\Unit;
 use App\Models\University;
 use App\Models\User;
+use App\Services\Maintenance\MaintenanceChecks;
 use App\Services\SystemHealth;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -190,6 +191,9 @@ class DashboardController extends Controller
             ? app(SystemHealth::class)->status()['issues']
             : [];
 
+        // Daftar perawatan (pejabat, cadangan, Super Admin cadangan, disk, dsb.) tampil di semua lingkungan.
+        $maintenanceItems = $isSuperAdmin ? app(MaintenanceChecks::class)->items() : [];
+
         $stats = [
             'total_students' => $totalStudents,
             'total_pending' => $totalPending,
@@ -248,6 +252,7 @@ class DashboardController extends Controller
             'pendingAgencies',
             'unverifiedUniversities',
             'systemIssues',
+            'maintenanceItems',
             'dispusip',
             'dispusipUnits'
         ));
