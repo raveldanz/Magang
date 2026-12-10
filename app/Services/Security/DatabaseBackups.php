@@ -89,10 +89,10 @@ class DatabaseBackups
     {
         $name = ($automatic ? self::AUTO_PREFIX : self::MANUAL_PREFIX).now()->format('Ymd_His').'.sql';
 
-        Artisan::call('db:export-sql', ['--filename' => $name]);
+        $status = Artisan::call('db:export-sql', ['--filename' => $name]);
 
         $path = $this->path($name);
-        if ($path === null || File::size($path) === 0) {
+        if ($status !== 0 || $path === null || File::size($path) === 0) {
             throw new RuntimeException('Cadangan database gagal dibuat. Periksa log aplikasi.');
         }
 

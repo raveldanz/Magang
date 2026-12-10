@@ -97,6 +97,8 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
+            // Lokasi pg_dump untuk cadangan lengkap; kosong = dicari otomatis (App\Support\PgDumpLocator).
+            'dump_binary' => env('PG_DUMP_PATH'),
         ],
 
         'sqlsrv' => [

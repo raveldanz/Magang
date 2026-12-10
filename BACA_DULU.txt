@@ -4,7 +4,12 @@ SIP-MAGANG - DEMO LEWAT WIFI (Dispusip Kota Surabaya)
 Panduan lengkap: PANDUAN_IT_SIP-MAGANG.pdf (di folder ini).
 Tidak perlu internet, Node.js, Composer, PostgreSQL, maupun instalasi apa pun.
 Bawaan zip memakai database SQLite. Bila komputer ini sudah terpasang PostgreSQL,
-lihat bagian "MEMAKAI POSTGRESQL" di bawah (opsional, dikerjakan sekali).
+lihat bagian "MEMAKAI POSTGRESQL" di bawah (dikerjakan sekali). Untuk pemakaian
+sungguhan sehari-hari, PostgreSQL DISARANKAN: lebih tahan banyak pengguna sekaligus
+dan cadangan otomatisnya lengkap (struktur + data).
+Panduan untuk dinas setelah serah terima: PANDUAN_SERAH_TERIMA.md (di folder ini).
+Sebelum menerima data nyata, minta petugas IT menyiapkan kunci aplikasi produksi
+tersendiri dan ganti kata sandi bawaan akun.
 
 CARA PAKAI (komputer server)
 ----------------------------
@@ -22,7 +27,9 @@ CARA PAKAI (komputer server)
 
 Berkas lain (tidak wajib):
   2_UJI_20_PENGGUNA.bat   uji otomatis 20 peserta selama 1 menit (saat demo menyala)
-  3_RESET_DATA_DEMO.bat   kembalikan data demo ke awal (setelah demo dimatikan)
+  3_RESET_DATA_DEMO.bat   kembalikan data demo ke awal (JANGAN setelah dipakai sungguhan)
+  4_NYALA_OTOMATIS.bat    nyalakan SIP-MAGANG otomatis setiap Windows dibuka (jalankan lagi = matikan)
+  BUAT_SUPER_ADMIN_DARURAT.bat  buat Super Admin baru bila tidak ada yang bisa masuk
   SAMBUNGKAN_POSTGRESQL.bat  pakai PostgreSQL yang sudah terpasang (lihat di bawah)
   CEK_KESIAPAN.bat        hanya memeriksa, tidak mengubah apa pun
   izinkan_firewall.bat    izin firewall manual (klik kanan > Run as administrator)
@@ -36,6 +43,9 @@ MEMAKAI POSTGRESQL (opsional, sebelum langkah 2)
    Database "sip_magang" dibuat otomatis dan diisi data demo.
 3. Setelah muncul [SELESAI], klik 1_MULAI_DEMO.bat seperti biasa.
 Kembali ke SQLite: hapus .env lalu ganti nama .env.sqlite.backup menjadi .env.
+Cadangan otomatis memakai pg_dump dari folder PostgreSQL (dicari sendiri, termasuk
+C:\Program Files\PostgreSQL\<versi>\bin). Bila terpasang di tempat lain, isi baris
+PG_DUMP_PATH=<lokasi pg_dump.exe> di berkas .env.
 
 INTERNET & DAFTAR SEKOLAH
 -------------------------

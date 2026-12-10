@@ -163,6 +163,15 @@ if ($syncSchools) {
     $say('SEKOLAH', 'Daftar sekolah nasional akan diambil otomatis oleh penjadwal saat demo berjalan dan ada internet.');
 }
 
+// 7. Statistik PostgreSQL: setelah pengisian data massal, perencana kueri perlu statistik baru agar
+//    langsung memakai indeks (autovacuum baru memperbaruinya belakangan).
+try {
+    $connect($dbName)->exec('ANALYZE');
+    $say('DB', 'Statistik database diperbarui agar pencarian langsung cepat.');
+} catch (PDOException $e) {
+    $say('PERHATIAN', 'Statistik database belum diperbarui (akan diperbarui otomatis oleh PostgreSQL).');
+}
+
 echo PHP_EOL;
 $say('SELESAI', 'SIP-MAGANG tersambung ke PostgreSQL. Klik dua kali 1_MULAI_DEMO.bat untuk memulai demo.');
 exit(0);

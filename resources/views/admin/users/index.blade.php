@@ -200,23 +200,23 @@
             <!-- Users Presentation Card (Desktop Table + Mobile Card View) -->
             <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
                 
-                <!-- 1. Tampilan Tabel Desktop dan Tablet (>= 768px) -->
-                <div class="hidden md:block overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100 text-left text-xs">
+                <!-- 1. Tampilan Tabel Desktop -->
+                <div class="hidden lg:block">
+                    <table class="w-full table-fixed divide-y divide-gray-100 text-left text-xs">
                         <thead class="bg-gray-50/75 text-gray-500 font-bold uppercase tracking-wider text-[11px] select-none">
                             <tr>
-                                <th class="py-3.5 pl-8 sm:pl-10 pr-3 w-12 text-center whitespace-nowrap">
+                                <th class="py-3.5 px-2 w-12 text-center">
                                     <input type="checkbox" 
                                            :checked="isAllSelected" 
                                            @change="toggleSelectAll()" 
                                            title="Pilih / Batalkan Semua Pengguna di Halaman Ini"
                                            class="w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500 cursor-pointer">
                                 </th>
-                                <th class="py-3.5 px-4 text-left">Pengguna</th>
-                                <th class="py-3.5 px-4 text-left">Role Sistem</th>
-                                <th class="py-3.5 px-4 text-left">Instansi</th>
-                                <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
-                                <th class="py-3.5 px-4 pr-6 text-center whitespace-nowrap">Aksi</th>
+                                <th class="w-[18%] py-3.5 px-3 text-left">Pengguna</th>
+                                <th class="w-[14%] py-3.5 px-3 text-left">Role Sistem</th>
+                                <th class="w-[15%] py-3.5 px-3 text-left">Instansi</th>
+                                <th class="w-[17%] py-3.5 px-2 text-center">Status</th>
+                                <th class="py-3.5 pl-4 pr-6 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
@@ -227,8 +227,8 @@
                                 @endphp
                                 <tr class="hover:bg-slate-50/80 transition" :class="isSelected({{ $u->id }}) ? 'bg-blue-50/40' : ''">
                                     
-                                    <!-- Checkbox Selection (pl-8 sm:pl-10 lega di ujung kiri, tidak mepet border) -->
-                                    <td class="py-4 pl-8 sm:pl-10 pr-3 w-12 text-center whitespace-nowrap">
+                                    <!-- Checkbox Selection -->
+                                    <td class="py-4 px-2 text-center">
                                         @if($canSelect)
                                             <input type="checkbox" 
                                                    :checked="isSelected({{ $u->id }})" 
@@ -242,7 +242,7 @@
                                     </td>
 
                                     <!-- User Info (Nama Dikebawahkan Rapi, Tidak Makan Banyak Tempat dan Email dan NIM) -->
-                                    <td class="py-4 px-4 min-w-[220px] max-w-[240px]">
+                                    <td class="py-4 px-3 [overflow-wrap:anywhere]">
                                         <div>
                                             <div class="font-bold text-gray-900 text-xs sm:text-sm leading-snug break-words">{{ $u->name }}</div>
                                             @if($u->is_protected)
@@ -251,7 +251,7 @@
                                                     Dilindungi
                                                 </span>
                                             @endif
-                                            <div class="text-[11px] text-gray-500 font-mono mt-0.5 truncate" title="{{ $u->email }}">{{ $u->email }}</div>
+                                            <div class="text-[11px] text-gray-500 font-mono mt-0.5" title="{{ $u->email }}">{{ $u->email }}</div>
                                             @if($u->studentProfile?->nim)
                                                 <div class="text-[10px] text-blue-600 font-mono mt-0.5">NIM/NIS: {{ $u->studentProfile?->nim }}</div>
                                             @endif
@@ -259,7 +259,7 @@
                                     </td>
 
                                     <!-- Role Badge (Kompak dan Elegan, tidak bertumpuk/bertabrakan) -->
-                                    <td class="py-4 px-4 max-w-[220px]">
+                                    <td class="py-4 px-3 [overflow-wrap:anywhere] [&_span]:whitespace-normal">
                                         @if($isSuperAdminUser)
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-blue-900 border border-blue-300 whitespace-nowrap">
                                                 Super Admin
@@ -314,7 +314,7 @@
                                     </td>
 
                                     <!-- Instansi (Ringkas dan Proporsional, teks membungkus rapi) -->
-                                    <td class="py-4 px-4 text-xs text-slate-600 min-w-[200px] max-w-[260px]">
+                                    <td class="py-4 px-3 text-xs text-slate-600 [overflow-wrap:anywhere]">
                                         @if($u->agencyProfile || in_array($u->role, ['admin', 'supervisor', 'mentor', 'pembimbing']))
                                             <div class="font-semibold text-gray-800 text-xs">Dispusip Surabaya</div>
                                             <div class="text-[10px] text-gray-400">Pemerintah Kota Surabaya</div>
@@ -337,13 +337,13 @@
                                     </td>
 
                                     <!-- Status -->
-                                    <td class="py-4 px-4 text-center whitespace-nowrap">
+                                    <td class="py-4 px-2 text-center [&>[data-status]]:whitespace-normal">
                                         <x-status-badge type="account" :status="$u->status ?? 'active'" />
                                     </td>
 
-                                    <!-- Action Buttons (px-6 sm:px-8 center-aligned and balanced) -->
-                                    <td class="py-4 px-4 pr-6 text-center whitespace-nowrap">
-                                        <div class="inline-flex items-center justify-center gap-1.5 align-middle">
+                                    <!-- Action Buttons -->
+                                    <td class="py-4 pl-4 pr-6 text-center">
+                                        <div class="flex flex-wrap items-center justify-center gap-1.5 whitespace-nowrap" data-user-actions>
 
                                             {{-- Akun yang belum disetujui belum pernah masuk: cukup Setujui dan Hapus. --}}
                                             @if($u->isPendingApproval())
@@ -389,15 +389,7 @@
 
                                             <!-- Tanda Dilindungi (hanya Super Admin) -->
                                             @if($isSuperAdmin && !$u->isPendingApproval())
-                                                <form action="{{ route('admin.users.toggle_protection', $u->id) }}" method="POST" class="inline-flex items-center m-0 p-0 align-middle"
-                                                      onsubmit="return confirm(@js($u->is_protected ? 'Lepas tanda Dilindungi pada akun '.$u->name.'? Akun ini akan bisa dihapus dan diubah perannya lagi.' : 'Tandai akun '.$u->name.' sebagai Dilindungi?'))">
-                                                    @csrf
-                                                    <input type="hidden" name="return_to" value="{{ request()->fullUrl() }}">
-                                                    <button type="submit" title="{{ $u->is_protected ? 'Lepas tanda Dilindungi' : 'Lindungi akun penting ini dari hapus dan ubah peran' }}"
-                                                            class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 cursor-pointer whitespace-nowrap {{ $u->is_protected ? 'bg-emerald-600 border-emerald-600 text-white hover:bg-emerald-700' : 'bg-white border-emerald-200 text-emerald-700 hover:bg-emerald-50' }}">
-                                                        {{ $u->is_protected ? 'Dilindungi' : 'Lindungi' }}
-                                                    </button>
-                                                </form>
+                                                @include('admin.users.partials.toggle-protection-button', ['user' => $u])
                                             @endif
 
                                             <!-- Hapus User (Double Confirmation Modal) -->
@@ -430,8 +422,8 @@
                     </table>
                 </div>
 
-                <!-- 2. Tampilan Kartu Khusus Mobile (< 768px) -->
-                <div class="md:hidden bg-slate-50/70 p-3 sm:p-4 space-y-3">
+                <!-- 2. Tampilan Kartu untuk Tablet dan Ponsel -->
+                <div class="lg:hidden bg-slate-50/70 p-3 sm:p-4 space-y-3">
                     <!-- Mobile Select All Bar -->
                     <div class="flex items-center justify-between px-3.5 py-2.5 bg-white rounded-xl border border-slate-200/80 shadow-2xs text-xs text-slate-700">
                         <label class="inline-flex items-center gap-2.5 font-bold cursor-pointer select-none">
@@ -687,6 +679,11 @@
                                                     <span>Hapus</span>
                                                 </button>
                                             @endif
+                                        </div>
+                                    @endif
+                                    @if($isSuperAdmin && !$isPendingAccount)
+                                        <div class="mt-2">
+                                            @include('admin.users.partials.toggle-protection-button', ['user' => $u, 'fullWidth' => true])
                                         </div>
                                     @endif
                                 </div>

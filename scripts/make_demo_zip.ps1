@@ -6,9 +6,9 @@
       powershell -ExecutionPolicy Bypass -File scripts\make_demo_zip.ps1
       powershell -ExecutionPolicy Bypass -File scripts\make_demo_zip.ps1 -NoPhp     # tanpa PHP portabel (zip lebih kecil)
       powershell -ExecutionPolicy Bypass -File scripts\make_demo_zip.ps1 -SkipBuild # jangan jalankan npm run build
-      powershell -ExecutionPolicy Bypass -File scripts\make_demo_zip.ps1 -KeepDatabase # pakai database.sqlite folder kerja apa adanya
+      powershell -ExecutionPolicy Bypass -File scripts\make_demo_zip.ps1 -KeepDatabase # salinan lokal berisi data kerja, jangan dibagikan
 
-  Isi zip: kode, vendor/, public/build, .env (APP_DEBUG=false), database SQLite berisi data demo yang
+  Isi zip: kode, vendor/, public/build, .env baru dengan APP_KEY tersendiri, database SQLite berisi data demo yang
   BARU dibuat (migrate:fresh --seed) + salinan awalnya (database.awal.sqlite untuk RESET_DATA_DEMO.bat),
   berkas contoh yang dirujuk data demo, folder php/ (PHP portabel + Visual C++ Runtime), dan
   PANDUAN_IT_SIP-MAGANG.pdf di folder teratas.
@@ -44,7 +44,7 @@ Info "PHP: $phpExe"
 
 # --- Prasyarat --------------------------------------------------------------------------------
 if (-not (Test-Path 'vendor\autoload.php')) { Fail 'vendor/ tidak ada. Jalankan composer install dulu.' }
-if (-not (Test-Path '.env')) { Fail '.env tidak ada.' }
+if (-not (Test-Path '.env.example')) { Fail '.env.example tidak ada.' }
 if (Test-Path 'public\hot') {
     Fail 'public\hot ada: Vite dev server (npm run dev) masih berjalan. Tutup dulu jendela Vite, lalu ulangi.'
 }
@@ -68,16 +68,22 @@ if ($SkipTests) {
     Write-Host '[PERHATIAN] -SkipTests: pengujian otomatis dilewati (hanya untuk menguji skrip ini, jangan untuk zip yang diserahkan).' -ForegroundColor Yellow
 } else {
     Info 'Menjalankan pengujian otomatis (php artisan test)...'
-    & $phpExe artisan test --compact 2>&1 | Select-Object -Last 3 | ForEach-Object { Write-Host "        $_" }
-    if ($LASTEXITCODE -ne 0) { Fail 'Ada pengujian yang gagal. Perbaiki dulu sebelum membuat zip demo.' }
+    $savedConfigCache = $env:APP_CONFIG_CACHE
+    try {
+        $env:APP_CONFIG_CACHE = Join-Path ([IO.Path]::GetTempPath()) "sip-magang-test-$([guid]::NewGuid()).php"
+        & $phpExe artisan test --compact 2>&1 | Select-Object -Last 3 | ForEach-Object { Write-Host "        $_" }
+        $testExitCode = $LASTEXITCODE
+    } finally {
+        $env:APP_CONFIG_CACHE = $savedConfigCache
+    }
+    if ($testExitCode -ne 0) { Fail 'Ada pengujian yang gagal. Perbaiki dulu sebelum membuat zip demo.' }
 }
 
 # --- Susun folder sementara -------------------------------------------------------------------
 $stamp = Get-Date -Format 'yyyyMMdd-HHmm'
 $name = "SIP-MAGANG-demo-$stamp"
-$stage = Join-Path $env:TEMP "$name"
+$stage = Join-Path ([System.IO.Path]::GetTempPath()) "$name-$([guid]::NewGuid().ToString('N').Substring(0, 8))"
 $dest = Join-Path $stage 'SIP-MAGANG'
-if (Test-Path $stage) { Remove-Item $stage -Recurse -Force }
 New-Item -ItemType Directory -Path $dest -Force | Out-Null
 
 Info 'Menyalin berkas proyek...'
@@ -94,11 +100,17 @@ $excludeDirs = @(
     (Join-Path $root 'bootstrap\cache'), (Join-Path $root 'scripts\archive')
 )
 $excludeFiles = @(
-    '.env.*', '*.history.md', '*.history',
+    '.env*', '*.history.md', '*.history', '*.key',
     '.phpunit.result.cache', '*.pptx', '*.docx', '*.log', '*.tmp', 'hot', 'auth.json', 'demo_server.txt',
     'db_magang', '.gh-token.txt', '*.bundle', '*.tgz', '*.dump', 'ALAMAT_DEMO.html', '__*_tmp.js',
     'database.sqlite-wal', 'database.sqlite-shm', 'database.awal.sqlite'
 )
+if (-not $KeepDatabase) {
+    # Seeder membuat ulang contoh. Menyalin storage kerja dapat membawa dokumen pribadi yang
+    # kebetulan memakai nama sama dengan fixture, meski nama itu lolos pemeriksaan referensi.
+    $excludeDirs += (Join-Path $root 'storage\app')
+    $excludeFiles += 'database.sqlite'
+}
 # Gagal-tertutup: semua folder tersembunyi di folder teratas (nama berawalan titik) tidak disalin,
 # dan berkas tersembunyi di folder teratas dihapus dari salinan kecuali $keepHidden (lihat bawah).
 Get-ChildItem $root -Directory -Force | Where-Object { $_.Name.StartsWith('.') } | ForEach-Object { $excludeDirs += $_.FullName }
@@ -128,14 +140,15 @@ if ($LASTEXITCODE -ge 8) { Fail "robocopy gagal (kode $LASTEXITCODE)." }
 $devOnly = @(
     '.github', 'tests', '.editorconfig', '.npmrc',
     'start_dev.bat', 'start_demo_kantor.bat', 'pgsql_ekspor.bat', 'pgsql_impor.bat',
+    # Pemasangan server lewat Composer/npm (package.json tidak ikut zip): tidak berfungsi di paket ini.
+    'PASANG.bat', 'PERBARUI.bat', 'README.md', 'docs\Panduan_IT_Demo_SIP-MAGANG.pdf',
     'package.json', 'package-lock.json', 'vite.config.js', 'tailwind.config.js', 'postcss.config.js', 'phpunit.xml', 'phpunit.pgsql.xml'
 )
 foreach ($item in $devOnly + $localOnly) {
     $p = Join-Path $dest $item
     if (Test-Path $p) { Remove-Item $p -Recurse -Force }
 }
-$keepHidden = @('.env', '.env.example')
-Get-ChildItem $dest -Force | Where-Object { $_.Name.StartsWith('.') -and $keepHidden -notcontains $_.Name } |
+Get-ChildItem -LiteralPath $dest -Force | Where-Object { $_.Name.StartsWith('.') } |
     Remove-Item -Recurse -Force
 
 foreach ($d in 'storage\logs', 'storage\framework\sessions', 'storage\framework\views', 'storage\framework\cache\data', 'bootstrap\cache', 'storage\app\public', 'storage\app\private') {
@@ -143,40 +156,29 @@ foreach ($d in 'storage\logs', 'storage\framework\sessions', 'storage\framework\
 }
 Set-Content -Path (Join-Path $dest 'bootstrap\cache\.gitignore') -Value "*`n!.gitignore" -Encoding ascii
 
-# .env untuk demo: halaman error tidak menampilkan detail teknis
+# Buat konfigurasi dari templat repositori. Jangan pernah membawa .env kerja, termasuk
+# kata sandi, URL layanan, APP_PREVIOUS_KEYS dan kredensial yang tidak dikenal skrip.
 $envPath = Join-Path $dest '.env'
-$envText = [System.IO.File]::ReadAllText($envPath)
-$envText = [regex]::Replace($envText, '(?m)^APP_DEBUG=.*$', 'APP_DEBUG=false')
-$envText = [regex]::Replace($envText, '(?m)^LOG_LEVEL=.*$', 'LOG_LEVEL=warning')
-# Log harian (dibuang otomatis setelah LOG_DAILY_DAYS hari, bawaan 14) agar laravel.log tidak membesar tanpa batas.
-$envText = [regex]::Replace($envText, '(?m)^LOG_STACK=.*$', 'LOG_STACK=daily')
-# Zip demo selalu SQLite: .env kerja bisa saja sedang menunjuk PostgreSQL (start_demo_kantor.bat --pgsql),
-# padahal laptop tujuan tidak punya server database. .env di folder kerja tidak diubah.
-if ($envText -notmatch '(?m)^DB_CONNECTION=sqlite') {
-    Write-Host '[PERHATIAN] .env kerja tidak memakai SQLite. Zip disetel ke SQLite (database\database.sqlite); data yang hanya ada di database lain TIDAK ikut.' -ForegroundColor Yellow
-    if ($envText -match '(?m)^DB_CONNECTION=') {
-        $envText = [regex]::Replace($envText, '(?m)^DB_CONNECTION=.*$', 'DB_CONNECTION=sqlite')
-    } else {
-        $envText += "`nDB_CONNECTION=sqlite`n"
-    }
-    $envText = [regex]::Replace($envText, '(?m)^(DB_(?:DATABASE|HOST|PORT|USERNAME|PASSWORD)=.*)$', '# $1')
+$templatePath = Join-Path $root '.env.example'
+Copy-Item -LiteralPath $templatePath -Destination (Join-Path $dest '.env.example')
+$envText = [System.IO.File]::ReadAllText($templatePath)
+$keyBytes = New-Object byte[] 32
+$random = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try { $random.GetBytes($keyBytes) } finally { $random.Dispose() }
+$demoSettings = [ordered]@{
+    APP_ENV = 'local'
+    APP_KEY = 'base64:' + [Convert]::ToBase64String($keyBytes)
+    APP_DEBUG = 'false'
+    LOG_STACK = 'daily'
+    LOG_LEVEL = 'warning'
+    DB_CONNECTION = 'sqlite'
 }
-# Path sertifikat SSL milik laptop ini tidak ada di laptop tujuan; tanpa baris ini aplikasi memakai
-# bundel bawaan proyek (resources/certs/cacert.pem) untuk API direktori sekolah.
-$envText = [regex]::Replace($envText, '(?m)^SCHOOL_DIRECTORY_CA_BUNDLE=.*\r?\n?', '')
-# Kunci notifikasi push (VAPID) tidak dipakai lewat alamat WiFi (bukan HTTPS) dan kunci privatnya tidak boleh
-# ikut ke laptop lain; dengan kunci kosong, layout tidak mendaftarkan push sama sekali.
-$envText = [regex]::Replace($envText, '(?m)^(VAPID_(?:PUBLIC|PRIVATE)_KEY)=.*$', '$1=')
-# Kata sandi server database laptop ini tidak boleh ikut ke zip, termasuk dalam baris yang dikomentari.
-if ($envText -match '(?m)^DB_CONNECTION=sqlite') {
-    $envText = [regex]::Replace($envText, '(?m)^#?\s*DB_PASSWORD=.*$', '# DB_PASSWORD=')
+foreach ($setting in $demoSettings.GetEnumerator()) {
+    $pattern = '(?m)^' + [regex]::Escape($setting.Key) + '=[^\r\n]*'
+    $envText = [regex]::Replace($envText, $pattern, '')
+    $envText = $envText.TrimEnd() + [Environment]::NewLine + "$($setting.Key)=$($setting.Value)" + [Environment]::NewLine
 }
 [System.IO.File]::WriteAllText($envPath, $envText, (New-Object System.Text.UTF8Encoding($false)))
-if ($envText -notmatch '(?m)^DB_CONNECTION=sqlite') {
-    Write-Host '[PERHATIAN] .env tidak memakai SQLite: laptop tujuan harus punya server database yang sama.' -ForegroundColor Yellow
-} elseif (-not (Test-Path (Join-Path $dest 'database\database.sqlite'))) {
-    Write-Host '[PERHATIAN] database\database.sqlite tidak ikut: start_demo.bat akan membuat database baru berisi data demo seeder.' -ForegroundColor Yellow
-}
 
 # --- Database demo -----------------------------------------------------------------------------
 # Bawaan: database demo dibuat BARU dari seeder di folder salinan, sehingga zip tidak membawa akun/data
@@ -189,54 +191,77 @@ $sqliteCopy = {
     & $phpExe -r $code $from $to
     if ($LASTEXITCODE -ne 0 -or -not (Test-Path $to)) { Fail "Gagal menyalin database SQLite ke $to." }
 }
-if ($envText -match '(?m)^DB_CONNECTION=sqlite') {
-    if ($KeepDatabase) {
-        $srcDb = Join-Path $root 'database\database.sqlite'
-        if (-not (Test-Path $srcDb)) { Fail 'database\database.sqlite tidak ada di folder kerja.' }
-        Info 'Menyalin database.sqlite folder kerja (-KeepDatabase)...'
-        & $sqliteCopy $srcDb $destDb
-    } else {
-        Info 'Membuat database demo baru dari seeder (migrate:fresh --seed, bisa 1-3 menit)...'
-        $savedEnv = @{}
-        foreach ($v in 'DB_CONNECTION', 'DB_DATABASE', 'DB_HOST', 'DB_PORT', 'DB_USERNAME', 'DB_PASSWORD', 'APP_ENV', 'APP_DEBUG', 'VIEW_COMPILED_PATH') {
-            $savedEnv[$v] = [Environment]::GetEnvironmentVariable($v)
-            [Environment]::SetEnvironmentVariable($v, $null)
-        }
-        Get-ChildItem (Join-Path $dest 'database') -Filter 'database.sqlite*' | Remove-Item -Force
+if ($KeepDatabase) {
+    $srcDb = Join-Path $root 'database\database.sqlite'
+    if (-not (Test-Path $srcDb)) { Fail 'database\database.sqlite tidak ada di folder kerja.' }
+    Write-Host '[PERHATIAN] -KeepDatabase menyertakan data kerja. Gunakan ZIP ini hanya untuk pemindahan lokal internal.' -ForegroundColor Yellow
+    Info 'Menyalin database.sqlite folder kerja (-KeepDatabase)...'
+    & $sqliteCopy $srcDb $destDb
+} else {
+    Info 'Membuat database demo baru dari seeder (migrate:fresh --seed, bisa 1-3 menit)...'
+    # Variabel proses mendahului .env di Laravel. Pastikan seeder hanya membuka SQLite salinan,
+    # dan gunakan kunci paket sekalipun terminal pembuat sedang memuat variabel proyek lain.
+    $savedEnv = @{}
+    $isolatedVars = @(
+        Get-ChildItem Env: | Where-Object Name -match '^(APP_|DB_|PG|MAIL_|AWS_|VAPID_|DEMO_|CACHE_|SESSION_|QUEUE_|FILESYSTEM_|VIEW_|COMPOSER_AUTH$)' |
+            Select-Object -ExpandProperty Name
+    )
+    foreach ($v in $isolatedVars) {
+        $savedEnv[$v] = [Environment]::GetEnvironmentVariable($v, 'Process')
+        [Environment]::SetEnvironmentVariable($v, $null, 'Process')
+    }
+    $seedLog = Join-Path $stage 'seed.log'
+    $seedErr = Join-Path $stage 'seed.err'
+    try {
         New-Item -ItemType File -Path $destDb | Out-Null
-        # Start-Process + berkas log: keluaran stderr seeder tidak dianggap galat PowerShell ($ErrorActionPreference = Stop)
-        $seedLog = Join-Path $stage 'seed.log'
-        $seedErr = Join-Path $stage 'seed.err'
+        # Pisahkan stderr supaya shell tidak menghentikan proses saat seeder mencetak peringatan.
         $proc = Start-Process -FilePath $phpExe -ArgumentList @("`"$(Join-Path $dest 'artisan')`"", 'migrate:fresh', '--seed', '--force', '--no-interaction') `
-            -WorkingDirectory $dest -NoNewWindow -Wait -PassThru -RedirectStandardOutput $seedLog -RedirectStandardError $seedErr
+            -WorkingDirectory $dest -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $seedLog -RedirectStandardError $seedErr
         $seedCode = $proc.ExitCode
         Get-Content $seedLog, $seedErr -ErrorAction SilentlyContinue | Where-Object { $_.Trim() } | Select-Object -Last 3 | ForEach-Object { Write-Host "        $_" }
-        Remove-Item $seedLog, $seedErr -ErrorAction SilentlyContinue
-        foreach ($v in $savedEnv.Keys) { [Environment]::SetEnvironmentVariable($v, $savedEnv[$v]) }
-        if ($seedCode -ne 0) { Fail 'migrate:fresh --seed gagal di folder salinan. Jalankan manual untuk melihat pesannya.' }
-
-        # Unggahan & lampiran chat hasil uji coba lokal bisa berisi data pribadi dan tidak dirujuk data
-        # demo baru. Berkas bernama acak (hashName Laravel) hanya dipertahankan bila disebut di seeder.
-        $seederText = (Get-ChildItem (Join-Path $root 'database\seeders') -Filter *.php | Get-Content -Raw) -join "`n"
-        $removed = 0
-        foreach ($sub in 'private\chat', 'private\attachments', 'private\profile-photos', 'private\final_reports') {
-            $dir = Join-Path $dest "storage\app\$sub"
-            if (Test-Path $dir) { $removed += @(Get-ChildItem $dir -Recurse -File).Count; Remove-Item $dir -Recurse -Force; New-Item -ItemType Directory $dir | Out-Null }
-        }
-        Get-ChildItem (Join-Path $dest 'storage\app') -Recurse -File |
-            Where-Object { $_.Name -match '^[A-Za-z0-9]{40}\.[A-Za-z0-9]+$' -and -not $seederText.Contains($_.Name) } |
-            ForEach-Object { Remove-Item $_.FullName -Force; $removed++ }
-        # YearlyProjectsFiveYearsSeeder juga menyalin ke public/storage; di salinan itu menjadi folder biasa
-        # (bukan tautan) sehingga logo/gambar tidak tampil. start_demo.bat membuat tautannya ulang.
-        $publicStorage = Join-Path $dest 'public\storage'
-        if (Test-Path $publicStorage) { cmd /c rmdir /s /q "`"$publicStorage`"" | Out-Null }
-        if (Test-Path $publicStorage) { Remove-Item $publicStorage -Recurse -Force }
-        Info "Database demo baru siap; $removed berkas unggahan uji coba lokal tidak ikut ke zip."
+    } finally {
+        Remove-Item -LiteralPath $seedLog, $seedErr -ErrorAction SilentlyContinue
+        foreach ($v in $savedEnv.Keys) { [Environment]::SetEnvironmentVariable($v, $savedEnv[$v], 'Process') }
     }
-    Get-ChildItem (Join-Path $dest 'database') -Filter 'database.sqlite-*' | Remove-Item -Force
-    # Salinan awal untuk RESET_DATA_DEMO.bat (mengembalikan data setelah gladi bersih)
-    & $sqliteCopy $destDb (Join-Path $dest 'database\database.awal.sqlite')
+    if ($seedCode -ne 0) { Fail 'migrate:fresh --seed gagal di folder salinan. Jalankan manual untuk melihat pesannya.' }
+
+    Info 'Database demo baru siap; data dan unggahan folder kerja tidak ikut ke ZIP.'
 }
+Get-ChildItem (Join-Path $dest 'database') -Filter 'database.sqlite-*' | Remove-Item -Force
+# Buang unggahan/gambar yang tidak dirujuk database demo maupun kode (tangkapan layar uji,
+# logo uji unggah, tanda tangan) sebelum salinan awal dibuat.
+Info 'Membuang berkas yang tidak terpakai...'
+& $phpExe (Join-Path $dest 'scripts\demo_prune_storage.php') $dest | ForEach-Object { Write-Host "        $_" }
+if ($LASTEXITCODE -ne 0) { Fail 'Gagal membuang berkas yang tidak terpakai.' }
+# Salinan awal untuk RESET_DATA_DEMO.bat (mengembalikan data setelah gladi bersih)
+& $sqliteCopy $destDb (Join-Path $dest 'database\database.awal.sqlite')
+
+# Pustaka khusus pengembang (pengujian, faker, pemformat kode) tidak dipakai di laptop tujuan.
+$composerPhar = Join-Path (Split-Path -Parent $phpExe) 'composer.phar'
+if (-not (Test-Path $composerPhar)) {
+    $composerCmd = Get-Command composer -ErrorAction SilentlyContinue
+    if ($composerCmd) { $composerPhar = Join-Path (Split-Path -Parent $composerCmd.Source) 'composer.phar' }
+}
+if (Test-Path $composerPhar) {
+    Info 'Membuang pustaka khusus pengembang (composer install --no-dev)...'
+    $cLog = Join-Path $stage 'composer.log'
+    $cErr = Join-Path $stage 'composer.err'
+    $proc = Start-Process -FilePath $phpExe -ArgumentList @("`"$composerPhar`"", 'install', '--no-dev', '--optimize-autoloader', '--no-interaction', '--no-progress') `
+        -WorkingDirectory $dest -NoNewWindow -Wait -PassThru -RedirectStandardOutput $cLog -RedirectStandardError $cErr
+    $cCode = $proc.ExitCode
+    if ($cCode -ne 0) {
+        Get-Content $cLog, $cErr -ErrorAction SilentlyContinue | Where-Object { $_.Trim() } | Select-Object -Last 5 | ForEach-Object { Write-Host "        $_" }
+        Remove-Item $cLog, $cErr -ErrorAction SilentlyContinue
+        Fail 'composer install --no-dev gagal di folder salinan.'
+    }
+    Remove-Item $cLog, $cErr -ErrorAction SilentlyContinue
+    Get-ChildItem (Join-Path $dest 'bootstrap\cache') -Filter '*.php' -ErrorAction SilentlyContinue | Remove-Item -Force
+} else {
+    Write-Host '[PERHATIAN] composer.phar tidak ditemukan: pustaka khusus pengembang ikut ke zip.' -ForegroundColor Yellow
+}
+
+$handover = Join-Path $root 'docs\SERAH-TERIMA.md'
+if (Test-Path $handover) { Copy-Item $handover (Join-Path $dest 'PANDUAN_SERAH_TERIMA.md') -Force }
 
 $guidePdf = Join-Path $root 'docs\Panduan_IT_Demo_SIP-MAGANG.pdf'
 if (Test-Path $guidePdf) {
@@ -247,7 +272,7 @@ if (Test-Path $guidePdf) {
 
 if (-not $NoPhp) {
     Info 'Menyertakan PHP portabel...'
-    & robocopy (Split-Path -Parent $phpExe) (Join-Path $dest 'php') /E /R:1 /W:1 /NFL /NDL /NJH /NJS /NP /XD dev extras /XF *.pdb php8phpdbg.dll phpdbg.exe php-cgi.exe php-win.exe | Out-Null
+    & robocopy (Split-Path -Parent $phpExe) (Join-Path $dest 'php') /E /R:1 /W:1 /NFL /NDL /NJH /NJS /NP /XD dev extras /XF *.db *.pdb php8phpdbg.dll phpdbg.exe php-cgi.exe php-win.exe | Out-Null
     if ($LASTEXITCODE -ge 8) { Fail 'Gagal menyalin PHP.' }
     if (-not (Test-Path (Join-Path $dest 'php\php.ini'))) { Fail 'php.ini tidak ditemukan di folder PHP: ekstensi tidak akan aktif di laptop tujuan.' }
 

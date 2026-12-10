@@ -8,7 +8,7 @@ Panduan ini untuk pengelola di Dinas Perpustakaan dan Kearsipan Kota Surabaya se
 2. **Buat Super Admin kedua.** Pengaturan Sistem > Keamanan > Akun dan sesi > Tambah akun baru > Super Admin. Dengan dua Super Admin, sistem tetap bisa dikelola bila satu orang lupa password atau pindah tugas.
 3. **Tandai akun penting sebagai Dilindungi.** Menu Pengguna > tombol **Lindungi** di baris akun (atau di halaman ubah akun). Akun Dilindungi tidak bisa dihapus, diubah perannya, dipindah instansi, atau dinonaktifkan sampai tandanya dilepas. Cocok untuk akun Kepala Dinas, Admin Dinas utama, dan Super Admin.
 4. **Bersihkan data contoh.** Pengaturan Sistem > Keamanan > Akun dan sesi > Bersihkan data contoh. Lihat bagian 4.
-5. **(perlu IT)** Di server produksi, isi `.env` dengan `APP_ENV=production` dan `APP_DEBUG=false`, lalu jalankan `php artisan optimize`.
+5. **(perlu IT)** Saat pemasangan baru untuk pemakaian resmi, buat `.env` produksi dengan `APP_ENV=production` dan `APP_DEBUG=false`. Sebelum menerima data nyata, buat kunci aplikasi produksi dengan `php artisan key:generate --force`, simpan kuncinya di tempat aman, lalu jalankan `php artisan optimize`. Gunakan kunci produksi yang sama ketika memperbarui instalasi tersebut.
 
 ## 2. Panel Perawatan sistem di dasbor
 
@@ -63,23 +63,22 @@ Bila peserta sungguhan sudah mendaftar, tandai dulu akun mereka sebagai Dilindun
 
 - Atur cadangan otomatis di Pengaturan Sistem > Keamanan > Cadangan database. Di halaman yang sama ada tombol buat cadangan sekarang dan unduh.
 - Berkas cadangan tersimpan di `storage/app/backups` di server. Simpan salinan cadangan penting di tempat lain (misalnya penyimpanan dinas).
-- **Pemulihan (perlu IT).** Coba dulu di database salinan, jangan langsung di database utama. Lihat baris pertama berkas cadangan:
-  - Diawali `-- PostgreSQL database dump` (dibuat dengan `pg_dump`, berisi struktur tabel dan data). Buat database baru yang kosong, pulihkan, lalu arahkan `DB_DATABASE` di `.env` ke database itu:
+- Cadangan PostgreSQL memerlukan `pg_dump` dan mencakup struktur tabel serta data. Aplikasi mencari versi mayor yang sama dengan server di PATH dan di folder instalasi PostgreSQL. Jika alat terpasang di tempat lain, isi `PG_DUMP_PATH=` di `.env` dengan jalur lengkap ke programnya. Aplikasi melaporkan kegagalan bila cadangan tidak dapat dibuat.
+- **Pemulihan PostgreSQL (perlu IT).** Buat database terpisah yang kosong dan pulihkan cadangan lengkap. Periksa kode keluar `psql`, tabel, dan data yang dipulihkan sebelum mengarahkan aplikasi ke database hasil pemulihan.
 
     ```
     createdb -h 127.0.0.1 -U nama_user_db sip_magang_pulih
-    psql -h 127.0.0.1 -U nama_user_db -d sip_magang_pulih -f storage/app/backups/nama_berkas.sql
+    psql -X -v ON_ERROR_STOP=1 --single-transaction -h 127.0.0.1 -U nama_user_db -d sip_magang_pulih -f storage/app/backups/nama_berkas.sql
     ```
 
-  - Diawali komentar lain dan hanya berisi `INSERT INTO ...` (dibuat bila `pg_dump` tidak ada di server). Buat struktur tabel dulu di database kosong, baru masukkan datanya:
-
-    ```
-    php artisan migrate:fresh --force
-    psql -h 127.0.0.1 -U nama_user_db -d nama_database -f storage/app/backups/nama_berkas.sql
-    ```
-
-    Perintah `migrate:fresh` mengosongkan database yang ditunjuk `.env`.
+- Setelah pemulihan berhasil, sesuaikan `DB_DATABASE` di `.env` (atau nama database di `DB_URL` jika dipakai). Jalankan `php artisan optimize:clear`, lalu periksa koneksi dengan `php artisan app:health`.
 - **Paket demo (SQLite).** Seluruh data ada di satu berkas `database/database.sqlite`. Cara paling mudah: hentikan aplikasi, lalu salin berkas itu ke tempat aman. Untuk memulihkan, hentikan aplikasi dan kembalikan salinannya.
+
+## 6a. PostgreSQL untuk pemakaian sungguhan
+
+- PostgreSQL disarankan untuk pemakaian sehari-hari: lebih tahan banyak pengguna sekaligus dan cadangannya lengkap. Di laptop paket demo, sambungkan lewat `SAMBUNGKAN_POSTGRESQL.bat` (sekali saja).
+- Indeks untuk tabel yang terus bertambah (notifikasi, log audit, chat, dokumen) dan indeks pencarian kampus atau sekolah (`pg_trgm`) dipasang otomatis oleh migrasi. Bila pengguna database tidak boleh memasang ekstensi, migrasi tetap berhasil; hanya pencarian kampus yang tidak dipercepat.
+- PostgreSQL merawat statistiknya sendiri (autovacuum). Tidak ada perawatan rutin yang perlu dijadwalkan.
 
 ## 7. Tugas server yang wajib berjalan (perlu IT)
 

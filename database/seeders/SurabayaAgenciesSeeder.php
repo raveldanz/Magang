@@ -95,8 +95,8 @@ class SurabayaAgenciesSeeder extends Seeder
         Unit::whereNotIn('name', array_keys($createdUnits))->delete();
 
         // 3. Akun Super Admin Dispusip (Pengelola IT Sistem)
-        User::updateOrCreate(
-            ['email' => 'admin@gmail.com'],
+        $this->savePrimaryAccount(
+            'admin@gmail.com',
             [
                 'name' => 'Super Admin Dispusip',
                 // Sengaja bukan 'password' agar banner "password bawaan" tidak muncul saat demo.
@@ -109,8 +109,8 @@ class SurabayaAgenciesSeeder extends Seeder
         );
 
         // 4. Akun Admin Pengelola Magang Dispusip (Admin Dinas Keseluruhan / Seluruh Bidang)
-        User::updateOrCreate(
-            ['email' => 'admin.dispusip@surabaya.go.id'],
+        $this->savePrimaryAccount(
+            'admin.dispusip@surabaya.go.id',
             [
                 'name' => 'Admin Dispusip Surabaya',
                 'password' => $defaultPassword,
@@ -149,8 +149,8 @@ class SurabayaAgenciesSeeder extends Seeder
         foreach ($bidangAdminSeedData as $adminData) {
             $unitModel = $createdUnits[$adminData['unit']] ?? null;
             if ($unitModel) {
-                User::updateOrCreate(
-                    ['email' => $adminData['email']],
+                $this->savePrimaryAccount(
+                    $adminData['email'],
                     [
                         'name' => $adminData['name'],
                         'password' => $defaultPassword,
@@ -165,8 +165,8 @@ class SurabayaAgenciesSeeder extends Seeder
         }
 
         // 5. Akun Supervisor Dispusip (Bambang Supriyadi, S.Sos., M.AP) — Double ACC
-        User::updateOrCreate(
-            ['email' => 'supervisor@dispusip.surabaya.go.id'],
+        $this->savePrimaryAccount(
+            'supervisor@dispusip.surabaya.go.id',
             [
                 'name' => 'Bambang Supriyadi, S.Sos., M.AP',
                 'password' => $defaultPassword,
@@ -204,8 +204,8 @@ class SurabayaAgenciesSeeder extends Seeder
 
         foreach ($mentorSeedData as $m) {
             $unitObj = $createdUnits[$m['unit']] ?? null;
-            $mentorUser = User::updateOrCreate(
-                ['email' => $m['email']],
+            $mentorUser = $this->savePrimaryAccount(
+                $m['email'],
                 [
                     'name' => $m['name'],
                     'password' => $defaultPassword,
@@ -222,5 +222,20 @@ class SurabayaAgenciesSeeder extends Seeder
                 $unitObj->update(['head_user_id' => $mentorUser->id]);
             }
         }
+    }
+
+    /** @param array<string, mixed> $attributes */
+    private function savePrimaryAccount(string $email, array $attributes): User
+    {
+        $user = User::firstOrNew(['email' => $email]);
+        $user->fill($attributes);
+
+        if (! $user->exists) {
+            $user->forceFill(['is_protected' => true]);
+        }
+
+        $user->save();
+
+        return $user;
     }
 }

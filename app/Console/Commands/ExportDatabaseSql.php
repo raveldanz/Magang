@@ -2,10 +2,14 @@
 
 namespace App\Console\Commands;
 
+use App\Support\PgDumpLocator;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\Facades\Schema;
+use RuntimeException;
+use Throwable;
 
 class ExportDatabaseSql extends Command
 {
@@ -33,59 +37,97 @@ class ExportDatabaseSql extends Command
         $driver = DB::getDriverName();
         $this->info("Menyiapkan ekspor database [Driver: {$driver}]...");
 
-        $backupDir = storage_path('app/backups');
-        if (! File::exists($backupDir)) {
-            File::makeDirectory($backupDir, 0755, true);
-        }
-
-        $timestamp = date('Y-m-d_His');
-        $customName = $this->option('filename');
-        $fileName = $customName ?: "sip_magang_{$driver}_dump_{$timestamp}.sql";
+        $fileName = $this->option('filename') ?: "sip_magang_{$driver}_dump_".now()->format('Y-m-d_His').'.sql';
         if (! str_ends_with($fileName, '.sql')) {
             $fileName .= '.sql';
         }
-        $outputPath = $backupDir.DIRECTORY_SEPARATOR.$fileName;
+        if (preg_match('/^[A-Za-z0-9_.-]+\.sql\z/', $fileName) !== 1 || str_contains($fileName, '..')) {
+            $this->error('Nama berkas cadangan tidak sah.');
 
-        if ($driver === 'pgsql') {
-            $host = config('database.connections.pgsql.host', '127.0.0.1');
-            $port = config('database.connections.pgsql.port', '5432');
-            $database = config('database.connections.pgsql.database');
-            $username = config('database.connections.pgsql.username');
-            $password = config('database.connections.pgsql.password');
-
-            $dataOnlyFlag = $this->option('data-only') ? '--data-only' : '';
-
-            // Coba eksekusi pg_dump jika tersedia di PATH sistem
-            $pgDumpCmd = "pg_dump -h {$host} -p {$port} -U {$username} {$dataOnlyFlag} --no-owner --no-privileges -F p -b -v -f \"{$outputPath}\" {$database}";
-
-            $this->line("Menjalankan pg_dump ke: {$outputPath}");
-
-            // Set PGPASSWORD environment variable untuk perintah
-            putenv("PGPASSWORD={$password}");
-            $output = [];
-            $exitCode = 0;
-            exec($pgDumpCmd.' 2>&1', $output, $exitCode);
-            putenv('PGPASSWORD');
-
-            if ($exitCode === 0 && File::exists($outputPath) && File::size($outputPath) > 0) {
-                $this->info('Ekspor database berhasil via pg_dump!');
-                $this->info("Lokasi berkas: {$outputPath} (".round(File::size($outputPath) / 1024, 2).' KB)');
-                $this->renderServerImportInstructions($fileName, $outputPath);
-
-                return Command::SUCCESS;
-            }
-
-            $this->warn('pg_dump tidak ditemukan atau gagal dijalankan secara otomatis. Menggunakan generator SQL internal Laravel...');
+            return Command::FAILURE;
         }
 
-        // Fallback generator SQL mandiri (bekerja baik untuk pgsql maupun sqlite)
-        $this->exportViaPhpGenerator($outputPath);
+        $backupDir = storage_path('app/backups');
+        File::ensureDirectoryExists($backupDir, 0700);
+        $outputPath = $backupDir.DIRECTORY_SEPARATOR.$fileName;
+        $temporaryPath = tempnam($backupDir, 'export-');
+        if ($temporaryPath === false) {
+            $this->error('Gagal membuat berkas sementara untuk cadangan.');
+
+            return Command::FAILURE;
+        }
+
+        try {
+            if ($driver === 'pgsql') {
+                if (! $this->exportPostgres($temporaryPath)) {
+                    return Command::FAILURE;
+                }
+            } elseif ($driver === 'sqlite') {
+                DB::transaction(fn () => $this->exportViaPhpGenerator($temporaryPath));
+            } else {
+                $this->error("Driver {$driver} tidak didukung untuk cadangan.");
+
+                return Command::FAILURE;
+            }
+
+            clearstatcache(true, $temporaryPath);
+            if (File::size($temporaryPath) === 0 || ! File::move($temporaryPath, $outputPath)) {
+                $this->error('Berkas cadangan kosong atau gagal disimpan.');
+
+                return Command::FAILURE;
+            }
+        } catch (Throwable $exception) {
+            report($exception);
+            $this->error('Cadangan database gagal dibuat. Periksa log aplikasi.');
+
+            return Command::FAILURE;
+        } finally {
+            if (File::exists($temporaryPath)) {
+                File::delete($temporaryPath);
+            }
+        }
 
         $this->info('Ekspor database berhasil!');
         $this->info("Lokasi berkas: {$outputPath} (".round(File::size($outputPath) / 1024, 2).' KB)');
-        $this->renderServerImportInstructions($fileName, $outputPath);
+        if ($driver === 'pgsql') {
+            $this->renderServerImportInstructions($fileName, $outputPath);
+        }
 
         return Command::SUCCESS;
+    }
+
+    private function exportPostgres(string $outputPath): bool
+    {
+        $connection = DB::connection();
+        $pgDump = PgDumpLocator::find($connection);
+        if ($pgDump === null) {
+            $this->error('Cadangan PostgreSQL memerlukan pg_dump. Pasang versi yang kompatibel dan isi PG_DUMP_PATH bila diperlukan.');
+
+            return false;
+        }
+
+        $command = [
+            $pgDump, '--no-password', '--no-owner', '--no-privileges', '--format=plain',
+            '--host', (string) $connection->getConfig('host'),
+            '--port', (string) $connection->getConfig('port'),
+            '--username', (string) $connection->getConfig('username'),
+            '--file', $outputPath,
+            '--dbname', (string) $connection->getConfig('database'),
+        ];
+        if ($this->option('data-only')) {
+            $command[] = '--data-only';
+        }
+
+        $result = Process::env([
+            'PGPASSWORD' => (string) $connection->getConfig('password'),
+            'PGSSLMODE' => (string) ($connection->getConfig('sslmode') ?: 'prefer'),
+        ])->timeout(900)->run($command);
+
+        if (! $result->successful()) {
+            $this->error('pg_dump gagal: '.trim($result->errorOutput()));
+        }
+
+        return $result->successful();
     }
 
     /**
@@ -95,9 +137,7 @@ class ExportDatabaseSql extends Command
     {
         $handle = fopen($outputPath, 'w');
         if (! $handle) {
-            $this->error("Gagal membuka berkas untuk penulisan: {$outputPath}");
-
-            return;
+            throw new RuntimeException('Gagal membuka berkas sementara untuk cadangan.');
         }
 
         fwrite($handle, "-- =====================================================\n");
@@ -105,11 +145,9 @@ class ExportDatabaseSql extends Command
         fwrite($handle, '-- Tanggal Ekspor: '.date('Y-m-d H:i:s')."\n");
         fwrite($handle, '-- Driver: '.DB::getDriverName()."\n");
         fwrite($handle, "-- =====================================================\n\n");
-        fwrite($handle, "SET statement_timeout = 0;\n");
-        fwrite($handle, "SET client_encoding = 'UTF8';\n");
-        fwrite($handle, "SET standard_conforming_strings = on;\n\n");
+        fwrite($handle, "PRAGMA foreign_keys = OFF;\nBEGIN TRANSACTION;\n\n");
 
-        $tables = Schema::getTableListing();
+        $tables = Schema::getTableListing(schemaQualified: false);
 
         // Abaikan tabel sementara/cache
         $ignored = ['sessions', 'cache', 'cache_locks', 'jobs', 'failed_jobs', 'job_batches'];
@@ -157,19 +195,7 @@ class ExportDatabaseSql extends Command
             fwrite($handle, "\n");
         }
 
-        // Update sequence serial ID untuk PostgreSQL
-        if (DB::getDriverName() === 'pgsql') {
-            fwrite($handle, "-- -----------------------------------------------------\n");
-            fwrite($handle, "-- Sinkronisasi Sequence ID PostgreSQL\n");
-            fwrite($handle, "-- -----------------------------------------------------\n");
-            foreach ($tables as $table) {
-                if (in_array($table, $ignored, true)) {
-                    continue;
-                }
-                fwrite($handle, "SELECT setval(pg_get_serial_sequence('\"{$table}\"', 'id'), COALESCE((SELECT MAX(id) FROM \"{$table}\"), 1), true);\n");
-            }
-        }
-
+        fwrite($handle, "COMMIT;\nPRAGMA foreign_keys = ON;\n");
         fclose($handle);
     }
 
@@ -185,8 +211,10 @@ class ExportDatabaseSql extends Command
         $this->line('1. Salin berkas backup ini ke server via SCP / SFTP:');
         $this->comment("   scp \"{$fullPath}\" user@server-ip:/var/www/backups/{$fileName}");
         $this->newLine();
-        $this->line('2. Impor berkas SQL ke database server produksi:');
-        $this->comment("   psql -h 127.0.0.1 -U nama_user_db -d nama_database_prod < /var/www/backups/{$fileName}");
+        $this->line($this->option('data-only')
+            ? '2. Impor data ke database terpisah dengan struktur tabel yang sesuai:'
+            : '2. Uji pemulihan berkas SQL di database kosong yang terpisah:');
+        $this->comment("   psql -X -v ON_ERROR_STOP=1 --single-transaction -h 127.0.0.1 -U nama_user_db -d nama_database_pulih -f /var/www/backups/{$fileName}");
         $this->newLine();
         $this->line('3. Bersihkan cache di server setelah impor selesai:');
         $this->comment('   php artisan optimize:clear && php artisan app:health');
