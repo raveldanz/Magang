@@ -33,7 +33,8 @@ class PasswordResetLinkController extends Controller
             'email' => ['required', 'email'],
         ]);
 
-        if (! Setting::get('komunikasi.email.reset_password')) {
+        // MAIL_MAILER=log berarti email hanya ditulis ke log server, tidak pernah sampai ke pengguna.
+        if (! Setting::get('komunikasi.email.reset_password') || config('mail.default') === 'log') {
             return back()->withInput($request->only('email'))->withErrors(['email' => 'Pengiriman email pemulihan sedang dinonaktifkan. Hubungi admin untuk mengatur ulang kata sandi.']);
         }
 

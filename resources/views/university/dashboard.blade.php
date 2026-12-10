@@ -330,6 +330,7 @@
         </table>
     </div>
 </div>
+        </div>
 
         <!-- ========================================== -->
         <!-- MODAL: PLOTTING / TUGASKAN DOSEN PEMBIMBING -->

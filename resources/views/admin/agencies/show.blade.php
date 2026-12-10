@@ -121,7 +121,7 @@
                                 <div class="min-w-0 flex flex-col justify-between">
                                     <div>
                                         <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Akun Admin Dinas</dt>
-                                        <dd title="{{ $firstAdmin->email ?? '' }}" class="mt-1 text-sm font-semibold truncate {{ $firstAdmin ? 'text-slate-800 font-mono' : 'text-amber-600' }}">
+                                        <dd title="{{ $firstAdmin->email ?? '' }}" class="mt-1 text-sm font-semibold [overflow-wrap:anywhere] {{ $firstAdmin ? 'text-slate-800 font-mono' : 'text-amber-600' }}">
                                             {{ $firstAdmin->email ?? 'Belum dibuat' }}
                                         </dd>
                                     </div>
@@ -149,7 +149,7 @@
                                 <div class="min-w-0 flex flex-col justify-between">
                                     <div>
                                         <dt class="text-xs font-semibold uppercase tracking-wider text-slate-400">Situs Resmi</dt>
-                                        <dd class="mt-1 text-sm font-semibold truncate">
+                                        <dd class="mt-1 text-sm font-semibold [overflow-wrap:anywhere]">
                                             @if($agency->website)
                                                 <a href="{{ $agency->website }}" target="_blank" rel="noopener" class="text-slate-800 hover:text-blue-600 font-mono text-xs hover:underline">{{ parse_url($agency->website, PHP_URL_HOST) ?? $agency->website }}</a>
                                             @else
@@ -193,9 +193,9 @@
                         <div class="pt-2 border-t border-slate-200/80">
                             <a href="{{ route('admin.certificates.index', ['tab' => 'settings']) }}" 
                                class="w-full inline-flex items-center justify-center min-h-[44px] sm:min-h-0 gap-1.5 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg border border-slate-200 shadow-2xs transition group"
-                               title="Kelola Desain dan Pejabat Penandatangan TTE Sertifikat Resmi">
+                               title="Kelola desain dan tema sertifikat resmi">
                                 <svg class="w-3.5 h-3.5 text-purple-600 transition-transform group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                                <span>Atur TTE dan Tema Sertifikat</span>
+                                <span>Atur Tema Sertifikat</span>
                             </a>
                         </div>
 
@@ -552,7 +552,7 @@
                                         <td class="rt-title py-3.5 px-4 font-bold text-slate-900" data-label="Nama Bidang Dinas">
                                             {{ $unit->name }}
                                         </td>
-                                        <td class="py-3.5 px-4 text-slate-500 max-w-xs truncate" data-label="Deskripsi Kebutuhan">
+                                        <td class="py-3.5 px-4 text-slate-500 max-w-xs [overflow-wrap:anywhere]" data-label="Deskripsi Kebutuhan">
                                             {{ $unit->description ?? '-' }}
                                         </td>
                                         <td class="py-3.5 px-4 text-center text-base font-bold text-slate-800" data-label="Total Kuota">

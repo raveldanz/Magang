@@ -19,6 +19,7 @@ const projectRoot = path.resolve(__dirname, '..');
 
 const artifactDir = process.env.ARTIFACT_DIR || path.resolve(projectRoot, 'public/test-artifacts');
 const publicTestArtifactsDir = path.resolve(projectRoot, 'public/test-artifacts');
+const applicationDetailPath = /^\/admin\/applications\/\d+$/;
 
 if (!fs.existsSync(publicTestArtifactsDir)) {
     fs.mkdirSync(publicTestArtifactsDir, { recursive: true });
@@ -35,6 +36,29 @@ async function saveDualScreenshot(page, filename, brainFilename = null) {
         fs.copyFileSync(publicPath, brainPath);
     } catch (_) {}
     return publicPath;
+}
+
+async function findApplicationDetailLink(page) {
+    const candidates = page.locator('a[href*="/admin/applications/"]:visible');
+    const index = await candidates.evaluateAll(
+        (links, pattern) => links.findIndex(link => new RegExp(pattern).test(link.pathname)),
+        applicationDetailPath.source,
+    );
+    return index === -1 ? null : candidates.nth(index);
+}
+
+async function assertUserActionsFit(page) {
+    const clearance = await page.locator('table [data-user-actions] button, table [data-user-actions] a').evaluateAll(actions =>
+        actions.reduce((minimum, action) => {
+            const table = action.closest('table');
+            const rightEdge = Math.min(table.getBoundingClientRect().right, table.parentElement.getBoundingClientRect().right);
+            return Math.min(minimum, rightEdge - action.getBoundingClientRect().right);
+        }, Infinity),
+    );
+    if (clearance < 16) {
+        throw new Error(`Jarak tombol aksi ke tepi tabel pengguna hanya ${Math.round(clearance)} px (minimal 16 px).`);
+    }
+    return Number.isFinite(clearance) ? Math.floor(clearance) : null;
 }
 
 async function runTier3PlaywrightAudit() {
@@ -181,11 +205,10 @@ async function runTier3PlaywrightAudit() {
         // FASE 3: AUDIT DETAIL VERIFIKASI SELEKSI & PENOLAKAN
         // =====================================================================
         console.log('[Tier 3] Menguji Halaman Verifikasi Detail Pengajuan (Desktop)...');
-        const detailLink = pageAdminDesktop.locator('a[href*="/admin/applications/"]:visible').first();
-        if (await detailLink.count() > 0) {
+        const detailLink = await findApplicationDetailLink(pageAdminDesktop);
+        if (detailLink) {
             await detailLink.click();
-            await pageAdminDesktop.waitForURL(url => url.pathname.match(/\/admin\/applications\/\d+/), { timeout: 10000 });
-            await pageAdminDesktop.waitForLoadState('networkidle');
+            await pageAdminDesktop.waitForURL(url => applicationDetailPath.test(url.pathname), { timeout: 10000 });
 
             // Uji Reaktivitas: Klik tombol REJECTED untuk memastikan rejection-box muncul
             const rejectedCardBtn = pageAdminDesktop.locator('button:has-text("REJECTED")');
@@ -216,6 +239,7 @@ async function runTier3PlaywrightAudit() {
         await pageAdminDesktop.goto('http://127.0.0.1:8000/admin/users', { waitUntil: 'networkidle' });
 
         const usersDesktopVisual = await assertVisualStyles(pageAdminDesktop);
+        const minActionRightClearancePx = await assertUserActionsFit(pageAdminDesktop);
         const usersDesktopShot = await saveDualScreenshot(pageAdminDesktop, 'admin_users_desktop.png', 'admin_users_desktop_1920x1080.png');
         const hasUsersTable = await pageAdminDesktop.locator('table').count() > 0;
 
@@ -227,6 +251,7 @@ async function runTier3PlaywrightAudit() {
             wcagPass: usersDesktopVisual.wcagPass,
             hasHorizontalScroll: usersDesktopVisual.hasHorizontalScroll,
             hasTable: hasUsersTable,
+            minActionRightClearancePx,
             screenshot: usersDesktopShot
         };
 
@@ -268,11 +293,10 @@ async function runTier3PlaywrightAudit() {
         };
 
         // Buka Detail Pengajuan pada Layar Mobile
-        const mobileDetailLink = pageAdminMobile.locator('a[href*="/admin/applications/"]:visible').first();
-        if (await mobileDetailLink.count() > 0) {
+        const mobileDetailLink = await findApplicationDetailLink(pageAdminMobile);
+        if (mobileDetailLink) {
             await mobileDetailLink.click();
-            await pageAdminMobile.waitForURL(url => url.pathname.match(/\/admin\/applications\/\d+/), { timeout: 10000 });
-            await pageAdminMobile.waitForLoadState('networkidle');
+            await pageAdminMobile.waitForURL(url => applicationDetailPath.test(url.pathname), { timeout: 10000 });
 
             const detailMobileVisual = await assertVisualStyles(pageAdminMobile);
             const detailMobileShot = await saveDualScreenshot(pageAdminMobile, 'admin_application_detail_mobile.png');

@@ -34,7 +34,7 @@ sertifikat dengan kode QR yang bisa diperiksa keasliannya secara publik.
 
 - PHP 8.3 dengan ekstensi `pdo_pgsql`, `gd`, `zip`, `mbstring`, `openssl`, `xml`, `bcmath`, `curl`
 - Composer 2
-- Node.js 20 dan npm
+- Node.js 22.12 atau lebih baru dan npm (CI menggunakan Node.js 24)
 - PostgreSQL 14 atau lebih baru (SQLite cukup untuk demo dan pengujian)
 
 ## Memasang di Windows (cara cepat)

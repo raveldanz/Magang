@@ -390,17 +390,16 @@ class DemoScenarioSeeder extends Seeder
                 continue;
             }
 
+            // Mengikuti berkas yang diminta alur pengajuan saat ini (tanpa transkrip).
             $paths = [
                 'Surat Pengantar' => $application->proposal_letter_path ?: self::SAMPLE_PDF,
                 'CV' => $application->cv_path ?: self::SAMPLE_PDF,
-                'Transkrip Nilai' => $application->transcript_path ?: self::SAMPLE_PDF,
                 'KTM / Kartu Identitas' => $application->id_card_path ?: self::SAMPLE_PDF,
             ];
 
             $application->forceFill([
                 'proposal_letter_path' => $paths['Surat Pengantar'],
                 'cv_path' => $paths['CV'],
-                'transcript_path' => $paths['Transkrip Nilai'],
                 'id_card_path' => $paths['KTM / Kartu Identitas'],
             ])->saveQuietly();
 

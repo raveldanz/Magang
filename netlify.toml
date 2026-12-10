@@ -1,0 +1,8 @@
+# Netlify menayangkan aset frontend hasil Vite untuk Deploy Preview.
+# Runtime Laravel tetap dilayani oleh host PHP.
+[context.deploy-preview]
+  command = "npm run build"
+  publish = "public/build"
+
+[context.deploy-preview.environment]
+  NODE_VERSION = "24"

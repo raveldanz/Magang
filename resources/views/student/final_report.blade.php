@@ -207,7 +207,7 @@
                                 <span>Penerbitan E-Sertifikat</span>
                             </div>
                             <p class="text-[11px] text-slate-600 leading-relaxed">
-                                E-Sertifikat resmi ber-QR Code Pemkot Surabaya akan otomatis aktif dapat diunduh setelah kedua pembimbing menyelesaikan penilaian.
+                                E-Sertifikat resmi Pemkot Surabaya dapat diunduh setelah kedua pembimbing menyelesaikan penilaian dan sertifikat disahkan.
                             </p>
                         </div>
                     </div>
@@ -683,7 +683,7 @@
                                     <a href="{{ route('student.certificate.download', $placement->id) }}" target="_blank"
                                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition shadow-md shadow-emerald-600/20 active:scale-95 cursor-pointer">
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                        <span>Unduh E-Sertifikat dan Transkrip</span>
+                                        <span>Unduh E-Sertifikat{{ filter_var(\App\Support\Setting::get('dokumen.sertifikat.tampil_transkrip'), FILTER_VALIDATE_BOOLEAN) ? ' dan Transkrip' : '' }}</span>
                                     </a>
                                 @else
                                     <div class="pt-3 border-t border-gray-100">
@@ -702,7 +702,6 @@
                                 @endif
                                 </div>
                             </div>
-                        </div>
                     @else
                         <div class="p-5 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-4">
                             <div class="flex items-center gap-3">

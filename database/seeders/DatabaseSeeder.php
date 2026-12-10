@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
+use App\Services\Settings\SystemSettings;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -38,5 +40,25 @@ class DatabaseSeeder extends Seeder
             SchoolSnapshotSeeder::class,
             SurabayaAgenciesSeeder::class,
         ]);
+
+        // Paket demo sering langsung dipakai sungguhan di laptop kantor: nyalakan cadangan harian sejak awal.
+        if (! app()->runningUnitTests()) {
+            $this->enableDailyBackups();
+        }
+    }
+
+    private function enableDailyBackups(): void
+    {
+        $by = User::query()->where('role', 'super_admin')->orderBy('id')->first();
+        if (! $by) {
+            return;
+        }
+
+        app(SystemSettings::class)->save(
+            ['keamanan.cadangan.aktif' => true, 'keamanan.cadangan.jarak_hari' => 1],
+            $by,
+            null,
+            'Cadangan harian aktif sejak paket demo dibuat.',
+        );
     }
 }

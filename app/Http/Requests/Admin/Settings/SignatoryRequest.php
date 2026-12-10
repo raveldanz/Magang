@@ -23,7 +23,7 @@ class SignatoryRequest extends FormRequest
             $prefix.'position' => ['required', 'string', 'max:150'],
             $prefix.'rank' => ['nullable', 'string', 'max:100'],
             $prefix.'nip' => ['nullable', 'string', 'max:50'],
-            $prefix.'mandate_text' => ['nullable', 'string', 'max:200'],
+            $prefix.'mandate_text' => ['nullable', 'string', 'max:200', 'different:'.$prefix.'name'],
             $prefix.'is_acting' => ['nullable', 'boolean'],
             $prefix.'documents' => ['required', 'array', 'min:1'],
             $prefix.'documents.*' => ['string', 'in:sertifikat,surat'],
@@ -40,6 +40,16 @@ class SignatoryRequest extends FormRequest
         return self::fieldRules() + [
             'signature' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:1024'],
             'stamp' => ['nullable', 'file', 'mimes:png,jpg,jpeg', 'max:1024'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'mandate_text.different' => 'Teks atas nama diisi kalimat seperti "a.n. Kepala Dinas ...", bukan nama pejabat.',
         ];
     }
 

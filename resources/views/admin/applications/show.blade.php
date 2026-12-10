@@ -125,6 +125,19 @@
                                         <span>Unduh kartu identitas seluruh anggota (PDF)</span>
                                     </a>
                                 </div>
+                                @php
+                                    $transcriptEnabled = $application->group?->applications
+                                        ->contains(fn ($member) => (new \App\Support\ParticipantDocumentPolicy($member->user?->studentProfile?->isSchoolStudent() ?? false))->enabled('transkrip'));
+                                @endphp
+                                @if($transcriptEnabled)
+                                    <div>
+                                        <a href="{{ route('admin.groups.documents', [$application->group_id, 'transkrip']) }}" data-group-bundle
+                                           class="w-full sm:w-auto min-h-[48px] sm:min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 bg-white hover:bg-indigo-50 border-2 border-indigo-600 text-indigo-800 text-base sm:text-sm font-bold rounded-xl transition">
+                                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                            <span>Unduh transkrip seluruh anggota (PDF)</span>
+                                        </a>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     @endif
@@ -257,7 +270,7 @@
                                 <a href="{{ route('admin.applications.show', $grpMember->id) }}"
                                    class="p-3 rounded-xl border transition flex items-center justify-between {{ $grpMember->id === $application->id ? 'bg-indigo-100/80 border-indigo-300 font-bold text-indigo-950 ring-2 ring-indigo-400/30' : 'bg-white border-slate-200 hover:border-indigo-300 text-slate-800' }}">
                                     <div class="min-w-0 pr-2">
-                                        <div class="text-xs truncate font-bold text-slate-900">{{ $grpMember->user?->name }}</div>
+                                        <div class="text-xs [overflow-wrap:anywhere] font-bold text-slate-900">{{ $grpMember->user?->name }}</div>
                                         <div class="text-[11px] text-slate-500 font-mono">NIM/NIS: {{ $grpMember->user?->studentProfile?->nim ?? '-' }}</div>
                                     </div>
                                     <div class="text-right shrink-0">
@@ -338,7 +351,7 @@
                                     PDF
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="font-bold text-xs text-slate-800 truncate">{{ $doc->document_type }}</div>
+                                    <div class="font-bold text-xs text-slate-800 [overflow-wrap:anywhere]">{{ $doc->document_type }}</div>
                                     <div class="text-xs text-slate-600 mt-0.5">Format dokumen terverifikasi</div>
                                 </div>
                             </div>
@@ -379,7 +392,7 @@
                         </div>
 
                         <a href="{{ route('final_reports.show', $application->placement->finalreport->id) }}" target="_blank"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer">
+                            class="inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-xs transition active:scale-95 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
                             <span>Buka Naskah Laporan</span>
                         </a>
@@ -431,7 +444,7 @@
                         <a href="{{ route('admin.certificates.show', $application->placement->id) }}" target="_blank"
                             class="inline-flex items-center gap-1.5 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold transition shadow-xs">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                            <span>Pratinjau E-Sertifikat dan Transkrip</span>
+                            <span>Pratinjau E-Sertifikat{{ filter_var(\App\Support\Setting::get('dokumen.sertifikat.tampil_transkrip'), FILTER_VALIDATE_BOOLEAN) ? ' dan Transkrip' : '' }}</span>
                         </a>
                     </div>
 
@@ -846,7 +859,7 @@
                                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
                                     </div>
                                     <div class="min-w-0">
-                                        <div class="text-xs font-bold text-emerald-950 truncate">Surat Pengantar Kampus/Sekolah: {{ $suratPengantar->document_type }}</div>
+                                        <div class="text-xs font-bold text-emerald-950 [overflow-wrap:anywhere]">Surat Pengantar Kampus/Sekolah: {{ $suratPengantar->document_type }}</div>
                                         <div class="text-[11px] text-slate-500">Tinjau permohonan resmi dari kampus/sekolah sebelum menetapkan balasan</div>
                                     </div>
                                 </div>
@@ -1052,7 +1065,7 @@
                             <a href="{{ route('admin.certificates.show', $application->placement->id) }}" target="_blank" 
                                 class="inline-flex items-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs transition active:scale-95 cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
-                                <span>E-Sertifikat dan Transkrip</span>
+                                <span>E-Sertifikat{{ filter_var(\App\Support\Setting::get('dokumen.sertifikat.tampil_transkrip'), FILTER_VALIDATE_BOOLEAN) ? ' dan Transkrip' : '' }}</span>
                             </a>
                         @endif
 

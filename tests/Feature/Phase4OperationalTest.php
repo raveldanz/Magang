@@ -79,8 +79,9 @@ class Phase4OperationalTest extends TestCase
         $response = $this->actingAs($superAdmin)->get(route('admin.mentors.index'))->assertOk();
         $mentorQueries = count(DB::getQueryLog());
 
-        // Jumlah query tidak lagi bertambah per instansi/kampus/mentor
-        $this->assertLessThan(60, $dashboardQueries, "Dasbor menjalankan {$dashboardQueries} query");
+        // Jumlah query tidak lagi bertambah per instansi/kampus/mentor.
+        // Batas dasbor 66: panel Perawatan sistem menambah beberapa query tetap (pejabat, akun, tema, pengaturan).
+        $this->assertLessThan(66, $dashboardQueries, "Dasbor menjalankan {$dashboardQueries} query");
         $this->assertLessThan(40, $mentorQueries, "Daftar mentor menjalankan {$mentorQueries} query");
 
         $mentors = $response->viewData('mentors');

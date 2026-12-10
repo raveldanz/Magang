@@ -68,13 +68,15 @@ class ClosingQcTest extends TestCase
         $seeder = new DemoScenarioSeeder;
         (new \ReflectionMethod($seeder, 'backfillApplicationDocuments'))->invoke($seeder);
 
-        $this->assertSame(4, ApplicationDocument::where('application_id', $demoApp->id)->count());
+        $this->assertSame(3, ApplicationDocument::where('application_id', $demoApp->id)->count());
+        $this->assertFalse(ApplicationDocument::where('application_id', $demoApp->id)->where('document_type', Application::TRANSCRIPT_DOCUMENT)->exists());
         $this->assertNotNull($demoApp->fresh()->cv_path);
         $this->assertSame(0, ApplicationDocument::where('application_id', $personalApp->id)->count());
         $this->assertNull($personalApp->fresh()->cv_path);
 
         // Menjalankan ulang tidak menggandakan dokumen.
         (new \ReflectionMethod($seeder, 'backfillApplicationDocuments'))->invoke($seeder);
-        $this->assertSame(4, ApplicationDocument::where('application_id', $demoApp->id)->count());
+        $this->assertSame(3, ApplicationDocument::where('application_id', $demoApp->id)->count());
+        $this->assertFalse(ApplicationDocument::where('application_id', $demoApp->id)->where('document_type', Application::TRANSCRIPT_DOCUMENT)->exists());
     }
 }

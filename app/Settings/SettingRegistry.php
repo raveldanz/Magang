@@ -548,6 +548,38 @@ final class SettingRegistry
                     type: 'int', default: 2, rules: ['required', 'integer', 'min:1', 'max:'.$maxMb], usedIn: $usage,
                 );
             }
+
+            foreach (ParticipantDocumentPolicy::OPTIONAL_DOCUMENTS as $field => $label) {
+                $prefix = "pendaftaran.berkas.{$track}.{$field}";
+                $section = 'berkas-'.$track;
+                $usage = 'Profil dan pengajuan '.$track;
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.tampil', category: 'pendaftaran', section: $section,
+                    label: 'Tampilkan '.$label.' untuk '.$track,
+                    help: 'Bawaan tidak ditampilkan. Jika dicentang, kolom unggah '.mb_strtolower($label).' muncul di profil peserta dan ikut terlampir pada pengajuan.',
+                    type: 'bool', default: false, rules: ['required', 'boolean'], usedIn: $usage,
+                    keywords: ['transkrip', 'rapor', 'nilai', 'berkas'],
+                );
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.wajib', category: 'pendaftaran', section: $section,
+                    label: $label.' wajib untuk '.$track,
+                    help: 'Hanya berlaku bila '.mb_strtolower($label).' ditampilkan.',
+                    type: 'bool', default: true, rules: ['required', 'boolean'], usedIn: $usage,
+                );
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.format', category: 'pendaftaran', section: $section,
+                    label: 'Format '.$label.' untuk '.$track, help: 'Jenis berkas yang dapat diunggah.',
+                    type: 'select', default: ParticipantDocumentPolicy::defaultFormat($field),
+                    rules: ['required', 'string', Rule::in(array_keys(ParticipantDocumentPolicy::FORMATS))],
+                    options: ParticipantDocumentPolicy::FORMATS, usedIn: $usage,
+                );
+                $list[] = new SettingDefinition(
+                    key: $prefix.'.maks_mb', category: 'pendaftaran', section: $section,
+                    label: 'Ukuran maksimum '.$label.' untuk '.$track.' (MB)',
+                    help: 'Isi ukuran maksimum per berkas dalam MB. Batas unggah PHP juga berlaku.',
+                    type: 'int', default: 2, rules: ['required', 'integer', 'min:1', 'max:'.$maxMb], usedIn: $usage,
+                );
+            }
         }
 
         foreach ([

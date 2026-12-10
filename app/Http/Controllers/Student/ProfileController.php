@@ -37,8 +37,9 @@ class ProfileController extends Controller
         $documentOptions = [];
         foreach ([University::TYPE_COLLEGE, University::TYPE_SCHOOL] as $level) {
             $policy = new ParticipantDocumentPolicy($level === University::TYPE_SCHOOL);
-            foreach (['cv', 'id_card'] as $field) {
+            foreach (['cv', 'id_card', 'transkrip'] as $field) {
                 $documentOptions[$level][$field] = [
+                    'enabled' => $policy->enabled($field),
                     'required' => $policy->required($field),
                     'accept' => $policy->accept($field),
                     'maxKb' => $policy->maxKb($field),
@@ -190,6 +191,8 @@ class ProfileController extends Controller
             'photo' => [$required['foto'] && ! $user->studentProfile?->photo ? 'required' : 'nullable', 'image', 'mimes:jpeg,png,jpg', 'max:2048'],
             'cv' => $documents->rule('cv', false),
             'id_card' => $documents->rule('id_card', false),
+            // Transkrip hanya diterima bila ditampilkan untuk jalur peserta (Pengaturan Sistem).
+            'transkrip' => $documents->enabled('transkrip') ? $documents->rule('transkrip', false) : 'nullable',
         ], [
             'university_id.required' => $isSchool ? 'Silakan pilih sekolah Anda.' : 'Silakan pilih kampus/sekolah Anda.',
             'nim.required' => $isSchool ? 'NIS wajib diisi.' : 'NIM wajib diisi.',
@@ -202,6 +205,8 @@ class ProfileController extends Controller
             'cv.max' => 'Ukuran CV maksimal '.($documents->maxKb('cv') / 1024).' MB.',
             'id_card.mimes' => 'Format kartu identitas yang diizinkan adalah '.$documents->formatLabel('id_card').'.',
             'id_card.max' => 'Ukuran kartu identitas maksimal '.($documents->maxKb('id_card') / 1024).' MB.',
+            'transkrip.mimes' => 'Format transkrip yang diizinkan adalah '.$documents->formatLabel('transkrip').'.',
+            'transkrip.max' => 'Ukuran transkrip maksimal '.($documents->maxKb('transkrip') / 1024).' MB.',
         ]);
 
         $university = DB::transaction(function () use ($request, $isSchool) {
@@ -234,6 +239,8 @@ class ProfileController extends Controller
         $photoPath = $currentProfile?->photo;
         $cvPath = $currentProfile?->cv_path;
         $idCardPath = $currentProfile?->id_card_path;
+        $transcriptPath = $currentProfile?->transcript_path;
+        $transcriptUploaded = $documents->enabled('transkrip') && $request->hasFile('transkrip');
 
         $storage = app(PrivateDocumentStorage::class);
         // Berkas lama baru dihapus di akhir, setelah dipastikan tidak ada data lain yang masih merujuknya.
@@ -256,6 +263,11 @@ class ProfileController extends Controller
             $idCardPath = $storage->store($request->file('id_card'), 'documents/student-profiles');
         }
 
+        if ($transcriptUploaded) {
+            $replacedPaths[] = $transcriptPath;
+            $transcriptPath = $storage->store($request->file('transkrip'), 'documents/student-profiles');
+        }
+
         StudentProfile::updateOrCreate(
             ['user_id' => $user->id],
             [
@@ -276,11 +288,12 @@ class ProfileController extends Controller
                 'photo' => $photoPath,
                 'cv_path' => $cvPath,
                 'id_card_path' => $idCardPath,
+                'transcript_path' => $transcriptPath,
             ]
         );
 
         // Sinkronkan path berkas personal terbaru ke pengajuan yang sedang berjalan atau menunggu perbaikan
-        if ($request->hasFile('cv') || $request->hasFile('id_card')) {
+        if ($request->hasFile('cv') || $request->hasFile('id_card') || $transcriptUploaded) {
             $syncableApps = Application::where('user_id', $user->id)
                 ->whereIn('status', ['draft', 'pending', 'waiting_approval', 'rejected'])
                 ->get();
@@ -289,6 +302,7 @@ class ProfileController extends Controller
                 $app->update([
                     'cv_path' => $cvPath,
                     'id_card_path' => $idCardPath,
+                    'transcript_path' => $documents->enabled('transkrip') ? $transcriptPath : $app->transcript_path,
                 ]);
 
                 if ($cvPath) {
@@ -301,6 +315,12 @@ class ProfileController extends Controller
                     ApplicationDocument::updateOrCreate(
                         ['application_id' => $app->id, 'document_type' => 'KTM / Kartu Identitas'],
                         ['file_path' => $idCardPath]
+                    );
+                }
+                if ($transcriptPath && $documents->enabled('transkrip')) {
+                    ApplicationDocument::updateOrCreate(
+                        ['application_id' => $app->id, 'document_type' => Application::TRANSCRIPT_DOCUMENT],
+                        ['file_path' => $transcriptPath]
                     );
                 }
             }

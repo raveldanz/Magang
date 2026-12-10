@@ -9,6 +9,9 @@ echo  Semua perubahan selama uji coba (akun baru, pengajuan, logbook, chat)
 echo  akan hilang dan data kembali seperti saat zip diekstrak.
 echo  Data saat ini DISIMPAN dulu ke folder database\cadangan.
 echo.
+echo  PERHATIAN: JANGAN jalankan berkas ini bila SIP-MAGANG sudah dipakai sungguhan.
+echo  Semua data asli (peserta, logbook, nilai, sertifikat) akan diganti data demo.
+echo.
 
 rem Server harus mati dulu: database yang sedang dipakai tidak bisa ditimpa
 powershell -NoProfile -ExecutionPolicy Bypass -Command "if (@(Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'php.exe' -and $_.CommandLine -and $_.CommandLine.Contains('sip_magang_demo_server') }).Count -gt 0) { exit 1 } else { exit 0 }"
@@ -27,8 +30,8 @@ if not exist "%~dp0database\database.awal.sqlite" (
     goto end
 )
 
-choice /c YT /m "Kembalikan data demo ke awal sekarang"
-if errorlevel 2 goto end
+call :konfirmasi
+if errorlevel 1 goto end
 
 for /f %%T in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "STAMP=%%T"
 if not exist "%~dp0database\cadangan" mkdir "%~dp0database\cadangan"
@@ -47,8 +50,8 @@ goto end
 
 :reset_pgsql
 if not exist "%~dp0database\pgsql\magang.dump" goto reset_pgsql_seed
-choice /c YT /m "Kembalikan data PostgreSQL ke salinan awal (database\pgsql\magang.dump) sekarang"
-if errorlevel 2 goto end
+call :konfirmasi
+if errorlevel 1 goto end
 call "%~dp0scripts\pgsql_common.bat"
 if errorlevel 1 goto end
 for /f %%T in ('powershell -NoProfile -Command "Get-Date -Format yyyyMMdd-HHmmss"') do set "STAMP=%%T"
@@ -71,8 +74,8 @@ if not defined PHP_EXE (
 )
 echo  Database PostgreSQL akan DIKOSONGKAN lalu diisi ulang dengan data demo awal.
 if /i "%~1"=="/y" goto reset_pgsql_seed_go
-choice /c YT /m "Lanjutkan"
-if errorlevel 2 goto end
+call :konfirmasi
+if errorlevel 1 goto end
 :reset_pgsql_seed_go
 rem Cadangan dulu bila alat PostgreSQL (pg_dump) terpasang di komputer ini
 call "%~dp0scripts\pgsql_common.bat" >nul 2>&1
@@ -98,3 +101,12 @@ echo      Daftar sekolah nasional diambil ulang otomatis oleh penjadwal saat dem
 echo.
 pause
 endlocal
+exit /b
+
+rem --- Meminta pengguna mengetik RESET; errorlevel 1 bila batal ---
+:konfirmasi
+set "KONF="
+set /p "KONF= Ketik RESET (huruf besar) lalu Enter untuk melanjutkan, atau Enter saja untuk batal: "
+if "%KONF%"=="RESET" exit /b 0
+echo  Dibatalkan. Tidak ada data yang diubah.
+exit /b 1

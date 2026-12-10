@@ -12,7 +12,7 @@
                                         <div class="flex items-center gap-2">
                                             <x-status-badge :status="$application->status" />
                                         </div>
-                                        <p class="text-xs text-slate-500 mt-2 font-medium line-clamp-1">
+                                        <p class="text-xs text-slate-500 mt-2 font-medium line-clamp-2">
                                             {{ $application->unit->name ?? $application->unit->agencyProfile->agency_name ?? 'Program Magang' }}
                                         </p>
                                     @else
@@ -65,12 +65,12 @@
                                 </div>
                                 <div class="mt-2">
                                     @if ($academicAdvisor)
-                                        <p class="text-base font-bold text-slate-800 line-clamp-1" title="{{ $academicAdvisor->name }}">
+                                        <p class="text-base font-bold text-slate-800 line-clamp-2" title="{{ $academicAdvisor->name }}">
                                             {{ $academicAdvisor->name }}
                                         </p>
                                         <div class="text-xs text-slate-500 mt-1 space-y-0.5">
-                                            <p class="truncate"><span class="text-slate-400">Email:</span> <span class="font-mono text-slate-700">{{ $academicAdvisor->email }}</span></p>
-                                            <p class="truncate"><span class="text-slate-400">Kampus:</span> <strong>{{ is_string($academicAdvisor->university) ? $academicAdvisor->university : ($academicAdvisor->universityRelation?->name ?? $academicAdvisor->university?->name ?? $univName ?? $profile->universitas) }}</strong></p>
+                                            <p class="[overflow-wrap:anywhere]"><span class="text-slate-400">Email:</span> <span class="font-mono text-slate-700">{{ $academicAdvisor->email }}</span></p>
+                                            <p class="[overflow-wrap:anywhere]"><span class="text-slate-400">Kampus:</span> <strong>{{ is_string($academicAdvisor->university) ? $academicAdvisor->university : ($academicAdvisor->universityRelation?->name ?? $academicAdvisor->university?->name ?? $univName ?? $profile->universitas) }}</strong></p>
                                         </div>
                                     @elseif ($application && in_array($rawAppSt, ['accepted', 'active', 'completed'], true))
                                         <p class="text-sm font-semibold text-slate-700">Belum memilih pembimbing</p>
@@ -99,7 +99,7 @@
                             <div>
                                 <p class="text-xs font-bold text-slate-400 uppercase tracking-wider">Mentor Lapangan</p>
                                 <div class="mt-2">
-                                    <p class="text-base font-bold text-slate-800 line-clamp-1" title="{{ $mentor ? $mentor->name : 'Belum Diplot Dinas' }}">
+                                    <p class="text-base font-bold text-slate-800 line-clamp-2" title="{{ $mentor ? $mentor->name : 'Belum Diplot Dinas' }}">
                                         {{ $mentor ? $mentor->name : 'Belum Diplot Dinas' }}
                                     </p>
                                     <p class="text-xs text-slate-400 mt-1 leading-relaxed">

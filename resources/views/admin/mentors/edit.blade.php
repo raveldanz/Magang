@@ -119,6 +119,39 @@
                 </form>
 
             </div>
+
+            @if ($runningPlacements->isNotEmpty())
+                <section class="mt-6 bg-white rounded-2xl border border-amber-200 shadow-xs p-6 sm:p-8" aria-label="Pindahkan peserta">
+                    <h3 class="text-sm font-black text-slate-900">Pindahkan peserta ke mentor lain</h3>
+                    <p class="text-xs text-slate-600 mt-1">
+                        {{ $mentor->name }} masih membimbing <strong>{{ $runningPlacements->count() }} peserta</strong> yang belum selesai. Bila mentor ini pindah tugas, pensiun, atau cuti panjang, pindahkan pesertanya lebih dulu supaya logbook dan penilaian tetap berjalan. Riwayat peserta yang sudah selesai tetap atas nama {{ $mentor->name }}.
+                    </p>
+                    <ul class="mt-3 text-xs text-slate-700 list-disc pl-5 space-y-0.5 max-h-40 overflow-y-auto">
+                        @foreach ($runningPlacements as $placement)
+                            <li class="[overflow-wrap:anywhere]">{{ $placement->application?->user?->name ?? 'Peserta' }}</li>
+                        @endforeach
+                    </ul>
+
+                    @if ($transferCandidates->isEmpty())
+                        <p class="mt-4 text-xs font-semibold text-rose-700">Belum ada mentor aktif lain di instansi ini. Tambahkan mentor baru dulu, lalu kembali ke halaman ini.</p>
+                    @else
+                        <form method="POST" action="{{ route('admin.mentors.transfer_students', $mentor->id) }}" class="mt-4 flex flex-col sm:flex-row sm:items-end gap-3"
+                              onsubmit="return confirm('Pindahkan {{ $runningPlacements->count() }} peserta ke mentor yang dipilih?');">
+                            @csrf
+                            <div class="flex-1">
+                                <label for="target_mentor_id" class="block text-xs font-bold text-slate-700 mb-1">Mentor tujuan</label>
+                                <select id="target_mentor_id" name="target_mentor_id" required class="w-full min-h-[44px] rounded-xl border-slate-300 text-sm">
+                                    <option value="">Pilih mentor</option>
+                                    @foreach ($transferCandidates as $candidate)
+                                        <option value="{{ $candidate->id }}">{{ $candidate->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <button type="submit" class="h-11 px-5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold whitespace-nowrap">Pindahkan peserta</button>
+                        </form>
+                    @endif
+                </section>
+            @endif
         </div>
     </div>
 </x-app-layout>

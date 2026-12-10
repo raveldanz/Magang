@@ -25,13 +25,24 @@
     </div>
 
     <div class="bg-white py-7 px-5 sm:py-8 sm:px-9 shadow-xl shadow-slate-200/60 rounded-3xl border border-slate-200/80">
-        <p class="mb-5 text-xs sm:text-sm text-slate-600 leading-relaxed">
-            Lupa kata sandi akun Anda? Masukkan alamat email yang terdaftar di bawah ini, lalu kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda.
-        </p>
+        @php
+            $emailRecoveryOff = config('mail.default') === 'log' || ! \App\Support\Setting::get('komunikasi.email.reset_password');
+        @endphp
+        @if ($emailRecoveryOff)
+            <div role="status" class="mb-5 rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-3 text-xs sm:text-sm text-amber-900 leading-relaxed">
+                <p class="font-bold">Pemulihan lewat email belum tersedia</p>
+                <p class="mt-1">Hubungi admin instansi atau admin kampus/sekolah Anda. Admin dapat mengatur ulang kata sandi dan memberi kata sandi sementara yang wajib Anda ganti setelah masuk.</p>
+            </div>
+        @else
+            <p class="mb-5 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Lupa kata sandi akun Anda? Masukkan alamat email yang terdaftar di bawah ini, lalu kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda.
+            </p>
+        @endif
 
         <!-- Session Status -->
         <x-auth-session-status class="mb-4 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2.5 text-emerald-800" :status="session('status')" />
 
+        @unless ($emailRecoveryOff)
         <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
             @csrf
 
@@ -57,6 +68,7 @@
                 </x-primary-button>
             </div>
         </form>
+        @endunless
 
         <div class="mt-6 pt-5 border-t border-slate-100 text-center">
             <a href="{{ route('login') }}"

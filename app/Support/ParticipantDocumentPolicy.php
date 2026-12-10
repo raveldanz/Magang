@@ -11,6 +11,14 @@ final class ParticipantDocumentPolicy
         'id_card' => 'KTM/KTP atau kartu identitas',
     ];
 
+    /**
+     * Berkas pribadi tambahan yang bawaannya tidak diminta. Baru tampil di profil dan pengajuan
+     * bila Super Admin mencentang "Tampilkan" pada jalur tersebut.
+     */
+    public const OPTIONAL_DOCUMENTS = [
+        'transkrip' => 'Transkrip nilai atau rapor',
+    ];
+
     public const FORMATS = [
         'pdf' => 'PDF',
         'jpg,jpeg' => 'JPG',
@@ -25,7 +33,13 @@ final class ParticipantDocumentPolicy
 
     public function required(string $field): bool
     {
-        return (bool) $this->setting($field, 'wajib');
+        return $this->enabled($field) && (bool) $this->setting($field, 'wajib');
+    }
+
+    /** Berkas tetap selalu aktif; berkas tambahan hanya bila dicentang tampil. */
+    public function enabled(string $field): bool
+    {
+        return ! array_key_exists($field, self::OPTIONAL_DOCUMENTS) || (bool) $this->setting($field, 'tampil');
     }
 
     public static function defaultFormat(string $field): string

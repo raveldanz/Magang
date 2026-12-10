@@ -31,4 +31,23 @@ class DemoAdminPasswordTest extends TestCase
         $this->assertFalse(Hash::check('admin123', $admin->password));
         $this->assertFalse((bool) $admin->must_change_password);
     }
+
+    public function test_seeder_protects_primary_staff_without_locking_sample_students(): void
+    {
+        $student = User::factory()->create(['role' => 'mahasiswa']);
+
+        $this->seed(SurabayaAgenciesSeeder::class);
+
+        $staff = User::whereIn('role', ['super_admin', 'admin', 'supervisor', 'mentor'])->get();
+        $this->assertCount(11, $staff);
+        $this->assertTrue($staff->every(fn (User $user): bool => $user->is_protected));
+        $this->assertFalse($student->fresh()->is_protected);
+
+        $admin = $staff->firstWhere('email', 'admin.dispusip@surabaya.go.id');
+        $admin->forceFill(['is_protected' => false])->save();
+
+        $this->seed(SurabayaAgenciesSeeder::class);
+
+        $this->assertFalse($admin->fresh()->is_protected);
+    }
 }

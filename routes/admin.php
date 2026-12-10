@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdvisorWaiverController;
 use App\Http\Controllers\Admin\AgencyController as AdminAgencyController;
 use App\Http\Controllers\Admin\AgencyProfileController as AdminAgencyProfileController;
 use App\Http\Controllers\Admin\ApplicationController as AdminApplicationController;
+use App\Http\Controllers\Admin\ApplicationExportController as AdminApplicationExportController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\CertificateController as AdminCertificateController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -38,15 +39,16 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
 
     // Verifikasi Pengajuan Magang
     Route::get('/admin/applications', [AdminApplicationController::class, 'index'])->name('admin.applications.index');
+    Route::get('/admin/applications/rekap.csv', AdminApplicationExportController::class)->middleware('throttle:10,1')->name('admin.applications.export');
     Route::post('/admin/applications/sync-status', [AdminApplicationController::class, 'manualSyncStatus'])->name('admin.applications.sync_status');
     Route::post('/admin/applications/bulk-update', [AdminApplicationController::class, 'bulkUpdateStatus'])->name('admin.applications.bulk_update');
     Route::get('/admin/applications/{id}', [AdminApplicationController::class, 'show'])->name('admin.applications.show')->withoutMiddleware(['role:admin,super_admin'])->middleware('role:admin,super_admin,supervisor');
     Route::match(['put', 'patch'], '/admin/applications/{id}', [AdminApplicationController::class, 'updateStatus'])->name('admin.applications.updateStatus')->withoutMiddleware(['role:admin,super_admin'])->middleware('role:admin,super_admin,supervisor');
     Route::get('/admin/groups/{group}/documents/{type}', GroupDocumentBundleController::class)
-        ->whereIn('type', ['cv', 'identitas'])->name('admin.groups.documents')
+        ->whereIn('type', ['cv', 'identitas', 'transkrip'])->name('admin.groups.documents')
         ->withoutMiddleware(['role:admin,super_admin'])->middleware('role:admin,super_admin,supervisor');
     Route::get('/admin/groups/{group}/documents/{type}/{application}', [GroupDocumentBundleController::class, 'file'])
-        ->whereIn('type', ['cv', 'identitas'])->whereNumber('application')->name('admin.groups.documents.file')
+        ->whereIn('type', ['cv', 'identitas', 'transkrip'])->whereNumber('application')->name('admin.groups.documents.file')
         ->withoutMiddleware(['role:admin,super_admin'])->middleware('role:admin,super_admin,supervisor');
     Route::match(['put', 'patch'], '/admin/groups/{id}/status', [AdminApplicationController::class, 'updateGroupStatus'])->name('admin.groups.update_status');
     Route::get('/admin/applications/{id}/letter', [AdminApplicationController::class, 'downloadLetter'])->name('admin.applications.letter');
@@ -86,6 +88,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     Route::post('/admin/users/bulk-delete', [AdminUserController::class, 'bulkDelete'])->name('admin.users.bulk_delete');
     Route::post('/admin/users/{id}/reset-password', [AdminUserController::class, 'resetPassword'])->name('admin.users.reset_password');
     Route::post('/admin/users/{id}/approve-advisor', [AdminUserController::class, 'approveAdvisor'])->name('admin.users.approve_advisor');
+    Route::post('/admin/users/{id}/protection', [AdminUserController::class, 'toggleProtection'])->name('admin.users.toggle_protection');
     Route::resource('/admin/users', AdminUserController::class)->names('admin.users');
 
     // Master Perguruan Tinggi (Universitas)
@@ -111,6 +114,7 @@ Route::middleware(['auth', 'role:admin,super_admin'])->group(function () {
     // Manajemen Mentor Internal Dinas
     Route::resource('/admin/mentors', AdminMentorController::class)->names('admin.mentors');
     Route::post('/admin/mentors/{id}/reset-password', [AdminMentorController::class, 'resetPassword'])->name('admin.mentors.reset_password');
+    Route::post('/admin/mentors/{id}/pindahkan-peserta', [AdminMentorController::class, 'transferStudents'])->name('admin.mentors.transfer_students');
 
     // Log Audit Aktivitas Sistem
     Route::get('/admin/audit-logs', [AdminAuditLogController::class, 'index'])->name('admin.audit_logs.index');

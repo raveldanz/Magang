@@ -38,3 +38,8 @@ Schedule::command('logbooks:approve-overdue')->everyFiveMinutes()->withoutOverla
 Schedule::command('certificates:issue-eligible')->everyFiveMinutes()->withoutOverlapping();
 // Cadangan database mengikuti Pengaturan Sistem (Keamanan); bawaannya mati sehingga perintah hanya memeriksa.
 Schedule::command('app:backup-database')->hourlyAt(15)->withoutOverlapping();
+
+// Pembersihan rutin supaya tabel tidak terus membesar bertahun-tahun tanpa perawatan manual.
+Schedule::command('queue:prune-failed --hours=720')->dailyAt('02:10');
+Schedule::command('sanctum:prune-expired --hours=24')->dailyAt('02:20');
+Schedule::command('auth:clear-resets')->dailyAt('02:30');

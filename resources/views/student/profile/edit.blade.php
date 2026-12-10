@@ -8,6 +8,7 @@
         $missing = [];
         if ($options['cv']['required'] && empty($profile->cv_path)) $missing[] = 'Curriculum Vitae (CV)';
         if ($options['id_card']['required'] && empty($profile->id_card_path)) $missing[] = 'KTP / KTM / Kartu Pelajar';
+        if ($options['transkrip']['required'] && empty($profile->transcript_path)) $missing[] = 'Transkrip nilai / rapor';
         $missingByLevel[$level] = implode(', ', $missing);
     }
 @endphp
@@ -135,8 +136,8 @@
 
                             {{-- Identitas Mahasiswa --}}
                             <div class="min-w-0 flex-1">
-                                <h3 class="font-bold text-base text-slate-900 truncate">{{ $user->name }}</h3>
-                                <p class="text-xs text-slate-500 truncate">{{ $user->email }}</p>
+                                <h3 class="font-bold text-base text-slate-900 [overflow-wrap:anywhere]">{{ $user->name }}</h3>
+                                <p class="text-xs text-slate-500 [overflow-wrap:anywhere]">{{ $user->email }}</p>
 
                                 <div class="mt-1.5">
                                     <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
@@ -150,17 +151,17 @@
                         <div class="pt-4 border-t border-slate-100 space-y-3 text-xs">
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-400 font-medium">{{ empty($profile?->education_level) ? 'NIM/NIS' : $profile->identityNumberLabel() }}</span>
-                                <strong class="text-slate-800 font-bold text-right truncate max-w-[170px]">{{ $profile?->nim ?: 'Belum Diisi' }}</strong>
+                                <strong class="text-slate-800 font-bold text-right [overflow-wrap:anywhere] max-w-[170px]">{{ $profile?->nim ?: 'Belum Diisi' }}</strong>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-400 font-medium">{{ empty($profile?->education_level) ? 'Kampus/Sekolah' : ($profile->isSchoolStudent() ? 'Sekolah' : 'Kampus') }}</span>
-                                <strong class="text-slate-800 font-bold text-right truncate max-w-[170px]" title="{{ $profile?->universitas ?? $user->university ?? '-' }}">
+                                <strong class="text-slate-800 font-bold text-right [overflow-wrap:anywhere] max-w-[170px]" title="{{ $profile?->universitas ?? $user->university ?? '-' }}">
                                     {{ $profile?->universitas ?? $user->university ?? '-' }}
                                 </strong>
                             </div>
                             <div class="flex items-center justify-between">
                                 <span class="text-slate-400 font-medium">{{ empty($profile?->education_level) ? 'Prodi/Jurusan' : ($profile->isSchoolStudent() ? 'Jurusan' : 'Program Studi') }}</span>
-                                <strong class="text-slate-800 font-bold text-right truncate max-w-[170px]" title="{{ $profile?->jurusan ?? $profile?->major ?? '-' }}">
+                                <strong class="text-slate-800 font-bold text-right [overflow-wrap:anywhere] max-w-[170px]" title="{{ $profile?->jurusan ?? $profile?->major ?? '-' }}">
                                     {{ $profile?->jurusan ?? $profile?->major ?? '-' }}
                                 </strong>
                             </div>
@@ -565,6 +566,66 @@
                 <x-input-error data-inline-for="id_card" :messages="$errors->get('id_card')" class="mt-1" />
             </div>
         </div>
+
+        {{-- 3. Transkrip nilai / rapor: hanya tampil bila diaktifkan di Pengaturan Sistem untuk jenjang ini --}}
+        @if(collect($documentOptions)->contains(fn ($options) => $options['transkrip']['enabled']))
+        @php
+            $hasTranscript = !empty($profile?->transcript_path);
+            $transcriptExt = $hasTranscript ? pathinfo($profile->transcript_path, PATHINFO_EXTENSION) : 'pdf';
+            $transcriptDisplayName = $hasTranscript ? ('Transkrip_' . ($profile?->nim ?? 'Peserta') . '.' . $transcriptExt) : '';
+        @endphp
+        <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 space-y-2.5 flex flex-col justify-between"
+             x-data="{ selectedName: '' }"
+             x-show="documents.transkrip.enabled"
+             @unless($initialDocs['transkrip']['enabled']) style="display: none;" @endunless>
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-800">
+                    3. Transkrip Nilai / Rapor
+                    <span class="font-normal text-slate-600" x-text="documents.transkrip.required ? '(wajib untuk pengajuan)' : '(opsional)'">{{ $initialDocs['transkrip']['required'] ? '(wajib untuk pengajuan)' : '(opsional)' }}</span>
+                </label>
+
+                <div class="flex items-center gap-2 w-full">
+                    <input type="file" data-max-kb="{{ $initialDocs['transkrip']['maxKb'] }}" :data-max-kb="documents.transkrip.maxKb"
+                           id="transkrip"
+                           name="transkrip"
+                           accept="{{ $initialDocs['transkrip']['accept'] }}" :accept="documents.transkrip.accept"
+                           :disabled="!documents.transkrip.enabled"
+                           class="hidden"
+                           @change="selectedName = $event.target.files[0]?.name || ''" />
+
+                    <button type="button"
+                            @click="document.getElementById('transkrip').click()"
+                            class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-xl transition shrink-0 cursor-pointer shadow-2xs">
+                        Pilih Berkas
+                    </button>
+
+                    <div class="min-w-0 flex-1 break-words text-xs sm:truncate">
+                        <template x-if="selectedName">
+                            <span class="text-slate-700 font-medium block break-words sm:truncate" x-text="selectedName"></span>
+                        </template>
+
+                        @if($hasTranscript)
+                            <template x-if="!selectedName">
+                                <a href="{{ route('student.document', ['userId' => $user->id, 'type' => 'transkrip']) }}"
+                                   target="_blank"
+                                   class="text-blue-600 hover:text-blue-800 hover:underline font-semibold truncate block cursor-pointer"
+                                   title="Buka dokumen">
+                                    {{ $transcriptDisplayName }}
+                                </a>
+                            </template>
+                        @else
+                            <template x-if="!selectedName">
+                                <span class="text-slate-400">Belum ada berkas dipilih</span>
+                            </template>
+                        @endif
+                    </div>
+                </div>
+
+                <p class="text-[10px] text-slate-500" x-text="documents.transkrip.hint">{{ $initialDocs['transkrip']['hint'] }}</p>
+                <x-input-error data-inline-for="transkrip" :messages="$errors->get('transkrip')" class="mt-1" />
+            </div>
+        </div>
+        @endif
 
     </div>
 </div>

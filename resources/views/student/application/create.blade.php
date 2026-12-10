@@ -901,6 +901,11 @@
                                             $cvDisplayName = $hasCv ? ('CV_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . pathinfo($studentProfile->cv_path, PATHINFO_EXTENSION)) : '';
                                             $idCardExt = $hasIdCard ? pathinfo($studentProfile->id_card_path, PATHINFO_EXTENSION) : 'pdf';
                                             $idCardDisplayName = $hasIdCard ? ('Identitas_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . $idCardExt) : '';
+                                            // Transkrip hanya ditampilkan bila diaktifkan untuk jalur peserta (Pengaturan Sistem).
+                                            $personalPolicy = new \App\Support\ParticipantDocumentPolicy($studentProfile->isSchoolStudent());
+                                            $showTranscript = $personalPolicy->enabled('transkrip');
+                                            $hasTranscript = !empty($studentProfile?->transcript_path);
+                                            $transcriptDisplayName = $hasTranscript ? ('Transkrip_' . ($studentProfile?->nim ?? 'Peserta Magang') . '.' . pathinfo($studentProfile->transcript_path, PATHINFO_EXTENSION)) : '';
                                         @endphp
 
                                         <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
@@ -977,6 +982,25 @@
                                                         @endif
                                                     </div>
                                                 </div>
+
+                                                @if($showTranscript)
+                                                    <!-- 3. Transkrip -->
+                                                    <div class="p-4 rounded-2xl border border-slate-200 bg-white space-y-2">
+                                                        <span class="block text-xs font-bold text-slate-800">3. Transkrip Nilai / Rapor {{ $personalPolicy->required('transkrip') ? '(wajib)' : '(opsional)' }}</span>
+                                                        <div class="min-w-0">
+                                                            @if($hasTranscript)
+                                                                <a href="{{ route('student.document', ['userId' => Auth::id(), 'type' => 'transkrip']) }}"
+                                                                    target="_blank"
+                                                                    class="text-blue-600 hover:text-blue-800 hover:underline font-semibold text-xs truncate block cursor-pointer"
+                                                                    title="Buka transkrip">
+                                                                    {{ $transcriptDisplayName }}
+                                                                </a>
+                                                            @else
+                                                                <span class="text-xs text-slate-500 italic block">Belum diunggah di profil</span>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                @endif
                                             </div>
 
                                             @if(!$allComplete)

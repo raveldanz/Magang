@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Models\Signatory;
 use App\Models\User;
 use App\Services\Settings\SystemSettings;
 use Carbon\Carbon;
@@ -151,6 +152,25 @@ class DocumentContentSettingsTest extends TestCase
             ->assertOk()
             ->assertSee('Peserta Contoh Satu')
             ->assertDontSee('0000000001');
+    }
+
+    public function test_cek_keaslian_sertifikat_mengikuti_pejabat_dan_mode_pusat(): void
+    {
+        $this->makeCompletedPlacement('mentor_only');
+        Signatory::create([
+            'name' => 'Pejabat Pusat Contoh',
+            'position' => 'Kepala Dinas Contoh',
+            'documents' => ['sertifikat', 'surat'],
+            'is_acting' => false,
+            'starts_on' => '2026-01-01',
+        ]);
+        $this->setSetting('dokumen.pengesahan.sertifikat', 'basah');
+
+        $this->get(route('verify.certificate', self::GOLDEN_CERTIFICATE_HASH))
+            ->assertOk()
+            ->assertSee('Pejabat Pusat Contoh')
+            ->assertSee('Tanda tangan dan stempel basah')
+            ->assertDontSee('BSrE');
     }
 
     public function test_dokumen_terbit_mengikuti_isi_saat_terbit(): void

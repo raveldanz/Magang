@@ -127,6 +127,32 @@
                     </div>
                 </form>
 
+                @if (auth()->user()?->isSuperAdmin() && (int) $user->id !== (int) auth()->id())
+                    <div class="mt-6 pt-6 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                        <div>
+                            <p class="text-sm font-bold text-gray-900">
+                                Akun penting
+                                @if ($user->is_protected)
+                                    <span class="ml-1 inline-flex px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Dilindungi</span>
+                                @endif
+                            </p>
+                            <p class="text-xs text-gray-500 mt-1">
+                                {{ $user->is_protected
+                                    ? 'Akun ini tidak bisa dihapus, diubah perannya, dipindah instansi, atau dinonaktifkan. Nama, email, dan password tetap bisa diubah.'
+                                    : 'Tandai akun dinas atau pejabat sebagai Dilindungi supaya tidak terhapus atau berubah peran karena salah klik.' }}
+                            </p>
+                        </div>
+                        <form method="POST" action="{{ route('admin.users.toggle_protection', $user->id) }}" class="shrink-0"
+                              onsubmit="return confirm(@js($user->is_protected ? 'Lepas tanda Dilindungi pada akun ini?' : 'Tandai akun ini sebagai Dilindungi?'))">
+                            @csrf
+                            <input type="hidden" name="return_to" value="{{ route('admin.users.edit', $user->id) }}">
+                            <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap {{ $user->is_protected ? 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50' : 'bg-emerald-600 hover:bg-emerald-700 text-white' }}">
+                                {{ $user->is_protected ? 'Lepas tanda Dilindungi' : 'Tandai Dilindungi' }}
+                            </button>
+                        </form>
+                    </div>
+                @endif
+
             </div>
         </div>
     </div>

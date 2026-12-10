@@ -53,6 +53,8 @@ class User extends Authenticatable
             'last_seen_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
+            // Akun penting; diubah hanya lewat UserController::toggleProtection (bukan mass assignment)
+            'is_protected' => 'boolean',
         ];
     }
 

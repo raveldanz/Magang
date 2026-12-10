@@ -72,7 +72,7 @@
                         <a href="{{ route('admin.units.index', ['agency_id' => $selectedAgency->id]) }}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 font-bold rounded-xl transition">
                             Lihat Unit Dinas
                         </a>
-                        <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold rounded-xl transition"
+                        <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold rounded-xl transition">
                             Reset Filter
                         </a>
                     </div>
@@ -98,7 +98,7 @@
                         <a href="{{ route('admin.applications.index', ['university_id' => $selectedUniversity->id]) }}" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold rounded-xl transition">
                             Pengajuan Peserta Magang
                         </a>
-                        <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold rounded-xl transition"
+                        <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold rounded-xl transition">
                             Reset Filter
                         </a>
                     </div>
@@ -121,7 +121,7 @@
                         <a href="{{ route('admin.units.index') }}" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white font-bold rounded-xl shadow-xs transition">
                             Kelola Unit / Bidang
                         </a>
-                        <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold rounded-xl transition"
+                        <a href="{{ route('admin.users.index') }}" class="inline-flex items-center justify-center min-h-[44px] sm:min-h-0 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold rounded-xl transition">
                             Reset Filter
                         </a>
                     </div>
@@ -144,7 +144,7 @@
                     </div>
 
                     <!-- Filter Role -->
-                    <select name="role" x-model="role" class="w-full min-h-[44px] sm:min-h-0 py-2.5 text-xs border-gray-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs font-medium"
+                    <select name="role" x-model="role" class="w-full min-h-[44px] sm:min-h-0 py-2.5 text-xs border-gray-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs font-medium">
                         <option value="">Semua Role Pengguna</option>
                         <option value="mahasiswa" {{ request('role') === 'mahasiswa' ? 'selected' : '' }}>Peserta Magang</option>
                         <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin Bidang / Dispusip</option>
@@ -158,7 +158,7 @@
                     <div>
                         {{-- Case 1: Universitas / Mahasiswa / Dosen --}}
                         <div x-show="['universitas', 'dosen', 'mahasiswa'].includes(role)">
-                            <select name="university_id" :disabled="!['universitas', 'dosen', 'mahasiswa'].includes(role)" class="w-full min-h-[44px] sm:min-h-0 py-2.5 text-xs border-gray-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs font-medium"
+                            <select name="university_id" :disabled="!['universitas', 'dosen', 'mahasiswa'].includes(role)" class="w-full min-h-[44px] sm:min-h-0 py-2.5 text-xs border-gray-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs font-medium">
                                 <option value="">Semua Kampus / Sekolah</option>
                                 @foreach($universities as $u)
                                     <option value="{{ $u->id }}" {{ request('university_id') == $u->id ? 'selected' : '' }}>
@@ -170,7 +170,7 @@
 
                         <!-- Case 2: Admin Dinas / Mentor Lapangan / Supervisor / Default -->
                         <div x-show="!['universitas', 'dosen', 'mahasiswa'].includes(role)">
-                            <select name="unit_id" :disabled="['universitas', 'dosen', 'mahasiswa'].includes(role)" class="w-full min-h-[44px] sm:min-h-0 py-2.5 text-xs border-gray-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs font-medium"
+                            <select name="unit_id" :disabled="['universitas', 'dosen', 'mahasiswa'].includes(role)" class="w-full min-h-[44px] sm:min-h-0 py-2.5 text-xs border-gray-200 rounded-xl focus:ring-blue-500 focus:border-blue-500 shadow-2xs font-medium">
                                 <option value="">Semua Bidang Dinas</option>
                                 @if(isset($units))
                                     @foreach($units as $unit)
@@ -200,35 +200,35 @@
             <!-- Users Presentation Card (Desktop Table + Mobile Card View) -->
             <div class="bg-white rounded-2xl border border-gray-100 shadow-xs overflow-hidden">
                 
-                <!-- 1. Tampilan Tabel Desktop dan Tablet (>= 768px) -->
-                <div class="hidden md:block overflow-x-auto">
-                    <table class="min-w-full divide-y divide-gray-100 text-left text-xs">
+                <!-- 1. Tampilan Tabel Desktop -->
+                <div class="hidden lg:block">
+                    <table class="w-full table-fixed divide-y divide-gray-100 text-left text-xs">
                         <thead class="bg-gray-50/75 text-gray-500 font-bold uppercase tracking-wider text-[11px] select-none">
                             <tr>
-                                <th class="py-3.5 pl-8 sm:pl-10 pr-3 w-12 text-center whitespace-nowrap">
+                                <th class="py-3.5 px-2 w-12 text-center">
                                     <input type="checkbox" 
                                            :checked="isAllSelected" 
                                            @change="toggleSelectAll()" 
                                            title="Pilih / Batalkan Semua Pengguna di Halaman Ini"
                                            class="w-4 h-4 rounded text-blue-600 border-slate-300 focus:ring-blue-500 cursor-pointer">
                                 </th>
-                                <th class="py-3.5 px-4 text-left">Pengguna</th>
-                                <th class="py-3.5 px-4 text-left">Role Sistem</th>
-                                <th class="py-3.5 px-4 text-left">Instansi</th>
-                                <th class="py-3.5 px-4 text-center whitespace-nowrap">Status</th>
-                                <th class="py-3.5 px-6 sm:px-8 text-center whitespace-nowrap">Aksi</th>
+                                <th class="w-[18%] py-3.5 px-3 text-left">Pengguna</th>
+                                <th class="w-[14%] py-3.5 px-3 text-left">Role Sistem</th>
+                                <th class="w-[15%] py-3.5 px-3 text-left">Instansi</th>
+                                <th class="w-[17%] py-3.5 px-2 text-center">Status</th>
+                                <th class="py-3.5 pl-4 pr-6 text-center">Aksi</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             @forelse($users as $u)
                                 @php
                                     $isSuperAdminUser = $u->isSuperAdmin();
-                                    $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser);
+                                    $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected);
                                 @endphp
                                 <tr class="hover:bg-slate-50/80 transition" :class="isSelected({{ $u->id }}) ? 'bg-blue-50/40' : ''">
                                     
-                                    <!-- Checkbox Selection (pl-8 sm:pl-10 lega di ujung kiri, tidak mepet border) -->
-                                    <td class="py-4 pl-8 sm:pl-10 pr-3 w-12 text-center whitespace-nowrap">
+                                    <!-- Checkbox Selection -->
+                                    <td class="py-4 px-2 text-center">
                                         @if($canSelect)
                                             <input type="checkbox" 
                                                    :checked="isSelected({{ $u->id }})" 
@@ -242,10 +242,16 @@
                                     </td>
 
                                     <!-- User Info (Nama Dikebawahkan Rapi, Tidak Makan Banyak Tempat dan Email dan NIM) -->
-                                    <td class="py-4 px-4 min-w-[220px] max-w-[240px]">
+                                    <td class="py-4 px-3 [overflow-wrap:anywhere]">
                                         <div>
                                             <div class="font-bold text-gray-900 text-xs sm:text-sm leading-snug break-words">{{ $u->name }}</div>
-                                            <div class="text-[11px] text-gray-500 font-mono mt-0.5 truncate" title="{{ $u->email }}">{{ $u->email }}</div>
+                                            @if($u->is_protected)
+                                                <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Tidak bisa dihapus, diubah perannya, dipindah instansi, atau dinonaktifkan">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                                    Dilindungi
+                                                </span>
+                                            @endif
+                                            <div class="text-[11px] text-gray-500 font-mono mt-0.5" title="{{ $u->email }}">{{ $u->email }}</div>
                                             @if($u->studentProfile?->nim)
                                                 <div class="text-[10px] text-blue-600 font-mono mt-0.5">NIM/NIS: {{ $u->studentProfile?->nim }}</div>
                                             @endif
@@ -253,7 +259,7 @@
                                     </td>
 
                                     <!-- Role Badge (Kompak dan Elegan, tidak bertumpuk/bertabrakan) -->
-                                    <td class="py-4 px-4 max-w-[220px]">
+                                    <td class="py-4 px-3 [overflow-wrap:anywhere] [&_span]:whitespace-normal">
                                         @if($isSuperAdminUser)
                                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-black bg-blue-100 text-blue-900 border border-blue-300 whitespace-nowrap">
                                                 Super Admin
@@ -308,7 +314,7 @@
                                     </td>
 
                                     <!-- Instansi (Ringkas dan Proporsional, teks membungkus rapi) -->
-                                    <td class="py-4 px-4 text-xs text-slate-600 min-w-[200px] max-w-[260px]">
+                                    <td class="py-4 px-3 text-xs text-slate-600 [overflow-wrap:anywhere]">
                                         @if($u->agencyProfile || in_array($u->role, ['admin', 'supervisor', 'mentor', 'pembimbing']))
                                             <div class="font-semibold text-gray-800 text-xs">Dispusip Surabaya</div>
                                             <div class="text-[10px] text-gray-400">Pemerintah Kota Surabaya</div>
@@ -331,14 +337,20 @@
                                     </td>
 
                                     <!-- Status -->
-                                    <td class="py-4 px-4 text-center whitespace-nowrap">
+                                    <td class="py-4 px-2 text-center [&>[data-status]]:whitespace-normal">
                                         <x-status-badge type="account" :status="$u->status ?? 'active'" />
                                     </td>
 
-                                    <!-- Action Buttons (px-6 sm:px-8 center-aligned and balanced) -->
-                                    <td class="py-4 px-6 sm:px-8 text-center whitespace-nowrap">
-                                        <div class="inline-flex items-center justify-center gap-1.5 align-middle">
+                                    <!-- Action Buttons -->
+                                    <td class="py-4 pl-4 pr-6 text-center">
+                                        <div class="flex flex-wrap items-center justify-center gap-1.5 whitespace-nowrap" data-user-actions>
 
+                                            {{-- Akun yang belum disetujui belum pernah masuk: cukup Setujui dan Hapus. --}}
+                                            @if($u->isPendingApproval())
+                                                @if($isSuperAdmin && $u->isAdvisor())
+                                                    @include('admin.users.partials.approve-advisor-button', ['advisor' => $u])
+                                                @endif
+                                            @else
                                             <!-- Tombol Impersonate / Login As -->
                                             @if($isSuperAdmin && $u->id !== $currentUser->id && !$isSuperAdminUser)
                                                 @loginAs
@@ -350,10 +362,6 @@
                                                     </button>
                                                 </form>
                                                 @endloginAs
-                                            @endif
-
-                                            @if($isSuperAdmin && $u->isAdvisor() && $u->isPendingApproval())
-                                                @include('admin.users.partials.approve-advisor-button', ['advisor' => $u])
                                             @endif
 
                                             <!-- Tombol Edit -->
@@ -372,19 +380,26 @@
                                                             role: @js((string) ($u->roleLabel()))
                                                         })"
                                                         class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-amber-50 border-amber-200 text-amber-600 hover:bg-amber-600 hover:text-white cursor-pointer"
-                                                        title="Reset password ke default: password">
+                                                        title="Atur ulang password (password sementara acak, tampil sekali)">
                                                     Reset
                                                 </button>
                                             @endif
+                                            @endif
+
+
+                                            <!-- Tanda Dilindungi (hanya Super Admin) -->
+                                            @if($isSuperAdmin && !$u->isPendingApproval())
+                                                @include('admin.users.partials.toggle-protection-button', ['user' => $u])
+                                            @endif
 
                                             <!-- Hapus User (Double Confirmation Modal) -->
-                                            @if($u->id !== $currentUser->id && !$isSuperAdminUser)
+                                            @if($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected)
                                                 <button type="button"
                                                         @click="$dispatch('open-delete-modal', {
                                                             action: '{{ route('admin.users.destroy', $u->id) }}',
                                                             title: 'Hapus Akun Pengguna',
                                                             name: @js((string) ($u->name)),
-                                                            desc: 'Email: {{ $u->email }} &bull; Role: {{ addslashes($u->roleLabel()) }}'
+                                                            desc: @js('Email: '.$u->email.' • Role: '.$u->roleLabel())
                                                         })" 
                                                         class="inline-flex items-center justify-center px-3 py-1.5 text-xs font-medium rounded-lg border transition-all duration-150 bg-rose-50 border-rose-200 text-rose-600 hover:bg-rose-600 hover:text-white cursor-pointer" 
                                                         title="Hapus Pengguna">
@@ -407,8 +422,8 @@
                     </table>
                 </div>
 
-                <!-- 2. Tampilan Kartu Khusus Mobile (< 768px) -->
-                <div class="md:hidden bg-slate-50/70 p-3 sm:p-4 space-y-3">
+                <!-- 2. Tampilan Kartu untuk Tablet dan Ponsel -->
+                <div class="lg:hidden bg-slate-50/70 p-3 sm:p-4 space-y-3">
                     <!-- Mobile Select All Bar -->
                     <div class="flex items-center justify-between px-3.5 py-2.5 bg-white rounded-xl border border-slate-200/80 shadow-2xs text-xs text-slate-700">
                         <label class="inline-flex items-center gap-2.5 font-bold cursor-pointer select-none">
@@ -428,10 +443,11 @@
                         @forelse($users as $u)
                             @php
                                 $isSuperAdminUser = $u->isSuperAdmin();
-                                $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser);
-                                $showLoginAs = ($isSuperAdmin && $u->id !== $currentUser->id && !$isSuperAdminUser);
-                                $showReset = (!$isSuperAdminUser || $u->id !== $currentUser->id);
-                                $showDelete = ($u->id !== $currentUser->id && !$isSuperAdminUser);
+                                $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected);
+                                $isPendingAccount = $u->isPendingApproval();
+                                $showLoginAs = (! $isPendingAccount && $isSuperAdmin && $u->id !== $currentUser->id && !$isSuperAdminUser);
+                                $showReset = (! $isPendingAccount && (!$isSuperAdminUser || $u->id !== $currentUser->id));
+                                $showDelete = ($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected);
                             @endphp
                             <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs transition-all space-y-3"
                                  :class="isSelected({{ $u->id }}) ? 'ring-2 ring-blue-500 bg-blue-50/20' : 'hover:border-slate-300'">
@@ -454,6 +470,12 @@
 
                                         <div class="min-w-0">
                                             <div class="font-bold text-slate-900 text-sm leading-snug break-words">{{ $u->name }}</div>
+                                            @if($u->is_protected)
+                                                <span class="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200" title="Tidak bisa dihapus, diubah perannya, dipindah instansi, atau dinonaktifkan">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                                                    Dilindungi
+                                                </span>
+                                            @endif
                                             <div class="text-[11px] text-slate-500 font-mono mt-0.5 break-all">{{ $u->email }}</div>
                                             @if($u->studentProfile?->nim)
                                                 <div class="inline-flex items-center mt-1 text-[10px] font-mono font-semibold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-100">
@@ -541,12 +563,27 @@
 
                                 <!-- 3. Action Buttons Mobile: Dedicated Symmetrical Grid Action Bar -->
                                 <div class="pt-2.5 border-t border-slate-100">
-                                    @if($isSuperAdmin && $u->isAdvisor() && $u->isPendingApproval())
-                                        <div class="mb-2">
-                                            @include('admin.users.partials.approve-advisor-button', ['advisor' => $u, 'fullWidth' => true])
+                                    @if($isPendingAccount)
+                                        {{-- Akun yang belum disetujui: cukup Setujui dan Hapus. --}}
+                                        <div class="grid {{ ($isSuperAdmin && $u->isAdvisor() && $showDelete) ? 'grid-cols-2' : 'grid-cols-1' }} gap-2">
+                                            @if($isSuperAdmin && $u->isAdvisor())
+                                                @include('admin.users.partials.approve-advisor-button', ['advisor' => $u, 'fullWidth' => true])
+                                            @endif
+                                            @if($showDelete)
+                                                <button type="button"
+                                                        @click="$dispatch('open-delete-modal', {
+                                                            action: '{{ route('admin.users.destroy', $u->id) }}',
+                                                            title: 'Hapus Akun Pengguna',
+                                                            name: @js((string) ($u->name)),
+                                                            desc: @js('Email: '.$u->email.' • Role: '.$u->roleLabel())
+                                                        })"
+                                                        class="w-full min-h-[44px] sm:min-h-0 py-2 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
+                                                        title="Hapus Pengguna">
+                                                    <span>Hapus</span>
+                                                </button>
+                                            @endif
                                         </div>
-                                    @endif
-                                    @if($showLoginAs)
+                                    @elseif($showLoginAs)
                                         <!-- Format 4 Tombol: 2x2 Grid Simetris Sempurna -->
                                         <div class="grid grid-cols-2 gap-2">
                                             <!-- Login As -->
@@ -579,7 +616,7 @@
                                                             role: @js((string) ($u->roleLabel()))
                                                         })" 
                                                         class="w-full min-h-[44px] sm:min-h-0 py-2 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold text-xs rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer" 
-                                                        title="Reset password ke default: password">
+                                                        title="Atur ulang password (password sementara acak, tampil sekali)">
                                                     <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                                                     <span>Reset</span>
                                                 </button>
@@ -592,7 +629,7 @@
                                                             action: '{{ route('admin.users.destroy', $u->id) }}',
                                                             title: 'Hapus Akun Pengguna',
                                                             name: @js((string) ($u->name)),
-                                                            desc: 'Email: {{ $u->email }} &bull; Role: {{ addslashes($u->roleLabel()) }}'
+                                                            desc: @js('Email: '.$u->email.' • Role: '.$u->roleLabel())
                                                         })" 
                                                         class="w-full min-h-[44px] sm:min-h-0 py-2 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                                                         title="Hapus Pengguna">
@@ -621,7 +658,7 @@
                                                             role: @js((string) ($u->roleLabel()))
                                                         })" 
                                                         class="w-full min-h-[44px] sm:min-h-0 py-2 px-2.5 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-semibold text-xs rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer" 
-                                                        title="Reset password ke default: password">
+                                                        title="Atur ulang password (password sementara acak, tampil sekali)">
                                                     <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/></svg>
                                                     <span>Reset</span>
                                                 </button>
@@ -634,7 +671,7 @@
                                                             action: '{{ route('admin.users.destroy', $u->id) }}',
                                                             title: 'Hapus Akun Pengguna',
                                                             name: @js((string) ($u->name)),
-                                                            desc: 'Email: {{ $u->email }} &bull; Role: {{ addslashes($u->roleLabel()) }}'
+                                                            desc: @js('Email: '.$u->email.' • Role: '.$u->roleLabel())
                                                         })" 
                                                         class="w-full min-h-[44px] sm:min-h-0 py-2 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-semibold text-xs rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5 cursor-pointer"
                                                         title="Hapus Pengguna">
@@ -642,6 +679,11 @@
                                                     <span>Hapus</span>
                                                 </button>
                                             @endif
+                                        </div>
+                                    @endif
+                                    @if($isSuperAdmin && !$isPendingAccount)
+                                        <div class="mt-2">
+                                            @include('admin.users.partials.toggle-protection-button', ['user' => $u, 'fullWidth' => true])
                                         </div>
                                     @endif
                                 </div>
@@ -773,7 +815,7 @@
                     @foreach($users as $u)
                         @php
                             $isSuperAdminUser = $u->isSuperAdmin();
-                            $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser);
+                            $canSelect = ($u->id !== $currentUser->id && !$isSuperAdminUser && !$u->is_protected);
                         @endphp
                         {
                             id: {{ $u->id }},

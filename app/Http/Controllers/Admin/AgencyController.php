@@ -349,6 +349,11 @@ class AgencyController extends Controller
             return redirect()->back()->with('error', "Gagal menghapus: Terdapat {$activeMentorsCount} peserta magang aktif yang sedang dibimbing oleh mentor dinas ini.");
         }
 
+        // Akun admin dinas ikut terhapus bersama instansi: tolak bila ada akun Dilindungi di instansi ini.
+        if (User::where('agency_profile_id', $agency->id)->where('is_protected', true)->exists()) {
+            return redirect()->back()->with('error', "Gagal menghapus: Instansi '{$agency->agency_name}' memiliki akun yang ditandai Dilindungi. Lepas tandanya lebih dulu bila instansi ini memang perlu dihapus.");
+        }
+
         $name = $agency->agency_name;
 
         \DB::transaction(function () use ($agency) {
