@@ -40,7 +40,9 @@ class DemoAdminPasswordTest extends TestCase
 
         $staff = User::whereIn('role', ['super_admin', 'admin', 'supervisor', 'mentor'])->get();
         $this->assertCount(11, $staff);
-        $this->assertTrue($staff->every(fn (User $user): bool => $user->is_protected));
+        $protected = $staff->where('is_protected', true)->pluck('email')->sort()->values()->all();
+        $this->assertSame(['admin.dispusip@surabaya.go.id', 'admin@gmail.com', 'supervisor@dispusip.surabaya.go.id'], $protected);
+        $this->assertFalse($staff->where('role', 'mentor')->contains('is_protected', true));
         $this->assertFalse($student->fresh()->is_protected);
 
         $admin = $staff->firstWhere('email', 'admin.dispusip@surabaya.go.id');

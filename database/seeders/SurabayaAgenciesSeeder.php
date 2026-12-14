@@ -159,7 +159,8 @@ class SurabayaAgenciesSeeder extends Seeder
                         'unit_id' => $unitModel->id,
                         'status' => 'active',
                         'email_verified_at' => now(),
-                    ]
+                    ],
+                    protect: false,
                 );
             }
         }
@@ -214,7 +215,8 @@ class SurabayaAgenciesSeeder extends Seeder
                     'unit_id' => $unitObj?->id,
                     'status' => 'active',
                     'email_verified_at' => now(),
-                ]
+                ],
+                protect: false,
             );
 
             // Jika kepala bidang belum ada, jadikan salah satu mentor sebagai kepala bidang
@@ -224,13 +226,18 @@ class SurabayaAgenciesSeeder extends Seeder
         }
     }
 
-    /** @param array<string, mixed> $attributes */
-    private function savePrimaryAccount(string $email, array $attributes): User
+    /**
+     * Akun baru Super Admin, Admin Dinas utama, dan Atasan langsung ditandai Dilindungi.
+     * Admin bidang dan mentor tidak, agar Admin Dinas tetap bisa menonaktifkan mentor yang pindah tugas.
+     *
+     * @param  array<string, mixed>  $attributes
+     */
+    private function savePrimaryAccount(string $email, array $attributes, bool $protect = true): User
     {
         $user = User::firstOrNew(['email' => $email]);
         $user->fill($attributes);
 
-        if (! $user->exists) {
+        if ($protect && ! $user->exists) {
             $user->forceFill(['is_protected' => true]);
         }
 
