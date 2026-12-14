@@ -67,7 +67,7 @@ Jalankan `npm install` lagi setiap kali `package.json` berubah.
 
 ## Server produksi
 
-Lihat [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Ringkasnya:
+Lihat [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Langkah instalasi dari nol untuk petugas IT juga tersedia dalam bentuk PDF: [docs/Panduan_IT_Instalasi_Produksi_SIP-MAGANG.pdf](docs/Panduan_IT_Instalasi_Produksi_SIP-MAGANG.pdf). Ringkasnya:
 
 - `php artisan migrate --force` setiap kali memperbarui kode
 - cron `php artisan schedule:run` setiap menit
