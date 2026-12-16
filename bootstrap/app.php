@@ -6,6 +6,7 @@ use App\Http\Middleware\EnsureAccountIsActive;
 use App\Http\Middleware\EnsureNotUnderMaintenance;
 use App\Http\Middleware\EnsurePasswordChanged;
 use App\Http\Middleware\EnsureSuperAdmin;
+use App\Http\Middleware\SetSecurityHeaders;
 use App\Support\UploadLimits;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
@@ -40,6 +41,9 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureNotUnderMaintenance::class,
         ]);
         $middleware->api(append: [EnsureNotUnderMaintenance::class]);
+
+        // Header keamanan HTTP (anti-clickjacking, nosniff, referrer, izin perangkat) untuk semua respons
+        $middleware->append(SetSecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // PostgreSQL menolak nilai bukan angka (atau terlalu besar) pada kolom ID dengan SQLSTATE 22P02/22003,

@@ -220,7 +220,8 @@ Route::get('/favicon.ico', function () {
 });
 
 // API Pencarian Master Perguruan Tinggi Nasional untuk Autocomplete
-Route::get('/universities/master-search', [MasterUniversityApiController::class, 'search'])->name('universities.master-search');
+Route::get('/universities/master-search', [MasterUniversityApiController::class, 'search'])
+    ->middleware('throttle:120,1')->name('universities.master-search');
 
 // Pencarian async kampus/sekolah untuk dropdown (hanya pengguna login; hanya membaca database)
 Route::middleware(['auth', 'throttle:60,1'])->group(function () {
