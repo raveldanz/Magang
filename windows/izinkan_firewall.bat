@@ -1,7 +1,9 @@
 @echo off
 setlocal EnableExtensions
+rem Berkas ini ada di folder windows\; akar proyek satu tingkat di atasnya.
+for %%I in ("%~dp0..") do set "SIP_ROOT=%%~fI\"
 title SIP-MAGANG - Izin Windows Firewall
-cd /d "%~dp0"
+cd /d "%SIP_ROOT%"
 
 rem Mengizinkan perangkat lain di WiFi membuka server demo (php.exe).
 rem HARUS dijalankan sebagai Administrator: klik kanan berkas ini > Run as administrator.
@@ -9,14 +11,14 @@ rem HARUS dijalankan sebagai Administrator: klik kanan berkas ini > Run as admin
 net session >nul 2>&1
 if errorlevel 1 (
     echo [GAGAL] Berkas ini harus dijalankan sebagai Administrator.
-    echo         Klik kanan izinkan_firewall.bat ^> Run as administrator.
+    echo         Klik kanan windows\izinkan_firewall.bat ^> Run as administrator.
     echo.
     if /i not "%~1"=="/auto" pause
     exit /b 1
 )
 
 set "PHP_EXE="
-if exist "%~dp0php\php.exe" set "PHP_EXE=%~dp0php\php.exe"
+if exist "%SIP_ROOT%php\php.exe" set "PHP_EXE=%SIP_ROOT%php\php.exe"
 if defined PHP_EXE goto php_ok
 for /f "delims=" %%P in ('where php 2^>nul') do if not defined PHP_EXE set "PHP_EXE=%%P"
 if defined PHP_EXE goto php_ok

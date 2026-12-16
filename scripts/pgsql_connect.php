@@ -2,7 +2,7 @@
 
 /**
  * Menyambungkan SIP-MAGANG ke server PostgreSQL yang sudah terpasang (mis. PC kantor).
- * Dipanggil oleh SAMBUNGKAN_POSTGRESQL.bat; nilai koneksi dibaca dari variabel lingkungan:
+ * Dipanggil oleh windows\SAMBUNGKAN_POSTGRESQL.bat; nilai koneksi dibaca dari variabel lingkungan:
  *   SIP_PG_HOST, SIP_PG_PORT, SIP_PG_USER, SIP_PG_PASSWORD, SIP_PG_DATABASE, SIP_PG_SYNC (Y/T)
  *
  * Langkah: cek ekstensi -> uji login -> buat database bila belum ada -> tulis .env (lama disalin ke

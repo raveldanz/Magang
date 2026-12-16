@@ -1,11 +1,11 @@
 <?php
 
 /**
- * Pemeriksaan & penyiapan sebelum demo lewat WiFi lokal. Dipanggil oleh start_demo.bat.
+ * Pemeriksaan & penyiapan sebelum demo lewat WiFi lokal. Dipanggil oleh windows\start_demo.bat.
  *
  *   php scripts/demo_preflight.php            -> siapkan semuanya, tulis storage/framework/demo_server.txt
  *   php scripts/demo_preflight.php --check    -> hanya memeriksa, tidak mengubah apa pun
- *   php scripts/demo_preflight.php --pgsql    -> alihkan .env ke PostgreSQL (dipakai start_demo_kantor.bat);
+ *   php scripts/demo_preflight.php --pgsql    -> alihkan .env ke PostgreSQL (dipakai windows\start_demo_kantor.bat);
  *                                                .env lama disalin ke .env.backup, nilai DB_* yang sudah ada dipertahankan
  *
  * Aman dijalankan berulang kali. Tidak pernah menghapus database yang sudah berisi data.
@@ -122,7 +122,7 @@ if ($forcePgsql && ! $checkOnly) {
 }
 
 if (in_array(strtolower((string) $envValue('APP_DEBUG')), ['true', '1'], true)) {
-    $warnings[] = 'APP_DEBUG=true: halaman error menampilkan detail internal ke semua perangkat di WiFi. start_demo.bat dan start_demo_kantor.bat sudah memaksanya mati; peringatan ini hanya berlaku bila server dijalankan dengan cara lain.';
+    $warnings[] = 'APP_DEBUG=true: halaman error menampilkan detail internal ke semua perangkat di WiFi. windows\start_demo.bat dan windows\start_demo_kantor.bat sudah memaksanya mati; peringatan ini hanya berlaku bila server dijalankan dengan cara lain.';
 }
 
 if (! preg_match('/^APP_KEY=\S+/m', $envText) && ! $checkOnly) {
@@ -240,13 +240,13 @@ if ($checkOnly && ! $errors && ! $fresh && ($driver !== 'pgsql' || ! empty($hasU
     if ($code !== 0) {
         $warnings[] = 'Status migrasi tidak bisa dibaca:'.PHP_EOL.trim($out);
     } elseif ($pending > 0) {
-        $warnings[] = "{$pending} migrasi database belum dijalankan, sehingga sebagian halaman bisa galat. start_demo.bat menjalankannya otomatis; atau jalankan: php artisan migrate";
+        $warnings[] = "{$pending} migrasi database belum dijalankan, sehingga sebagian halaman bisa galat. windows\start_demo.bat menjalankannya otomatis; atau jalankan: php artisan migrate";
     } else {
         $say('DB', 'Skema database sudah terbaru (tidak ada migrasi tertunda).');
         [$code, $out] = $artisan('tinker --execute="echo \'SEKOLAH=\'.App\Models\University::where(\'institution_type\', \'sekolah\')->count();"');
         $schools = preg_match('/SEKOLAH=(\d+)/', $out, $sm) ? (int) $sm[1] : null;
         if ($schools === 0) {
-            $warnings[] = 'Daftar sekolah (SMA/SMK/MA) belum diimpor: pilihan "Sekolah" di profil peserta akan kosong. start_demo.bat mengimpornya otomatis; atau jalankan: php artisan universities:sync-master --only-schools';
+            $warnings[] = 'Daftar sekolah (SMA/SMK/MA) belum diimpor: pilihan "Sekolah" di profil peserta akan kosong. windows\start_demo.bat mengimpornya otomatis; atau jalankan: php artisan universities:sync-master --only-schools';
         } elseif ($schools !== null) {
             $say('SEKOLAH', "{$schools} sekolah (SMA/SMK/MA) siap dipilih di profil peserta.");
         }
@@ -330,7 +330,7 @@ if (! $checkOnly && ! $errors) {
         : $warnings[] = 'Kompilasi tampilan gagal; halaman pertama bisa lambat atau galat saat ramai:'.PHP_EOL.$out;
 }
 
-// 7. Batas unggah (hanya info: start_demo.bat menaikkannya lewat opsi -d) ------------------
+// 7. Batas unggah (hanya info: windows\start_demo.bat menaikkannya lewat opsi -d) ------------------
 // 8. Jaringan -----------------------------------------------------------------------------
 $ips = [];
 $sock = @stream_socket_client('udp://192.0.2.1:9', $errno, $errstr, 1);
@@ -407,17 +407,17 @@ if (PHP_OS_FAMILY === 'Windows') {
     $ps = '$r = Get-NetFirewallApplicationFilter -Program \''.str_replace("'", "''", $php).'\' -ErrorAction SilentlyContinue | Get-NetFirewallRule | Where-Object { $_.Enabled -eq \'True\' -and $_.Direction -eq \'Inbound\' };'
         .' \'B=\' + @($r | Where-Object { $_.Action -eq \'Block\' }).Count + \' A=\' + @($r | Where-Object { $_.Action -eq \'Allow\' }).Count'
         // Izin dari jendela "Windows Security Alert" sering hanya untuk jaringan Public; aturan buatan
-        // izinkan_firewall.bat berlaku untuk semua jenis jaringan (Profile Any = 0, atau 7).
+        // windows\izinkan_firewall.bat berlaku untuk semua jenis jaringan (Profile Any = 0, atau 7).
         .' + \' O=\' + @($r | Where-Object { $_.DisplayName -eq \'SIP-MAGANG Demo (PHP)\' -and $_.Action -eq \'Allow\' -and [int]$_.Profile -in 0,7 }).Count';
     $fw = (string) @shell_exec('powershell -NoProfile -ExecutionPolicy Bypass -Command "'.$ps.'" 2>NUL');
     if (preg_match('/B=(\d+) A=(\d+) O=(\d+)/', $fw, $f)) {
         if ((int) $f[1] === 0 && (int) $f[2] > 0 && (int) $f[3] === 0) {
-            $warnings[] = 'Izin Windows Firewall untuk php.exe hanya berlaku di sebagian jenis jaringan (biasanya hanya Public). Bila WiFi kantor dianggap Private/Domain, HP peserta tetap diblokir. Jalankan 1_MULAI_DEMO.bat (meminta izin otomatis) atau izinkan_firewall.bat sebagai administrator.';
+            $warnings[] = 'Izin Windows Firewall untuk php.exe hanya berlaku di sebagian jenis jaringan (biasanya hanya Public). Bila WiFi kantor dianggap Private/Domain, HP peserta tetap diblokir. Jalankan 1_MULAI_DEMO.bat (meminta izin otomatis) atau windows\izinkan_firewall.bat sebagai administrator.';
         }
         if ((int) $f[1] > 0) {
-            $warnings[] = 'WINDOWS FIREWALL MEMBLOKIR php.exe: perangkat lain TIDAK akan bisa membuka aplikasi. Klik kanan izinkan_firewall.bat > Run as administrator, lalu jalankan ulang.';
+            $warnings[] = 'WINDOWS FIREWALL MEMBLOKIR php.exe: perangkat lain TIDAK akan bisa membuka aplikasi. Klik kanan windows\izinkan_firewall.bat > Run as administrator, lalu jalankan ulang.';
         } elseif ((int) $f[2] === 0) {
-            $warnings[] = 'Belum ada izin Windows Firewall untuk php.exe. Bila muncul jendela "Windows Security Alert", centang Private DAN Public lalu Allow access; atau jalankan izinkan_firewall.bat sebagai administrator.';
+            $warnings[] = 'Belum ada izin Windows Firewall untuk php.exe. Bila muncul jendela "Windows Security Alert", centang Private DAN Public lalu Allow access; atau jalankan windows\izinkan_firewall.bat sebagai administrator.';
         }
     }
 }
@@ -434,10 +434,10 @@ if ($errors) {
     exit(1);
 }
 if (! $checkOnly) {
-    // Dibaca start_demo.bat / demo_serve.bat: IP  PORT_UTAMA  JUMLAH_SERVER  MODE_OPCACHE
+    // Dibaca windows\start_demo.bat / demo_serve.bat: IP  PORT_UTAMA  JUMLAH_SERVER  MODE_OPCACHE
     file_put_contents($base.'/storage/framework/demo_server.txt', ($ips[0] ?? '127.0.0.1').' '.$port.' '.$workers.' '.$opcache.PHP_EOL);
 
-    // Halaman alamat + QR + akun demo untuk ditampilkan ke layar (dibuka otomatis oleh start_demo.bat)
+    // Halaman alamat + QR + akun demo untuk ditampilkan ke layar (dibuka otomatis oleh windows\start_demo.bat)
     require_once __DIR__.'/demo_address_page.php';
     if (sipMagangWriteAddressPage($base, $ips, $port, $workers)) {
         $say('ALAMAT', 'ALAMAT_DEMO.html (QR + akun demo) siap ditampilkan ke layar/proyektor.');

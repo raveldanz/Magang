@@ -1,7 +1,9 @@
 @echo off
 setlocal EnableExtensions
+rem Berkas ini ada di folder windows\; akar proyek satu tingkat di atasnya.
+for %%I in ("%~dp0..") do set "SIP_ROOT=%%~fI\"
 title SIP-MAGANG - Buat Super Admin Darurat
-cd /d "%~dp0"
+cd /d "%SIP_ROOT%"
 echo ====================================================
 echo    SIP-MAGANG - BUAT SUPER ADMIN DARURAT
 echo ====================================================
@@ -12,7 +14,7 @@ echo  Akun lama tidak diubah. Setelah masuk, atur ulang password akun lama
 echo  lewat menu Pengguna, lalu hapus atau nonaktifkan akun darurat bila tidak dipakai.
 echo.
 
-call "%~dp0scripts\find_php.bat"
+call "%SIP_ROOT%scripts\find_php.bat"
 if not defined PHP_EXE (
     echo [GAGAL] PHP tidak ditemukan. Pastikan folder php\ ikut terekstrak utuh.
     goto end
@@ -33,7 +35,7 @@ set /p "SA_NAME= Nama tampilan (Enter untuk 'Super Admin'): "
 if not defined SA_NAME set "SA_NAME=Super Admin"
 
 echo.
-"%PHP_EXE%" "%~dp0artisan" app:create-super-admin "%SA_EMAIL%" --name="%SA_NAME%"
+"%PHP_EXE%" "%SIP_ROOT%artisan" app:create-super-admin "%SA_EMAIL%" --name="%SA_NAME%"
 if errorlevel 1 (
     echo.
     echo [GAGAL] Akun tidak dibuat. Baca pesan di atas ^(misalnya email sudah terdaftar^).

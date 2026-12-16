@@ -54,7 +54,7 @@ if not errorlevel 1 (
     goto firewall_done
 )
 echo        Belum diizinkan. Jendela izin Windows akan muncul: klik YES / YA.
-powershell -NoProfile -ExecutionPolicy Bypass -Command "try { Start-Process -FilePath ($env:APP_DIR + '\izinkan_firewall.bat') -ArgumentList '/auto' -Verb RunAs -Wait; exit 0 } catch { exit 1 }"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { Start-Process -FilePath ($env:APP_DIR + '\windows\izinkan_firewall.bat') -ArgumentList '/auto' -Verb RunAs -Wait; exit 0 } catch { exit 1 }"
 call :firewall_ok
 if not errorlevel 1 (
     echo        OK: izin firewall berhasil dibuat.
@@ -64,7 +64,7 @@ echo.
 echo  [PERHATIAN] Izin firewall BELUM dibuat (jendela izin ditolak atau akun ini bukan Administrator).
 echo              Demo tetap dijalankan, tetapi HP/laptop lain mungkin TIDAK bisa membuka alamatnya.
 echo              Bila nanti muncul jendela "Windows Security Alert", centang Private DAN Public lalu
-echo              klik Allow access; atau minta Administrator menjalankan izinkan_firewall.bat.
+echo              klik Allow access; atau minta Administrator menjalankan windows\izinkan_firewall.bat.
 echo.
 :firewall_done
 
@@ -79,7 +79,7 @@ echo.
 echo  Persiapan selesai. Menyalakan server demo (sekitar 1-2 menit)...
 echo.
 
-endlocal & call "%~dp0start_demo.bat"
+endlocal & call "%~dp0windows\start_demo.bat"
 exit /b
 
 rem ===============================================================
@@ -95,7 +95,7 @@ exit /b 0
 :restart
 powershell -NoProfile -ExecutionPolicy Bypass -Command "Get-CimInstance Win32_Process -Filter \"Name = 'php.exe'\" | Where-Object { $_.CommandLine -and $_.CommandLine.Contains($env:APP_DIR) } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }"
 timeout /t 2 /nobreak >nul
-endlocal & call "%~dp0start_demo.bat"
+endlocal & call "%~dp0windows\start_demo.bat"
 exit /b
 
 :inside_zip

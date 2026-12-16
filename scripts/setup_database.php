@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Siapkan database untuk PASANG.bat dan PERBARUI.bat.
+ * Siapkan database untuk windows\PASANG.bat dan windows\PERBARUI.bat.
  *
  *   php scripts/setup_database.php            -> migrasi; data demo diisi HANYA bila database masih kosong
  *   php scripts/setup_database.php --update   -> migrasi saja, tidak pernah mengisi data demo

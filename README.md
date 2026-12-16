@@ -40,12 +40,12 @@ sertifikat dengan kode QR yang bisa diperiksa keasliannya secara publik.
 ## Memasang di Windows (cara cepat)
 
 1. `git clone https://github.com/raveldanz/Magang.git`
-2. Klik dua kali `PASANG.bat` (sekali saja, perlu internet). Tanpa pengaturan tambahan aplikasi
+2. Klik dua kali `windows\PASANG.bat` (sekali saja, perlu internet). Tanpa pengaturan tambahan aplikasi
    memakai SQLite. Untuk PostgreSQL, salin `.env.example` menjadi `.env` dan isi bagian `DB_*`
-   sebelum menjalankan `PASANG.bat`.
-3. Klik dua kali `start_demo.bat`.
+   sebelum menjalankan `windows\PASANG.bat`.
+3. Klik dua kali `windows\start_demo.bat`.
 
-Sesudah `git pull`, jalankan `PERBARUI.bat` untuk memasang paket baru dan memperbarui database
+Sesudah `git pull`, jalankan `windows\PERBARUI.bat` untuk memasang paket baru dan memperbarui database
 tanpa menghapus data. Panduan demo lengkap ada di [PANDUAN_DEMO.md](PANDUAN_DEMO.md).
 
 ## Memasang manual

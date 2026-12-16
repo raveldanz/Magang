@@ -1,7 +1,7 @@
 @echo off
 rem ============================================================================================
 rem  Menjalankan server demo SIP-MAGANG untuk banyak peserta sekaligus.
-rem  Dipanggil oleh start_demo.bat dan start_demo_kantor.bat SETELAH scripts\demo_preflight.php:
+rem  Dipanggil oleh windows\start_demo.bat dan windows\start_demo_kantor.bat SETELAH scripts\demo_preflight.php:
 rem      call "%~dp0scripts\demo_serve.bat" "C:\path\php.exe"
 rem
 rem  Server bawaan PHP hanya melayani satu permintaan pada satu waktu. Skrip ini menyalakan

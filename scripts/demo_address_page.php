@@ -7,7 +7,7 @@ use BaconQrCode\Writer;
 
 /**
  * Membuat ALAMAT_DEMO.html di folder proyek: alamat demo dalam huruf besar + kode QR + akun demo.
- * Dipanggil scripts/demo_preflight.php setiap start_demo.bat dijalankan, lalu dibuka otomatis di
+ * Dipanggil scripts/demo_preflight.php setiap windows\start_demo.bat dijalankan, lalu dibuka otomatis di
  * browser laptop server agar bisa ditampilkan ke proyektor/layar; peserta cukup memindai QR.
  * Tidak butuh internet: QR dibuat dengan bacon/bacon-qr-code (SVG).
  *
@@ -112,7 +112,7 @@ function sipMagangWriteAddressPage(string $base, array $ips, int $port, int $wor
     </table>
     <div class="note">Alamat di browser bisa berpindah angka port (misalnya :8001, :8003). Itu normal: komputer server membagi peserta ke {$workers} server agar tetap lancar. Bila alamat tidak bisa dibuka, pastikan HP di WiFi yang sama.</div>
   </div>
-  <div class="small" style="margin-top:14px">Dibuat otomatis oleh start_demo.bat pada {$generated}. Halaman ini hanya untuk ditampilkan di layar; tidak perlu dibagikan.</div>
+  <div class="small" style="margin-top:14px">Dibuat otomatis oleh windows\start_demo.bat pada {$generated}. Halaman ini hanya untuk ditampilkan di layar; tidak perlu dibagikan.</div>
 </div>
 </body>
 </html>

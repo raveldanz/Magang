@@ -1,7 +1,9 @@
 @echo off
 setlocal EnableExtensions
+rem Berkas ini ada di folder windows\; akar proyek satu tingkat di atasnya.
+for %%I in ("%~dp0..") do set "SIP_ROOT=%%~fI\"
 title SIP-MAGANG - Nyala Otomatis Saat Windows Dibuka
-cd /d "%~dp0"
+cd /d "%SIP_ROOT%"
 echo ====================================================
 echo    SIP-MAGANG - NYALA OTOMATIS SAAT WINDOWS DIBUKA
 echo ====================================================
@@ -26,8 +28,8 @@ if exist "%LINK%" (
 )
 
 set "SIP_LINK=%LINK%"
-set "SIP_TARGET=%~dp01_MULAI_DEMO.bat"
-set "SIP_DIR=%~dp0"
+set "SIP_TARGET=%SIP_ROOT%1_MULAI_DEMO.bat"
+set "SIP_DIR=%SIP_ROOT%"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$s = (New-Object -ComObject WScript.Shell).CreateShortcut($env:SIP_LINK); $s.TargetPath = $env:SIP_TARGET; $s.WorkingDirectory = $env:SIP_DIR; $s.WindowStyle = 7; $s.Description = 'Menyalakan SIP-MAGANG'; $s.Save()"
 if not exist "%LINK%" (
     echo [GAGAL] Pintasan tidak berhasil dibuat di %STARTUP_DIR%
