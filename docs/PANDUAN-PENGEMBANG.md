@@ -20,6 +20,7 @@ php artisan test                   # seluruh pengujian
 php artisan test --filter=nama_tes # satu pengujian
 vendor/bin/pint --test             # cek gaya kode
 php artisan migrate:fresh --seed   # data demo lengkap (hanya local/testing)
+php artisan db:seed --class=DataBesarDemoSeeder  # tambahan ratusan mahasiswa fiktif untuk uji data besar
 php artisan optimize:clear         # bersihkan cache setelah mengubah view, rute, atau config
 ```
 
