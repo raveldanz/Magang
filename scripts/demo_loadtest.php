@@ -3,7 +3,7 @@
 /**
  * Uji beban sederhana untuk server demo: meniru banyak peserta yang login lalu membuka halaman
  * dan dicek chat-nya secara bersamaan. Jalankan dari laptop lain di WiFi yang sama (atau dari
- * laptop server) SETELAH start_demo.bat berjalan.
+ * laptop server) SETELAH windows\start_demo.bat berjalan.
  *
  *   php scripts/demo_loadtest.php --url=http://192.168.1.10:8000 --users=20 --seconds=60
  *

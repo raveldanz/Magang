@@ -130,9 +130,9 @@ PHP, database, dan semua komponen sudah ada di dalam zip.</p>
     ['2', 'Klik <b>1_MULAI_DEMO.bat</b>', 'Satu berkas ini mengerjakan semua persiapan: memeriksa lokasi &amp; PHP, <b>meminta izin Windows Firewall</b> (klik <b>YES</b> pada jendela izin), menjaga komputer tidak sleep, menyiapkan database, menyalakan &amp; memanaskan server. Tunggu &plusmn;1&ndash;2 menit.'],
     ['3', 'Peserta masuk', 'Browser otomatis membuka halaman <b>ALAMAT DEMO</b> (alamat besar + kode QR + akun). Tampilkan ke layar/proyektor; peserta di WiFi yang sama cukup memindai QR.'],
 ], ['6%', '24%', '70%']) ?>
-<p class="muted">Berkas tambahan (tidak wajib): <?= $code('2_UJI_20_PENGGUNA.bat') ?> uji otomatis 20 peserta,
-<?= $code('3_RESET_DATA_DEMO.bat') ?> kembalikan data ke awal, <?= $code('CEK_KESIAPAN.bat') ?> pemeriksaan saja,
-<?= $code('SAMBUNGKAN_POSTGRESQL.bat') ?> pakai PostgreSQL kantor (bagian 7). WiFi kantor: daftar periksa di bagian 8.
+<p class="muted">Berkas tambahan (tidak wajib): <?= $code('windows\2_UJI_20_PENGGUNA.bat') ?> uji otomatis 20 peserta,
+<?= $code('windows\3_RESET_DATA_DEMO.bat') ?> kembalikan data ke awal, <?= $code('windows\CEK_KESIAPAN.bat') ?> pemeriksaan saja,
+<?= $code('windows\SAMBUNGKAN_POSTGRESQL.bat') ?> pakai PostgreSQL kantor (bagian 7). WiFi kantor: daftar periksa di bagian 8.
 Daftar sekolah/kampus &amp; internet: bagian 9.</p>
 
 <div class="tip"><b>Sudah dioptimalkan untuk 20 orang.</b> <span class="code">1_MULAI_DEMO.bat</span> menyalakan beberapa server sekaligus
@@ -195,7 +195,7 @@ Setelah itu demo dinyalakan otomatis (&plusmn;1&ndash;2 menit): database disiapk
 <span class="ok">&#10003; Berhasil bila muncul "Server berjalan" dan browser membuka halaman ALAMAT DEMO (alamat besar + QR + akun).</span><br>
 <span class="muted">Bila muncul <i>"Windows protected your PC"</i>: klik <b>More info</b> &rarr; <b>Run anyway</b>. Bila jendela izin ditolak atau akun
 bukan Administrator, demo tetap menyala tetapi HP peserta mungkin tidak bisa masuk; minta Administrator mengeklik kanan
-<?= $code('izinkan_firewall.bat') ?> &rarr; <i>Run as administrator</i>.</span></td></tr>
+<?= $code('windows\izinkan_firewall.bat') ?> &rarr; <i>Run as administrator</i>.</span></td></tr>
 
 <tr><td class="no"><span>3</span></td><td><b>Coba dari 1 HP</b><br>
 Sambungkan HP ke WiFi yang sama &rarr; pindai QR di halaman ALAMAT DEMO (atau ketik alamatnya) &rarr; klik <b>MASUK</b> &rarr;
@@ -203,15 +203,15 @@ login <?= $code('admin@gmail.com') ?> / <?= $code('admin123') ?>.<br>
 <span class="ok">&#10003; Berhasil bila dasbor tampil di HP. Bila "situs tidak dapat dijangkau": lihat bagian 3 dan 6.</span></td></tr>
 
 <tr><td class="no"><span>4</span></td><td><b>Uji 20 pengguna (otomatis)</b><br>
-Saat demo menyala, klik dua kali <?= $code('2_UJI_20_PENGGUNA.bat') ?>. Skrip meniru 20 peserta yang login lalu membuka dasbor, logbook,
+Saat demo menyala, klik dua kali <?= $code('windows\2_UJI_20_PENGGUNA.bat') ?>. Skrip meniru 20 peserta yang login lalu membuka dasbor, logbook,
 notifikasi, dan chat selama 1 menit (hanya membaca, tidak mengubah data magang).<br>
 <span class="ok">&#10003; Berhasil bila: HASIL: lancar, dan "Permintaan gagal: 0".</span><br>
 <span class="muted">Lebih akurat bila dijalankan dari laptop lain yang juga berisi folder zip ini: buka Command Prompt di folder itu lalu ketik
-<?= $code('2_UJI_20_PENGGUNA.bat http://ALAMAT-SERVER:PORT') ?>.</span></td></tr>
+<?= $code('windows\2_UJI_20_PENGGUNA.bat http://ALAMAT-SERVER:PORT') ?>.</span></td></tr>
 
 <tr><td class="no"><span>5</span></td><td><b>Matikan &amp; kembalikan data</b><br>
 Klik jendela hitam utama &rarr; tekan <b>Ctrl+C</b> &rarr; <b>Y</b>. Semua jendela server ikut berhenti. Agar data Rabu bersih dari uji coba Selasa,
-klik dua kali <?= $code('3_RESET_DATA_DEMO.bat') ?> (data lama disimpan ke <?= $code('database\\cadangan') ?>).</td></tr>
+klik dua kali <?= $code('windows\3_RESET_DATA_DEMO.bat') ?> (data lama disimpan ke <?= $code('database\\cadangan') ?>).</td></tr>
 </table>
 <p class="muted">Bila 1_MULAI_DEMO.bat diklik lagi saat demo masih berjalan, demo <b>tidak</b> dimatikan: pilih <b>B</b> untuk membuka lagi
 halaman alamat, atau <b>U</b> untuk mengulang dari awal (mis. setelah pindah WiFi).</p>
@@ -249,10 +249,10 @@ Email "lupa kata sandi" tidak dikirim; reset kata sandi lewat Super Admin.</div>
     [$box, '&minus;30 menit', 'Komputer server: charger terpasang, mode daya <i>Best performance</i>, sleep/hibernate dimatikan, aplikasi berat lain ditutup.'],
     [$box, '&minus;30 menit', 'Router/WiFi menyala; komputer server tersambung ke jaringan yang sama dengan peserta.'],
     [$box, '&minus;20 menit', 'Klik '.$code('1_MULAI_DEMO.bat').' (YES pada jendela izin bila muncul); tunggu &plusmn;1&ndash;2 menit; tampilkan halaman ALAMAT DEMO di layar/proyektor.'],
-    [$box, '&minus;15 menit', 'Coba login dari 1&ndash;2 HP. Opsional: '.$code('2_UJI_20_PENGGUNA.bat').'.'],
+    [$box, '&minus;15 menit', 'Coba login dari 1&ndash;2 HP. Opsional: '.$code('windows\2_UJI_20_PENGGUNA.bat').'.'],
     [$box, 'Mulai', 'Minta peserta login bergantian beberapa detik (login adalah halaman terberat). Bagikan akun sesuai peran.'],
     [$box, 'Selama uji', '<b>Jangan menutup</b> jendela hitam utama maupun jendela kecil "SIP-MAGANG Server n". Cek kesehatan: buka '.$code('http://localhost:PORT/__demo-status').'.'],
-    [$box, 'Selesai', 'Ctrl+C di jendela utama &rarr; Y. Bila ingin mengulang dari awal: '.$code('3_RESET_DATA_DEMO.bat').'.'],
+    [$box, 'Selesai', 'Ctrl+C di jendela utama &rarr; Y. Bila ingin mengulang dari awal: '.$code('windows\3_RESET_DATA_DEMO.bat').'.'],
 ], ['6%', '18%', '76%']) ?>
 
 <!-- ===================== 5. AKUN ===================== -->
@@ -282,7 +282,7 @@ Daftar ini juga tampil di halaman ALAMAT DEMO. Beberapa peserta boleh memakai ak
     ['[GAGAL] PHP ditemukan tetapi tidak bisa dijalankan', 'Windows belum punya Visual C++ Runtime (jarang, karena sudah disertakan di zip)', 'Pasang <b>VC_redist.x64.exe</b> (Visual C++ 2015&ndash;2022, x64) dari situs resmi Microsoft: '.$code('aka.ms/vs/17/release/vc_redist.x64.exe').', lalu ulangi.'],
     ['HP: "situs tidak dapat dijangkau"', 'Firewall belum diizinkan, beda WiFi, atau client isolation', 'Ulangi langkah 2 (Run as administrator); pastikan HP di WiFi yang sama; lihat bagian 3.'],
     ['Alamat lama tidak bisa dibuka', 'Komputer server pindah WiFi / IP berubah', 'Klik '.$code('1_MULAI_DEMO.bat').' &rarr; pilih <b>U</b> (ulang); pakai alamat baru.'],
-    ['Halaman "Server demo belum siap"', 'Server baru dinyalakan atau jendela "SIP-MAGANG Server n" tertutup', 'Tunggu 10 detik lalu muat ulang. Bila tetap, jalankan ulang '.$code('start_demo.bat').'.'],
+    ['Halaman "Server demo belum siap"', 'Server baru dinyalakan atau jendela "SIP-MAGANG Server n" tertutup', 'Tunggu 10 detik lalu muat ulang. Bila tetap, jalankan ulang '.$code('windows\start_demo.bat').'.'],
     ['[PERHATIAN] port 8000 sedang dipakai', 'Ada program lain di port itu', 'Tidak masalah: demo otomatis memakai port lain. Pakai alamat yang tertulis.'],
     ['Terasa lambat saat ramai', 'Komputer sibuk / prosesor sedikit', 'Tutup aplikasi lain, pastikan charger terpasang, cek '.$code('/__demo-status').'. Jumlah server bisa diatur: tambahkan baris '.$code('DEMO_WORKERS=6').' di berkas '.$code('.env').'.'],
     ['Tampilan polos tanpa warna', 'Berkas sisa pengembangan', 'Klik '.$code('1_MULAI_DEMO.bat').' &rarr; <b>U</b> (membersihkannya otomatis).'],
@@ -303,7 +303,7 @@ Daftar ini juga tampil di halaman ALAMAT DEMO. Beberapa peserta boleh memakai ak
     ['Port 8000 dipakai program lain', 'Otomatis pindah ke port lain dan alamatnya ditampilkan.', 'Pakai alamat di halaman ALAMAT DEMO.'],
     ['Komputer pindah WiFi / IP berubah', 'Data tetap aman di komputer server.', 'Klik 1_MULAI_DEMO.bat &rarr; U, bagikan alamat baru. Saran: reservasi DHCP.'],
     ['WiFi memblokir sesama perangkat', 'Tidak bisa diatasi dari aplikasi.', 'Uji 1 HP pada hari Selasa; siapkan router WiFi sendiri sebagai cadangan.'],
-    ['Data uji Selasa terbawa ke Rabu', '3_RESET_DATA_DEMO.bat mengembalikan data awal (data lama dicadangkan).', 'Jalankan setelah uji Selasa.'],
+    ['Data uji Selasa terbawa ke Rabu', 'windows\3_RESET_DATA_DEMO.bat mengembalikan data awal (data lama dicadangkan).', 'Jalankan setelah uji Selasa.'],
     ['Data pribadi ikut di zip', 'Zip berisi database demo baru; unggahan &amp; chat hasil uji pengembang tidak disertakan.', '&mdash;'],
 ], ['24%', '44%', '32%']) ?>
 
@@ -312,7 +312,7 @@ Daftar ini juga tampil di halaman ALAMAT DEMO. Beberapa peserta boleh memakai ak
 <h2>7. Memakai PostgreSQL yang Sudah Ada di Kantor (opsional)</h2>
 <p>Bawaan zip memakai database <b>SQLite</b> (satu berkas, tanpa pemasangan) dan sudah cukup untuk demo 20 orang.
 Bila komputer server, atau server lain di kantor, <b>sudah terpasang PostgreSQL</b> dan ingin dipakai, jalankan
-<?= $code('SAMBUNGKAN_POSTGRESQL.bat') ?> <b>sekali</b> sebelum <?= $code('1_MULAI_DEMO.bat') ?>. Tidak ada yang perlu diketik di Command Prompt.</p>
+<?= $code('windows\SAMBUNGKAN_POSTGRESQL.bat') ?> <b>sekali</b> sebelum <?= $code('1_MULAI_DEMO.bat') ?>. Tidak ada yang perlu diketik di Command Prompt.</p>
 
 <h3>Syarat</h3>
 <?= $table(['Syarat', 'Cara memeriksa'], [
@@ -325,7 +325,7 @@ Bila komputer server, atau server lain di kantor, <b>sudah terpasang PostgreSQL<
 
 <h3>Langkah</h3>
 <table class="step">
-<tr><td class="no"><span>1</span></td><td><b>Pastikan demo mati</b>, lalu klik dua kali <?= $code('SAMBUNGKAN_POSTGRESQL.bat') ?> di folder <?= $code('C:\\SIP-MAGANG') ?>.</td></tr>
+<tr><td class="no"><span>1</span></td><td><b>Pastikan demo mati</b>, lalu klik dua kali <?= $code('windows\SAMBUNGKAN_POSTGRESQL.bat') ?> di folder <?= $code('C:\\SIP-MAGANG') ?>.</td></tr>
 <tr><td class="no"><span>2</span></td><td><b>Jawab 6 pertanyaan</b> (tekan Enter untuk nilai di dalam kurung), lihat tabel di bawah.</td></tr>
 <tr><td class="no"><span>3</span></td><td><b>Tunggu sampai [SELESAI]</b>. Yang dikerjakan otomatis: uji login &rarr; buat database &rarr; simpan pengaturan lama ke
 <?= $code('.env.sqlite.backup') ?> &rarr; tulis pengaturan PostgreSQL ke <?= $code('.env') ?> &rarr; buat tabel &amp; isi data demo (akun yang sama dengan bagian 5)
@@ -342,7 +342,7 @@ Bila komputer server, atau server lain di kantor, <b>sudah terpasang PostgreSQL<
     ['Ambil daftar sekolah se-Indonesia sekarang?', $code('Y').' bila ada internet (3&ndash;5 menit); '.$code('T').' bila tidak (diambil otomatis nanti).'],
 ], ['36%', '64%']) ?>
 <p class="muted">Bila database <?= $code('sip_magang') ?> sudah berisi data (mis. berkas dijalankan ulang), data itu <b>dipakai apa adanya</b>, tidak ditimpa.
-<?= $code('3_RESET_DATA_DEMO.bat') ?> pada mode PostgreSQL mengosongkan database itu lalu mengisi ulang data demo awal
+<?= $code('windows\3_RESET_DATA_DEMO.bat') ?> pada mode PostgreSQL mengosongkan database itu lalu mengisi ulang data demo awal
 (bila pg_dump tersedia, data lama dicadangkan dulu ke <?= $code('database\\cadangan') ?>).</p>
 
 <h3>PostgreSQL di komputer lain (server database kantor)</h3>
@@ -355,7 +355,7 @@ Bila komputer server, atau server lain di kantor, <b>sudah terpasang PostgreSQL<
     <li>Restart layanan PostgreSQL, lalu izinkan port <?= $code('5432') ?> masuk di Windows Firewall komputer PostgreSQL
         (Command Prompt sebagai Administrator):<br>
         <?= $code('netsh advfirewall firewall add rule name="PostgreSQL 5432" dir=in action=allow protocol=TCP localport=5432') ?></li>
-    <li>Di komputer server demo jalankan <?= $code('SAMBUNGKAN_POSTGRESQL.bat') ?>, isi alamat server dengan IP komputer PostgreSQL.</li>
+    <li>Di komputer server demo jalankan <?= $code('windows\SAMBUNGKAN_POSTGRESQL.bat') ?>, isi alamat server dengan IP komputer PostgreSQL.</li>
 </ol>
 <p class="muted">Peserta tetap membuka alamat komputer server demo; mereka tidak pernah tersambung langsung ke PostgreSQL.</p>
 
@@ -381,7 +381,7 @@ Bila komputer server, atau server lain di kantor, <b>sudah terpasang PostgreSQL<
     [$box, 'Komputer server &amp; HP peserta di <b>SSID dan subnet yang sama</b>', 'IP keduanya berawalan sama (mis. '.$code('192.168.10.x').'). WiFi tamu dan WiFi pegawai sering berbeda jaringan.'],
     [$box, '<b>Client/AP isolation</b> mati untuk SSID itu', 'Bila menyala, internet di HP jalan tetapi komputer server tidak bisa dibuka. Matikan sementara di pengaturan access point, atau pakai router sendiri.'],
     [$box, 'Komputer server memakai <b>WiFi yang sama</b>, bukan kabel LAN di VLAN lain', 'Bila kabel dan WiFi berbeda VLAN, cabut kabel dan sambungkan server ke WiFi peserta.'],
-    [$box, '<b>Izin Windows Firewall</b> sudah dibuat', '1_MULAI_DEMO.bat memintanya (klik YES). Cadangan: klik kanan '.$code('izinkan_firewall.bat').' &rarr; Run as administrator. Izin berlaku untuk program PHP di folder ini, di semua jenis jaringan (Public, Private, Domain), jadi nomor port tidak perlu dibuka satu per satu.'],
+    [$box, '<b>Izin Windows Firewall</b> sudah dibuat', '1_MULAI_DEMO.bat memintanya (klik YES). Cadangan: klik kanan '.$code('windows\izinkan_firewall.bat').' &rarr; Run as administrator. Izin berlaku untuk program PHP di folder ini, di semua jenis jaringan (Public, Private, Domain), jadi nomor port tidak perlu dibuka satu per satu.'],
     [$box, 'Antivirus/firewall pihak ketiga (bila ada) tidak memblokir '.$code('C:\\SIP-MAGANG\\php\\php.exe'), 'Tambahkan pengecualian untuk program itu, atau untuk port TCP '.$code('8000').'&ndash;'.$code('8010').' masuk.'],
     [$box, '<b>Alamat tetap</b> untuk komputer server', 'Reservasi DHCP di router/controller agar alamat (dan QR) tidak berubah antara Selasa dan Rabu.'],
     [$box, 'Kapasitas WiFi &plusmn;25 perangkat', 'Access point kantor umumnya cukup. Hotspot HP tidak disarankan (bagian 1).'],
@@ -422,12 +422,12 @@ proxy otomatis, alamat lokal biasanya tetap langsung; bila tidak, tambahkan alam
     [$code('BACA_DULU.txt'), 'Ringkasan langkah dalam bentuk teks.'],
     [$code('PANDUAN_IT_SIP-MAGANG.pdf'), 'Panduan ini.'],
     [$code('1_MULAI_DEMO.bat'), '<b>Satu-satunya yang perlu diklik.</b> Semua persiapan (lokasi, PHP, izin firewall, anti-sleep, database, server) lalu membuka halaman ALAMAT DEMO.'],
-    [$code('2_UJI_20_PENGGUNA.bat'), 'Uji beban otomatis 20 pengguna selama 1 menit.'],
-    [$code('3_RESET_DATA_DEMO.bat'), 'Mengembalikan data demo ke keadaan saat zip diekstrak (server harus dimatikan dulu).'],
-    [$code('SAMBUNGKAN_POSTGRESQL.bat'), 'Opsional: memakai PostgreSQL yang sudah terpasang (bagian 7). Pengaturan lama disimpan di '.$code('.env.sqlite.backup').'.'],
-    [$code('izinkan_firewall.bat'), 'Cadangan manual izin firewall (klik kanan &rarr; Run as administrator). Biasanya tidak perlu karena sudah diminta 1_MULAI_DEMO.bat.'],
-    [$code('CEK_KESIAPAN.bat'), 'Memeriksa kesiapan tanpa mengubah apa pun.'],
-    [$code('start_demo.bat'), 'Mesin penyala demo (dipanggil 1_MULAI_DEMO.bat); tidak perlu diklik langsung.'],
+    [$code('windows\2_UJI_20_PENGGUNA.bat'), 'Uji beban otomatis 20 pengguna selama 1 menit.'],
+    [$code('windows\3_RESET_DATA_DEMO.bat'), 'Mengembalikan data demo ke keadaan saat zip diekstrak (server harus dimatikan dulu).'],
+    [$code('windows\SAMBUNGKAN_POSTGRESQL.bat'), 'Opsional: memakai PostgreSQL yang sudah terpasang (bagian 7). Pengaturan lama disimpan di '.$code('.env.sqlite.backup').'.'],
+    [$code('windows\izinkan_firewall.bat'), 'Cadangan manual izin firewall (klik kanan &rarr; Run as administrator). Biasanya tidak perlu karena sudah diminta 1_MULAI_DEMO.bat.'],
+    [$code('windows\CEK_KESIAPAN.bat'), 'Memeriksa kesiapan tanpa mengubah apa pun.'],
+    [$code('windows\start_demo.bat'), 'Mesin penyala demo (dipanggil 1_MULAI_DEMO.bat); tidak perlu diklik langsung.'],
     [$code('ALAMAT_DEMO.html'), 'Dibuat setiap demo dinyalakan: alamat + QR + akun, untuk ditampilkan ke layar.'],
     [$code('PANDUAN_DEMO.md'), 'Panduan teknis lengkap, termasuk semua akun skenario.'],
     [$code('php\\'), 'PHP 8.3 portabel + Visual C++ Runtime.'],

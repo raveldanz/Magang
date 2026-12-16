@@ -6,7 +6,7 @@
  *   php scripts/demo_warmup.php 8001,8002,8003
  *
  * Server yang baru menyala harus memuat & mengompilasi ratusan berkas PHP pada permintaan pertama.
- * Bila 20 peserta login tepat setelah start_demo.bat dijalankan, setiap server "dingin" sekaligus dan
+ * Bila 20 peserta login tepat setelah windows\start_demo.bat dijalankan, setiap server "dingin" sekaligus dan
  * login bisa memakan 10-20 detik. Skrip ini membuka halaman umum, login dengan akun demo, lalu membuka
  * dasbor & chat di setiap server (bersamaan), sehingga OPcache sudah terisi sebelum alamat dibagikan.
  * Kegagalan login (mis. akun demo diubah) diabaikan: halaman umum tetap memanaskan sebagian besar kode.

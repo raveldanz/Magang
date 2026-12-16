@@ -1,7 +1,9 @@
 @echo off
 setlocal EnableExtensions
+rem Berkas ini ada di folder windows\; akar proyek satu tingkat di atasnya.
+for %%I in ("%~dp0..") do set "SIP_ROOT=%%~fI\"
 title SIP-MAGANG - Pemasangan
-cd /d "%~dp0"
+cd /d "%SIP_ROOT%"
 
 echo ====================================================
 echo    SIP-MAGANG - PEMASANGAN PERTAMA
@@ -38,14 +40,14 @@ echo [6/6] Membersihkan cache...
 php artisan optimize:clear || goto fail
 
 echo.
-echo  SELESAI. Jalankan start_demo.bat untuk membuka aplikasi.
+echo  SELESAI. Jalankan windows\start_demo.bat untuk membuka aplikasi.
 echo.
 pause
 exit /b 0
 
 :fail
 echo.
-echo  Pemasangan BERHENTI. Perbaiki pesan di atas lalu jalankan PASANG.bat lagi.
+echo  Pemasangan BERHENTI. Perbaiki pesan di atas lalu jalankan windows\PASANG.bat lagi.
 echo.
 pause
 exit /b 1

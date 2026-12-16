@@ -7,9 +7,9 @@ tidak bergantung pada folder ini saat berjalan di server.
 
 | Berkas | Dipakai oleh | Fungsi |
 | --- | --- | --- |
-| `setup_database.php` | `PASANG.bat`, `PERBARUI.bat` | Menyiapkan atau memperbarui database tanpa menghapus data |
-| `pgsql_connect.php` | `SAMBUNGKAN_POSTGRESQL.bat` | Menyambungkan aplikasi ke PostgreSQL |
-| `pgsql_common.bat` | `pgsql_ekspor.bat`, `pgsql_impor.bat`, `3_RESET_DATA_DEMO.bat` | Fungsi bersama ekspor dan impor PostgreSQL |
+| `setup_database.php` | `windows\PASANG.bat`, `windows\PERBARUI.bat` | Menyiapkan atau memperbarui database tanpa menghapus data |
+| `pgsql_connect.php` | `windows\SAMBUNGKAN_POSTGRESQL.bat` | Menyambungkan aplikasi ke PostgreSQL |
+| `pgsql_common.bat` | `windows\pgsql_ekspor.bat`, `windows\pgsql_impor.bat`, `windows\3_RESET_DATA_DEMO.bat` | Fungsi bersama ekspor dan impor PostgreSQL |
 | `find_php.bat` | berkas `.bat` di folder utama | Mencari `php.exe` (portabel atau terpasang) |
 | `fetch_master_schools.php` | pembaruan direktori sekolah | Mengambil ulang data sekolah nasional |
 | `pre-commit-check.ps1` | hook git `pre-commit` | Membersihkan cache dan memeriksa sintaks PHP sebelum commit |

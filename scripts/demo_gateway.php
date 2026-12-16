@@ -72,7 +72,7 @@ if ($target === null) {
         .'<body style="font-family:sans-serif;max-width:560px;margin:15vh auto;padding:0 16px;line-height:1.6">'
         .'<h1 style="font-size:1.4rem">Server demo belum siap</h1>'
         .'<p>Server aplikasi SIP-MAGANG sedang dinyalakan atau jendelanya tertutup. Tunggu beberapa detik lalu muat ulang halaman ini.</p>'
-        .'<p>Bila tetap muncul, jalankan ulang <b>start_demo.bat</b> di laptop server.</p></body>';
+        .'<p>Bila tetap muncul, jalankan ulang <b>windows\start_demo.bat</b> di laptop server.</p></body>';
 
     return true;
 }

@@ -1,6 +1,6 @@
 <#
   Membuat zip demo SIP-MAGANG yang siap dijalankan di laptop Windows lain
-  (cukup ekstrak lalu klik dua kali start_demo.bat; tidak perlu composer/npm/PostgreSQL).
+  (cukup ekstrak lalu klik dua kali 1_MULAI_DEMO.bat; tidak perlu composer/npm/PostgreSQL).
 
   Pakai (dari folder proyek):
       powershell -ExecutionPolicy Bypass -File scripts\make_demo_zip.ps1
@@ -139,9 +139,9 @@ if ($LASTEXITCODE -ge 8) { Fail "robocopy gagal (kode $LASTEXITCODE)." }
 # (Dihapus dari salinan, bukan lewat /XF robocopy, supaya berkas bernama sama di vendor/ tidak ikut hilang.)
 $devOnly = @(
     '.github', 'tests', '.editorconfig', '.npmrc',
-    'start_dev.bat', 'start_demo_kantor.bat', 'pgsql_ekspor.bat', 'pgsql_impor.bat',
+    'windows\start_dev.bat', 'windows\start_demo_kantor.bat', 'windows\pgsql_ekspor.bat', 'windows\pgsql_impor.bat',
     # Pemasangan server lewat Composer/npm (package.json tidak ikut zip): tidak berfungsi di paket ini.
-    'PASANG.bat', 'PERBARUI.bat', 'README.md', 'docs\Panduan_IT_Demo_SIP-MAGANG.pdf',
+    'windows\PASANG.bat', 'windows\PERBARUI.bat', 'README.md', 'docs\Panduan_IT_Demo_SIP-MAGANG.pdf',
     'package.json', 'package-lock.json', 'vite.config.js', 'tailwind.config.js', 'postcss.config.js', 'phpunit.xml', 'phpunit.pgsql.xml'
 )
 foreach ($item in $devOnly + $localOnly) {

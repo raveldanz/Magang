@@ -157,8 +157,8 @@ verifikasi keaslian dokumen lewat kode QR. Peserta bisa berasal dari <b>pergurua
 <?= $table(['', 'Kegiatan', 'Keterangan'], [
     [$box, 'Laptop terisi penuh &amp; charger terpasang', 'Matikan mode hemat daya / sleep selama demo.'],
     [$box, 'Terhubung ke WiFi yang sama dengan HP/laptop penguji', 'Hotspot HP juga bisa. WiFi publik yang memblokir antarperangkat (client isolation) tidak bisa dipakai.'],
-    [$box, 'Firewall sudah diizinkan (sekali saja)', 'Klik kanan '.$code('izinkan_firewall.bat').' &rarr; Run as administrator &rarr; Y.'],
-    [$box, 'Server dijalankan', 'Klik dua kali '.$code('start_demo.bat').'. Jangan tutup jendela hitam selama demo.'],
+    [$box, 'Firewall sudah diizinkan (sekali saja)', 'Klik kanan '.$code('windows\izinkan_firewall.bat').' &rarr; Run as administrator &rarr; Y.'],
+    [$box, 'Server dijalankan', 'Klik dua kali '.$code('windows\start_demo.bat').'. Jangan tutup jendela hitam selama demo.'],
     [$box, 'Alamat untuk penguji sudah dibagikan', 'Baris &ldquo;Dari HP/laptop lain: http://192.168.x.x:8000&rdquo;. Tulis di papan atau buat QR alamat.'],
     [$box, 'Tab browser per peran sudah login', 'Gunakan beberapa browser/jendela samaran agar bisa berpindah peran cepat (lihat Bab 4).'],
     [$box, 'Berkas contoh siap diunggah', 'Siapkan 1&ndash;2 PDF kecil (surat pengantar, CV, laporan) dan 1 foto di laptop/HP penguji.'],
@@ -177,8 +177,8 @@ seperti di produksi (Pilihan B).</div>
 <h3>Pilihan A &mdash; SQLite (disarankan untuk demo)</h3>
 <ol>
     <li>Ekstrak zip demo, buka folder <span class="code">SIP-MAGANG</span>.</li>
-    <li><b>Sekali saja:</b> klik kanan <span class="code">izinkan_firewall.bat</span> &rarr; <i>Run as administrator</i> &rarr; tekan <b>Y</b>.</li>
-    <li>Klik dua kali <span class="code">start_demo.bat</span>. Skrip otomatis: mencari PHP (folder <span class="code">php\</span> di zip),
+    <li><b>Sekali saja:</b> klik kanan <span class="code">windows\izinkan_firewall.bat</span> &rarr; <i>Run as administrator</i> &rarr; tekan <b>Y</b>.</li>
+    <li>Klik dua kali <span class="code">windows\start_demo.bat</span>. Skrip otomatis: mencari PHP (folder <span class="code">php\</span> di zip),
         menyiapkan <span class="code">.env</span> dan database, menjalankan migrasi, mengimpor daftar sekolah, memperbaiki tautan
         gambar, mengaktifkan magang yang tanggalnya sudah tiba, menaikkan batas unggah, dan menyalakan penjadwal.</li>
     <li>Bagikan alamat <b>&ldquo;Dari HP/laptop lain&rdquo;</b> kepada penguji.</li>
@@ -186,7 +186,7 @@ seperti di produksi (Pilihan B).</div>
 
 <div class="keep"><h3>Pilihan B &mdash; PostgreSQL (pengujian kantor)</h3>
 <p>Dipakai bila laptop sudah punya PostgreSQL portabel di <span class="code">C:\pgsql</span> (laptop pengembang sudah punya).
-Klik dua kali <span class="code">start_demo_kantor.bat</span>: skrip menyalakan PostgreSQL, mengalihkan <span class="code">.env</span> ke
+Klik dua kali <span class="code">windows\start_demo_kantor.bat</span>: skrip menyalakan PostgreSQL, mengalihkan <span class="code">.env</span> ke
 PostgreSQL (salinan lama disimpan di <span class="code">.env.backup</span>), lalu menjalankan server dengan sesi 8 jam.</p>
 <div class="note">Laptop yang <b>tidak</b> punya <span class="code">C:\pgsql</span> cukup memakai Pilihan A. Jangan memasang PostgreSQL
 mendadak di hari-H hanya untuk demo.</div></div>
@@ -196,9 +196,9 @@ mendadak di hari-H hanya untuk demo.</div></div>
 <?= $table(['Tulisan yang muncul', 'Artinya'], [
     ['[DB] ... terhubung / Skema database sudah terbaru', 'Database siap.'],
     ['[SEKOLAH] 283 sekolah ... siap dipilih', 'Daftar SMA/SMK/MA sudah ada di pilihan profil peserta dan daftar akun guru.'],
-    ['[PERHATIAN] ... migrasi database belum dijalankan', 'Jalankan start_demo.bat (otomatis) atau '.$code('php artisan migrate').'.'],
-    ['[PERHATIAN] Daftar sekolah belum diimpor', 'Jalankan start_demo.bat (otomatis) atau '.$code('php artisan universities:sync-master --only-schools').'.'],
-    ['[PERHATIAN] APP_DEBUG=true', 'Hanya peringatan; start_demo.bat sudah mematikan tampilan detail galat untuk perangkat lain.'],
+    ['[PERHATIAN] ... migrasi database belum dijalankan', 'Jalankan windows\start_demo.bat (otomatis) atau '.$code('php artisan migrate').'.'],
+    ['[PERHATIAN] Daftar sekolah belum diimpor', 'Jalankan windows\start_demo.bat (otomatis) atau '.$code('php artisan universities:sync-master --only-schools').'.'],
+    ['[PERHATIAN] APP_DEBUG=true', 'Hanya peringatan; windows\start_demo.bat sudah mematikan tampilan detail galat untuk perangkat lain.'],
     ['[GAGAL] ...', 'Server tidak dijalankan. Baca pesannya; lihat Bab 8.'],
 ], ['45%', '55%']) ?></div>
 
@@ -293,13 +293,13 @@ mendadak di hari-H hanya untuk demo.</div></div>
 <!-- ===================== 7. HAL PENTING ===================== -->
 <h2 style="margin-top:18px;">7. Hal Penting &amp; Batasan Saat Demo</h2>
 <ul>
-    <li><b>Jangan tutup jendela hitam</b> <span class="code">start_demo.bat</span> selama demo; menutupnya menghentikan server.</li>
+    <li><b>Jangan tutup jendela hitam</b> <span class="code">windows\start_demo.bat</span> selama demo; menutupnya menghentikan server.</li>
     <li><b>Magang baru berstatus &ldquo;Selesai&rdquo; setelah tanggal akhirnya lewat</b> (dan laporan, logbook, nilai lengkap). Gunakan akun yang sudah disiapkan (<span class="code">siap.dinilai</span>) agar tidak perlu menunggu.</li>
     <li><b>Sertifikat butuh dua langkah:</b> diterbitkan Admin Dinas, lalu disahkan Supervisor. Sebelum disahkan, peserta belum bisa mengunduhnya.</li>
     <li><b>Pembimbing yang daftar sendiri</b> belum bisa dipilih peserta sebelum disetujui Admin Kampus/Sekolah (atau Super Admin untuk sekolah yang belum punya admin).</li>
     <li><b>Akses lewat alamat WiFi (http://192.168...)</b> bukan koneksi aman, sehingga notifikasi push browser dan rekam suara di chat tidak tersedia di HP. Fitur lain berjalan normal.</li>
     <li><b>QR surat dan sertifikat</b> otomatis memakai alamat WiFi laptop, sehingga bisa dibuka dari HP yang terhubung ke WiFi yang sama.</li>
-    <li><b>Batas unggah</b> berkas sampai 50 MB per berkas saat memakai start_demo.bat.</li>
+    <li><b>Batas unggah</b> berkas sampai 50 MB per berkas saat memakai windows\start_demo.bat.</li>
     <li><b>Daftar kampus</b> berisi 251 perguruan tinggi; kampus atau sekolah yang belum terdaftar tetap bisa diketik dan akan masuk antrean verifikasi Super Admin.</li>
     <li><b>Daftar sekolah</b> berisi 283 SMA/SMK/MA Kota Surabaya (data resmi Kemendikdasmen).</li>
     <li>Demo bisa berjalan <b>tanpa internet</b>; huruf (font) dari internet dimuat bila tersedia saja.</li>
@@ -307,13 +307,13 @@ mendadak di hari-H hanya untuk demo.</div></div>
 
 <h2 style="margin-top:14px;">8. Mengatasi Masalah</h2>
 <?= $table(['Masalah', 'Penyebab umum', 'Solusi'], [
-    ['HP: &ldquo;Situs tidak dapat dijangkau&rdquo;', 'Firewall memblokir PHP, atau beda WiFi', 'Jalankan izinkan_firewall.bat sebagai administrator; pastikan HP di WiFi yang sama; gunakan alamat 192.168.x.x, bukan localhost.'],
-    ['Halaman tampil polos tanpa warna', 'Berkas public/hot tertinggal', 'Tutup lalu jalankan ulang start_demo.bat (berkas itu dihapus otomatis).'],
+    ['HP: &ldquo;Situs tidak dapat dijangkau&rdquo;', 'Firewall memblokir PHP, atau beda WiFi', 'Jalankan windows\izinkan_firewall.bat sebagai administrator; pastikan HP di WiFi yang sama; gunakan alamat 192.168.x.x, bukan localhost.'],
+    ['Halaman tampil polos tanpa warna', 'Berkas public/hot tertinggal', 'Tutup lalu jalankan ulang windows\start_demo.bat (berkas itu dihapus otomatis).'],
     ['&ldquo;419 Page Expired&rdquo;', 'Sesi kedaluwarsa', 'Muat ulang halaman lalu login lagi.'],
-    ['Logo/gambar tidak muncul', 'Tautan public/storage rusak setelah zip dipindah', 'Jalankan ulang start_demo.bat; bila masih, hapus folder public\storage lalu jalankan lagi.'],
-    ['Pilihan sekolah kosong', 'Daftar sekolah belum diimpor', 'Jalankan start_demo.bat atau '.$code('php artisan universities:sync-master --only-schools').'.'],
-    ['Galat setelah memperbarui kode', 'Migrasi belum dijalankan', 'Jalankan start_demo.bat atau '.$code('php artisan migrate').'.'],
-    ['Port 8000 dipakai aplikasi lain', 'Server lain masih berjalan', 'start_demo.bat memilih port lain otomatis; bagikan alamat yang tampil.'],
+    ['Logo/gambar tidak muncul', 'Tautan public/storage rusak setelah zip dipindah', 'Jalankan ulang windows\start_demo.bat; bila masih, hapus folder public\storage lalu jalankan lagi.'],
+    ['Pilihan sekolah kosong', 'Daftar sekolah belum diimpor', 'Jalankan windows\start_demo.bat atau '.$code('php artisan universities:sync-master --only-schools').'.'],
+    ['Galat setelah memperbarui kode', 'Migrasi belum dijalankan', 'Jalankan windows\start_demo.bat atau '.$code('php artisan migrate').'.'],
+    ['Port 8000 dipakai aplikasi lain', 'Server lain masih berjalan', 'windows\start_demo.bat memilih port lain otomatis; bagikan alamat yang tampil.'],
     ['Lupa kata sandi akun demo', '&mdash;', 'Lihat Bab 4, atau Super Admin &rarr; Master Pengguna &rarr; Reset.'],
     ['Data demo berantakan setelah gladi', 'Data sudah diubah saat latihan', 'Lihat Bab 9.'],
 ], ['26%', '28%', '46%'], 'compact') ?>

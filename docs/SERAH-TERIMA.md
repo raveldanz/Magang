@@ -48,7 +48,7 @@ Bila peserta sungguhan sudah mendaftar, tandai dulu akun mereka sebagai Dilindun
 ## 5. Lupa password
 
 - **Pengguna biasa:** Super Admin atau Admin Dinas membuka menu Pengguna lalu menekan tombol **Reset** di baris akun tersebut. Password sementara tampil sekali dan wajib diganti saat masuk.
-- **Semua Super Admin lupa password, di laptop paket demo:** klik dua kali `BUAT_SUPER_ADMIN_DARURAT.bat` di folder aplikasi, isi email baru, lalu catat password sementara yang tampil.
+- **Semua Super Admin lupa password, di laptop paket demo:** klik dua kali `windows\BUAT_SUPER_ADMIN_DARURAT.bat` di folder aplikasi, isi email baru, lalu catat password sementara yang tampil.
 - **Semua Super Admin lupa password, di server (perlu IT):** di folder aplikasi jalankan
 
   ```
@@ -76,7 +76,7 @@ Bila peserta sungguhan sudah mendaftar, tandai dulu akun mereka sebagai Dilindun
 
 ## 6a. PostgreSQL untuk pemakaian sungguhan
 
-- PostgreSQL disarankan untuk pemakaian sehari-hari: lebih tahan banyak pengguna sekaligus dan cadangannya lengkap. Di laptop paket demo, sambungkan lewat `SAMBUNGKAN_POSTGRESQL.bat` (sekali saja).
+- PostgreSQL disarankan untuk pemakaian sehari-hari: lebih tahan banyak pengguna sekaligus dan cadangannya lengkap. Di laptop paket demo, sambungkan lewat `windows\SAMBUNGKAN_POSTGRESQL.bat` (sekali saja).
 - Indeks untuk tabel yang terus bertambah (notifikasi, log audit, chat, dokumen) dan indeks pencarian kampus atau sekolah (`pg_trgm`) dipasang otomatis oleh migrasi. Bila pengguna database tidak boleh memasang ekstensi, migrasi tetap berhasil; hanya pencarian kampus yang tidak dipercepat.
 - PostgreSQL merawat statistiknya sendiri (autovacuum). Tidak ada perawatan rutin yang perlu dijadwalkan.
 
@@ -109,9 +109,9 @@ Detail pemasangan server ada di `docs/DEPLOYMENT.md`.
 
 ### Khusus laptop paket demo
 
-- `1_MULAI_DEMO.bat` menyalakan aplikasi. Jalankan `4_NYALA_OTOMATIS.bat` sekali supaya aplikasi menyala sendiri setiap kali akun Windows dibuka. Jalankan lagi untuk mematikannya.
-- `3_RESET_DATA_DEMO.bat` mengganti SEMUA data dengan data demo awal. Jangan dipakai setelah sistem dipakai sungguhan. Berkas ini meminta mengetik `RESET` dan menyimpan salinan data lama di `database\cadangan`.
-- `BUAT_SUPER_ADMIN_DARURAT.bat` membuat Super Admin baru bila tidak ada yang bisa masuk.
+- `1_MULAI_DEMO.bat` menyalakan aplikasi. Jalankan `windows\4_NYALA_OTOMATIS.bat` sekali supaya aplikasi menyala sendiri setiap kali akun Windows dibuka. Jalankan lagi untuk mematikannya.
+- `windows\3_RESET_DATA_DEMO.bat` mengganti SEMUA data dengan data demo awal. Jangan dipakai setelah sistem dipakai sungguhan. Berkas ini meminta mengetik `RESET` dan menyimpan salinan data lama di `database\cadangan`.
+- `windows\BUAT_SUPER_ADMIN_DARURAT.bat` membuat Super Admin baru bila tidak ada yang bisa masuk.
 - Pakai alamat IP tetap untuk laptop ini (atur di router), karena tautan QR pada sertifikat yang sudah dicetak memakai alamat laptop saat dicetak.
 
 ## 10. Bila ada masalah

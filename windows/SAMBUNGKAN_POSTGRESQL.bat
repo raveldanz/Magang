@@ -1,7 +1,9 @@
 @echo off
 setlocal EnableExtensions
+rem Berkas ini ada di folder windows\; akar proyek satu tingkat di atasnya.
+for %%I in ("%~dp0..") do set "SIP_ROOT=%%~fI\"
 title SIP-MAGANG - Sambungkan ke PostgreSQL
-cd /d "%~dp0"
+cd /d "%SIP_ROOT%"
 echo ===============================================================================
 echo    SIP-MAGANG - SAMBUNGKAN KE POSTGRESQL (dijalankan SEKALI sebelum demo)
 echo ===============================================================================
@@ -19,7 +21,7 @@ if errorlevel 1 (
 
 rem PHP: 1) folder php\ bawaan zip  2) PATH  3) winget  4) XAMPP
 set "PHP_EXE="
-if exist "%~dp0php\php.exe" set "PHP_EXE=%~dp0php\php.exe"
+if exist "%SIP_ROOT%php\php.exe" set "PHP_EXE=%SIP_ROOT%php\php.exe"
 if not defined PHP_EXE for /f "delims=" %%P in ('where php 2^>nul') do if not defined PHP_EXE set "PHP_EXE=%%P"
 if not defined PHP_EXE for /d %%D in ("%LOCALAPPDATA%\Microsoft\WinGet\Packages\PHP.PHP.8*") do if exist "%%D\php.exe" set "PHP_EXE=%%D\php.exe"
 if not defined PHP_EXE if exist "C:\xampp\php\php.exe" set "PHP_EXE=C:\xampp\php\php.exe"
@@ -45,7 +47,7 @@ set /p "SIP_PG_SYNC=Ambil daftar sekolah se-Indonesia sekarang? Butuh internet, 
 :ask_done
 echo.
 
-"%PHP_EXE%" "%~dp0scripts\pgsql_connect.php"
+"%PHP_EXE%" "%SIP_ROOT%scripts\pgsql_connect.php"
 set "RESULT=%ERRORLEVEL%"
 set "SIP_PG_PASSWORD="
 if not "%RESULT%"=="0" (

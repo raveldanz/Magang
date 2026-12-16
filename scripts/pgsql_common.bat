@@ -1,5 +1,5 @@
 @echo off
-rem Dipanggil oleh pgsql_ekspor.bat / pgsql_impor.bat: mencari alat PostgreSQL dan membaca DB_* dari .env.
+rem Dipanggil oleh windows\pgsql_ekspor.bat / windows\pgsql_impor.bat: mencari alat PostgreSQL dan membaca DB_* dari .env.
 set "PG_BIN="
 if exist "C:\pgsql\bin\pg_dump.exe" set "PG_BIN=C:\pgsql\bin"
 if not defined PG_BIN for /d %%D in ("%ProgramFiles%\PostgreSQL\*") do if exist "%%D\bin\pg_dump.exe" set "PG_BIN=%%D\bin"
@@ -24,7 +24,7 @@ for /f "usebackq tokens=1,* delims==" %%A in ("%~dp0..\.env") do (
     if /i "%%A"=="DB_DATABASE" set "PGDATABASE=%%B"
     if /i "%%A"=="DB_PASSWORD" set "PGPASSWORD=%%B"
 )
-rem Kata sandi di .env bisa diapit tanda petik tunggal (ditulis SAMBUNGKAN_POSTGRESQL.bat)
+rem Kata sandi di .env bisa diapit tanda petik tunggal (ditulis windows\SAMBUNGKAN_POSTGRESQL.bat)
 if defined PGPASSWORD set "PGPASSWORD=%PGPASSWORD:'=%"
 rem Nyalakan PostgreSQL portabel bila ada dan belum hidup
 if exist "C:\pgsql\bin\pg_ctl.exe" (

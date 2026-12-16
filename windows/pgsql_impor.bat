@@ -1,18 +1,20 @@
 @echo off
 setlocal EnableExtensions
+rem Berkas ini ada di folder windows\; akar proyek satu tingkat di atasnya.
+for %%I in ("%~dp0..") do set "SIP_ROOT=%%~fI\"
 title SIP-MAGANG - Impor data PostgreSQL
-cd /d "%~dp0"
+cd /d "%SIP_ROOT%"
 echo ===============================================================================
 echo   IMPOR DATA POSTGRESQL  (mengganti isi database di laptop ini)
 echo ===============================================================================
-call "%~dp0scripts\pgsql_common.bat"
+call "%SIP_ROOT%scripts\pgsql_common.bat"
 if errorlevel 1 goto fail
-set "IN=%~dp0database\pgsql\magang.dump"
+set "IN=%SIP_ROOT%database\pgsql\magang.dump"
 if not "%~1"=="" set "PGDATABASE=%~1"
 rem Tanpa blok ( ): jalur folder bisa memuat tanda kurung, yang memutus blok if.
 if exist "%IN%" goto found
 echo [GAGAL] Berkas ekspor tidak ada: "%IN%"
-echo         Jalankan pgsql_ekspor.bat di komputer asal lalu salin berkasnya ke sini.
+echo         Jalankan windows\pgsql_ekspor.bat di komputer asal lalu salin berkasnya ke sini.
 goto fail
 :found
 echo Database tujuan : %PGDATABASE%  di %PGHOST%:%PGPORT%
@@ -28,7 +30,7 @@ if errorlevel 1 goto fail
 if errorlevel 1 goto fail
 echo.
 echo SELESAI: data sudah masuk ke database "%PGDATABASE%".
-echo Jalankan start_demo_kantor.bat untuk memulai server.
+echo Jalankan windows\start_demo_kantor.bat untuk memulai server.
 echo.
 if /i not "%~2"=="/y" pause
 exit /b 0

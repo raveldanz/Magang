@@ -6,9 +6,9 @@ Tidak perlu internet, composer, npm, maupun PostgreSQL.
 ## 1. Menjalankan (laptop server)
 
 1. Ekstrak zip, buka folder `SIP-MAGANG`.
-2. **Sekali saja:** klik kanan `izinkan_firewall.bat` → **Run as administrator** → tekan `Y`.
+2. **Sekali saja:** klik kanan `windows\izinkan_firewall.bat` → **Run as administrator** → tekan `Y`.
    Tanpa langkah ini Windows Firewall memblokir php.exe dan perangkat lain hanya melihat "situs tidak dapat dijangkau".
-3. Klik dua kali `start_demo.bat`. Jendela akan menampilkan alamat, misalnya:
+3. Klik dua kali `windows\start_demo.bat`. Jendela akan menampilkan alamat, misalnya:
 
    ```
    Di laptop ini      : http://localhost:8000
@@ -17,7 +17,7 @@ Tidak perlu internet, composer, npm, maupun PostgreSQL.
 
 4. Bagikan alamat **"Dari HP/laptop lain"** ke penguji. Jangan tutup jendela hitam selama demo.
 
-`start_demo.bat` otomatis: mencari PHP (folder `php\` di zip lebih dulu), membuat `.env`/database bila belum ada,
+`windows\start_demo.bat` otomatis: mencari PHP (folder `php\` di zip lebih dulu), membuat `.env`/database bila belum ada,
 menjalankan migrasi, memperbaiki tautan `public/storage`, membuang cache path komputer lama, mengaktifkan magang
 yang tanggal mulainya sudah tiba, mengompilasi semua tampilan, menaikkan batas unggah ke 64 MB, menjalankan
 penjadwal di jendela kecil, dan menyalakan **beberapa server sekaligus** (lihat 1a).
@@ -28,7 +28,7 @@ dijalankan`, pasang `VC_redist.x64.exe` (Visual C++ 2015-2022, x64) dari Microso
 
 ## 1a. Kapasitas: 15-20 peserta sekaligus
 
-Server bawaan PHP hanya melayani **satu** permintaan pada satu waktu. Karena itu `start_demo.bat` (lewat
+Server bawaan PHP hanya melayani **satu** permintaan pada satu waktu. Karena itu `windows\start_demo.bat` (lewat
 `scripts\demo_serve.bat`) menyalakan beberapa server aplikasi di jendela kecil bernama **"SIP-MAGANG Server 1..N"**
 (port utama+1 ... +N) dan sebuah **gerbang** di port utama yang membagi peserta bergiliran ke server yang hidup.
 Peserta cukup membuka alamat utama; alamat di browser akan berpindah ke port server yang melayaninya, dan login tetap
@@ -51,7 +51,7 @@ Login adalah halaman paling lambat (±1-3 detik saat 20 orang masuk bersamaan) k
 sengaja berat demi keamanan. Unduh PDF (surat/sertifikat) memakai satu server selama beberapa detik; server lain tetap
 melayani peserta lain.
 
-Uji sendiri sebelum hari-H (dari laptop lain di WiFi yang sama, setelah `start_demo.bat` berjalan):
+Uji sendiri sebelum hari-H (dari laptop lain di WiFi yang sama, setelah `windows\start_demo.bat` berjalan):
 
 ```bat
 php scripts\demo_loadtest.php --url=http://192.168.1.23:8000 --users=20 --seconds=60 --think=5000
@@ -64,19 +64,19 @@ Tips agar tetap lancar: colokkan charger dan pilih mode daya "Best performance",
 lain di laptop server, dan mulai uji coba dengan meminta peserta login bergantian beberapa detik.
 
 Sebelum gerbang dibuka, `scripts\demo_warmup.php` memanaskan setiap server (membuka halaman umum, login akun demo,
-dasbor, profil, logbook, chat, serta halaman Admin Dinas & Mentor) sehingga `start_demo.bat` butuh ±1-2 menit untuk siap. Tanpa pemanasan, 20 peserta yang login tepat
+dasbor, profil, logbook, chat, serta halaman Admin Dinas & Mentor) sehingga `windows\start_demo.bat` butuh ±1-2 menit untuk siap. Tanpa pemanasan, 20 peserta yang login tepat
 setelah server menyala menunggu ±13 detik; dengan pemanasan ±2 detik, dan setelah beberapa menit berjalan ±0,1 detik.
 
 ## 1b. Tombol sekali klik di zip demo (untuk petugas IT)
 
 | Berkas | Fungsi |
 |---|---|
-| `1_MULAI_DEMO.bat` | **Satu-satunya yang perlu diklik.** Cek lokasi (menolak bila dari dalam zip), buka blokir *Mark of the Web*, cek PHP/VC++ Runtime, minta izin firewall lewat UAC bila aturan `SIP-MAGANG Demo (PHP)` untuk semua profil jaringan belum ada (`izinkan_firewall.bat /auto`), jaga agar tidak sleep (`scripts/keep_awake.ps1`), lalu `start_demo.bat`. Bila demo sudah berjalan: B = buka halaman alamat, U = ulang. |
+| `1_MULAI_DEMO.bat` | **Satu-satunya yang perlu diklik.** Cek lokasi (menolak bila dari dalam zip), buka blokir *Mark of the Web*, cek PHP/VC++ Runtime, minta izin firewall lewat UAC bila aturan `SIP-MAGANG Demo (PHP)` untuk semua profil jaringan belum ada (`windows\izinkan_firewall.bat /auto`), jaga agar tidak sleep (`scripts/keep_awake.ps1`), lalu `windows\start_demo.bat`. Bila demo sudah berjalan: B = buka halaman alamat, U = ulang. |
 | `BACA_DULU.txt` | Langkah singkat. Panduan lengkap: `PANDUAN_IT_SIP-MAGANG.pdf` (dibuat `php scripts/build_it_guide.php`). |
-| `CEK_KESIAPAN.bat` | `demo_preflight.php --check` (tidak mengubah apa pun). |
-| `ALAMAT_DEMO.html` | Dibuat setiap `start_demo.bat`: alamat besar + kode QR + akun demo; dibuka otomatis untuk ditampilkan ke layar. |
-| `2_UJI_20_PENGGUNA.bat` | `demo_loadtest.php` 20 pengguna, 60 detik, ke alamat lokal (atau argumen `http://IP:PORT`). |
-| `3_RESET_DATA_DEMO.bat` | Menyalin `database\database.awal.sqlite` ke `database.sqlite` (data lama ke `database\cadangan`); server harus mati. |
+| `windows\CEK_KESIAPAN.bat` | `demo_preflight.php --check` (tidak mengubah apa pun). |
+| `ALAMAT_DEMO.html` | Dibuat setiap `windows\start_demo.bat`: alamat besar + kode QR + akun demo; dibuka otomatis untuk ditampilkan ke layar. |
+| `windows\2_UJI_20_PENGGUNA.bat` | `demo_loadtest.php` 20 pengguna, 60 detik, ke alamat lokal (atau argumen `http://IP:PORT`). |
+| `windows\3_RESET_DATA_DEMO.bat` | Menyalin `database\database.awal.sqlite` ke `database.sqlite` (data lama ke `database\cadangan`); server harus mati. |
 
 Zip berisi database demo yang **dibuat baru** dari seeder (`migrate:fresh --seed` di folder salinan), bukan
 `database.sqlite` folder kerja; unggahan/lampiran chat hasil uji lokal dan cadangan database tidak ikut, dan folder
@@ -108,7 +108,7 @@ teratas dibersihkan dari berkas khusus pengembang. Pakai `-KeepDatabase` bila in
 | Siswa SMK aktif magang | `siswa.smk.aktif@demo.sch.id` | Profil sekolah (NIS, kelas), logbook |
 | Siswa SMK lulus | `siswa.smk.lulus@demo.sch.id` | Sertifikat dan QR berlabel sekolah |
 
-Daftar 283 SMA/SMK/MA Kota Surabaya otomatis terisi (`start_demo.bat` / `migrate:fresh --seed`),
+Daftar 283 SMA/SMK/MA Kota Surabaya otomatis terisi (`windows\start_demo.bat` / `migrate:fresh --seed`),
 jadi saat mendaftar baru, peserta atau guru cukup mengetik nama sekolahnya, misalnya `smkn 7`.
 
 ### Akun peserta magang per skenario
@@ -154,12 +154,12 @@ php artisan db:seed --class=DemoScenarioSeeder
 | Gejala | Penyebab & solusi |
 |---|---|
 | HP: "situs tidak dapat dijangkau" | Firewall (langkah 1.2), beda WiFi, atau WiFi tamu/kampus yang memakai *client isolation* — pakai hotspot HP/router sendiri. |
-| Alamat IP berubah | Terjadi bila pindah WiFi. Tutup jendela server lalu jalankan ulang `start_demo.bat`. |
+| Alamat IP berubah | Terjadi bila pindah WiFi. Tutup jendela server lalu jalankan ulang `windows\start_demo.bat`. |
 | "Port 8000-800N sebagian sedang dipakai" | Server lain masih terbuka; demo otomatis pindah ke 8080/8100/... Pakai alamat yang tertulis. |
-| Halaman "Server demo belum siap" | Jendela "SIP-MAGANG Server n" tertutup atau baru dinyalakan. Tunggu sebentar; bila tetap, jalankan ulang `start_demo.bat`. |
+| Halaman "Server demo belum siap" | Jendela "SIP-MAGANG Server n" tertutup atau baru dinyalakan. Tunggu sebentar; bila tetap, jalankan ulang `windows\start_demo.bat`. |
 | Terasa lambat saat ramai | Cek `/__demo-status`, tutup aplikasi lain, atau naikkan `DEMO_WORKERS` di `.env`. |
-| Tampilan polos tanpa gaya | Ada berkas `public\hot` dari `npm run dev`: tutup Vite; `start_demo.bat` menghapusnya otomatis. |
-| Logo/gambar tidak muncul | Jalankan ulang `start_demo.bat` (tautan `public\storage` dibuat ulang). |
+| Tampilan polos tanpa gaya | Ada berkas `public\hot` dari `npm run dev`: tutup Vite; `windows\start_demo.bat` menghapusnya otomatis. |
+| Logo/gambar tidak muncul | Jalankan ulang `windows\start_demo.bat` (tautan `public\storage` dibuat ulang). |
 
 Catatan yang memang tidak tersedia lewat alamat IP (keterbatasan browser untuk koneksi non-HTTPS):
 notifikasi push dan rekam pesan suara di chat. Fitur lain, termasuk tombol "Salin" dan pemindaian QR
@@ -185,7 +185,7 @@ netsh advfirewall firewall delete rule name="SIP-MAGANG Demo (PHP)"
 
 ## 5. Demo di WiFi kantor dengan PostgreSQL
 
-Pakai `start_demo_kantor.bat` (bukan `start_demo.bat`). Skrip ini menyalakan PostgreSQL portabel di `C:\pgsql`,
+Pakai `windows\start_demo_kantor.bat` (bukan `windows\start_demo.bat`). Skrip ini menyalakan PostgreSQL portabel di `C:\pgsql`,
 mengalihkan `.env` ke PostgreSQL, menjalankan migrasi, lalu menyalakan server di alamat WiFi laptop.
 
 Yang perlu dipahami:
@@ -193,13 +193,13 @@ Yang perlu dipahami:
 - **PostgreSQL tidak perlu diberi alamat IP.** HP penguji hanya berbicara dengan server web di laptop
   (`http://<IP-laptop>:8000`); server web itulah yang membaca PostgreSQL di laptop yang sama lewat `127.0.0.1`.
   Jadi `DB_HOST=127.0.0.1` tetap benar walaupun demo lewat WiFi, dan port 5432 tidak perlu dibuka di firewall.
-- **Database kosong diisi otomatis.** Di laptop yang PostgreSQL-nya baru, `start_demo_kantor.bat` membuat database
+- **Database kosong diisi otomatis.** Di laptop yang PostgreSQL-nya baru, `windows\start_demo_kantor.bat` membuat database
   `magang` dan mengisinya dengan semua akun demo di atas. Tidak perlu memindahkan data apa pun.
 - **Memindahkan data yang sudah ada** (misalnya hasil uji coba yang ingin dibawa):
-  1. Di komputer asal klik dua kali `pgsql_ekspor.bat`. Hasilnya `database\pgsql\magang.dump`.
+  1. Di komputer asal klik dua kali `windows\pgsql_ekspor.bat`. Hasilnya `database\pgsql\magang.dump`.
   2. Salin berkas itu ke folder yang sama di laptop tujuan.
-  3. Di laptop tujuan klik dua kali `pgsql_impor.bat`, jawab `Y`. Isi database `magang` di laptop itu diganti.
-  4. Jalankan `start_demo_kantor.bat`.
+  3. Di laptop tujuan klik dua kali `windows\pgsql_impor.bat`, jawab `Y`. Isi database `magang` di laptop itu diganti.
+  4. Jalankan `windows\start_demo_kantor.bat`.
   Kata sandi PostgreSQL dibaca dari `DB_PASSWORD` di `.env` laptop masing-masing; samakan dengan kata sandi
   pengguna `postgres` di laptop itu.
 - Berkas unggahan (CV, lampiran logbook, laporan) tidak ada di database. Bila perlu ikut pindah, salin juga
@@ -214,7 +214,7 @@ Bisa, dan sudah diuji lewat alamat WiFi: login, tampilan, unggah berkas, dan QR 
 
 - HP dan laptop harus di **WiFi yang sama**. WiFi kantor yang memisahkan perangkat (*client isolation*) akan
   memblokir; bila itu terjadi pakai hotspot dari satu HP dan sambungkan laptop serta penguji ke sana.
-- Jalankan `izinkan_firewall.bat` sebagai administrator sekali di laptop server.
+- Jalankan `windows\izinkan_firewall.bat` sebagai administrator sekali di laptop server.
 - Ketik alamat lengkap dengan `http://` di depan, misalnya `http://192.168.1.23:8000`. Tanpa itu sebagian
   browser HP mencoba `https` dan gagal.
 - Foto dari iPhone berformat HEIC ditolak dengan pesan; pilih "Paling Kompatibel" di pengaturan kamera atau
